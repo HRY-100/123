@@ -1,0 +1,20 @@
+{
+  "id": "AGE09_RES_CUIVRE",
+  "nom_fr": "Cuivre",
+  "age": 9,
+  "categorie": "ressources",
+  "sous_categorie": "ressources",
+  "description": "Cuivre : élément mentionné dans la rubrique « Ressources et contraintes » du référentiel de l'Âge IX (Ère numérique et autonome). Extrait du document source : « Silicium, lithium, cobalt, nickel, graphite, terres rares, cuivre, aluminium, électricité, eau, données et compétences. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "1991–2026, avec ouverture vers les technologies émergentes de la fin des années 2020",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-9_Sys-Sol/Ressources/README.md#Ressources et contraintes"
+}

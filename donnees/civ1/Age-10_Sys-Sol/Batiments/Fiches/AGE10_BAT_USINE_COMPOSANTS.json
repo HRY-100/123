@@ -1,0 +1,20 @@
+{
+  "id": "AGE10_BAT_USINE_COMPOSANTS",
+  "nom_fr": "Usine de composants",
+  "age": 10,
+  "categorie": "batiments",
+  "sous_categorie": "industrie",
+  "description": "Usine de composants : élément mentionné dans la rubrique « Bâtiments et infrastructures » du référentiel de l'Âge X (Ère d'exploitation spatiale). Extrait du document source : « Industrie : usines de composants, structures métalliques, panneaux solaires, électronique, impression 3D, recyclage, traitement des déchets et fabrication robotisée. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur proche à intermédiaire",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-10_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures"
+}

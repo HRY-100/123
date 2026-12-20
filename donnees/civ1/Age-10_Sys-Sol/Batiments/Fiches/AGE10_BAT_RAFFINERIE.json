@@ -1,0 +1,20 @@
+{
+  "id": "AGE10_BAT_RAFFINERIE",
+  "nom_fr": "Raffinerie",
+  "age": 10,
+  "categorie": "batiments",
+  "sous_categorie": "minier",
+  "description": "Raffinerie : élément mentionné dans la rubrique « Bâtiments et infrastructures » du référentiel de l'Âge X (Ère d'exploitation spatiale). Extrait du document source : « Minier : base lunaire, forage, extraction robotisée, collecte de glace, mine d'astéroïdes, concassage, raffinerie, traitement du régolithe et stockage. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur proche à intermédiaire",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-10_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures"
+}

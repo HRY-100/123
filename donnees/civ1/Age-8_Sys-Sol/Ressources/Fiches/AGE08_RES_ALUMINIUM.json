@@ -1,0 +1,20 @@
+{
+  "id": "AGE08_RES_ALUMINIUM",
+  "nom_fr": "Aluminium",
+  "age": 8,
+  "categorie": "ressources",
+  "sous_categorie": "ressources",
+  "description": "Aluminium : élément mentionné dans la rubrique « Économie, ressources et gouvernance » du référentiel de l'Âge VIII (Ère atomique). Extrait du document source : « Ressources : uranium, pétrole, gaz, charbon, acier, aluminium, cuivre, silicium, terres rares, titane et produits chimiques. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "1945–1991",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-8_Sys-Sol/Ressources/README.md#Économie, ressources et gouvernance"
+}

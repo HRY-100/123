@@ -1,0 +1,114 @@
+{
+  "age": 3,
+  "categorie": "technologies",
+  "nombre_fiches": 15,
+  "fiches": [
+    {
+      "id": "AGE03_TEC_ADMINISTRATION_TERRITORIALE",
+      "nom_fr": "Administration territoriale",
+      "sous_categorie": "administration",
+      "fichier": "Fiches/AGE03_TEC_ADMINISTRATION_TERRITORIALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_FISCALITE",
+      "nom_fr": "Fiscalité",
+      "sous_categorie": "administration",
+      "fichier": "Fiches/AGE03_TEC_FISCALITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_ECRITURE",
+      "nom_fr": "Écriture",
+      "sous_categorie": "administration",
+      "fichier": "Fiches/AGE03_TEC_ECRITURE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_LOIS",
+      "nom_fr": "Lois",
+      "sous_categorie": "administration",
+      "fichier": "Fiches/AGE03_TEC_LOIS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_DIPLOMATIE",
+      "nom_fr": "Diplomatie",
+      "sous_categorie": "administration",
+      "fichier": "Fiches/AGE03_TEC_DIPLOMATIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_MONNAIE",
+      "nom_fr": "Monnaie",
+      "sous_categorie": "commerce",
+      "fichier": "Fiches/AGE03_TEC_MONNAIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_MARCHES",
+      "nom_fr": "Marchés",
+      "sous_categorie": "commerce",
+      "fichier": "Fiches/AGE03_TEC_MARCHES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_ROUTES_COMMERCIALES",
+      "nom_fr": "Routes commerciales",
+      "sous_categorie": "commerce",
+      "fichier": "Fiches/AGE03_TEC_ROUTES_COMMERCIALES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_RESEAUX_PRODUCTION",
+      "nom_fr": "Réseaux de production",
+      "sous_categorie": "commerce",
+      "fichier": "Fiches/AGE03_TEC_RESEAUX_PRODUCTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_ARCHITECTURE_PIERRE",
+      "nom_fr": "Architecture en pierre",
+      "sous_categorie": "architecture_ingenierie",
+      "fichier": "Fiches/AGE03_TEC_ARCHITECTURE_PIERRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_ARCHITECTURE_BRIQUE",
+      "nom_fr": "Architecture en brique",
+      "sous_categorie": "architecture_ingenierie",
+      "fichier": "Fiches/AGE03_TEC_ARCHITECTURE_BRIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_ARCHITECTURE_BOIS",
+      "nom_fr": "Architecture en bois",
+      "sous_categorie": "architecture_ingenierie",
+      "fichier": "Fiches/AGE03_TEC_ARCHITECTURE_BOIS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_INGENIERIE_CIVILE",
+      "nom_fr": "Ingénierie civile",
+      "sous_categorie": "architecture_ingenierie",
+      "fichier": "Fiches/AGE03_TEC_INGENIERIE_CIVILE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_INGENIERIE_MILITAIRE",
+      "nom_fr": "Ingénierie militaire",
+      "sous_categorie": "architecture_ingenierie",
+      "fichier": "Fiches/AGE03_TEC_INGENIERIE_MILITAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_TEC_MACHINES_SIEGE_ANTIQUES",
+      "nom_fr": "Machines de siège antiques",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE03_TEC_MACHINES_SIEGE_ANTIQUES.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

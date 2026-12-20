@@ -1,0 +1,275 @@
+{
+  "age": 10,
+  "categorie": "unites",
+  "nombre_fiches": 38,
+  "fiches": [
+    {
+      "id": "AGE10_UNI_ROVER_SCIENTIFIQUE",
+      "nom_fr": "Rover scientifique",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROVER_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROVER_RECONNAISSANCE",
+      "nom_fr": "Rover de reconnaissance",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROVER_RECONNAISSANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_MINIER",
+      "nom_fr": "Robot minier",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_MINIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_FOREUR",
+      "nom_fr": "Robot foreur",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_FOREUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_TRANSPORTEUR",
+      "nom_fr": "Robot transporteur",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_TRANSPORTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_CONSTRUCTEUR",
+      "nom_fr": "Robot constructeur",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_CONSTRUCTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_REPARATEUR",
+      "nom_fr": "Robot réparateur",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_REPARATEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_RECUPERATION",
+      "nom_fr": "Robot de récupération",
+      "sous_categorie": "rovers_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_RECUPERATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_DRONE_INSPECTION",
+      "nom_fr": "Drone d'inspection",
+      "sous_categorie": "drones_robots",
+      "fichier": "Fiches/AGE10_UNI_DRONE_INSPECTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ROBOT_SECURITE",
+      "nom_fr": "Robot de sécurité",
+      "sous_categorie": "drones_robots",
+      "fichier": "Fiches/AGE10_UNI_ROBOT_SECURITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_REMORQUEUR_AUTOMATISE",
+      "nom_fr": "Remorqueur automatisé",
+      "sous_categorie": "drones_robots",
+      "fichier": "Fiches/AGE10_UNI_REMORQUEUR_AUTOMATISE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SONDE_SCIENTIFIQUE",
+      "nom_fr": "Sonde scientifique",
+      "sous_categorie": "sondes",
+      "fichier": "Fiches/AGE10_UNI_SONDE_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SONDE_CARTOGRAPHIQUE",
+      "nom_fr": "Sonde cartographique",
+      "sous_categorie": "sondes",
+      "fichier": "Fiches/AGE10_UNI_SONDE_CARTOGRAPHIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SONDE_MINERALOGIQUE",
+      "nom_fr": "Sonde minéralogique",
+      "sous_categorie": "sondes",
+      "fichier": "Fiches/AGE10_UNI_SONDE_MINERALOGIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SONDE_ATMOSPHERIQUE",
+      "nom_fr": "Sonde atmosphérique",
+      "sous_categorie": "sondes",
+      "fichier": "Fiches/AGE10_UNI_SONDE_ATMOSPHERIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SONDE_ORBITALE",
+      "nom_fr": "Sonde orbitale",
+      "sous_categorie": "sondes",
+      "fichier": "Fiches/AGE10_UNI_SONDE_ORBITALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SONDE_COMMUNICATION",
+      "nom_fr": "Sonde de communication",
+      "sous_categorie": "sondes",
+      "fichier": "Fiches/AGE10_UNI_SONDE_COMMUNICATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_NAVETTE_ORBITALE",
+      "nom_fr": "Navette orbitale",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_NAVETTE_ORBITALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VAISSEAU_HABITE",
+      "nom_fr": "Vaisseau habité",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VAISSEAU_HABITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_CARGO",
+      "nom_fr": "Cargo",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_CARGO.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_REMORQUEUR",
+      "nom_fr": "Remorqueur",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_REMORQUEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VEHICULE_MAINTENANCE",
+      "nom_fr": "Véhicule de maintenance",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VEHICULE_MAINTENANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VAISSEAU_SCIENTIFIQUE",
+      "nom_fr": "Vaisseau scientifique",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VAISSEAU_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VAISSEAU_MINIER",
+      "nom_fr": "Vaisseau minier",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VAISSEAU_MINIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VAISSEAU_INTERPLANETAIRE",
+      "nom_fr": "Vaisseau interplanétaire",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VAISSEAU_INTERPLANETAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VAISSEAU_RAVITAILLEMENT",
+      "nom_fr": "Vaisseau de ravitaillement",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VAISSEAU_RAVITAILLEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_VAISSEAU_SECOURS",
+      "nom_fr": "Vaisseau de secours",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE10_UNI_VAISSEAU_SECOURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_ASTRONAUTE",
+      "nom_fr": "Astronaute",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_ASTRONAUTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_PILOTE",
+      "nom_fr": "Pilote",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_PILOTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_INGENIEUR",
+      "nom_fr": "Ingénieur",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_INGENIEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_TECHNICIEN",
+      "nom_fr": "Technicien",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_TECHNICIEN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_GEOLOGUE",
+      "nom_fr": "Géologue",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_GEOLOGUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_INGENIEUR_MINIER",
+      "nom_fr": "Ingénieur minier",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_INGENIEUR_MINIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SCIENTIFIQUE",
+      "nom_fr": "Scientifique",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_MEDECIN",
+      "nom_fr": "Médecin",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_MEDECIN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_OPERATEUR_ROBOTIQUE",
+      "nom_fr": "Opérateur robotique",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_OPERATEUR_ROBOTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_LOGISTICIEN",
+      "nom_fr": "Logisticien",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_LOGISTICIEN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_UNI_SPECIALISTE_COMMUNICATIONS",
+      "nom_fr": "Spécialiste communications",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE10_UNI_SPECIALISTE_COMMUNICATIONS.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

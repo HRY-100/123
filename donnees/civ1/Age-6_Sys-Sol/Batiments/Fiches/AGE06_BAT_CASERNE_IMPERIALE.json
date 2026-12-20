@@ -1,0 +1,20 @@
+{
+  "id": "AGE06_BAT_CASERNE_IMPERIALE",
+  "nom_fr": "Caserne impériale",
+  "age": 6,
+  "categorie": "batiments",
+  "sous_categorie": "militaire_logistique",
+  "description": "Caserne impériale : élément mentionné dans la rubrique « Bâtiments militaires et industriels » du référentiel de l'Âge VI (Révolution industrielle). Extrait du document source : « Caserne impériale, parc d'artillerie, dépôt du génie et hôpital militaire. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "1750–1914",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-6_Sys-Sol/Batiments/README.md#Bâtiments militaires et industriels"
+}

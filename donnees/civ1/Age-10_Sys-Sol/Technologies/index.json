@@ -1,0 +1,79 @@
+{
+  "age": 10,
+  "categorie": "technologies",
+  "nombre_fiches": 10,
+  "fiches": [
+    {
+      "id": "AGE10_TEC_EXPLORATION",
+      "nom_fr": "Exploration",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_EXPLORATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_ASTRONAUTIQUE",
+      "nom_fr": "Astronautique",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_ASTRONAUTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_ROBOTIQUE",
+      "nom_fr": "Robotique",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_ROBOTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_EXTRACTION",
+      "nom_fr": "Extraction",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_EXTRACTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_METALLURGIE",
+      "nom_fr": "Métallurgie",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_METALLURGIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_ENERGIE",
+      "nom_fr": "Énergie",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_ENERGIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_INDUSTRIE",
+      "nom_fr": "Industrie",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_INDUSTRIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_LOGISTIQUE",
+      "nom_fr": "Logistique",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_LOGISTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_HABITATS",
+      "nom_fr": "Habitats",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_HABITATS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE10_TEC_INFORMATIQUE_SPATIALE",
+      "nom_fr": "Informatique spatiale",
+      "sous_categorie": "domaines_techniques",
+      "fichier": "Fiches/AGE10_TEC_INFORMATIQUE_SPATIALE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

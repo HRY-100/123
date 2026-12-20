@@ -1,0 +1,163 @@
+{
+  "age": 7,
+  "categorie": "batiments",
+  "nombre_fiches": 22,
+  "fiches": [
+    {
+      "id": "AGE07_BAT_CASERNE_MECANISEE",
+      "nom_fr": "Caserne mécanisée",
+      "sous_categorie": "casernes_ateliers",
+      "fichier": "Fiches/AGE07_BAT_CASERNE_MECANISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_DEPOT_VEHICULES",
+      "nom_fr": "Dépôt de véhicules",
+      "sous_categorie": "casernes_ateliers",
+      "fichier": "Fiches/AGE07_BAT_DEPOT_VEHICULES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_ATELIER_MAINTENANCE",
+      "nom_fr": "Atelier de maintenance",
+      "sous_categorie": "casernes_ateliers",
+      "fichier": "Fiches/AGE07_BAT_ATELIER_MAINTENANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_USINE_CHARS",
+      "nom_fr": "Usine de chars",
+      "sous_categorie": "usines",
+      "fichier": "Fiches/AGE07_BAT_USINE_CHARS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_USINE_AVIONS",
+      "nom_fr": "Usine d'avions",
+      "sous_categorie": "usines",
+      "fichier": "Fiches/AGE07_BAT_USINE_AVIONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_USINE_MOTEURS",
+      "nom_fr": "Usine de moteurs",
+      "sous_categorie": "usines",
+      "fichier": "Fiches/AGE07_BAT_USINE_MOTEURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_USINE_ARMES",
+      "nom_fr": "Usine d'armes",
+      "sous_categorie": "usines",
+      "fichier": "Fiches/AGE07_BAT_USINE_ARMES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_USINE_MUNITIONS",
+      "nom_fr": "Usine de munitions",
+      "sous_categorie": "usines",
+      "fichier": "Fiches/AGE07_BAT_USINE_MUNITIONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_BASE_AERIENNE",
+      "nom_fr": "Base aérienne",
+      "sous_categorie": "aeronautique",
+      "fichier": "Fiches/AGE07_BAT_BASE_AERIENNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_PISTE",
+      "nom_fr": "Piste",
+      "sous_categorie": "aeronautique",
+      "fichier": "Fiches/AGE07_BAT_PISTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_HANGAR",
+      "nom_fr": "Hangar",
+      "sous_categorie": "aeronautique",
+      "fichier": "Fiches/AGE07_BAT_HANGAR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_ATELIER_MOTEURS",
+      "nom_fr": "Atelier moteurs",
+      "sous_categorie": "aeronautique",
+      "fichier": "Fiches/AGE07_BAT_ATELIER_MOTEURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_CENTRE_CONTROLE",
+      "nom_fr": "Centre de contrôle",
+      "sous_categorie": "aeronautique",
+      "fichier": "Fiches/AGE07_BAT_CENTRE_CONTROLE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_PORT_MILITAIRE",
+      "nom_fr": "Port militaire",
+      "sous_categorie": "naval",
+      "fichier": "Fiches/AGE07_BAT_PORT_MILITAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_CHANTIER_NAVAL",
+      "nom_fr": "Chantier naval",
+      "sous_categorie": "naval",
+      "fichier": "Fiches/AGE07_BAT_CHANTIER_NAVAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_BASE_SOUS_MARINE",
+      "nom_fr": "Base sous-marine",
+      "sous_categorie": "naval",
+      "fichier": "Fiches/AGE07_BAT_BASE_SOUS_MARINE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_INSTALLATION_AERONAVALE",
+      "nom_fr": "Installation aéronavale",
+      "sous_categorie": "naval",
+      "fichier": "Fiches/AGE07_BAT_INSTALLATION_AERONAVALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_CENTRE_RADIO",
+      "nom_fr": "Centre radio",
+      "sous_categorie": "transmissions_logistique",
+      "fichier": "Fiches/AGE07_BAT_CENTRE_RADIO.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_POSTE_RADAR",
+      "nom_fr": "Poste radar",
+      "sous_categorie": "transmissions_logistique",
+      "fichier": "Fiches/AGE07_BAT_POSTE_RADAR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_DEPOT_CARBURANT",
+      "nom_fr": "Dépôt de carburant",
+      "sous_categorie": "transmissions_logistique",
+      "fichier": "Fiches/AGE07_BAT_DEPOT_CARBURANT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_HOPITAL",
+      "nom_fr": "Hôpital",
+      "sous_categorie": "transmissions_logistique",
+      "fichier": "Fiches/AGE07_BAT_HOPITAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_BAT_CENTRE_LOGISTIQUE",
+      "nom_fr": "Centre logistique",
+      "sous_categorie": "transmissions_logistique",
+      "fichier": "Fiches/AGE07_BAT_CENTRE_LOGISTIQUE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

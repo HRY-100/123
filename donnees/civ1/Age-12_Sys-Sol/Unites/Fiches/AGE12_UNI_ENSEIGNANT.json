@@ -1,0 +1,20 @@
+{
+  "id": "AGE12_UNI_ENSEIGNANT",
+  "nom_fr": "Enseignant",
+  "age": 12,
+  "categorie": "unites",
+  "sous_categorie": "personnel_population",
+  "description": "Enseignant : élément mentionné dans la rubrique « Population et économie multisystème » du référentiel de l'Âge XII (Ère interstellaire). Extrait du document source : « Population : colons, scientifiques, ingénieurs, techniciens, travailleurs, agriculteurs, personnel médical, équipages, administrateurs, sécurité, enseignants, spécialistes de l'environnement, constructeurs et opérateurs robotiques. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur spéculatif",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-12_Sys-Sol/README.md#Population et économie multisystème"
+}

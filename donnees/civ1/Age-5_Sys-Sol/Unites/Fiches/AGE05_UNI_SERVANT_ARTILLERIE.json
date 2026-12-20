@@ -1,0 +1,20 @@
+{
+  "id": "AGE05_UNI_SERVANT_ARTILLERIE",
+  "nom_fr": "Servant d'artillerie",
+  "age": 5,
+  "categorie": "unites",
+  "sous_categorie": "artillerie",
+  "description": "Servant d'artillerie : élément mentionné dans la rubrique « Unités terrestres » du référentiel de l'Âge V (Renaissance). Extrait du document source : « Artillerie : canons et mortiers ; équipages, servants et spécialistes. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Période de conception indicative : 1450–1750",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-5_Sys-Sol/Unites/README.md#Unités terrestres"
+}

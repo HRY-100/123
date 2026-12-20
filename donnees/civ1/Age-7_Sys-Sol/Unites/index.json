@@ -1,0 +1,163 @@
+{
+  "age": 7,
+  "categorie": "unites",
+  "nombre_fiches": 22,
+  "fiches": [
+    {
+      "id": "AGE07_UNI_INFANTERIE_MOTORISEE",
+      "nom_fr": "Infanterie motorisée",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE07_UNI_INFANTERIE_MOTORISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_INFANTERIE_MECANISEE",
+      "nom_fr": "Infanterie mécanisée",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE07_UNI_INFANTERIE_MECANISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_FANTASSIN",
+      "nom_fr": "Fantassin",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE07_UNI_FANTASSIN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_PARACHUTISTE",
+      "nom_fr": "Parachutiste",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE07_UNI_PARACHUTISTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_CHAR",
+      "nom_fr": "Char",
+      "sous_categorie": "blindes_vehicules",
+      "fichier": "Fiches/AGE07_UNI_CHAR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_VEHICULE_BLINDE",
+      "nom_fr": "Véhicule blindé",
+      "sous_categorie": "blindes_vehicules",
+      "fichier": "Fiches/AGE07_UNI_VEHICULE_BLINDE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_VEHICULE_RECONNAISSANCE",
+      "nom_fr": "Véhicule de reconnaissance",
+      "sous_categorie": "blindes_vehicules",
+      "fichier": "Fiches/AGE07_UNI_VEHICULE_RECONNAISSANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_VEHICULE_TRANSPORT",
+      "nom_fr": "Véhicule de transport",
+      "sous_categorie": "blindes_vehicules",
+      "fichier": "Fiches/AGE07_UNI_VEHICULE_TRANSPORT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_VEHICULE_DEPANNAGE",
+      "nom_fr": "Véhicule de dépannage",
+      "sous_categorie": "blindes_vehicules",
+      "fichier": "Fiches/AGE07_UNI_VEHICULE_DEPANNAGE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_AVION_CHASSE",
+      "nom_fr": "Avion de chasse",
+      "sous_categorie": "aviation",
+      "fichier": "Fiches/AGE07_UNI_AVION_CHASSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_BOMBARDIER",
+      "nom_fr": "Bombardier",
+      "sous_categorie": "aviation",
+      "fichier": "Fiches/AGE07_UNI_BOMBARDIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_AVION_RECONNAISSANCE",
+      "nom_fr": "Avion de reconnaissance",
+      "sous_categorie": "aviation",
+      "fichier": "Fiches/AGE07_UNI_AVION_RECONNAISSANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_AVION_TRANSPORT",
+      "nom_fr": "Avion de transport",
+      "sous_categorie": "aviation",
+      "fichier": "Fiches/AGE07_UNI_AVION_TRANSPORT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_AVION_APPUI",
+      "nom_fr": "Avion d'appui",
+      "sous_categorie": "aviation",
+      "fichier": "Fiches/AGE07_UNI_AVION_APPUI.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_ARTILLERIE_MECANISEE",
+      "nom_fr": "Artillerie mécanisée",
+      "sous_categorie": "artillerie_genie",
+      "fichier": "Fiches/AGE07_UNI_ARTILLERIE_MECANISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_ARTILLERIE_ANTICHAR",
+      "nom_fr": "Artillerie antichar",
+      "sous_categorie": "artillerie_genie",
+      "fichier": "Fiches/AGE07_UNI_ARTILLERIE_ANTICHAR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_DEFENSE_ANTIAERIENNE",
+      "nom_fr": "Défense antiaérienne",
+      "sous_categorie": "artillerie_genie",
+      "fichier": "Fiches/AGE07_UNI_DEFENSE_ANTIAERIENNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_GENIE",
+      "nom_fr": "Génie",
+      "sous_categorie": "artillerie_genie",
+      "fichier": "Fiches/AGE07_UNI_GENIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_NAVIRE_GUERRE",
+      "nom_fr": "Navire de guerre",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE07_UNI_NAVIRE_GUERRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_PORTE_AVIONS",
+      "nom_fr": "Porte-avions",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE07_UNI_PORTE_AVIONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_SOUS_MARIN_MODERNE",
+      "nom_fr": "Sous-marin moderne",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE07_UNI_SOUS_MARIN_MODERNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_UNI_BATIMENT_SOUTIEN",
+      "nom_fr": "Bâtiment de soutien",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE07_UNI_BATIMENT_SOUTIEN.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

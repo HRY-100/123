@@ -1,0 +1,20 @@
+{
+  "id": "AGE10_UNI_NAVETTE_ORBITALE",
+  "nom_fr": "Navette orbitale",
+  "age": 10,
+  "categorie": "unites",
+  "sous_categorie": "vaisseaux",
+  "description": "Navette orbitale : élément mentionné dans la rubrique « Unités, robots et véhicules » du référentiel de l'Âge X (Ère d'exploitation spatiale). Extrait du document source : « Navettes orbitales, vaisseaux habités, cargos, remorqueurs, véhicules de maintenance, vaisseaux scientifiques, miniers, interplanétaires, de ravitaillement et de secours. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur proche à intermédiaire",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-10_Sys-Sol/Unites/README.md#Unités, robots et véhicules"
+}

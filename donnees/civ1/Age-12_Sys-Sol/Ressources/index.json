@@ -1,0 +1,9 @@
+{
+  "age": 12,
+  "categorie": "ressources",
+  "nombre_fiches": 0,
+  "fiches": [],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": [],
+  "remarque": "Aucune fiche : le document source ne contient aucune entité validée pour cette catégorie dans cet âge."
+}

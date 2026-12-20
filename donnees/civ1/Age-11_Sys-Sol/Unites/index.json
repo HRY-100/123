@@ -1,0 +1,338 @@
+{
+  "age": 11,
+  "categorie": "unites",
+  "nombre_fiches": 47,
+  "fiches": [
+    {
+      "id": "AGE11_UNI_ROBOT_CONSTRUCTEUR_LOURD",
+      "nom_fr": "Robot constructeur lourd",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_CONSTRUCTEUR_LOURD.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_EXCAVATEUR",
+      "nom_fr": "Robot excavateur",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_EXCAVATEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_FOREUR",
+      "nom_fr": "Robot foreur",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_FOREUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_MINIER",
+      "nom_fr": "Robot minier",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_MINIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_TRANSPORTEUR",
+      "nom_fr": "Robot transporteur",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_TRANSPORTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_ASSEMBLEUR",
+      "nom_fr": "Robot assembleur",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_ASSEMBLEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_REPARATEUR",
+      "nom_fr": "Robot réparateur",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_REPARATEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_AGRICOLE",
+      "nom_fr": "Robot agricole",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_AGRICOLE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_RECYCLAGE",
+      "nom_fr": "Robot de recyclage",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_RECYCLAGE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_INSPECTION",
+      "nom_fr": "Robot d'inspection",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_INSPECTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOT_SECOURS",
+      "nom_fr": "Robot de secours",
+      "sous_categorie": "robots",
+      "fichier": "Fiches/AGE11_UNI_ROBOT_SECOURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROVER_PRESSURISE",
+      "nom_fr": "Rover pressurisé",
+      "sous_categorie": "vehicules",
+      "fichier": "Fiches/AGE11_UNI_ROVER_PRESSURISE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VEHICULE_EXPLORATION",
+      "nom_fr": "Véhicule d'exploration",
+      "sous_categorie": "vehicules",
+      "fichier": "Fiches/AGE11_UNI_VEHICULE_EXPLORATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VEHICULE_FRET",
+      "nom_fr": "Véhicule de fret",
+      "sous_categorie": "vehicules",
+      "fichier": "Fiches/AGE11_UNI_VEHICULE_FRET.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_CAMION_MINIER",
+      "nom_fr": "Camion minier",
+      "sous_categorie": "vehicules",
+      "fichier": "Fiches/AGE11_UNI_CAMION_MINIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_AMBULANCE_PRESSURISEE",
+      "nom_fr": "Ambulance pressurisée",
+      "sous_categorie": "vehicules",
+      "fichier": "Fiches/AGE11_UNI_AMBULANCE_PRESSURISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VEHICULE_CHANTIER",
+      "nom_fr": "Véhicule de chantier",
+      "sous_categorie": "vehicules",
+      "fichier": "Fiches/AGE11_UNI_VEHICULE_CHANTIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_TRANSPORT_COLONS",
+      "nom_fr": "Vaisseau de transport de colons",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_TRANSPORT_COLONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_CARGO_LOURD",
+      "nom_fr": "Cargo lourd",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_CARGO_LOURD.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_MEDICAL",
+      "nom_fr": "Vaisseau médical",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_MEDICAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_SCIENTIFIQUE",
+      "nom_fr": "Vaisseau scientifique",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_CONSTRUCTION",
+      "nom_fr": "Vaisseau de construction",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_CONSTRUCTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_MAINTENANCE",
+      "nom_fr": "Vaisseau de maintenance",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_MAINTENANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_RAVITAILLEMENT",
+      "nom_fr": "Vaisseau de ravitaillement",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_RAVITAILLEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_VAISSEAU_SECOURS",
+      "nom_fr": "Vaisseau de secours",
+      "sous_categorie": "vaisseaux",
+      "fichier": "Fiches/AGE11_UNI_VAISSEAU_SECOURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_COLON",
+      "nom_fr": "Colon",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_COLON.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_INGENIEUR_ENVIRONNEMENT",
+      "nom_fr": "Ingénieur environnement",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_INGENIEUR_ENVIRONNEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ARCHITECTE_PLANETAIRE",
+      "nom_fr": "Architecte planétaire",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_ARCHITECTE_PLANETAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_INGENIEUR_TERRAFORMATION",
+      "nom_fr": "Ingénieur de terraformation",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_INGENIEUR_TERRAFORMATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_GEOLOGUE",
+      "nom_fr": "Géologue",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_GEOLOGUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_AGRONOME_SPATIAL",
+      "nom_fr": "Agronome spatial",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_AGRONOME_SPATIAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_MEDECIN_COLONIAL",
+      "nom_fr": "Médecin colonial",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_MEDECIN_COLONIAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_TECHNICIEN_ENERGETIQUE",
+      "nom_fr": "Technicien énergétique",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_TECHNICIEN_ENERGETIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ROBOTICIEN",
+      "nom_fr": "Roboticien",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_ROBOTICIEN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_PILOTE",
+      "nom_fr": "Pilote",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_PILOTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_BIOLOGISTE",
+      "nom_fr": "Biologiste",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_BIOLOGISTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_ADMINISTRATEUR",
+      "nom_fr": "Administrateur",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_ADMINISTRATEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_AGENT_SECURITE",
+      "nom_fr": "Agent de sécurité",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_AGENT_SECURITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_LOGISTICIEN",
+      "nom_fr": "Logisticien",
+      "sous_categorie": "personnel",
+      "fichier": "Fiches/AGE11_UNI_LOGISTICIEN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_SONDE_INTERSTELLAIRE_AUTONOME",
+      "nom_fr": "Sonde interstellaire autonome",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_SONDE_INTERSTELLAIRE_AUTONOME.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_SONDE_RECONNAISSANCE_SYSTEMES",
+      "nom_fr": "Sonde de reconnaissance de systèmes",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_SONDE_RECONNAISSANCE_SYSTEMES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_SONDE_EXOPLANETES",
+      "nom_fr": "Sonde d'exoplanètes",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_SONDE_EXOPLANETES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_SONDE_ATMOSPHERIQUE",
+      "nom_fr": "Sonde atmosphérique",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_SONDE_ATMOSPHERIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_SONDE_CARTOGRAPHIQUE",
+      "nom_fr": "Sonde cartographique",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_SONDE_CARTOGRAPHIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_SONDE_SCIENTIFIQUE_LONGUE_DUREE",
+      "nom_fr": "Sonde scientifique longue durée",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_SONDE_SCIENTIFIQUE_LONGUE_DUREE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_RELAIS_COMMUNICATION_PROFONDE",
+      "nom_fr": "Relais de communication profonde",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_RELAIS_COMMUNICATION_PROFONDE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_UNI_MICROSONDE",
+      "nom_fr": "Microsonde",
+      "sous_categorie": "sondes_interstellaires",
+      "fichier": "Fiches/AGE11_UNI_MICROSONDE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

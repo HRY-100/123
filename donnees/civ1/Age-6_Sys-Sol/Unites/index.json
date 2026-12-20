@@ -1,0 +1,156 @@
+{
+  "age": 6,
+  "categorie": "unites",
+  "nombre_fiches": 21,
+  "fiches": [
+    {
+      "id": "AGE06_UNI_FANTASSIN_LIGNE",
+      "nom_fr": "Fantassin de ligne",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE06_UNI_FANTASSIN_LIGNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_INFANTERIE_LEGERE",
+      "nom_fr": "Infanterie légère",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE06_UNI_INFANTERIE_LEGERE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_FANTASSIN_FUSIL_RAYE",
+      "nom_fr": "Fantassin à fusil rayé",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE06_UNI_FANTASSIN_FUSIL_RAYE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_FANTASSIN_REPETITION",
+      "nom_fr": "Fantassin à répétition",
+      "sous_categorie": "infanterie",
+      "fichier": "Fiches/AGE06_UNI_FANTASSIN_REPETITION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_CUIRASSIER",
+      "nom_fr": "Cuirassier",
+      "sous_categorie": "cavalerie",
+      "fichier": "Fiches/AGE06_UNI_CUIRASSIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_HUSSARD",
+      "nom_fr": "Hussard",
+      "sous_categorie": "cavalerie",
+      "fichier": "Fiches/AGE06_UNI_HUSSARD.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_DRAGON",
+      "nom_fr": "Dragon",
+      "sous_categorie": "cavalerie",
+      "fichier": "Fiches/AGE06_UNI_DRAGON.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_CHASSEUR_CHEVAL",
+      "nom_fr": "Chasseur à cheval",
+      "sous_categorie": "cavalerie",
+      "fichier": "Fiches/AGE06_UNI_CHASSEUR_CHEVAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_CAVALERIE_MODERNE",
+      "nom_fr": "Cavalerie moderne",
+      "sous_categorie": "cavalerie",
+      "fichier": "Fiches/AGE06_UNI_CAVALERIE_MODERNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_CANON_CAMPAGNE",
+      "nom_fr": "Canon de campagne",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_UNI_CANON_CAMPAGNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_CANON_RAYE",
+      "nom_fr": "Canon rayé",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_UNI_CANON_RAYE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_ARTILLERIE_TIR_RAPIDE",
+      "nom_fr": "Artillerie à tir rapide",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_UNI_ARTILLERIE_TIR_RAPIDE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_ARTILLERIE_LOURDE",
+      "nom_fr": "Artillerie lourde",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_UNI_ARTILLERIE_LOURDE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_MITRAILLEUSE",
+      "nom_fr": "Mitrailleuse",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_UNI_MITRAILLEUSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_SAPEUR",
+      "nom_fr": "Sapeur",
+      "sous_categorie": "soutien_genie",
+      "fichier": "Fiches/AGE06_UNI_SAPEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_GENIE_FERROVIAIRE",
+      "nom_fr": "Génie ferroviaire",
+      "sous_categorie": "soutien_genie",
+      "fichier": "Fiches/AGE06_UNI_GENIE_FERROVIAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_TRANSMETTEUR",
+      "nom_fr": "Transmetteur",
+      "sous_categorie": "soutien_genie",
+      "fichier": "Fiches/AGE06_UNI_TRANSMETTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_PERSONNEL_SANITAIRE",
+      "nom_fr": "Personnel sanitaire",
+      "sous_categorie": "soutien_genie",
+      "fichier": "Fiches/AGE06_UNI_PERSONNEL_SANITAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_MARINE_VAPEUR",
+      "nom_fr": "Marine à vapeur",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE06_UNI_MARINE_VAPEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_CUIRASSE",
+      "nom_fr": "Cuirassé",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE06_UNI_CUIRASSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_UNI_SOUS_MARIN_PREMIERE_GENERATION",
+      "nom_fr": "Sous-marin de première génération",
+      "sous_categorie": "marine",
+      "fichier": "Fiches/AGE06_UNI_SOUS_MARIN_PREMIERE_GENERATION.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

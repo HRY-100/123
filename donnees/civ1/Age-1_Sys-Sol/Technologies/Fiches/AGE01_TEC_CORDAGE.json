@@ -1,0 +1,20 @@
+{
+  "id": "AGE01_TEC_CORDAGE",
+  "nom_fr": "Cordage",
+  "age": 1,
+  "categorie": "technologies",
+  "sous_categorie": "chasse_peche_abri",
+  "description": "Cordage : élément mentionné dans la rubrique « Technologies » du référentiel de l'Âge I (Préhistoire : chasseurs-cueilleurs). Extrait du document source : « Chasse collective, armes de jet, cordage, pêche et fabrication d'abris. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Paléolithique",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-1_Sys-Sol/Technologies/README.md#Technologies"
+}

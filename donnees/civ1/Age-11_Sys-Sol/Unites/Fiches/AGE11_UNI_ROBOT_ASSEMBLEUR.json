@@ -1,0 +1,20 @@
+{
+  "id": "AGE11_UNI_ROBOT_ASSEMBLEUR",
+  "nom_fr": "Robot assembleur",
+  "age": 11,
+  "categorie": "unites",
+  "sous_categorie": "robots",
+  "description": "Robot assembleur : élément mentionné dans la rubrique « Unités et personnel » du référentiel de l'Âge XI (Ère de colonisation planétaire). Extrait du document source : « Robots constructeurs lourds, excavateurs, foreurs, miniers, transporteurs, assembleurs, réparateurs, agricoles, de recyclage, inspection et secours. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur spéculatif",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-11_Sys-Sol/Unites/README.md#Unités et personnel"
+}

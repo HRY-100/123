@@ -1,0 +1,86 @@
+{
+  "age": 4,
+  "categorie": "technologies",
+  "nombre_fiches": 11,
+  "fiches": [
+    {
+      "id": "AGE04_TEC_AMELIORATION_OUTILS_AGRICOLES",
+      "nom_fr": "Amélioration des outils agricoles",
+      "sous_categorie": "economie_artisanat",
+      "fichier": "Fiches/AGE04_TEC_AMELIORATION_OUTILS_AGRICOLES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_MOULINS",
+      "nom_fr": "Moulins",
+      "sous_categorie": "economie_artisanat",
+      "fichier": "Fiches/AGE04_TEC_MOULINS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_ARTISANAT_URBAIN",
+      "nom_fr": "Artisanat urbain",
+      "sous_categorie": "economie_artisanat",
+      "fichier": "Fiches/AGE04_TEC_ARTISANAT_URBAIN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_RESEAUX_MARCHANDS",
+      "nom_fr": "Réseaux marchands",
+      "sous_categorie": "economie_artisanat",
+      "fichier": "Fiches/AGE04_TEC_RESEAUX_MARCHANDS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_ARBALETE",
+      "nom_fr": "Arbalète",
+      "sous_categorie": "militaire_construction",
+      "fichier": "Fiches/AGE04_TEC_ARBALETE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_PROTECTIONS_DEFENSIVES",
+      "nom_fr": "Protections défensives",
+      "sous_categorie": "militaire_construction",
+      "fichier": "Fiches/AGE04_TEC_PROTECTIONS_DEFENSIVES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_METALLURGIE",
+      "nom_fr": "Métallurgie",
+      "sous_categorie": "militaire_construction",
+      "fichier": "Fiches/AGE04_TEC_METALLURGIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_TECHNIQUES_CONSTRUCTION",
+      "nom_fr": "Techniques de construction",
+      "sous_categorie": "militaire_construction",
+      "fichier": "Fiches/AGE04_TEC_TECHNIQUES_CONSTRUCTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_NAVIGATION_MARITIME_FLUVIALE",
+      "nom_fr": "Navigation maritime et fluviale",
+      "sous_categorie": "navigation",
+      "fichier": "Fiches/AGE04_TEC_NAVIGATION_MARITIME_FLUVIALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_POUDRE",
+      "nom_fr": "Poudre",
+      "sous_categorie": "poudre_artillerie",
+      "fichier": "Fiches/AGE04_TEC_POUDRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE04_TEC_ARTILLERIE_POUDRE",
+      "nom_fr": "Artillerie à poudre",
+      "sous_categorie": "poudre_artillerie",
+      "fichier": "Fiches/AGE04_TEC_ARTILLERIE_POUDRE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

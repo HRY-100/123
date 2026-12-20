@@ -1,0 +1,121 @@
+{
+  "age": 5,
+  "categorie": "batiments",
+  "nombre_fiches": 16,
+  "fiches": [
+    {
+      "id": "AGE05_BAT_ARSENAL",
+      "nom_fr": "Arsenal",
+      "sous_categorie": "arsenal_artillerie",
+      "fichier": "Fiches/AGE05_BAT_ARSENAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_FONDERIE_ARTILLERIE",
+      "nom_fr": "Fonderie d'artillerie",
+      "sous_categorie": "arsenal_artillerie",
+      "fichier": "Fiches/AGE05_BAT_FONDERIE_ARTILLERIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_CASERNE_ROYALE",
+      "nom_fr": "Caserne royale",
+      "sous_categorie": "arsenal_artillerie",
+      "fichier": "Fiches/AGE05_BAT_CASERNE_ROYALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_FORTIFICATION_TRANSITION",
+      "nom_fr": "Fortification de transition",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE05_BAT_FORTIFICATION_TRANSITION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_MANUFACTURE_ARMES",
+      "nom_fr": "Manufacture d'armes",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE05_BAT_MANUFACTURE_ARMES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_FORTERESSE_BASTIONNEE",
+      "nom_fr": "Forteresse bastionnée",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE05_BAT_FORTERESSE_BASTIONNEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_FONDERIE_ROYALE",
+      "nom_fr": "Fonderie royale",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_FONDERIE_ROYALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_TERRAIN_EXERCICE",
+      "nom_fr": "Terrain d'exercice",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_TERRAIN_EXERCICE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_CASERNE_PERMANENTE",
+      "nom_fr": "Caserne permanente",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_CASERNE_PERMANENTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_CITADELLE_BASTIONNEE",
+      "nom_fr": "Citadelle bastionnée",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE05_BAT_CITADELLE_BASTIONNEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_MAGASIN_POUDRE",
+      "nom_fr": "Magasin à poudre",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE05_BAT_MAGASIN_POUDRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_ECOLE_GENIE",
+      "nom_fr": "École du génie",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE05_BAT_ECOLE_GENIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_MANUFACTURE_ROYALE",
+      "nom_fr": "Manufacture royale",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_MANUFACTURE_ROYALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_PARC_ARTILLERIE",
+      "nom_fr": "Parc d'artillerie",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_PARC_ARTILLERIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_GRAND_ARSENAL_NAVAL",
+      "nom_fr": "Grand arsenal naval",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_GRAND_ARSENAL_NAVAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE05_BAT_ECOLE_MILITAIRE",
+      "nom_fr": "École militaire",
+      "sous_categorie": "militaire",
+      "fichier": "Fiches/AGE05_BAT_ECOLE_MILITAIRE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

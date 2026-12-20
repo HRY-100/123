@@ -1,0 +1,20 @@
+{
+  "id": "AGE12_BAT_STATION_ORBITALE_INTERSTELLAIRE",
+  "nom_fr": "Station orbitale interstellaire",
+  "age": 12,
+  "categorie": "batiments",
+  "sous_categorie": "orbital",
+  "description": "Station orbitale interstellaire : élément mentionné dans la rubrique « Bâtiments et infrastructures » du référentiel de l'Âge XII (Ère interstellaire). Extrait du document source : « Orbital : station orbitale interstellaire, spatioport orbital, chantier naval, ravitaillement, dépôt de carburant, plateforme industrielle, maintenance, contrôle du trafic, communication et surveillance planétaire. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur spéculatif",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures"
+}

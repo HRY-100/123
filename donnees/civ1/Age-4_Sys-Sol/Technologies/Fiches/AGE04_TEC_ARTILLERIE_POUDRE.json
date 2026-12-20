@@ -1,0 +1,20 @@
+{
+  "id": "AGE04_TEC_ARTILLERIE_POUDRE",
+  "nom_fr": "Artillerie à poudre",
+  "age": 4,
+  "categorie": "technologies",
+  "sous_categorie": "poudre_artillerie",
+  "description": "Artillerie à poudre : élément mentionné dans la rubrique « Technologies et économie » du référentiel de l'Âge IV (Moyen Âge). Extrait du document source : « Diffusion progressive de la poudre et de l'artillerie à la fin du Moyen Âge. » Précision du document source : à la fin du Moyen Âge.",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Du haut Moyen Âge à la fin du Moyen Âge",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-4_Sys-Sol/Technologies/README.md#Technologies et économie"
+}

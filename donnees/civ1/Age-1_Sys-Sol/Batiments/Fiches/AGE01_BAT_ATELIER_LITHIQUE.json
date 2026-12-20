@@ -1,0 +1,20 @@
+{
+  "id": "AGE01_BAT_ATELIER_LITHIQUE",
+  "nom_fr": "Atelier lithique",
+  "age": 1,
+  "categorie": "batiments",
+  "sous_categorie": "atelier",
+  "description": "Atelier lithique : élément mentionné dans la rubrique « Bâtiments et installations » du référentiel de l'Âge I (Préhistoire : chasseurs-cueilleurs). Extrait du document source : « Atelier lithique pour la taille et la réparation des outils. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Paléolithique",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-1_Sys-Sol/Batiments/README.md#Bâtiments et installations"
+}

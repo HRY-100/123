@@ -1,0 +1,93 @@
+{
+  "age": 1,
+  "categorie": "unites",
+  "nombre_fiches": 12,
+  "fiches": [
+    {
+      "id": "AGE01_UNI_CHASSEUR",
+      "nom_fr": "Chasseur",
+      "sous_categorie": "chasse_guerre",
+      "fichier": "Fiches/AGE01_UNI_CHASSEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_ECLAIREUR",
+      "nom_fr": "Éclaireur",
+      "sous_categorie": "chasse_guerre",
+      "fichier": "Fiches/AGE01_UNI_ECLAIREUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_GUERRIER_TRIBAL",
+      "nom_fr": "Guerrier tribal",
+      "sous_categorie": "chasse_guerre",
+      "fichier": "Fiches/AGE01_UNI_GUERRIER_TRIBAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_LANCEUR_JAVELOT",
+      "nom_fr": "Lanceur de javelot",
+      "sous_categorie": "chasse_guerre",
+      "fichier": "Fiches/AGE01_UNI_LANCEUR_JAVELOT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_ARCHER_PRIMITIF",
+      "nom_fr": "Archer primitif",
+      "sous_categorie": "chasse_guerre",
+      "fichier": "Fiches/AGE01_UNI_ARCHER_PRIMITIF.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_CUEILLEUR",
+      "nom_fr": "Cueilleur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_CUEILLEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_PECHEUR",
+      "nom_fr": "Pêcheur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_PECHEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_ARTISAN",
+      "nom_fr": "Artisan",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_ARTISAN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_TAILLEUR_PIERRE",
+      "nom_fr": "Tailleur de pierre",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_TAILLEUR_PIERRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_BATISSEUR",
+      "nom_fr": "Bâtisseur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_BATISSEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_PORTEUR",
+      "nom_fr": "Porteur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_PORTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_UNI_GUERISSEUR",
+      "nom_fr": "Guérisseur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE01_UNI_GUERISSEUR.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

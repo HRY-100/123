@@ -1,0 +1,20 @@
+{
+  "id": "AGE02_BAT_OUVRAGE_TERRE",
+  "nom_fr": "Ouvrage en terre",
+  "age": 2,
+  "categorie": "batiments",
+  "sous_categorie": "defense",
+  "description": "Ouvrage en terre : élément mentionné dans la rubrique « Bâtiments et installations » du référentiel de l'Âge II (Néolithique et premières civilisations). Extrait du document source : « Enceintes villageoises, palissades ou ouvrages en terre lorsque le contexte local le justifie. » Précision du document source : lorsque le contexte local le justifie.",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Période indicative : environ 10 000 à 3 000 avant notre ère, avec de fortes différences régionales",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-2_Sys-Sol/Batiments/README.md#Bâtiments et installations"
+}

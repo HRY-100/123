@@ -1,0 +1,20 @@
+{
+  "id": "AGE05_BAT_CASERNE_PERMANENTE",
+  "nom_fr": "Caserne permanente",
+  "age": 5,
+  "categorie": "batiments",
+  "sous_categorie": "militaire",
+  "description": "Caserne permanente : élément mentionné dans la rubrique « Bâtiments » du référentiel de l'Âge V (Renaissance). Extrait du document source : « Fonderie royale, terrain d'exercice et caserne permanente. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Période de conception indicative : 1450–1750",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-5_Sys-Sol/Batiments/README.md#Bâtiments"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "AGE08_UNI_NAVIRE_RAVITAILLEUR",
+  "nom_fr": "Navire ravitailleur",
+  "age": 8,
+  "categorie": "unites",
+  "sous_categorie": "marine",
+  "description": "Navire ravitailleur : élément mentionné dans la rubrique « Marine » du référentiel de l'Âge VIII (Ère atomique). Extrait du document source : « Croiseurs, frégates, destroyers, sous-marins conventionnels et navires ravitailleurs ou amphibies. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "1945–1991",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-8_Sys-Sol/Unites/README.md#Marine"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "AGE05_BAT_FORTERESSE_BASTIONNEE",
+  "nom_fr": "Forteresse bastionnée",
+  "age": 5,
+  "categorie": "batiments",
+  "sous_categorie": "fortification",
+  "description": "Forteresse bastionnée : élément mentionné dans la rubrique « Bâtiments » du référentiel de l'Âge V (Renaissance). Extrait du document source : « Fortification de transition, manufacture d'armes et forteresse bastionnée. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Période de conception indicative : 1450–1750",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-5_Sys-Sol/Batiments/README.md#Bâtiments"
+}

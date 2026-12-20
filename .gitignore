@@ -1,0 +1,5 @@
+# Godot
+.godot/
+*.tmp
+# Journaux des tests
+journaux_tests/

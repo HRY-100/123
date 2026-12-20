@@ -1,0 +1,100 @@
+{
+  "age": 2,
+  "categorie": "unites",
+  "nombre_fiches": 13,
+  "fiches": [
+    {
+      "id": "AGE02_UNI_DEFENSEUR_VILLAGEOIS",
+      "nom_fr": "Défenseur villageois",
+      "sous_categorie": "defense_chasse",
+      "fichier": "Fiches/AGE02_UNI_DEFENSEUR_VILLAGEOIS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_CHASSEUR_ARME",
+      "nom_fr": "Chasseur armé",
+      "sous_categorie": "defense_chasse",
+      "fichier": "Fiches/AGE02_UNI_CHASSEUR_ARME.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_FRONDEUR",
+      "nom_fr": "Frondeur",
+      "sous_categorie": "defense_chasse",
+      "fichier": "Fiches/AGE02_UNI_FRONDEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_ARCHER",
+      "nom_fr": "Archer",
+      "sous_categorie": "defense_chasse",
+      "fichier": "Fiches/AGE02_UNI_ARCHER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_COMBATTANT_SPECIALISE_TARDIF",
+      "nom_fr": "Combattant spécialisé tardif",
+      "sous_categorie": "defense_chasse",
+      "fichier": "Fiches/AGE02_UNI_COMBATTANT_SPECIALISE_TARDIF.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_AGRICULTEUR",
+      "nom_fr": "Agriculteur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_AGRICULTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_ELEVEUR",
+      "nom_fr": "Éleveur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_ELEVEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_ARTISAN",
+      "nom_fr": "Artisan",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_ARTISAN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_POTIER",
+      "nom_fr": "Potier",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_POTIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_BATISSEUR",
+      "nom_fr": "Bâtisseur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_BATISSEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_PORTEUR",
+      "nom_fr": "Porteur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_PORTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_GUERISSEUR",
+      "nom_fr": "Guérisseur",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_GUERISSEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE02_UNI_RESPONSABLE_COMMUNAUTAIRE",
+      "nom_fr": "Responsable communautaire",
+      "sous_categorie": "civil_artisanat",
+      "fichier": "Fiches/AGE02_UNI_RESPONSABLE_COMMUNAUTAIRE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

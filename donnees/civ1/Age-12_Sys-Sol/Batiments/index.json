@@ -1,0 +1,335 @@
+{
+  "age": 12,
+  "categorie": "batiments",
+  "nombre_fiches": 13,
+  "fiches": [
+    {
+      "id": "AGE12_BAT_STATION_ORBITALE_INTERSTELLAIRE",
+      "nom_fr": "Station orbitale interstellaire",
+      "sous_categorie": "orbital",
+      "fichier": "Fiches/AGE12_BAT_STATION_ORBITALE_INTERSTELLAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_SPATIOPORT_ORBITAL",
+      "nom_fr": "Spatioport orbital",
+      "sous_categorie": "orbital",
+      "fichier": "Fiches/AGE12_BAT_SPATIOPORT_ORBITAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_CHANTIER_NAVAL",
+      "nom_fr": "Chantier naval",
+      "sous_categorie": "orbital",
+      "fichier": "Fiches/AGE12_BAT_CHANTIER_NAVAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_DEPOT_CARBURANT",
+      "nom_fr": "Dépôt de carburant",
+      "sous_categorie": "orbital",
+      "fichier": "Fiches/AGE12_BAT_DEPOT_CARBURANT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_PLATEFORME_INDUSTRIELLE",
+      "nom_fr": "Plateforme industrielle",
+      "sous_categorie": "orbital",
+      "fichier": "Fiches/AGE12_BAT_PLATEFORME_INDUSTRIELLE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_BASE_DEBARQUEMENT",
+      "nom_fr": "Base de débarquement",
+      "sous_categorie": "planetaire",
+      "fichier": "Fiches/AGE12_BAT_BASE_DEBARQUEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_AVANT_POSTE_SCIENTIFIQUE",
+      "nom_fr": "Avant-poste scientifique",
+      "sous_categorie": "planetaire",
+      "fichier": "Fiches/AGE12_BAT_AVANT_POSTE_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_BASE_COLONISATION",
+      "nom_fr": "Base de colonisation",
+      "sous_categorie": "planetaire",
+      "fichier": "Fiches/AGE12_BAT_BASE_COLONISATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_COMPLEXE_RESIDENTIEL",
+      "nom_fr": "Complexe résidentiel",
+      "sous_categorie": "planetaire",
+      "fichier": "Fiches/AGE12_BAT_COMPLEXE_RESIDENTIEL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_USINE_STRUCTURES",
+      "nom_fr": "Usine de structures",
+      "sous_categorie": "industrie_multisysteme",
+      "fichier": "Fiches/AGE12_BAT_USINE_STRUCTURES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_RAFFINERIE",
+      "nom_fr": "Raffinerie",
+      "sous_categorie": "industrie_multisysteme",
+      "fichier": "Fiches/AGE12_BAT_RAFFINERIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_OBSERVATOIRE_INTERSTELLAIRE",
+      "nom_fr": "Observatoire interstellaire",
+      "sous_categorie": "recherche",
+      "fichier": "Fiches/AGE12_BAT_OBSERVATOIRE_INTERSTELLAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_BAT_COMMANDEMENT_SYSTEME",
+      "nom_fr": "Commandement de système",
+      "sous_categorie": "securite",
+      "fichier": "Fiches/AGE12_BAT_COMMANDEMENT_SYSTEME.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 39,
+  "elements_non_retenus": [
+    {
+      "libelle": "Ravitaillement",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Orbital : station orbitale interstellaire, spatioport orbital, chantier naval, ravitaillement, dépôt de carburant, plateforme industrielle, maintenance, contrôle du trafic, communication et surveillance planétaire."
+    },
+    {
+      "libelle": "Maintenance",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Orbital : station orbitale interstellaire, spatioport orbital, chantier naval, ravitaillement, dépôt de carburant, plateforme industrielle, maintenance, contrôle du trafic, communication et surveillance planétaire."
+    },
+    {
+      "libelle": "Contrôle du trafic",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Orbital : station orbitale interstellaire, spatioport orbital, chantier naval, ravitaillement, dépôt de carburant, plateforme industrielle, maintenance, contrôle du trafic, communication et surveillance planétaire."
+    },
+    {
+      "libelle": "Communication",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Orbital : station orbitale interstellaire, spatioport orbital, chantier naval, ravitaillement, dépôt de carburant, plateforme industrielle, maintenance, contrôle du trafic, communication et surveillance planétaire."
+    },
+    {
+      "libelle": "Surveillance planétaire",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Orbital : station orbitale interstellaire, spatioport orbital, chantier naval, ravitaillement, dépôt de carburant, plateforme industrielle, maintenance, contrôle du trafic, communication et surveillance planétaire."
+    },
+    {
+      "libelle": "Administration",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Industrie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Agriculture",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Énergie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Traitement de l'eau",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Médical",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Recherche",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Formation",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Logistique",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Sécurité",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Planétaire : base de débarquement, avant-poste scientifique, base de colonisation, complexe résidentiel, administration, industrie, agriculture, énergie, traitement de l'eau, médical, recherche, formation, logistique et sécurité."
+    },
+    {
+      "libelle": "Électronique",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Robotique",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Propulsion",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Métallurgie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Composites",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Vaisseaux",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Recyclage",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Stockage",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Fabrication autonome",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Industrie multisystème : usines de structures, électronique, robotique, propulsion, raffinerie, métallurgie, composites, vaisseaux, recyclage, stockage et fabrication autonome."
+    },
+    {
+      "libelle": "Exoplanétologie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Exobiologie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Atmosphères",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Géologie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Fusion",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Matériaux",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "IA",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Biotechnologie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Simulation planétaire",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Recherche : observatoire interstellaire, exoplanétologie, exobiologie, atmosphères, géologie, propulsion, fusion, matériaux, IA, biotechnologie et simulation planétaire."
+    },
+    {
+      "libelle": "Surveillance orbitale",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Sécurité : commandement de système, surveillance orbitale, contrôle du trafic, patrouille, cybersécurité multisystème, gestion de crise, suivi des débris et protection des colonies."
+    },
+    {
+      "libelle": "Patrouille",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Sécurité : commandement de système, surveillance orbitale, contrôle du trafic, patrouille, cybersécurité multisystème, gestion de crise, suivi des débris et protection des colonies."
+    },
+    {
+      "libelle": "Cybersécurité multisystème",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Sécurité : commandement de système, surveillance orbitale, contrôle du trafic, patrouille, cybersécurité multisystème, gestion de crise, suivi des débris et protection des colonies."
+    },
+    {
+      "libelle": "Gestion de crise",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Sécurité : commandement de système, surveillance orbitale, contrôle du trafic, patrouille, cybersécurité multisystème, gestion de crise, suivi des débris et protection des colonies."
+    },
+    {
+      "libelle": "Suivi des débris",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Sécurité : commandement de système, surveillance orbitale, contrôle du trafic, patrouille, cybersécurité multisystème, gestion de crise, suivi des débris et protection des colonies."
+    },
+    {
+      "libelle": "Protection des colonies",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+      "extrait_source": "Sécurité : commandement de système, surveillance orbitale, contrôle du trafic, patrouille, cybersécurité multisystème, gestion de crise, suivi des débris et protection des colonies."
+    }
+  ]
+}

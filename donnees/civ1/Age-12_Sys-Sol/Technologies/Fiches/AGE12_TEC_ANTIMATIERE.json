@@ -1,0 +1,20 @@
+{
+  "id": "AGE12_TEC_ANTIMATIERE",
+  "nom_fr": "Antimatière",
+  "age": 12,
+  "categorie": "technologies",
+  "sous_categorie": "propulsion_speculative",
+  "description": "Antimatière : élément mentionné dans la rubrique « Propulsion et statut technologique » du référentiel de l'Âge XII (Ère interstellaire). Extrait du document source : « Technologies spéculatives : fusion nucléaire, voile propulsée par laser et antimatière. » Précision du document source : Technologies spéculatives.",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur spéculatif",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-12_Sys-Sol/Technologies/README.md#Propulsion et statut technologique"
+}

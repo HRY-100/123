@@ -1,0 +1,86 @@
+{
+  "age": 1,
+  "categorie": "batiments",
+  "nombre_fiches": 11,
+  "fiches": [
+    {
+      "id": "AGE01_BAT_CAMP_TRIBAL",
+      "nom_fr": "Camp tribal",
+      "sous_categorie": "campement",
+      "fichier": "Fiches/AGE01_BAT_CAMP_TRIBAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_ZONE_CAMPEMENT_TEMPORAIRE",
+      "nom_fr": "Zone de campement temporaire",
+      "sous_categorie": "campement",
+      "fichier": "Fiches/AGE01_BAT_ZONE_CAMPEMENT_TEMPORAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_ABRI_PREHISTORIQUE",
+      "nom_fr": "Abri préhistorique",
+      "sous_categorie": "abri",
+      "fichier": "Fiches/AGE01_BAT_ABRI_PREHISTORIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_ATELIER_LITHIQUE",
+      "nom_fr": "Atelier lithique",
+      "sous_categorie": "atelier",
+      "fichier": "Fiches/AGE01_BAT_ATELIER_LITHIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_FOYER_COMMUNAUTAIRE",
+      "nom_fr": "Foyer communautaire",
+      "sous_categorie": "alimentation",
+      "fichier": "Fiches/AGE01_BAT_FOYER_COMMUNAUTAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_ZONE_PREPARATION_ALIMENTS",
+      "nom_fr": "Zone de préparation des aliments",
+      "sous_categorie": "alimentation",
+      "fichier": "Fiches/AGE01_BAT_ZONE_PREPARATION_ALIMENTS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_ZONE_CONSERVATION_SECHAGE_ALIMENTS",
+      "nom_fr": "Zone de conservation et de séchage des aliments",
+      "sous_categorie": "alimentation",
+      "fichier": "Fiches/AGE01_BAT_ZONE_CONSERVATION_SECHAGE_ALIMENTS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_CAMP_PECHE",
+      "nom_fr": "Camp de pêche",
+      "sous_categorie": "peche_collecte",
+      "fichier": "Fiches/AGE01_BAT_CAMP_PECHE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_INSTALLATION_LEGERE_COLLECTE",
+      "nom_fr": "Installation légère de collecte",
+      "sous_categorie": "peche_collecte",
+      "fichier": "Fiches/AGE01_BAT_INSTALLATION_LEGERE_COLLECTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_POSTE_OBSERVATION_NATUREL",
+      "nom_fr": "Poste d'observation naturel",
+      "sous_categorie": "surveillance_chasse",
+      "fichier": "Fiches/AGE01_BAT_POSTE_OBSERVATION_NATUREL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE01_BAT_ABRI_CHASSE_TEMPORAIRE",
+      "nom_fr": "Abri de chasse temporaire",
+      "sous_categorie": "surveillance_chasse",
+      "fichier": "Fiches/AGE01_BAT_ABRI_CHASSE_TEMPORAIRE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

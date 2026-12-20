@@ -1,0 +1,20 @@
+{
+  "id": "AGE05_TEC_ARTILLERIE",
+  "nom_fr": "Artillerie",
+  "age": 5,
+  "categorie": "technologies",
+  "sous_categorie": "metallurgie_armement",
+  "description": "Artillerie : élément mentionné dans la rubrique « Technologies et économie » du référentiel de l'Âge V (Renaissance). Extrait du document source : « Métallurgie, armement, mécanismes, armes à feu et artillerie. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Période de conception indicative : 1450–1750",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-5_Sys-Sol/Technologies/README.md#Technologies et économie"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "AGE11_BAT_TUNNEL_PRESSURISE",
+  "nom_fr": "Tunnel pressurisé",
+  "age": 11,
+  "categorie": "batiments",
+  "sous_categorie": "transport_urbain",
+  "description": "Tunnel pressurisé : élément mentionné dans la rubrique « Bâtiments et villes » du référentiel de l'Âge XI (Ère de colonisation planétaire). Extrait du document source : « Services de secours, protection environnementale, transport urbain et tunnels pressurisés. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur spéculatif",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-11_Sys-Sol/Batiments/README.md#Bâtiments et villes"
+}

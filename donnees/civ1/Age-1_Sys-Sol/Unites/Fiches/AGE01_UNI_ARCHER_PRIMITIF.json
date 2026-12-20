@@ -1,0 +1,20 @@
+{
+  "id": "AGE01_UNI_ARCHER_PRIMITIF",
+  "nom_fr": "Archer primitif",
+  "age": 1,
+  "categorie": "unites",
+  "sous_categorie": "chasse_guerre",
+  "description": "Archer primitif : élément mentionné dans la rubrique « Unités et métiers » du référentiel de l'Âge I (Préhistoire : chasseurs-cueilleurs). Extrait du document source : « Archer primitif uniquement lorsque la technologie et la période régionale le permettent. » Précision du document source : uniquement lorsque la technologie et la période régionale le permettent.",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Paléolithique",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-1_Sys-Sol/Unites/README.md#Unités et métiers"
+}

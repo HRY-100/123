@@ -1,0 +1,86 @@
+{
+  "age": 8,
+  "categorie": "ressources",
+  "nombre_fiches": 11,
+  "fiches": [
+    {
+      "id": "AGE08_RES_URANIUM",
+      "nom_fr": "Uranium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_URANIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_PETROLE",
+      "nom_fr": "Pétrole",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_PETROLE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_GAZ",
+      "nom_fr": "Gaz",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_GAZ.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_CHARBON",
+      "nom_fr": "Charbon",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_CHARBON.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_ACIER",
+      "nom_fr": "Acier",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_ACIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_ALUMINIUM",
+      "nom_fr": "Aluminium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_ALUMINIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_CUIVRE",
+      "nom_fr": "Cuivre",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_CUIVRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_SILICIUM",
+      "nom_fr": "Silicium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_SILICIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_TERRES_RARES",
+      "nom_fr": "Terres rares",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_TERRES_RARES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_TITANE",
+      "nom_fr": "Titane",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_TITANE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE08_RES_PRODUITS_CHIMIQUES",
+      "nom_fr": "Produits chimiques",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE08_RES_PRODUITS_CHIMIQUES.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

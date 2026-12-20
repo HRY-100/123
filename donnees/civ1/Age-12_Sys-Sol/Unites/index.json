@@ -1,0 +1,300 @@
+{
+  "age": 12,
+  "categorie": "unites",
+  "nombre_fiches": 38,
+  "fiches": [
+    {
+      "id": "AGE12_UNI_VAISSEAU_EXPLORATION",
+      "nom_fr": "Vaisseau d'exploration",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_EXPLORATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_SCIENTIFIQUE",
+      "nom_fr": "Vaisseau scientifique",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_RECONNAISSANCE",
+      "nom_fr": "Vaisseau de reconnaissance",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_RECONNAISSANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_CARTOGRAPHIE",
+      "nom_fr": "Vaisseau de cartographie",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_CARTOGRAPHIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_PROSPECTION",
+      "nom_fr": "Vaisseau de prospection",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_PROSPECTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_RECHERCHE_BIOLOGIQUE",
+      "nom_fr": "Vaisseau de recherche biologique",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_RECHERCHE_BIOLOGIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_COMMUNICATION",
+      "nom_fr": "Vaisseau de communication",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_COMMUNICATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_SURVEILLANCE",
+      "nom_fr": "Vaisseau de surveillance",
+      "sous_categorie": "exploration",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_SURVEILLANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_TRANSPORT_INTERSTELLAIRE",
+      "nom_fr": "Transport interstellaire",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_TRANSPORT_INTERSTELLAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_GENERATION",
+      "nom_fr": "Vaisseau génération",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_GENERATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_COLONISATION",
+      "nom_fr": "Vaisseau de colonisation",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_COLONISATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_CARGO",
+      "nom_fr": "Cargo",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_CARGO.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_INDUSTRIEL",
+      "nom_fr": "Vaisseau industriel",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_INDUSTRIEL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_MEDICAL",
+      "nom_fr": "Vaisseau médical",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_MEDICAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_RAVITAILLEMENT",
+      "nom_fr": "Vaisseau de ravitaillement",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_RAVITAILLEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_MODULAIRE",
+      "nom_fr": "Vaisseau modulaire",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_MODULAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_SECOURS",
+      "nom_fr": "Vaisseau de secours",
+      "sous_categorie": "transport_colonisation",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_SECOURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_CHANTIER_NAVAL_MOBILE",
+      "nom_fr": "Chantier naval mobile",
+      "sous_categorie": "industrie",
+      "fichier": "Fiches/AGE12_UNI_CHANTIER_NAVAL_MOBILE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_CONSTRUCTION",
+      "nom_fr": "Vaisseau de construction",
+      "sous_categorie": "industrie",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_CONSTRUCTION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_MINIER",
+      "nom_fr": "Vaisseau minier",
+      "sous_categorie": "industrie",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_MINIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_TRANSPORTEUR_LOURD",
+      "nom_fr": "Transporteur lourd",
+      "sous_categorie": "industrie",
+      "fichier": "Fiches/AGE12_UNI_TRANSPORTEUR_LOURD.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_ESCORTEUR",
+      "nom_fr": "Escorteur",
+      "sous_categorie": "defense",
+      "fichier": "Fiches/AGE12_UNI_ESCORTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_PATROUILLE",
+      "nom_fr": "Vaisseau de patrouille",
+      "sous_categorie": "defense",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_PATROUILLE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_COMMANDEMENT",
+      "nom_fr": "Vaisseau de commandement",
+      "sous_categorie": "defense",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_COMMANDEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_PROTECTION_LOGISTIQUE",
+      "nom_fr": "Vaisseau de protection logistique",
+      "sous_categorie": "defense",
+      "fichier": "Fiches/AGE12_UNI_VAISSEAU_PROTECTION_LOGISTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_COLON",
+      "nom_fr": "Colon",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_COLON.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_SCIENTIFIQUE",
+      "nom_fr": "Scientifique",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_SCIENTIFIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_INGENIEUR",
+      "nom_fr": "Ingénieur",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_INGENIEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_TECHNICIEN",
+      "nom_fr": "Technicien",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_TECHNICIEN.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_TRAVAILLEUR",
+      "nom_fr": "Travailleur",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_TRAVAILLEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_AGRICULTEUR",
+      "nom_fr": "Agriculteur",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_AGRICULTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_PERSONNEL_MEDICAL",
+      "nom_fr": "Personnel médical",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_PERSONNEL_MEDICAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_EQUIPAGE",
+      "nom_fr": "Équipage",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_EQUIPAGE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_ADMINISTRATEUR",
+      "nom_fr": "Administrateur",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_ADMINISTRATEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_ENSEIGNANT",
+      "nom_fr": "Enseignant",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_ENSEIGNANT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_SPECIALISTE_ENVIRONNEMENT",
+      "nom_fr": "Spécialiste de l'environnement",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_SPECIALISTE_ENVIRONNEMENT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_CONSTRUCTEUR",
+      "nom_fr": "Constructeur",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_CONSTRUCTEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_UNI_OPERATEUR_ROBOTIQUE",
+      "nom_fr": "Opérateur robotique",
+      "sous_categorie": "personnel_population",
+      "fichier": "Fiches/AGE12_UNI_OPERATEUR_ROBOTIQUE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 4,
+  "elements_non_retenus": [
+    {
+      "libelle": "Raffinerie",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'unité précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux",
+      "extrait_source": "Industrie : chantier naval mobile, vaisseau de construction, minier, raffinerie, atelier, récupération et transporteur lourd."
+    },
+    {
+      "libelle": "Atelier",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'unité précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux",
+      "extrait_source": "Industrie : chantier naval mobile, vaisseau de construction, minier, raffinerie, atelier, récupération et transporteur lourd."
+    },
+    {
+      "libelle": "Récupération",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'unité précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux",
+      "extrait_source": "Industrie : chantier naval mobile, vaisseau de construction, minier, raffinerie, atelier, récupération et transporteur lourd."
+    },
+    {
+      "libelle": "Sécurité",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'unité précisé)",
+      "source": "civ-1_fr/Age-12_Sys-Sol/README.md#Population et économie multisystème",
+      "extrait_source": "Population : colons, scientifiques, ingénieurs, techniciens, travailleurs, agriculteurs, personnel médical, équipages, administrateurs, sécurité, enseignants, spécialistes de l'environnement, constructeurs et opérateurs robotiques."
+    }
+  ]
+}

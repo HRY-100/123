@@ -1,0 +1,20 @@
+{
+  "id": "AGE06_BAT_FONDERIE_CANONS",
+  "nom_fr": "Fonderie de canons",
+  "age": 6,
+  "categorie": "batiments",
+  "sous_categorie": "armement_arsenal",
+  "description": "Fonderie de canons : élément mentionné dans la rubrique « Bâtiments militaires et industriels » du référentiel de l'Âge VI (Révolution industrielle). Extrait du document source : « Manufacture d'armes, fonderie de canons, arsenal et caserne permanente. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "1750–1914",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-6_Sys-Sol/Batiments/README.md#Bâtiments militaires et industriels"
+}

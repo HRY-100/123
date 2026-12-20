@@ -1,0 +1,20 @@
+{
+  "id": "AGE09_BAT_LABORATOIRE_ANALYSE",
+  "nom_fr": "Laboratoire d'analyse",
+  "age": 9,
+  "categorie": "batiments",
+  "sous_categorie": "cybersecurite",
+  "description": "Laboratoire d'analyse : élément mentionné dans la rubrique « Cybersécurité » du référentiel de l'Âge IX (Ère numérique et autonome). Extrait du document source : « Laboratoire d'analyse, supervision réseau, sauvegarde, gestion des identités et continuité d'activité. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "1991–2026, avec ouverture vers les technologies émergentes de la fin des années 2020",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-9_Sys-Sol/README.md#Cybersécurité"
+}

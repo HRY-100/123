@@ -1,0 +1,205 @@
+{
+  "age": 6,
+  "categorie": "technologies",
+  "nombre_fiches": 28,
+  "fiches": [
+    {
+      "id": "AGE06_TEC_ARMES_SILEX",
+      "nom_fr": "Armes à silex",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_ARMES_SILEX.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ARMES_PERCUSSION",
+      "nom_fr": "Armes à percussion",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_ARMES_PERCUSSION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ARMES_RAYEES",
+      "nom_fr": "Armes rayées",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_ARMES_RAYEES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ARMES_CULASSE",
+      "nom_fr": "Armes à culasse",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_ARMES_CULASSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_CARTOUCHE_METALLIQUE",
+      "nom_fr": "Cartouche métallique",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_CARTOUCHE_METALLIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ARMES_REPETITION",
+      "nom_fr": "Armes à répétition",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_ARMES_REPETITION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_MITRAILLEUSE",
+      "nom_fr": "Mitrailleuse",
+      "sous_categorie": "armes_individuelles",
+      "fichier": "Fiches/AGE06_TEC_MITRAILLEUSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ARTILLERIE_LISSE",
+      "nom_fr": "Artillerie lisse",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_TEC_ARTILLERIE_LISSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ARTILLERIE_RAYEE",
+      "nom_fr": "Artillerie rayée",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_TEC_ARTILLERIE_RAYEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_MORTIERS",
+      "nom_fr": "Mortiers",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_TEC_MORTIERS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_OBUS",
+      "nom_fr": "Obus",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_TEC_OBUS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_AMELIORATION_SYSTEMES_TIR",
+      "nom_fr": "Amélioration des systèmes de tir",
+      "sous_categorie": "artillerie",
+      "fichier": "Fiches/AGE06_TEC_AMELIORATION_SYSTEMES_TIR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_CHARBON",
+      "nom_fr": "Charbon",
+      "sous_categorie": "industrie_energie",
+      "fichier": "Fiches/AGE06_TEC_CHARBON.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_VAPEUR",
+      "nom_fr": "Vapeur",
+      "sous_categorie": "industrie_energie",
+      "fichier": "Fiches/AGE06_TEC_VAPEUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_MOTEUR_THERMIQUE",
+      "nom_fr": "Moteur thermique",
+      "sous_categorie": "industrie_energie",
+      "fichier": "Fiches/AGE06_TEC_MOTEUR_THERMIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_SIDERURGIE",
+      "nom_fr": "Sidérurgie",
+      "sous_categorie": "industrie_energie",
+      "fichier": "Fiches/AGE06_TEC_SIDERURGIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_MACHINES_OUTILS",
+      "nom_fr": "Machines-outils",
+      "sous_categorie": "industrie_energie",
+      "fichier": "Fiches/AGE06_TEC_MACHINES_OUTILS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_STANDARDISATION",
+      "nom_fr": "Standardisation",
+      "sous_categorie": "industrie_energie",
+      "fichier": "Fiches/AGE06_TEC_STANDARDISATION.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_LOCOMOTIVES",
+      "nom_fr": "Locomotives",
+      "sous_categorie": "communication_transport",
+      "fichier": "Fiches/AGE06_TEC_LOCOMOTIVES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_TELEGRAPHE",
+      "nom_fr": "Télégraphe",
+      "sous_categorie": "communication_transport",
+      "fichier": "Fiches/AGE06_TEC_TELEGRAPHE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_TELEPHONE",
+      "nom_fr": "Téléphone",
+      "sous_categorie": "communication_transport",
+      "fichier": "Fiches/AGE06_TEC_TELEPHONE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_RADIO_EXPERIMENTALE",
+      "nom_fr": "Radio expérimentale",
+      "sous_categorie": "communication_transport",
+      "fichier": "Fiches/AGE06_TEC_RADIO_EXPERIMENTALE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_ANTISEPSIE",
+      "nom_fr": "Antisepsie",
+      "sous_categorie": "sante_genie_aeronautique",
+      "fichier": "Fiches/AGE06_TEC_ANTISEPSIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_PONTS",
+      "nom_fr": "Ponts",
+      "sous_categorie": "sante_genie_aeronautique",
+      "fichier": "Fiches/AGE06_TEC_PONTS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_RAILS",
+      "nom_fr": "Rails",
+      "sous_categorie": "sante_genie_aeronautique",
+      "fichier": "Fiches/AGE06_TEC_RAILS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_FORTIFICATIONS",
+      "nom_fr": "Fortifications",
+      "sous_categorie": "sante_genie_aeronautique",
+      "fichier": "Fiches/AGE06_TEC_FORTIFICATIONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_BALLONS",
+      "nom_fr": "Ballons",
+      "sous_categorie": "sante_genie_aeronautique",
+      "fichier": "Fiches/AGE06_TEC_BALLONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE06_TEC_DIRIGEABLES_EXPERIMENTAUX",
+      "nom_fr": "Dirigeables expérimentaux",
+      "sous_categorie": "sante_genie_aeronautique",
+      "fichier": "Fiches/AGE06_TEC_DIRIGEABLES_EXPERIMENTAUX.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

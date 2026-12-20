@@ -1,0 +1,20 @@
+{
+  "id": "AGE12_UNI_VAISSEAU_SECOURS",
+  "nom_fr": "Vaisseau de secours",
+  "age": 12,
+  "categorie": "unites",
+  "sous_categorie": "transport_colonisation",
+  "description": "Vaisseau de secours : élément mentionné dans la rubrique « Vaisseaux » du référentiel de l'Âge XII (Ère interstellaire). Extrait du document source : « Transport/colonisation : transport interstellaire, vaisseau génération, vaisseau de colonisation, cargo, industriel, médical, ravitaillement, modulaire et secours. » Également cité dans la rubrique « Vaisseaux » : « Défense : surveillance, escorteur, patrouille, commandement, secours et protection logistique. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur spéculatif",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux"
+}

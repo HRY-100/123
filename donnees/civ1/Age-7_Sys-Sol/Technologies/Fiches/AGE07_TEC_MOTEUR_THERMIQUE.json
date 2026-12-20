@@ -1,0 +1,20 @@
+{
+  "id": "AGE07_TEC_MOTEUR_THERMIQUE",
+  "nom_fr": "Moteur thermique",
+  "age": 7,
+  "categorie": "technologies",
+  "sous_categorie": "moteurs_communications",
+  "description": "Moteur thermique : élément mentionné dans la rubrique « Technologies et doctrines » du référentiel de l'Âge VII (Ère moderne et mécanisation). Extrait du document source : « Moteurs thermiques, radio, radar, transmissions et coordination interarmes. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Cadre indicatif : 1914–1945/1950. La borne finale doit être fixée dans l'équilibrage général",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-7_Sys-Sol/Technologies/README.md#Technologies et doctrines"
+}

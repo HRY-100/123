@@ -1,0 +1,20 @@
+{
+  "id": "AGE10_BAT_LABORATOIRE_BIOLOGIQUE",
+  "nom_fr": "Laboratoire biologique",
+  "age": 10,
+  "categorie": "batiments",
+  "sous_categorie": "habitats",
+  "description": "Laboratoire biologique : élément mentionné dans la rubrique « Bâtiments et infrastructures » du référentiel de l'Âge X (Ère d'exploitation spatiale). Extrait du document source : « Habitats : habitats orbitaux, module médical, laboratoire biologique, serre, formation, repos et recyclage de l'air. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Futur proche à intermédiaire",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-10_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures"
+}

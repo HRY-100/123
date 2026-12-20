@@ -1,0 +1,20 @@
+{
+  "id": "AGE03_TEC_MARCHES",
+  "nom_fr": "Marchés",
+  "age": 3,
+  "categorie": "technologies",
+  "sous_categorie": "commerce",
+  "description": "Marchés : élément mentionné dans la rubrique « Organisation et technologies » du référentiel de l'Âge III (Antiquité). Extrait du document source : « Monnaie, marchés, routes commerciales et réseaux de production. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Des premières civilisations étatiques de l'Antiquité jusqu'à l'Antiquité tardive",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-3_Sys-Sol/Technologies/README.md#Organisation et technologies"
+}

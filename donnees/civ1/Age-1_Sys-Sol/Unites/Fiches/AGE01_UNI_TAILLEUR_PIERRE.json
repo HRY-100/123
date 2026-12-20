@@ -1,0 +1,20 @@
+{
+  "id": "AGE01_UNI_TAILLEUR_PIERRE",
+  "nom_fr": "Tailleur de pierre",
+  "age": 1,
+  "categorie": "unites",
+  "sous_categorie": "civil_artisanat",
+  "description": "Tailleur de pierre : élément mentionné dans la rubrique « Unités et métiers » du référentiel de l'Âge I (Préhistoire : chasseurs-cueilleurs). Extrait du document source : « Cueilleur ; pêcheur ; artisan ; tailleur de pierre ; bâtisseur ; porteur ; guérisseur. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Paléolithique",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-1_Sys-Sol/Unites/README.md#Unités et métiers"
+}

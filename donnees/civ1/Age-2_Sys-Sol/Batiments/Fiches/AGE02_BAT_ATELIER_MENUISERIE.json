@@ -1,0 +1,20 @@
+{
+  "id": "AGE02_BAT_ATELIER_MENUISERIE",
+  "nom_fr": "Atelier de menuiserie",
+  "age": 2,
+  "categorie": "batiments",
+  "sous_categorie": "artisanat",
+  "description": "Atelier de menuiserie : élément mentionné dans la rubrique « Bâtiments et installations » du référentiel de l'Âge II (Néolithique et premières civilisations). Extrait du document source : « Ateliers de poterie, tissage, menuiserie et artisanat. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Période indicative : environ 10 000 à 3 000 avant notre ère, avec de fortes différences régionales",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-2_Sys-Sol/Batiments/README.md#Bâtiments et installations"
+}

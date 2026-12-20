@@ -1,0 +1,20 @@
+{
+  "id": "AGE01_RES_BOIS",
+  "nom_fr": "Bois",
+  "age": 1,
+  "categorie": "ressources",
+  "sous_categorie": "ressources_principales",
+  "description": "Bois : élément mentionné dans la rubrique « Économie et ressources » du référentiel de l'Âge I (Préhistoire : chasseurs-cueilleurs). Extrait du document source : « Ressources principales : nourriture, eau, bois, pierre, silex, os, peaux, fibres et matériaux végétaux. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Paléolithique",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-1_Sys-Sol/Ressources/README.md#Économie et ressources"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "AGE07_UNI_ARTILLERIE_MECANISEE",
+  "nom_fr": "Artillerie mécanisée",
+  "age": 7,
+  "categorie": "unites",
+  "sous_categorie": "artillerie_genie",
+  "description": "Artillerie mécanisée : élément mentionné dans la rubrique « Unités et équipements » du référentiel de l'Âge VII (Ère moderne et mécanisation). Extrait du document source : « Artillerie mécanisée, antichars, défense antiaérienne et génie. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Cadre indicatif : 1914–1945/1950. La borne finale doit être fixée dans l'équilibrage général",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-7_Sys-Sol/Unites/README.md#Unités et équipements"
+}

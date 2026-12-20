@@ -1,0 +1,93 @@
+{
+  "age": 9,
+  "categorie": "ressources",
+  "nombre_fiches": 12,
+  "fiches": [
+    {
+      "id": "AGE09_RES_SILICIUM",
+      "nom_fr": "Silicium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_SILICIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_LITHIUM",
+      "nom_fr": "Lithium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_LITHIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_COBALT",
+      "nom_fr": "Cobalt",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_COBALT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_NICKEL",
+      "nom_fr": "Nickel",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_NICKEL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_GRAPHITE",
+      "nom_fr": "Graphite",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_GRAPHITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_TERRES_RARES",
+      "nom_fr": "Terres rares",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_TERRES_RARES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_CUIVRE",
+      "nom_fr": "Cuivre",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_CUIVRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_ALUMINIUM",
+      "nom_fr": "Aluminium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_ALUMINIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_ELECTRICITE",
+      "nom_fr": "Électricité",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_ELECTRICITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_EAU",
+      "nom_fr": "Eau",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_EAU.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_DONNEES",
+      "nom_fr": "Données",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_DONNEES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_RES_COMPETENCES",
+      "nom_fr": "Compétences",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE09_RES_COMPETENCES.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

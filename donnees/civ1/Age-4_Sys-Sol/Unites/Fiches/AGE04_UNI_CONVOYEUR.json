@@ -1,0 +1,20 @@
+{
+  "id": "AGE04_UNI_CONVOYEUR",
+  "nom_fr": "Convoyeur",
+  "age": 4,
+  "categorie": "unites",
+  "sous_categorie": "soutien",
+  "description": "Convoyeur : élément mentionné dans la rubrique « Unités et organisation militaire » du référentiel de l'Âge IV (Moyen Âge). Extrait du document source : « Ingénieurs, sapeurs, charpentiers, convoyeurs et personnels de soutien. »",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Du haut Moyen Âge à la fin du Moyen Âge",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-4_Sys-Sol/Unites/README.md#Unités et organisation militaire"
+}

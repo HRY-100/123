@@ -1,0 +1,198 @@
+{
+  "age": 3,
+  "categorie": "batiments",
+  "nombre_fiches": 27,
+  "fiches": [
+    {
+      "id": "AGE03_BAT_VILLAGE",
+      "nom_fr": "Village",
+      "sous_categorie": "urbanisme",
+      "fichier": "Fiches/AGE03_BAT_VILLAGE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_VILLE_FORTIFIEE",
+      "nom_fr": "Ville fortifiée",
+      "sous_categorie": "urbanisme",
+      "fichier": "Fiches/AGE03_BAT_VILLE_FORTIFIEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_QUARTIER_RESIDENTIEL",
+      "nom_fr": "Quartier résidentiel",
+      "sous_categorie": "urbanisme",
+      "fichier": "Fiches/AGE03_BAT_QUARTIER_RESIDENTIEL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_CENTRE_ADMINISTRATIF",
+      "nom_fr": "Centre administratif",
+      "sous_categorie": "urbanisme",
+      "fichier": "Fiches/AGE03_BAT_CENTRE_ADMINISTRATIF.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_PLACE_PUBLIQUE",
+      "nom_fr": "Place publique",
+      "sous_categorie": "civique_religieux",
+      "fichier": "Fiches/AGE03_BAT_PLACE_PUBLIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_MARCHE",
+      "nom_fr": "Marché",
+      "sous_categorie": "civique_religieux",
+      "fichier": "Fiches/AGE03_BAT_MARCHE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_TEMPLE",
+      "nom_fr": "Temple",
+      "sous_categorie": "civique_religieux",
+      "fichier": "Fiches/AGE03_BAT_TEMPLE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_SANCTUAIRE",
+      "nom_fr": "Sanctuaire",
+      "sous_categorie": "civique_religieux",
+      "fichier": "Fiches/AGE03_BAT_SANCTUAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_PALAIS",
+      "nom_fr": "Palais",
+      "sous_categorie": "civique_religieux",
+      "fichier": "Fiches/AGE03_BAT_PALAIS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_BATIMENT_CIVIQUE",
+      "nom_fr": "Bâtiment civique",
+      "sous_categorie": "civique_religieux",
+      "fichier": "Fiches/AGE03_BAT_BATIMENT_CIVIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_ATELIER_ARTISANAL",
+      "nom_fr": "Atelier artisanal",
+      "sous_categorie": "artisanat_stockage",
+      "fichier": "Fiches/AGE03_BAT_ATELIER_ARTISANAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_FORGE",
+      "nom_fr": "Forge",
+      "sous_categorie": "artisanat_stockage",
+      "fichier": "Fiches/AGE03_BAT_FORGE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_POTERIE",
+      "nom_fr": "Poterie",
+      "sous_categorie": "artisanat_stockage",
+      "fichier": "Fiches/AGE03_BAT_POTERIE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_ENTREPOT",
+      "nom_fr": "Entrepôt",
+      "sous_categorie": "artisanat_stockage",
+      "fichier": "Fiches/AGE03_BAT_ENTREPOT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_GRENIER",
+      "nom_fr": "Grenier",
+      "sous_categorie": "artisanat_stockage",
+      "fichier": "Fiches/AGE03_BAT_GRENIER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_ARSENAL",
+      "nom_fr": "Arsenal",
+      "sous_categorie": "artisanat_stockage",
+      "fichier": "Fiches/AGE03_BAT_ARSENAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_ROUTE",
+      "nom_fr": "Route",
+      "sous_categorie": "infrastructures",
+      "fichier": "Fiches/AGE03_BAT_ROUTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_PONT",
+      "nom_fr": "Pont",
+      "sous_categorie": "infrastructures",
+      "fichier": "Fiches/AGE03_BAT_PONT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_PORT",
+      "nom_fr": "Port",
+      "sous_categorie": "infrastructures",
+      "fichier": "Fiches/AGE03_BAT_PORT.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_AQUEDUC",
+      "nom_fr": "Aqueduc",
+      "sous_categorie": "infrastructures",
+      "fichier": "Fiches/AGE03_BAT_AQUEDUC.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_CANAL",
+      "nom_fr": "Canal",
+      "sous_categorie": "infrastructures",
+      "fichier": "Fiches/AGE03_BAT_CANAL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_OUVRAGE_HYDRAULIQUE",
+      "nom_fr": "Ouvrage hydraulique",
+      "sous_categorie": "infrastructures",
+      "fichier": "Fiches/AGE03_BAT_OUVRAGE_HYDRAULIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_FORTIFICATION_URBAINE",
+      "nom_fr": "Fortification urbaine",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE03_BAT_FORTIFICATION_URBAINE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_REMPART",
+      "nom_fr": "Rempart",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE03_BAT_REMPART.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_PORTE",
+      "nom_fr": "Porte",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE03_BAT_PORTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_TOUR",
+      "nom_fr": "Tour",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE03_BAT_TOUR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE03_BAT_CAMP_MILITAIRE",
+      "nom_fr": "Camp militaire",
+      "sous_categorie": "fortification",
+      "fichier": "Fiches/AGE03_BAT_CAMP_MILITAIRE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

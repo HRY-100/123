@@ -1,0 +1,146 @@
+{
+  "age": 9,
+  "categorie": "batiments",
+  "nombre_fiches": 16,
+  "fiches": [
+    {
+      "id": "AGE09_BAT_CENTRE_INFORMATIQUE",
+      "nom_fr": "Centre informatique",
+      "sous_categorie": "informatique",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_INFORMATIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_SALLE_SERVEURS",
+      "nom_fr": "Salle serveurs",
+      "sous_categorie": "informatique",
+      "fichier": "Fiches/AGE09_BAT_SALLE_SERVEURS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_DONNEES",
+      "nom_fr": "Centre de données",
+      "sous_categorie": "informatique",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_DONNEES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_CONTROLE_INDUSTRIEL",
+      "nom_fr": "Centre de contrôle industriel",
+      "sous_categorie": "industrie_controle",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_CONTROLE_INDUSTRIEL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_ANTENNE_MOBILE",
+      "nom_fr": "Antenne mobile",
+      "sous_categorie": "industrie_controle",
+      "fichier": "Fiches/AGE09_BAT_ANTENNE_MOBILE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_RESEAU_FIBRE",
+      "nom_fr": "Réseau fibre",
+      "sous_categorie": "industrie_controle",
+      "fichier": "Fiches/AGE09_BAT_RESEAU_FIBRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_INFRASTRUCTURE_CLOUD",
+      "nom_fr": "Infrastructure cloud",
+      "sous_categorie": "industrie_controle",
+      "fichier": "Fiches/AGE09_BAT_INFRASTRUCTURE_CLOUD.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_GESTION_URBAINE",
+      "nom_fr": "Centre de gestion urbaine",
+      "sous_categorie": "urbain_ia_cyber",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_GESTION_URBAINE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_USINE_ROBOTISEE",
+      "nom_fr": "Usine robotisée",
+      "sous_categorie": "urbain_ia_cyber",
+      "fichier": "Fiches/AGE09_BAT_USINE_ROBOTISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_CALCUL_IA",
+      "nom_fr": "Centre de calcul IA",
+      "sous_categorie": "urbain_ia_cyber",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_CALCUL_IA.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_LABORATOIRE_CYBERSECURITE",
+      "nom_fr": "Laboratoire de cybersécurité",
+      "sous_categorie": "urbain_ia_cyber",
+      "fichier": "Fiches/AGE09_BAT_LABORATOIRE_CYBERSECURITE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_ROBOTIQUE",
+      "nom_fr": "Centre de robotique",
+      "sous_categorie": "robotique",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_ROBOTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_OPERATIONNEL_SECURITE_SOC",
+      "nom_fr": "Centre opérationnel de sécurité (SOC)",
+      "sous_categorie": "cybersecurite",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_OPERATIONNEL_SECURITE_SOC.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_REPONSE_INCIDENTS",
+      "nom_fr": "Centre de réponse aux incidents",
+      "sous_categorie": "cybersecurite",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_REPONSE_INCIDENTS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_CENTRE_CYBERDEFENSE",
+      "nom_fr": "Centre de cyberdéfense",
+      "sous_categorie": "cybersecurite",
+      "fichier": "Fiches/AGE09_BAT_CENTRE_CYBERDEFENSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE09_BAT_LABORATOIRE_ANALYSE",
+      "nom_fr": "Laboratoire d'analyse",
+      "sous_categorie": "cybersecurite",
+      "fichier": "Fiches/AGE09_BAT_LABORATOIRE_ANALYSE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 4,
+  "elements_non_retenus": [
+    {
+      "libelle": "Téléphonie numérique",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-9_Sys-Sol/Batiments/README.md#Bâtiments civils et infrastructures",
+      "extrait_source": "Centres informatiques, téléphonie numérique, salles serveurs et centres de données."
+    },
+    {
+      "libelle": "Logistique autonome",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-9_Sys-Sol/Batiments/README.md#Bâtiments civils et infrastructures",
+      "extrait_source": "Centres de robotique, logistique autonome, maintenance et infrastructures spatiales."
+    },
+    {
+      "libelle": "Maintenance",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-9_Sys-Sol/Batiments/README.md#Bâtiments civils et infrastructures",
+      "extrait_source": "Centres de robotique, logistique autonome, maintenance et infrastructures spatiales."
+    },
+    {
+      "libelle": "Infrastructures spatiales",
+      "raison": "intitulé elliptique (fonction ou domaine sans type d'installation précisé)",
+      "source": "civ-1_fr/Age-9_Sys-Sol/Batiments/README.md#Bâtiments civils et infrastructures",
+      "extrait_source": "Centres de robotique, logistique autonome, maintenance et infrastructures spatiales."
+    }
+  ]
+}

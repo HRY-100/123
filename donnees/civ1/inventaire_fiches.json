@@ -1,0 +1,1155 @@
+{
+  "version_schema": "1.0",
+  "etape": 2,
+  "total_fiches": 833,
+  "fiches_par_age": {
+    "1": 44,
+    "2": 54,
+    "3": 54,
+    "4": 51,
+    "5": 69,
+    "6": 91,
+    "7": 58,
+    "8": 63,
+    "9": 93,
+    "10": 95,
+    "11": 100,
+    "12": 61
+  },
+  "fiches_par_categorie": {
+    "batiments": 236,
+    "unites": 338,
+    "technologies": 151,
+    "ressources": 108
+  },
+  "detail": {
+    "Age-1_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 11,
+        "identifiants": [
+          "AGE01_BAT_CAMP_TRIBAL",
+          "AGE01_BAT_ZONE_CAMPEMENT_TEMPORAIRE",
+          "AGE01_BAT_ABRI_PREHISTORIQUE",
+          "AGE01_BAT_ATELIER_LITHIQUE",
+          "AGE01_BAT_FOYER_COMMUNAUTAIRE",
+          "AGE01_BAT_ZONE_PREPARATION_ALIMENTS",
+          "AGE01_BAT_ZONE_CONSERVATION_SECHAGE_ALIMENTS",
+          "AGE01_BAT_CAMP_PECHE",
+          "AGE01_BAT_INSTALLATION_LEGERE_COLLECTE",
+          "AGE01_BAT_POSTE_OBSERVATION_NATUREL",
+          "AGE01_BAT_ABRI_CHASSE_TEMPORAIRE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 12,
+        "identifiants": [
+          "AGE01_UNI_CHASSEUR",
+          "AGE01_UNI_ECLAIREUR",
+          "AGE01_UNI_GUERRIER_TRIBAL",
+          "AGE01_UNI_LANCEUR_JAVELOT",
+          "AGE01_UNI_ARCHER_PRIMITIF",
+          "AGE01_UNI_CUEILLEUR",
+          "AGE01_UNI_PECHEUR",
+          "AGE01_UNI_ARTISAN",
+          "AGE01_UNI_TAILLEUR_PIERRE",
+          "AGE01_UNI_BATISSEUR",
+          "AGE01_UNI_PORTEUR",
+          "AGE01_UNI_GUERISSEUR"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 12,
+        "identifiants": [
+          "AGE01_TEC_MAITRISE_ENTRETIEN_FEU",
+          "AGE01_TEC_TAILLE_PIERRE",
+          "AGE01_TEC_OUTILS_OS",
+          "AGE01_TEC_OUTILS_BOIS",
+          "AGE01_TEC_CHASSE_COLLECTIVE",
+          "AGE01_TEC_ARMES_JET",
+          "AGE01_TEC_CORDAGE",
+          "AGE01_TEC_PECHE",
+          "AGE01_TEC_FABRICATION_ABRIS",
+          "AGE01_TEC_CONSERVATION_ELEMENTAIRE_ALIMENTS",
+          "AGE01_TEC_TRANSMISSION_SAVOIR_FAIRE",
+          "AGE01_TEC_ARC"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 9,
+        "identifiants": [
+          "AGE01_RES_NOURRITURE",
+          "AGE01_RES_EAU",
+          "AGE01_RES_BOIS",
+          "AGE01_RES_PIERRE",
+          "AGE01_RES_SILEX",
+          "AGE01_RES_OS",
+          "AGE01_RES_PEAUX",
+          "AGE01_RES_FIBRES",
+          "AGE01_RES_MATERIAUX_VEGETAUX"
+        ]
+      }
+    },
+    "Age-2_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 17,
+        "identifiants": [
+          "AGE02_BAT_VILLAGE_SEDENTAIRE",
+          "AGE02_BAT_MAISON_MATERIAUX_LOCAUX",
+          "AGE02_BAT_GRENIER_COMMUNAUTAIRE",
+          "AGE02_BAT_ESPACE_STOCKAGE_PROTEGE",
+          "AGE02_BAT_EXPLOITATION_AGRICOLE",
+          "AGE02_BAT_CHAMP",
+          "AGE02_BAT_ENCLOS_ELEVAGE",
+          "AGE02_BAT_POINT_EAU_AMENAGE",
+          "AGE02_BAT_ATELIER_POTERIE",
+          "AGE02_BAT_ATELIER_TISSAGE",
+          "AGE02_BAT_ATELIER_MENUISERIE",
+          "AGE02_BAT_ATELIER_ARTISANAT",
+          "AGE02_BAT_ATELIER_METALLURGIE_PRIMITIVE",
+          "AGE02_BAT_ENCEINTE_VILLAGEOISE",
+          "AGE02_BAT_PALISSADE",
+          "AGE02_BAT_OUVRAGE_TERRE",
+          "AGE02_BAT_MAISON_COMMUNAUTAIRE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 13,
+        "identifiants": [
+          "AGE02_UNI_DEFENSEUR_VILLAGEOIS",
+          "AGE02_UNI_CHASSEUR_ARME",
+          "AGE02_UNI_FRONDEUR",
+          "AGE02_UNI_ARCHER",
+          "AGE02_UNI_COMBATTANT_SPECIALISE_TARDIF",
+          "AGE02_UNI_AGRICULTEUR",
+          "AGE02_UNI_ELEVEUR",
+          "AGE02_UNI_ARTISAN",
+          "AGE02_UNI_POTIER",
+          "AGE02_UNI_BATISSEUR",
+          "AGE02_UNI_PORTEUR",
+          "AGE02_UNI_GUERISSEUR",
+          "AGE02_UNI_RESPONSABLE_COMMUNAUTAIRE"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 14,
+        "identifiants": [
+          "AGE02_TEC_AGRICULTURE",
+          "AGE02_TEC_IRRIGATION",
+          "AGE02_TEC_DOMESTICATION_ANIMALE",
+          "AGE02_TEC_SELECTION_CULTURES",
+          "AGE02_TEC_POTERIE",
+          "AGE02_TEC_TISSAGE",
+          "AGE02_TEC_BRIQUE_CRUE",
+          "AGE02_TEC_MENUISERIE",
+          "AGE02_TEC_TECHNIQUES_STOCKAGE",
+          "AGE02_TEC_CUIVRE_METALLURGIE_PRIMITIVE",
+          "AGE02_TEC_COMPTABILITE",
+          "AGE02_TEC_MARQUES_ADMINISTRATIVES",
+          "AGE02_TEC_PROTO_ECRITURE",
+          "AGE02_TEC_ECRITURE_CUNEIFORME"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 10,
+        "identifiants": [
+          "AGE02_RES_CEREALES",
+          "AGE02_RES_LEGUMINEUSES",
+          "AGE02_RES_BETAIL",
+          "AGE02_RES_EAU",
+          "AGE02_RES_BOIS",
+          "AGE02_RES_PIERRE",
+          "AGE02_RES_ARGILE",
+          "AGE02_RES_FIBRES",
+          "AGE02_RES_CUIVRE",
+          "AGE02_RES_MATERIAUX_CONSTRUCTION"
+        ]
+      }
+    },
+    "Age-3_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 27,
+        "identifiants": [
+          "AGE03_BAT_VILLAGE",
+          "AGE03_BAT_VILLE_FORTIFIEE",
+          "AGE03_BAT_QUARTIER_RESIDENTIEL",
+          "AGE03_BAT_CENTRE_ADMINISTRATIF",
+          "AGE03_BAT_PLACE_PUBLIQUE",
+          "AGE03_BAT_MARCHE",
+          "AGE03_BAT_TEMPLE",
+          "AGE03_BAT_SANCTUAIRE",
+          "AGE03_BAT_PALAIS",
+          "AGE03_BAT_BATIMENT_CIVIQUE",
+          "AGE03_BAT_ATELIER_ARTISANAL",
+          "AGE03_BAT_FORGE",
+          "AGE03_BAT_POTERIE",
+          "AGE03_BAT_ENTREPOT",
+          "AGE03_BAT_GRENIER",
+          "AGE03_BAT_ARSENAL",
+          "AGE03_BAT_ROUTE",
+          "AGE03_BAT_PONT",
+          "AGE03_BAT_PORT",
+          "AGE03_BAT_AQUEDUC",
+          "AGE03_BAT_CANAL",
+          "AGE03_BAT_OUVRAGE_HYDRAULIQUE",
+          "AGE03_BAT_FORTIFICATION_URBAINE",
+          "AGE03_BAT_REMPART",
+          "AGE03_BAT_PORTE",
+          "AGE03_BAT_TOUR",
+          "AGE03_BAT_CAMP_MILITAIRE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 12,
+        "identifiants": [
+          "AGE03_UNI_INFANTERIE_LEGERE",
+          "AGE03_UNI_INFANTERIE_LOURDE",
+          "AGE03_UNI_ARCHER",
+          "AGE03_UNI_FRONDEUR",
+          "AGE03_UNI_JAVELINIER",
+          "AGE03_UNI_LANCIER",
+          "AGE03_UNI_CHARIOT",
+          "AGE03_UNI_CAVALERIE",
+          "AGE03_UNI_INGENIEUR",
+          "AGE03_UNI_BATISSEUR",
+          "AGE03_UNI_LOGISTICIEN",
+          "AGE03_UNI_MEDECIN"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 15,
+        "identifiants": [
+          "AGE03_TEC_ADMINISTRATION_TERRITORIALE",
+          "AGE03_TEC_FISCALITE",
+          "AGE03_TEC_ECRITURE",
+          "AGE03_TEC_LOIS",
+          "AGE03_TEC_DIPLOMATIE",
+          "AGE03_TEC_MONNAIE",
+          "AGE03_TEC_MARCHES",
+          "AGE03_TEC_ROUTES_COMMERCIALES",
+          "AGE03_TEC_RESEAUX_PRODUCTION",
+          "AGE03_TEC_ARCHITECTURE_PIERRE",
+          "AGE03_TEC_ARCHITECTURE_BRIQUE",
+          "AGE03_TEC_ARCHITECTURE_BOIS",
+          "AGE03_TEC_INGENIERIE_CIVILE",
+          "AGE03_TEC_INGENIERIE_MILITAIRE",
+          "AGE03_TEC_MACHINES_SIEGE_ANTIQUES"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 0,
+        "identifiants": []
+      }
+    },
+    "Age-4_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 24,
+        "identifiants": [
+          "AGE04_BAT_CHATEAU_FORT",
+          "AGE04_BAT_MOTTE_CASTRALE",
+          "AGE04_BAT_DONJON",
+          "AGE04_BAT_ENCEINTE",
+          "AGE04_BAT_TOUR",
+          "AGE04_BAT_PORTE_FORTIFIEE",
+          "AGE04_BAT_PONT_LEVIS",
+          "AGE04_BAT_MANOIR",
+          "AGE04_BAT_DOMAINE_SEIGNEURIAL",
+          "AGE04_BAT_VILLAGE",
+          "AGE04_BAT_MOULIN",
+          "AGE04_BAT_GRANGE",
+          "AGE04_BAT_FORGE",
+          "AGE04_BAT_ATELIER",
+          "AGE04_BAT_REMPART_URBAIN",
+          "AGE04_BAT_PORTE_VILLE",
+          "AGE04_BAT_MARCHE",
+          "AGE04_BAT_HALLE",
+          "AGE04_BAT_BATIMENT_ADMINISTRATIF",
+          "AGE04_BAT_BATIMENT_RELIGIEUX",
+          "AGE04_BAT_ARSENAL",
+          "AGE04_BAT_DEPOT",
+          "AGE04_BAT_CHANTIER_NAVAL",
+          "AGE04_BAT_INSTALLATION_SIEGE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 16,
+        "identifiants": [
+          "AGE04_UNI_FANTASSIN_LEVE_LOCALEMENT",
+          "AGE04_UNI_MILICE_URBAINE",
+          "AGE04_UNI_TROUPE_SEIGNEURIALE",
+          "AGE04_UNI_CHEVALIER",
+          "AGE04_UNI_CAVALIER",
+          "AGE04_UNI_SERGENT_MONTE",
+          "AGE04_UNI_CAVALERIE_LEGERE",
+          "AGE04_UNI_ARCHER",
+          "AGE04_UNI_ARBALETRIER",
+          "AGE04_UNI_LANCIER",
+          "AGE04_UNI_PIQUIER",
+          "AGE04_UNI_SPECIALISTE_SIEGE",
+          "AGE04_UNI_INGENIEUR",
+          "AGE04_UNI_SAPEUR",
+          "AGE04_UNI_CHARPENTIER",
+          "AGE04_UNI_CONVOYEUR"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 11,
+        "identifiants": [
+          "AGE04_TEC_AMELIORATION_OUTILS_AGRICOLES",
+          "AGE04_TEC_MOULINS",
+          "AGE04_TEC_ARTISANAT_URBAIN",
+          "AGE04_TEC_RESEAUX_MARCHANDS",
+          "AGE04_TEC_ARBALETE",
+          "AGE04_TEC_PROTECTIONS_DEFENSIVES",
+          "AGE04_TEC_METALLURGIE",
+          "AGE04_TEC_TECHNIQUES_CONSTRUCTION",
+          "AGE04_TEC_NAVIGATION_MARITIME_FLUVIALE",
+          "AGE04_TEC_POUDRE",
+          "AGE04_TEC_ARTILLERIE_POUDRE"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 0,
+        "identifiants": []
+      }
+    },
+    "Age-5_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 16,
+        "identifiants": [
+          "AGE05_BAT_ARSENAL",
+          "AGE05_BAT_FONDERIE_ARTILLERIE",
+          "AGE05_BAT_CASERNE_ROYALE",
+          "AGE05_BAT_FORTIFICATION_TRANSITION",
+          "AGE05_BAT_MANUFACTURE_ARMES",
+          "AGE05_BAT_FORTERESSE_BASTIONNEE",
+          "AGE05_BAT_FONDERIE_ROYALE",
+          "AGE05_BAT_TERRAIN_EXERCICE",
+          "AGE05_BAT_CASERNE_PERMANENTE",
+          "AGE05_BAT_CITADELLE_BASTIONNEE",
+          "AGE05_BAT_MAGASIN_POUDRE",
+          "AGE05_BAT_ECOLE_GENIE",
+          "AGE05_BAT_MANUFACTURE_ROYALE",
+          "AGE05_BAT_PARC_ARTILLERIE",
+          "AGE05_BAT_GRAND_ARSENAL_NAVAL",
+          "AGE05_BAT_ECOLE_MILITAIRE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 28,
+        "identifiants": [
+          "AGE05_UNI_PIQUIER",
+          "AGE05_UNI_ARQUEBUSIER",
+          "AGE05_UNI_MOUSQUETAIRE",
+          "AGE05_UNI_FANTASSIN_LIGNE",
+          "AGE05_UNI_GRENADIER",
+          "AGE05_UNI_FUSILIER",
+          "AGE05_UNI_GENDARME_MONTE",
+          "AGE05_UNI_ARQUEBUSIER_CHEVAL",
+          "AGE05_UNI_CUIRASSIER",
+          "AGE05_UNI_DRAGON",
+          "AGE05_UNI_HUSSARD",
+          "AGE05_UNI_CAVALIER_LIGNE",
+          "AGE05_UNI_CANON",
+          "AGE05_UNI_MORTIER",
+          "AGE05_UNI_EQUIPAGE_ARTILLERIE",
+          "AGE05_UNI_SERVANT_ARTILLERIE",
+          "AGE05_UNI_INGENIEUR",
+          "AGE05_UNI_SAPEUR",
+          "AGE05_UNI_PERSONNEL_CONVOI",
+          "AGE05_UNI_CHIRURGIEN",
+          "AGE05_UNI_LOGISTICIEN",
+          "AGE05_UNI_CARAVELLE",
+          "AGE05_UNI_CARAQUE",
+          "AGE05_UNI_GALION",
+          "AGE05_UNI_GALERE",
+          "AGE05_UNI_FREGATE",
+          "AGE05_UNI_VAISSEAU_LIGNE",
+          "AGE05_UNI_NAVIRE_MARCHAND"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 13,
+        "identifiants": [
+          "AGE05_TEC_METALLURGIE",
+          "AGE05_TEC_ARMEMENT",
+          "AGE05_TEC_MECANISMES",
+          "AGE05_TEC_ARMES_FEU",
+          "AGE05_TEC_ARTILLERIE",
+          "AGE05_TEC_NAVIGATION",
+          "AGE05_TEC_CONSTRUCTION_NAVALE",
+          "AGE05_TEC_CARTOGRAPHIE",
+          "AGE05_TEC_SCIENCES",
+          "AGE05_TEC_ADMINISTRATION",
+          "AGE05_TEC_FISCALITE",
+          "AGE05_TEC_PRODUCTION_MANUFACTURIERE",
+          "AGE05_TEC_LOGISTIQUE_MILITAIRE"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 12,
+        "identifiants": [
+          "AGE05_RES_NOURRITURE",
+          "AGE05_RES_BOIS",
+          "AGE05_RES_PIERRE",
+          "AGE05_RES_FER",
+          "AGE05_RES_CUIVRE",
+          "AGE05_RES_PLOMB",
+          "AGE05_RES_SOUFRE",
+          "AGE05_RES_SALPETRE",
+          "AGE05_RES_CHARBON_BOIS",
+          "AGE05_RES_TISSUS",
+          "AGE05_RES_OR",
+          "AGE05_RES_ARGENT"
+        ]
+      }
+    },
+    "Age-6_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 27,
+        "identifiants": [
+          "AGE06_BAT_MANUFACTURE_ARMES",
+          "AGE06_BAT_FONDERIE_CANONS",
+          "AGE06_BAT_ARSENAL",
+          "AGE06_BAT_CASERNE_PERMANENTE",
+          "AGE06_BAT_CASERNE_IMPERIALE",
+          "AGE06_BAT_PARC_ARTILLERIE",
+          "AGE06_BAT_DEPOT_GENIE",
+          "AGE06_BAT_HOPITAL_MILITAIRE",
+          "AGE06_BAT_DEPOT_FERROVIAIRE_MILITAIRE",
+          "AGE06_BAT_USINE_SIDERURGIQUE",
+          "AGE06_BAT_POUDRERIE_INDUSTRIELLE",
+          "AGE06_BAT_FORT_ARTILLERIE",
+          "AGE06_BAT_MANUFACTURE_NATIONALE",
+          "AGE06_BAT_FORT_MODERNE",
+          "AGE06_BAT_CENTRE_TRANSMISSIONS",
+          "AGE06_BAT_GARE_MILITAIRE",
+          "AGE06_BAT_DEPOT_LOGISTIQUE",
+          "AGE06_BAT_SYSTEME_FORTS_SERE_RIVIERES",
+          "AGE06_BAT_MINE_CHARBON",
+          "AGE06_BAT_HAUT_FOURNEAU",
+          "AGE06_BAT_USINE_TEXTILE",
+          "AGE06_BAT_USINE_MECANIQUE",
+          "AGE06_BAT_GARE",
+          "AGE06_BAT_DEPOT_LOCOMOTIVES",
+          "AGE06_BAT_QUARTIER_OUVRIER",
+          "AGE06_BAT_HOPITAL",
+          "AGE06_BAT_PORT_INDUSTRIEL"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 21,
+        "identifiants": [
+          "AGE06_UNI_FANTASSIN_LIGNE",
+          "AGE06_UNI_INFANTERIE_LEGERE",
+          "AGE06_UNI_FANTASSIN_FUSIL_RAYE",
+          "AGE06_UNI_FANTASSIN_REPETITION",
+          "AGE06_UNI_CUIRASSIER",
+          "AGE06_UNI_HUSSARD",
+          "AGE06_UNI_DRAGON",
+          "AGE06_UNI_CHASSEUR_CHEVAL",
+          "AGE06_UNI_CAVALERIE_MODERNE",
+          "AGE06_UNI_CANON_CAMPAGNE",
+          "AGE06_UNI_CANON_RAYE",
+          "AGE06_UNI_ARTILLERIE_TIR_RAPIDE",
+          "AGE06_UNI_ARTILLERIE_LOURDE",
+          "AGE06_UNI_MITRAILLEUSE",
+          "AGE06_UNI_SAPEUR",
+          "AGE06_UNI_GENIE_FERROVIAIRE",
+          "AGE06_UNI_TRANSMETTEUR",
+          "AGE06_UNI_PERSONNEL_SANITAIRE",
+          "AGE06_UNI_MARINE_VAPEUR",
+          "AGE06_UNI_CUIRASSE",
+          "AGE06_UNI_SOUS_MARIN_PREMIERE_GENERATION"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 28,
+        "identifiants": [
+          "AGE06_TEC_ARMES_SILEX",
+          "AGE06_TEC_ARMES_PERCUSSION",
+          "AGE06_TEC_ARMES_RAYEES",
+          "AGE06_TEC_ARMES_CULASSE",
+          "AGE06_TEC_CARTOUCHE_METALLIQUE",
+          "AGE06_TEC_ARMES_REPETITION",
+          "AGE06_TEC_MITRAILLEUSE",
+          "AGE06_TEC_ARTILLERIE_LISSE",
+          "AGE06_TEC_ARTILLERIE_RAYEE",
+          "AGE06_TEC_MORTIERS",
+          "AGE06_TEC_OBUS",
+          "AGE06_TEC_AMELIORATION_SYSTEMES_TIR",
+          "AGE06_TEC_CHARBON",
+          "AGE06_TEC_VAPEUR",
+          "AGE06_TEC_MOTEUR_THERMIQUE",
+          "AGE06_TEC_SIDERURGIE",
+          "AGE06_TEC_MACHINES_OUTILS",
+          "AGE06_TEC_STANDARDISATION",
+          "AGE06_TEC_LOCOMOTIVES",
+          "AGE06_TEC_TELEGRAPHE",
+          "AGE06_TEC_TELEPHONE",
+          "AGE06_TEC_RADIO_EXPERIMENTALE",
+          "AGE06_TEC_ANTISEPSIE",
+          "AGE06_TEC_PONTS",
+          "AGE06_TEC_RAILS",
+          "AGE06_TEC_FORTIFICATIONS",
+          "AGE06_TEC_BALLONS",
+          "AGE06_TEC_DIRIGEABLES_EXPERIMENTAUX"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 15,
+        "identifiants": [
+          "AGE06_RES_CHARBON",
+          "AGE06_RES_FER",
+          "AGE06_RES_ACIER",
+          "AGE06_RES_CUIVRE",
+          "AGE06_RES_PETROLE",
+          "AGE06_RES_GAZ",
+          "AGE06_RES_BOIS",
+          "AGE06_RES_PIERRE",
+          "AGE06_RES_COTON",
+          "AGE06_RES_CAOUTCHOUC",
+          "AGE06_RES_SOUFRE",
+          "AGE06_RES_NITRATES",
+          "AGE06_RES_NOURRITURE",
+          "AGE06_RES_OR",
+          "AGE06_RES_ARGENT"
+        ]
+      }
+    },
+    "Age-7_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 22,
+        "identifiants": [
+          "AGE07_BAT_CASERNE_MECANISEE",
+          "AGE07_BAT_DEPOT_VEHICULES",
+          "AGE07_BAT_ATELIER_MAINTENANCE",
+          "AGE07_BAT_USINE_CHARS",
+          "AGE07_BAT_USINE_AVIONS",
+          "AGE07_BAT_USINE_MOTEURS",
+          "AGE07_BAT_USINE_ARMES",
+          "AGE07_BAT_USINE_MUNITIONS",
+          "AGE07_BAT_BASE_AERIENNE",
+          "AGE07_BAT_PISTE",
+          "AGE07_BAT_HANGAR",
+          "AGE07_BAT_ATELIER_MOTEURS",
+          "AGE07_BAT_CENTRE_CONTROLE",
+          "AGE07_BAT_PORT_MILITAIRE",
+          "AGE07_BAT_CHANTIER_NAVAL",
+          "AGE07_BAT_BASE_SOUS_MARINE",
+          "AGE07_BAT_INSTALLATION_AERONAVALE",
+          "AGE07_BAT_CENTRE_RADIO",
+          "AGE07_BAT_POSTE_RADAR",
+          "AGE07_BAT_DEPOT_CARBURANT",
+          "AGE07_BAT_HOPITAL",
+          "AGE07_BAT_CENTRE_LOGISTIQUE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 22,
+        "identifiants": [
+          "AGE07_UNI_INFANTERIE_MOTORISEE",
+          "AGE07_UNI_INFANTERIE_MECANISEE",
+          "AGE07_UNI_FANTASSIN",
+          "AGE07_UNI_PARACHUTISTE",
+          "AGE07_UNI_CHAR",
+          "AGE07_UNI_VEHICULE_BLINDE",
+          "AGE07_UNI_VEHICULE_RECONNAISSANCE",
+          "AGE07_UNI_VEHICULE_TRANSPORT",
+          "AGE07_UNI_VEHICULE_DEPANNAGE",
+          "AGE07_UNI_AVION_CHASSE",
+          "AGE07_UNI_BOMBARDIER",
+          "AGE07_UNI_AVION_RECONNAISSANCE",
+          "AGE07_UNI_AVION_TRANSPORT",
+          "AGE07_UNI_AVION_APPUI",
+          "AGE07_UNI_ARTILLERIE_MECANISEE",
+          "AGE07_UNI_ARTILLERIE_ANTICHAR",
+          "AGE07_UNI_DEFENSE_ANTIAERIENNE",
+          "AGE07_UNI_GENIE",
+          "AGE07_UNI_NAVIRE_GUERRE",
+          "AGE07_UNI_PORTE_AVIONS",
+          "AGE07_UNI_SOUS_MARIN_MODERNE",
+          "AGE07_UNI_BATIMENT_SOUTIEN"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 14,
+        "identifiants": [
+          "AGE07_TEC_MOTEUR_THERMIQUE",
+          "AGE07_TEC_RADIO",
+          "AGE07_TEC_RADAR",
+          "AGE07_TEC_TRANSMISSIONS",
+          "AGE07_TEC_COORDINATION_INTERARMES",
+          "AGE07_TEC_BLINDAGE",
+          "AGE07_TEC_CHENILLES",
+          "AGE07_TEC_AVIATION_TACTIQUE",
+          "AGE07_TEC_PORTE_AVIONS",
+          "AGE07_TEC_SOUS_MARINS",
+          "AGE07_TEC_PRODUCTION_STANDARDISEE",
+          "AGE07_TEC_CARBURANTS",
+          "AGE07_TEC_MAINTENANCE",
+          "AGE07_TEC_LOGISTIQUE_GRANDE_ECHELLE"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 0,
+        "identifiants": []
+      }
+    },
+    "Age-8_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 3,
+        "identifiants": [
+          "AGE08_BAT_BASE_AERIENNE",
+          "AGE08_BAT_CENTRE_RADAR",
+          "AGE08_BAT_CENTRALE_NUCLEAIRE_CIVILE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 42,
+        "identifiants": [
+          "AGE08_UNI_FANTASSIN_APRES_GUERRE",
+          "AGE08_UNI_FANTASSIN_MECANISE",
+          "AGE08_UNI_FANTASSIN_MOTORISE",
+          "AGE08_UNI_PARACHUTISTE",
+          "AGE08_UNI_CHASSEUR_ALPIN",
+          "AGE08_UNI_COMMANDO",
+          "AGE08_UNI_ECLAIREUR_MECANISE",
+          "AGE08_UNI_SAPEUR",
+          "AGE08_UNI_TRANSMETTEUR",
+          "AGE08_UNI_ANTICHAR",
+          "AGE08_UNI_AMX_13",
+          "AGE08_UNI_AMX_30",
+          "AGE08_UNI_AMX_10RC",
+          "AGE08_UNI_AMX_10P",
+          "AGE08_UNI_VEHICULE_COMMANDEMENT",
+          "AGE08_UNI_VEHICULE_DEPANNAGE",
+          "AGE08_UNI_VEHICULE_LOGISTIQUE",
+          "AGE08_UNI_ARTILLERIE_AUTOMOTRICE",
+          "AGE08_UNI_LANCE_ROQUETTES",
+          "AGE08_UNI_MORTIER_MECANISE",
+          "AGE08_UNI_ARME_ANTICHAR_GUIDEE",
+          "AGE08_UNI_DEFENSE_ANTIAERIENNE",
+          "AGE08_UNI_OURAGAN",
+          "AGE08_UNI_MYSTERE_IV",
+          "AGE08_UNI_MIRAGE_III",
+          "AGE08_UNI_MIRAGE_F1",
+          "AGE08_UNI_MIRAGE_2000",
+          "AGE08_UNI_ETENDARD_IV",
+          "AGE08_UNI_SUPER_ETENDARD",
+          "AGE08_UNI_TRANSALL",
+          "AGE08_UNI_PUMA",
+          "AGE08_UNI_GAZELLE",
+          "AGE08_UNI_PORTE_AVIONS_CLEMENCEAU",
+          "AGE08_UNI_PORTE_AVIONS_FOCH",
+          "AGE08_UNI_CROISEUR",
+          "AGE08_UNI_FREGATE",
+          "AGE08_UNI_DESTROYER",
+          "AGE08_UNI_SOUS_MARIN_CONVENTIONNEL",
+          "AGE08_UNI_NAVIRE_RAVITAILLEUR",
+          "AGE08_UNI_NAVIRE_AMPHIBIE",
+          "AGE08_UNI_SOUS_MARIN_NUCLEAIRE_ATTAQUE",
+          "AGE08_UNI_SNLE_CLASSE_REDOUTABLE"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 7,
+        "identifiants": [
+          "AGE08_TEC_TUBES_ELECTRONIQUES",
+          "AGE08_TEC_TRANSISTORS",
+          "AGE08_TEC_CIRCUITS_INTEGRES",
+          "AGE08_TEC_MICROPROCESSEURS",
+          "AGE08_TEC_CALCUL_SCIENTIFIQUE",
+          "AGE08_TEC_RESEAUX_EXPERIMENTAUX",
+          "AGE08_TEC_SYSTEMES_EMBARQUES_LIMITES"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 11,
+        "identifiants": [
+          "AGE08_RES_URANIUM",
+          "AGE08_RES_PETROLE",
+          "AGE08_RES_GAZ",
+          "AGE08_RES_CHARBON",
+          "AGE08_RES_ACIER",
+          "AGE08_RES_ALUMINIUM",
+          "AGE08_RES_CUIVRE",
+          "AGE08_RES_SILICIUM",
+          "AGE08_RES_TERRES_RARES",
+          "AGE08_RES_TITANE",
+          "AGE08_RES_PRODUITS_CHIMIQUES"
+        ]
+      }
+    },
+    "Age-9_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 16,
+        "identifiants": [
+          "AGE09_BAT_CENTRE_INFORMATIQUE",
+          "AGE09_BAT_SALLE_SERVEURS",
+          "AGE09_BAT_CENTRE_DONNEES",
+          "AGE09_BAT_CENTRE_CONTROLE_INDUSTRIEL",
+          "AGE09_BAT_ANTENNE_MOBILE",
+          "AGE09_BAT_RESEAU_FIBRE",
+          "AGE09_BAT_INFRASTRUCTURE_CLOUD",
+          "AGE09_BAT_CENTRE_GESTION_URBAINE",
+          "AGE09_BAT_USINE_ROBOTISEE",
+          "AGE09_BAT_CENTRE_CALCUL_IA",
+          "AGE09_BAT_LABORATOIRE_CYBERSECURITE",
+          "AGE09_BAT_CENTRE_ROBOTIQUE",
+          "AGE09_BAT_CENTRE_OPERATIONNEL_SECURITE_SOC",
+          "AGE09_BAT_CENTRE_REPONSE_INCIDENTS",
+          "AGE09_BAT_CENTRE_CYBERDEFENSE",
+          "AGE09_BAT_LABORATOIRE_ANALYSE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 49,
+        "identifiants": [
+          "AGE09_UNI_FANTASSIN_MODERNE",
+          "AGE09_UNI_FANTASSIN_CONNECTE",
+          "AGE09_UNI_FANTASSIN_MECANISE",
+          "AGE09_UNI_FANTASSIN_MOTORISE",
+          "AGE09_UNI_PARACHUTISTE",
+          "AGE09_UNI_CHASSEUR_ALPIN",
+          "AGE09_UNI_FORCES_SPECIALES",
+          "AGE09_UNI_ECLAIREUR",
+          "AGE09_UNI_LECLERC",
+          "AGE09_UNI_VBCI",
+          "AGE09_UNI_GRIFFON",
+          "AGE09_UNI_JAGUAR",
+          "AGE09_UNI_SERVAL",
+          "AGE09_UNI_MINI_DRONE",
+          "AGE09_UNI_DRONE_TACTIQUE",
+          "AGE09_UNI_SYSTEME_SURVEILLANCE",
+          "AGE09_UNI_ROBOT_TERRESTRE",
+          "AGE09_UNI_ROBOT_LOGISTIQUE",
+          "AGE09_UNI_ROBOT_DEMINAGE",
+          "AGE09_UNI_UNITE_CYBER",
+          "AGE09_UNI_UNITE_GUERRE_ELECTRONIQUE",
+          "AGE09_UNI_GENIE",
+          "AGE09_UNI_CHASSEUR_MULTIROLE",
+          "AGE09_UNI_AVION_SUPERIORITE_AERIENNE",
+          "AGE09_UNI_AVION_ATTAQUE",
+          "AGE09_UNI_AVION_RECONNAISSANCE",
+          "AGE09_UNI_AVION_TRANSPORT",
+          "AGE09_UNI_AVION_RAVITAILLEUR",
+          "AGE09_UNI_AVION_PATROUILLE_MARITIME",
+          "AGE09_UNI_AVION_DETECTION_AEROPORTEE",
+          "AGE09_UNI_RAFALE",
+          "AGE09_UNI_MIRAGE_2000",
+          "AGE09_UNI_A400M",
+          "AGE09_UNI_C_130",
+          "AGE09_UNI_E_3F",
+          "AGE09_UNI_ATLANTIQUE_2",
+          "AGE09_UNI_NH90",
+          "AGE09_UNI_TIGRE",
+          "AGE09_UNI_REAPER",
+          "AGE09_UNI_CHARLES_GAULLE",
+          "AGE09_UNI_FREMM",
+          "AGE09_UNI_HORIZON",
+          "AGE09_UNI_SUFFREN",
+          "AGE09_UNI_TRIOMPHANT",
+          "AGE09_UNI_MISTRAL",
+          "AGE09_UNI_PATROUILLEUR",
+          "AGE09_UNI_DRONE_SURFACE",
+          "AGE09_UNI_DRONE_SOUS_MARIN",
+          "AGE09_UNI_HELICOPTERE"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 16,
+        "identifiants": [
+          "AGE09_TEC_CRYPTOGRAPHIE",
+          "AGE09_TEC_SEGMENTATION",
+          "AGE09_TEC_IA_ANALYSE",
+          "AGE09_TEC_IA_PREDICTIVE",
+          "AGE09_TEC_IA_INDUSTRIELLE",
+          "AGE09_TEC_IA_MEDICALE",
+          "AGE09_TEC_IA_URBAINE",
+          "AGE09_TEC_IA_LOGISTIQUE",
+          "AGE09_TEC_IA_ADMINISTRATIVE",
+          "AGE09_TEC_IA_SCIENTIFIQUE",
+          "AGE09_TEC_IA_MILITAIRE",
+          "AGE09_TEC_IA_EMBARQUEE",
+          "AGE09_TEC_GPS",
+          "AGE09_TEC_GALILEO",
+          "AGE09_TEC_GLONASS",
+          "AGE09_TEC_BEIDOU"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 12,
+        "identifiants": [
+          "AGE09_RES_SILICIUM",
+          "AGE09_RES_LITHIUM",
+          "AGE09_RES_COBALT",
+          "AGE09_RES_NICKEL",
+          "AGE09_RES_GRAPHITE",
+          "AGE09_RES_TERRES_RARES",
+          "AGE09_RES_CUIVRE",
+          "AGE09_RES_ALUMINIUM",
+          "AGE09_RES_ELECTRICITE",
+          "AGE09_RES_EAU",
+          "AGE09_RES_DONNEES",
+          "AGE09_RES_COMPETENCES"
+        ]
+      }
+    },
+    "Age-10_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 23,
+        "identifiants": [
+          "AGE10_BAT_CENTRE_SPATIAL",
+          "AGE10_BAT_CONTROLE_MISSION",
+          "AGE10_BAT_OBSERVATOIRE",
+          "AGE10_BAT_STATION_SUIVI",
+          "AGE10_BAT_LABORATOIRE_ANALYSE",
+          "AGE10_BAT_STATION_MODULAIRE",
+          "AGE10_BAT_PLATEFORME_LOGISTIQUE",
+          "AGE10_BAT_DEPOT_CARBURANT",
+          "AGE10_BAT_CHANTIER_NAVAL_ORBITAL",
+          "AGE10_BAT_BASE_LUNAIRE",
+          "AGE10_BAT_MINE_ASTEROIDES",
+          "AGE10_BAT_RAFFINERIE",
+          "AGE10_BAT_USINE_COMPOSANTS",
+          "AGE10_BAT_REACTEUR_NUCLEAIRE_SPATIAL",
+          "AGE10_BAT_CENTRALE_ELECTRIQUE",
+          "AGE10_BAT_CENTRE_LANCEMENT",
+          "AGE10_BAT_PORT_SPATIAL",
+          "AGE10_BAT_PORT_ORBITAL",
+          "AGE10_BAT_HANGAR",
+          "AGE10_BAT_HABITAT_ORBITAL",
+          "AGE10_BAT_MODULE_MEDICAL",
+          "AGE10_BAT_LABORATOIRE_BIOLOGIQUE",
+          "AGE10_BAT_SERRE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 38,
+        "identifiants": [
+          "AGE10_UNI_ROVER_SCIENTIFIQUE",
+          "AGE10_UNI_ROVER_RECONNAISSANCE",
+          "AGE10_UNI_ROBOT_MINIER",
+          "AGE10_UNI_ROBOT_FOREUR",
+          "AGE10_UNI_ROBOT_TRANSPORTEUR",
+          "AGE10_UNI_ROBOT_CONSTRUCTEUR",
+          "AGE10_UNI_ROBOT_REPARATEUR",
+          "AGE10_UNI_ROBOT_RECUPERATION",
+          "AGE10_UNI_DRONE_INSPECTION",
+          "AGE10_UNI_ROBOT_SECURITE",
+          "AGE10_UNI_REMORQUEUR_AUTOMATISE",
+          "AGE10_UNI_SONDE_SCIENTIFIQUE",
+          "AGE10_UNI_SONDE_CARTOGRAPHIQUE",
+          "AGE10_UNI_SONDE_MINERALOGIQUE",
+          "AGE10_UNI_SONDE_ATMOSPHERIQUE",
+          "AGE10_UNI_SONDE_ORBITALE",
+          "AGE10_UNI_SONDE_COMMUNICATION",
+          "AGE10_UNI_NAVETTE_ORBITALE",
+          "AGE10_UNI_VAISSEAU_HABITE",
+          "AGE10_UNI_CARGO",
+          "AGE10_UNI_REMORQUEUR",
+          "AGE10_UNI_VEHICULE_MAINTENANCE",
+          "AGE10_UNI_VAISSEAU_SCIENTIFIQUE",
+          "AGE10_UNI_VAISSEAU_MINIER",
+          "AGE10_UNI_VAISSEAU_INTERPLANETAIRE",
+          "AGE10_UNI_VAISSEAU_RAVITAILLEMENT",
+          "AGE10_UNI_VAISSEAU_SECOURS",
+          "AGE10_UNI_ASTRONAUTE",
+          "AGE10_UNI_PILOTE",
+          "AGE10_UNI_INGENIEUR",
+          "AGE10_UNI_TECHNICIEN",
+          "AGE10_UNI_GEOLOGUE",
+          "AGE10_UNI_INGENIEUR_MINIER",
+          "AGE10_UNI_SCIENTIFIQUE",
+          "AGE10_UNI_MEDECIN",
+          "AGE10_UNI_OPERATEUR_ROBOTIQUE",
+          "AGE10_UNI_LOGISTICIEN",
+          "AGE10_UNI_SPECIALISTE_COMMUNICATIONS"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 10,
+        "identifiants": [
+          "AGE10_TEC_EXPLORATION",
+          "AGE10_TEC_ASTRONAUTIQUE",
+          "AGE10_TEC_ROBOTIQUE",
+          "AGE10_TEC_EXTRACTION",
+          "AGE10_TEC_METALLURGIE",
+          "AGE10_TEC_ENERGIE",
+          "AGE10_TEC_INDUSTRIE",
+          "AGE10_TEC_LOGISTIQUE",
+          "AGE10_TEC_HABITATS",
+          "AGE10_TEC_INFORMATIQUE_SPATIALE"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 24,
+        "identifiants": [
+          "AGE10_RES_EAU_GLACEE",
+          "AGE10_RES_REGOLITHE",
+          "AGE10_RES_FER",
+          "AGE10_RES_NICKEL",
+          "AGE10_RES_ALUMINIUM",
+          "AGE10_RES_TITANE",
+          "AGE10_RES_SILICE",
+          "AGE10_RES_SILICIUM",
+          "AGE10_RES_CARBONE",
+          "AGE10_RES_PLATINOIDES",
+          "AGE10_RES_HYDROGENE",
+          "AGE10_RES_OXYGENE",
+          "AGE10_RES_URANIUM",
+          "AGE10_RES_THORIUM",
+          "AGE10_RES_HELIUM_3",
+          "AGE10_RES_OXYGENE_INDUSTRIEL",
+          "AGE10_RES_HYDROGENE_LIQUIDE",
+          "AGE10_RES_ERGOLS",
+          "AGE10_RES_ALLIAGES",
+          "AGE10_RES_CERAMIQUES",
+          "AGE10_RES_COMPOSANTS_ELECTRONIQUES",
+          "AGE10_RES_COMPOSITES",
+          "AGE10_RES_PIECES_MECANIQUES",
+          "AGE10_RES_MATERIAUX_CONSTRUCTION"
+        ]
+      }
+    },
+    "Age-11_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 37,
+        "identifiants": [
+          "AGE11_BAT_HABITAT_PRESSURISE",
+          "AGE11_BAT_COMPLEXE_RESIDENTIEL",
+          "AGE11_BAT_DOME_URBAIN",
+          "AGE11_BAT_QUARTIER_SOUTERRAIN",
+          "AGE11_BAT_CENTRE_ADMINISTRATIF_PLANETAIRE",
+          "AGE11_BAT_HOTEL_VILLE_COLONIAL",
+          "AGE11_BAT_CENTRE_COMMUNAUTAIRE",
+          "AGE11_BAT_ECOLE",
+          "AGE11_BAT_UNIVERSITE",
+          "AGE11_BAT_HOPITAL",
+          "AGE11_BAT_TUNNEL_PRESSURISE",
+          "AGE11_BAT_SERRE_PRESSURISEE",
+          "AGE11_BAT_FERME_HYDROPONIQUE",
+          "AGE11_BAT_FERME_AEROPONIQUE",
+          "AGE11_BAT_FERME_VERTICALE",
+          "AGE11_BAT_LABORATOIRE_AGRONOMIQUE",
+          "AGE11_BAT_USINE_ALIMENTAIRE",
+          "AGE11_BAT_COMPLEXE_INDUSTRIEL",
+          "AGE11_BAT_RAFFINERIE",
+          "AGE11_BAT_USINE_COMPOSANTS",
+          "AGE11_BAT_RESERVOIR",
+          "AGE11_BAT_CENTRE_ENERGETIQUE",
+          "AGE11_BAT_CENTRALE_NUCLEAIRE",
+          "AGE11_BAT_RESEAU_ELECTRIQUE",
+          "AGE11_BAT_RESEAU_THERMIQUE",
+          "AGE11_BAT_SPATIOPORT",
+          "AGE11_BAT_TERMINAL_PASSAGERS",
+          "AGE11_BAT_TERMINAL_FRET",
+          "AGE11_BAT_HANGAR",
+          "AGE11_BAT_DEPOT_CARBURANT",
+          "AGE11_BAT_CENTRE_TERRAFORMATION",
+          "AGE11_BAT_CENTRE_CLIMATOLOGIE",
+          "AGE11_BAT_CENTRE_GEOLOGIE",
+          "AGE11_BAT_CENTRE_BIOLOGIE",
+          "AGE11_BAT_CENTRE_ECOLOGIE_ARTIFICIELLE",
+          "AGE11_BAT_CENTRE_SURVEILLANCE_ENVIRONNEMENTALE",
+          "AGE11_BAT_CENTRE_SECURITE"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 47,
+        "identifiants": [
+          "AGE11_UNI_ROBOT_CONSTRUCTEUR_LOURD",
+          "AGE11_UNI_ROBOT_EXCAVATEUR",
+          "AGE11_UNI_ROBOT_FOREUR",
+          "AGE11_UNI_ROBOT_MINIER",
+          "AGE11_UNI_ROBOT_TRANSPORTEUR",
+          "AGE11_UNI_ROBOT_ASSEMBLEUR",
+          "AGE11_UNI_ROBOT_REPARATEUR",
+          "AGE11_UNI_ROBOT_AGRICOLE",
+          "AGE11_UNI_ROBOT_RECYCLAGE",
+          "AGE11_UNI_ROBOT_INSPECTION",
+          "AGE11_UNI_ROBOT_SECOURS",
+          "AGE11_UNI_ROVER_PRESSURISE",
+          "AGE11_UNI_VEHICULE_EXPLORATION",
+          "AGE11_UNI_VEHICULE_FRET",
+          "AGE11_UNI_CAMION_MINIER",
+          "AGE11_UNI_AMBULANCE_PRESSURISEE",
+          "AGE11_UNI_VEHICULE_CHANTIER",
+          "AGE11_UNI_VAISSEAU_TRANSPORT_COLONS",
+          "AGE11_UNI_CARGO_LOURD",
+          "AGE11_UNI_VAISSEAU_MEDICAL",
+          "AGE11_UNI_VAISSEAU_SCIENTIFIQUE",
+          "AGE11_UNI_VAISSEAU_CONSTRUCTION",
+          "AGE11_UNI_VAISSEAU_MAINTENANCE",
+          "AGE11_UNI_VAISSEAU_RAVITAILLEMENT",
+          "AGE11_UNI_VAISSEAU_SECOURS",
+          "AGE11_UNI_COLON",
+          "AGE11_UNI_INGENIEUR_ENVIRONNEMENT",
+          "AGE11_UNI_ARCHITECTE_PLANETAIRE",
+          "AGE11_UNI_INGENIEUR_TERRAFORMATION",
+          "AGE11_UNI_GEOLOGUE",
+          "AGE11_UNI_AGRONOME_SPATIAL",
+          "AGE11_UNI_MEDECIN_COLONIAL",
+          "AGE11_UNI_TECHNICIEN_ENERGETIQUE",
+          "AGE11_UNI_ROBOTICIEN",
+          "AGE11_UNI_PILOTE",
+          "AGE11_UNI_BIOLOGISTE",
+          "AGE11_UNI_ADMINISTRATEUR",
+          "AGE11_UNI_AGENT_SECURITE",
+          "AGE11_UNI_LOGISTICIEN",
+          "AGE11_UNI_SONDE_INTERSTELLAIRE_AUTONOME",
+          "AGE11_UNI_SONDE_RECONNAISSANCE_SYSTEMES",
+          "AGE11_UNI_SONDE_EXOPLANETES",
+          "AGE11_UNI_SONDE_ATMOSPHERIQUE",
+          "AGE11_UNI_SONDE_CARTOGRAPHIQUE",
+          "AGE11_UNI_SONDE_SCIENTIFIQUE_LONGUE_DUREE",
+          "AGE11_UNI_RELAIS_COMMUNICATION_PROFONDE",
+          "AGE11_UNI_MICROSONDE"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 1,
+        "identifiants": [
+          "AGE11_TEC_TERRAFORMATION"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 15,
+        "identifiants": [
+          "AGE11_RES_EAU",
+          "AGE11_RES_OXYGENE",
+          "AGE11_RES_HYDROGENE",
+          "AGE11_RES_AZOTE",
+          "AGE11_RES_CARBONE",
+          "AGE11_RES_FER",
+          "AGE11_RES_ALUMINIUM",
+          "AGE11_RES_SILICIUM",
+          "AGE11_RES_TITANE",
+          "AGE11_RES_NICKEL",
+          "AGE11_RES_LITHIUM",
+          "AGE11_RES_URANIUM",
+          "AGE11_RES_HELIUM",
+          "AGE11_RES_BIOMASSE",
+          "AGE11_RES_TERRES_RARES"
+        ]
+      }
+    },
+    "Age-12_Sys-Sol": {
+      "batiments": {
+        "nombre_fiches": 13,
+        "identifiants": [
+          "AGE12_BAT_STATION_ORBITALE_INTERSTELLAIRE",
+          "AGE12_BAT_SPATIOPORT_ORBITAL",
+          "AGE12_BAT_CHANTIER_NAVAL",
+          "AGE12_BAT_DEPOT_CARBURANT",
+          "AGE12_BAT_PLATEFORME_INDUSTRIELLE",
+          "AGE12_BAT_BASE_DEBARQUEMENT",
+          "AGE12_BAT_AVANT_POSTE_SCIENTIFIQUE",
+          "AGE12_BAT_BASE_COLONISATION",
+          "AGE12_BAT_COMPLEXE_RESIDENTIEL",
+          "AGE12_BAT_USINE_STRUCTURES",
+          "AGE12_BAT_RAFFINERIE",
+          "AGE12_BAT_OBSERVATOIRE_INTERSTELLAIRE",
+          "AGE12_BAT_COMMANDEMENT_SYSTEME"
+        ]
+      },
+      "unites": {
+        "nombre_fiches": 38,
+        "identifiants": [
+          "AGE12_UNI_VAISSEAU_EXPLORATION",
+          "AGE12_UNI_VAISSEAU_SCIENTIFIQUE",
+          "AGE12_UNI_VAISSEAU_RECONNAISSANCE",
+          "AGE12_UNI_VAISSEAU_CARTOGRAPHIE",
+          "AGE12_UNI_VAISSEAU_PROSPECTION",
+          "AGE12_UNI_VAISSEAU_RECHERCHE_BIOLOGIQUE",
+          "AGE12_UNI_VAISSEAU_COMMUNICATION",
+          "AGE12_UNI_VAISSEAU_SURVEILLANCE",
+          "AGE12_UNI_TRANSPORT_INTERSTELLAIRE",
+          "AGE12_UNI_VAISSEAU_GENERATION",
+          "AGE12_UNI_VAISSEAU_COLONISATION",
+          "AGE12_UNI_CARGO",
+          "AGE12_UNI_VAISSEAU_INDUSTRIEL",
+          "AGE12_UNI_VAISSEAU_MEDICAL",
+          "AGE12_UNI_VAISSEAU_RAVITAILLEMENT",
+          "AGE12_UNI_VAISSEAU_MODULAIRE",
+          "AGE12_UNI_VAISSEAU_SECOURS",
+          "AGE12_UNI_CHANTIER_NAVAL_MOBILE",
+          "AGE12_UNI_VAISSEAU_CONSTRUCTION",
+          "AGE12_UNI_VAISSEAU_MINIER",
+          "AGE12_UNI_TRANSPORTEUR_LOURD",
+          "AGE12_UNI_ESCORTEUR",
+          "AGE12_UNI_VAISSEAU_PATROUILLE",
+          "AGE12_UNI_VAISSEAU_COMMANDEMENT",
+          "AGE12_UNI_VAISSEAU_PROTECTION_LOGISTIQUE",
+          "AGE12_UNI_COLON",
+          "AGE12_UNI_SCIENTIFIQUE",
+          "AGE12_UNI_INGENIEUR",
+          "AGE12_UNI_TECHNICIEN",
+          "AGE12_UNI_TRAVAILLEUR",
+          "AGE12_UNI_AGRICULTEUR",
+          "AGE12_UNI_PERSONNEL_MEDICAL",
+          "AGE12_UNI_EQUIPAGE",
+          "AGE12_UNI_ADMINISTRATEUR",
+          "AGE12_UNI_ENSEIGNANT",
+          "AGE12_UNI_SPECIALISTE_ENVIRONNEMENT",
+          "AGE12_UNI_CONSTRUCTEUR",
+          "AGE12_UNI_OPERATEUR_ROBOTIQUE"
+        ]
+      },
+      "technologies": {
+        "nombre_fiches": 10,
+        "identifiants": [
+          "AGE12_TEC_PROPULSION_CHIMIQUE_AVANCEE",
+          "AGE12_TEC_PROPULSION_ELECTRIQUE",
+          "AGE12_TEC_PROPULSION_NUCLEAIRE_THERMIQUE",
+          "AGE12_TEC_PROPULSION_NUCLEAIRE_ELECTRIQUE",
+          "AGE12_TEC_FUSION_NUCLEAIRE",
+          "AGE12_TEC_VOILE_PROPULSEE_PAR_LASER",
+          "AGE12_TEC_ANTIMATIERE",
+          "AGE12_TEC_PROPULSION_IMPULSION_EXTERNE",
+          "AGE12_TEC_DISTORSION_ESPACE_TEMPS",
+          "AGE12_TEC_TROUS_VER_ARTIFICIELS"
+        ]
+      },
+      "ressources": {
+        "nombre_fiches": 0,
+        "identifiants": []
+      }
+    }
+  },
+  "doublons_fusionnes": [
+    {
+      "id": "AGE09_UNI_AVION_PATROUILLE_MARITIME",
+      "nom_fr": "Avion de patrouille maritime",
+      "mentions": [
+        "civ-1_fr/Age-9_Sys-Sol/Unites/README.md#Aviation et marine",
+        "civ-1_fr/Age-9_Sys-Sol/Unites/README.md#Aviation et marine"
+      ]
+    },
+    {
+      "id": "AGE10_BAT_DEPOT_CARBURANT",
+      "nom_fr": "Dépôt de carburant",
+      "mentions": [
+        "civ-1_fr/Age-10_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures",
+        "civ-1_fr/Age-10_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures"
+      ]
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_SURVEILLANCE",
+      "nom_fr": "Vaisseau de surveillance",
+      "mentions": [
+        "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux",
+        "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux"
+      ]
+    },
+    {
+      "id": "AGE12_UNI_VAISSEAU_SECOURS",
+      "nom_fr": "Vaisseau de secours",
+      "mentions": [
+        "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux",
+        "civ-1_fr/Age-12_Sys-Sol/Unites/README.md#Vaisseaux"
+      ]
+    }
+  ],
+  "elements_non_retenus_total": 109
+}

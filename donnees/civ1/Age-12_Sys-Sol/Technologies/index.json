@@ -1,0 +1,79 @@
+{
+  "age": 12,
+  "categorie": "technologies",
+  "nombre_fiches": 10,
+  "fiches": [
+    {
+      "id": "AGE12_TEC_PROPULSION_CHIMIQUE_AVANCEE",
+      "nom_fr": "Propulsion chimique avancée",
+      "sous_categorie": "propulsion_heritee_extrapolee",
+      "fichier": "Fiches/AGE12_TEC_PROPULSION_CHIMIQUE_AVANCEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_PROPULSION_ELECTRIQUE",
+      "nom_fr": "Propulsion électrique",
+      "sous_categorie": "propulsion_heritee_extrapolee",
+      "fichier": "Fiches/AGE12_TEC_PROPULSION_ELECTRIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_PROPULSION_NUCLEAIRE_THERMIQUE",
+      "nom_fr": "Propulsion nucléaire thermique",
+      "sous_categorie": "propulsion_heritee_extrapolee",
+      "fichier": "Fiches/AGE12_TEC_PROPULSION_NUCLEAIRE_THERMIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_PROPULSION_NUCLEAIRE_ELECTRIQUE",
+      "nom_fr": "Propulsion nucléaire électrique",
+      "sous_categorie": "propulsion_heritee_extrapolee",
+      "fichier": "Fiches/AGE12_TEC_PROPULSION_NUCLEAIRE_ELECTRIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_FUSION_NUCLEAIRE",
+      "nom_fr": "Fusion nucléaire",
+      "sous_categorie": "propulsion_speculative",
+      "fichier": "Fiches/AGE12_TEC_FUSION_NUCLEAIRE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_VOILE_PROPULSEE_PAR_LASER",
+      "nom_fr": "Voile propulsée par laser",
+      "sous_categorie": "propulsion_speculative",
+      "fichier": "Fiches/AGE12_TEC_VOILE_PROPULSEE_PAR_LASER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_ANTIMATIERE",
+      "nom_fr": "Antimatière",
+      "sous_categorie": "propulsion_speculative",
+      "fichier": "Fiches/AGE12_TEC_ANTIMATIERE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_PROPULSION_IMPULSION_EXTERNE",
+      "nom_fr": "Propulsion à impulsion externe",
+      "sous_categorie": "propulsion_theorique",
+      "fichier": "Fiches/AGE12_TEC_PROPULSION_IMPULSION_EXTERNE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_DISTORSION_ESPACE_TEMPS",
+      "nom_fr": "Distorsion de l'espace-temps",
+      "sous_categorie": "propulsion_fictive",
+      "fichier": "Fiches/AGE12_TEC_DISTORSION_ESPACE_TEMPS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE12_TEC_TROUS_VER_ARTIFICIELS",
+      "nom_fr": "Trous de ver artificiels",
+      "sous_categorie": "propulsion_fictive",
+      "fichier": "Fiches/AGE12_TEC_TROUS_VER_ARTIFICIELS.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

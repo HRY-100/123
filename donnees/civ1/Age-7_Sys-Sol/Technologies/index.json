@@ -1,0 +1,107 @@
+{
+  "age": 7,
+  "categorie": "technologies",
+  "nombre_fiches": 14,
+  "fiches": [
+    {
+      "id": "AGE07_TEC_MOTEUR_THERMIQUE",
+      "nom_fr": "Moteur thermique",
+      "sous_categorie": "moteurs_communications",
+      "fichier": "Fiches/AGE07_TEC_MOTEUR_THERMIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_RADIO",
+      "nom_fr": "Radio",
+      "sous_categorie": "moteurs_communications",
+      "fichier": "Fiches/AGE07_TEC_RADIO.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_RADAR",
+      "nom_fr": "Radar",
+      "sous_categorie": "moteurs_communications",
+      "fichier": "Fiches/AGE07_TEC_RADAR.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_TRANSMISSIONS",
+      "nom_fr": "Transmissions",
+      "sous_categorie": "moteurs_communications",
+      "fichier": "Fiches/AGE07_TEC_TRANSMISSIONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_COORDINATION_INTERARMES",
+      "nom_fr": "Coordination interarmes",
+      "sous_categorie": "moteurs_communications",
+      "fichier": "Fiches/AGE07_TEC_COORDINATION_INTERARMES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_BLINDAGE",
+      "nom_fr": "Blindage",
+      "sous_categorie": "blindage_aviation_naval",
+      "fichier": "Fiches/AGE07_TEC_BLINDAGE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_CHENILLES",
+      "nom_fr": "Chenilles",
+      "sous_categorie": "blindage_aviation_naval",
+      "fichier": "Fiches/AGE07_TEC_CHENILLES.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_AVIATION_TACTIQUE",
+      "nom_fr": "Aviation tactique",
+      "sous_categorie": "blindage_aviation_naval",
+      "fichier": "Fiches/AGE07_TEC_AVIATION_TACTIQUE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_PORTE_AVIONS",
+      "nom_fr": "Porte-avions",
+      "sous_categorie": "blindage_aviation_naval",
+      "fichier": "Fiches/AGE07_TEC_PORTE_AVIONS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_SOUS_MARINS",
+      "nom_fr": "Sous-marins",
+      "sous_categorie": "blindage_aviation_naval",
+      "fichier": "Fiches/AGE07_TEC_SOUS_MARINS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_PRODUCTION_STANDARDISEE",
+      "nom_fr": "Production standardisée",
+      "sous_categorie": "production_logistique",
+      "fichier": "Fiches/AGE07_TEC_PRODUCTION_STANDARDISEE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_CARBURANTS",
+      "nom_fr": "Carburants",
+      "sous_categorie": "production_logistique",
+      "fichier": "Fiches/AGE07_TEC_CARBURANTS.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_MAINTENANCE",
+      "nom_fr": "Maintenance",
+      "sous_categorie": "production_logistique",
+      "fichier": "Fiches/AGE07_TEC_MAINTENANCE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE07_TEC_LOGISTIQUE_GRANDE_ECHELLE",
+      "nom_fr": "Logistique à grande échelle",
+      "sous_categorie": "production_logistique",
+      "fichier": "Fiches/AGE07_TEC_LOGISTIQUE_GRANDE_ECHELLE.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

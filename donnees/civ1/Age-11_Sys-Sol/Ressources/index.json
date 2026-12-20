@@ -1,0 +1,114 @@
+{
+  "age": 11,
+  "categorie": "ressources",
+  "nombre_fiches": 15,
+  "fiches": [
+    {
+      "id": "AGE11_RES_EAU",
+      "nom_fr": "Eau",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_EAU.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_OXYGENE",
+      "nom_fr": "Oxygène",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_OXYGENE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_HYDROGENE",
+      "nom_fr": "Hydrogène",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_HYDROGENE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_AZOTE",
+      "nom_fr": "Azote",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_AZOTE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_CARBONE",
+      "nom_fr": "Carbone",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_CARBONE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_FER",
+      "nom_fr": "Fer",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_FER.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_ALUMINIUM",
+      "nom_fr": "Aluminium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_ALUMINIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_SILICIUM",
+      "nom_fr": "Silicium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_SILICIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_TITANE",
+      "nom_fr": "Titane",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_TITANE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_NICKEL",
+      "nom_fr": "Nickel",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_NICKEL.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_LITHIUM",
+      "nom_fr": "Lithium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_LITHIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_URANIUM",
+      "nom_fr": "Uranium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_URANIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_HELIUM",
+      "nom_fr": "Hélium",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_HELIUM.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_BIOMASSE",
+      "nom_fr": "Biomasse",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_BIOMASSE.json",
+      "statut_validation": "a_valider"
+    },
+    {
+      "id": "AGE11_RES_TERRES_RARES",
+      "nom_fr": "Terres rares",
+      "sous_categorie": "ressources",
+      "fichier": "Fiches/AGE11_RES_TERRES_RARES.json",
+      "statut_validation": "a_valider"
+    }
+  ],
+  "nombre_elements_non_retenus": 0,
+  "elements_non_retenus": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "AGE04_BAT_INSTALLATION_SIEGE",
+  "nom_fr": "Installation de siège",
+  "age": 4,
+  "categorie": "batiments",
+  "sous_categorie": "logistique_siege",
+  "description": "Installation de siège : élément mentionné dans la rubrique « Bâtiments et infrastructures » du référentiel de l'Âge IV (Moyen Âge). Extrait du document source : « Arsenal, dépôt, chantier naval et installations de siège en fin de période. » Précision du document source : en fin de période.",
+  "fonction_jeu": null,
+  "prerequis": [],
+  "ressources_requises": [],
+  "cout": null,
+  "duree_production_s": null,
+  "entretien_par_minute": null,
+  "capacite": null,
+  "statistiques": {},
+  "disponibilite_regionale": "a_definir",
+  "periode_historique": "Du haut Moyen Âge à la fin du Moyen Âge",
+  "statut_validation": "a_valider",
+  "source": "civ-1_fr/Age-4_Sys-Sol/Batiments/README.md#Bâtiments et infrastructures"
+}
