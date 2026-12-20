@@ -8,7 +8,7 @@ if ($Godot -eq "") {
     if ($cands.Count -eq 0) { Write-Host "Godot introuvable. Relancez avec le chemin : LANCER_TESTS.bat `"C:\...\Godot_v4.7.2-stable_win64_console.exe`""; exit 1 }
     $Godot = $cands[0]
 }
-$tests = @("test_referentiel", "test_controle")
+$tests = @("test_referentiel", "test_controle", "test_monde", "test_vue_monde")
 $dossier = Join-Path $racine ("journaux_tests\" + (Get-Date -Format "yyyy-MM-dd_HH-mm-ss"))
 New-Item -ItemType Directory -Force -Path $dossier | Out-Null
 $resume = @()

@@ -25,8 +25,18 @@ func _ready() -> void:
 	titre.add_theme_font_size_override("font_size", 32)
 	col.add_child(titre)
 
+	var haut := HBoxContainer.new()
+	haut.add_theme_constant_override("separation", 24)
+	col.add_child(haut)
 	_etat = Label.new()
-	col.add_child(_etat)
+	_etat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	haut.add_child(_etat)
+	var bouton := Button.new()
+	bouton.text = "Explorer le monde (lot R1)"
+	bouton.name = "BoutonMonde"
+	bouton.add_theme_font_size_override("font_size", 20)
+	bouton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/monde.tscn"))
+	haut.add_child(bouton)
 
 	var ligne := HSplitContainer.new()
 	ligne.size_flags_vertical = Control.SIZE_EXPAND_FILL

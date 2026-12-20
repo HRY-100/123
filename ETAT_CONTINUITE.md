@@ -4,12 +4,22 @@
 
 ## Où on en est
 
-- **Lot R0 « Fondations »** : livré sur la branche `claude/project-thread-vc7krh`, en attente de
-  validation d'Antoine.
+- **Lot R1 « Plusieurs cartes »** : livré sur la branche `claude/project-thread-vc7krh`
+  (tag local `R1`, repli `avant-R1`), en attente de validation d'Antoine.
+  - Planète de 32 cartes (8 × 4, cartes de 128 × 128 cellules de 10 m), relief par bruit 3D sur
+    la sphère : bords raccordés exactement, tour complet en longitude. Projection
+    longitude/latitude simple ; cube-sphère prévu au lot R6.
+  - Trois villes sur trois cartes voisines, routes A* entre cartes avec points de passage.
+  - Simulation à deux vitesses : carte affichée en détail chaque mois, autres en résumé
+    (rattrapage tous les 12 mois ou à l'affichage). Transport de nourriture par les routes.
+  - Vue 3D : carte visée + 8 voisines, vue planète par fondu, clic pour redescendre.
+  - Tests : `test_monde` 22/22 OK, `test_vue_monde` 13/13 OK (Godot 4.7.2 Linux, sans écran).
+  - À vérifier sur le PC d'Antoine : fluidité de la vue de près, aspect des couleurs.
+- **Lot R0 « Fondations »** : validé par Antoine le 20 décembre 2026.
   - Projet Godot 4.7.2, autoload `Donnees`, écran d'accueil explorateur de fiches.
   - Référentiel civ-1 importé tel quel dans `donnees/civ1` (aucune fiche modifiée).
   - Tests : `test_referentiel` 10/10 OK, `test_controle` 24/24 OK (Godot 4.7.2 Linux, sans écran).
-- Le dépôt était vide : aucun tag « avant-R0 » possible. Tag de repli à partir de maintenant : `R0`.
+- Le dépôt était vide : aucun tag « avant-R0 » possible. Les tags (`R0`, `avant-R1`, `R1`) sont locaux : leur envoi échoue (même blocage que pour CITÉ).
 
 ## Règles de travail
 
@@ -23,10 +33,10 @@
 
 Voir `docs/VISION.md`.
 
-## Prochain lot : R1 « Plusieurs cartes »
+## Prochain lot : R2 « Âges I et II jouables »
 
-2 à 3 cartes voisines, zoom continu carte ↔ planète, routes entre cartes, simulation résumée
-des cartes non affichées.
+Zones adaptées (le terrain dit la ressource), stocks par ville, troc, premières chaînes de
+production, fiches des âges I et II complétées.
 
 ## Points ouverts
 

@@ -4,7 +4,28 @@ RTS de civilisation en solo, sous **Godot 4.7.2**. Le joueur guide sa civilisati
 12 âges, de la Préhistoire à l'ère interstellaire, sur des planètes fictives découpées en cartes
 qu'on parcourt en zoomant du sol jusqu'au système solaire. Vision complète : `docs/VISION.md`.
 
-## État : lot R0 « Fondations »
+## État : lot R1 « Plusieurs cartes »
+
+Depuis l'accueil, le bouton **Explorer le monde** ouvre la planète :
+
+- une planète fictive générée à partir d'une graine, découpée en **32 cartes** (8 × 4) ;
+- de près, la carte visée et ses 8 voisines, raccordées sans couture ;
+- trois villes sur trois cartes voisines, reliées par des **routes qui passent d'une carte à
+  l'autre** (poteaux jaunes aux points de passage) ;
+- en dézoomant, on passe à la **vue planète** (fondu) ; un clic sur la planète y redescend ;
+- la carte affichée est **simulée en détail** (chaque mois, champ par champ, avec les saisons),
+  les autres **en résumé** (un calcul tous les 12 mois, ou dès qu'on les affiche) ;
+- les routes transportent la nourriture vers la ville qui en manque ; 1 an = 1 minute.
+
+Commandes : molette = zoom, ZQSD / flèches / clic droit = se déplacer, Espace = pause,
++ / - = vitesse, Échap = accueil.
+
+![Ville et route](docs/apercu_r1_ville.png)
+![Vue planète](docs/apercu_r1_planete.png)
+
+Code : `scripts/monde/` (planète, carte, ville, route, simulation) et `scripts/vue/` (affichage).
+
+## Lot R0 « Fondations »
 
 Ce lot pose le projet et branche le référentiel des 12 âges (civ-1) comme données du jeu.
 
