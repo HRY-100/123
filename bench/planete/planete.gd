@@ -431,6 +431,8 @@ func _etirer(p: PanelContainer, contenu: Control, pos: Vector2, l: float, reste:
 func quitter_vers_accueil() -> void:
 	noter_lieu()
 	Parties.fermer()
+	if descente:
+		descente.quitter()
 	get_tree().change_scene_to_file("res://bench/accueil/accueil.tscn")
 
 
@@ -1824,6 +1826,7 @@ func _clavier(dt: float) -> void:
 func _zoom(f: float) -> void:
 	if not _tr.is_empty():
 		return
+	_approche = f < 1.0
 	if f < 1.0:
 		_guet = AUCUN   # le joueur s'approche : la ville quittée peut se préparer à nouveau
 	var mini := 6.0 if _vise < 0 else float(sys.corps[_vise].rayon) * 1.6
@@ -1831,7 +1834,7 @@ func _zoom(f: float) -> void:
 	if descente:
 		mini = descente.plancher()
 		haut = descente.plafond(haut)
-		if f < 1.0:
+		if f < 1.0 and descente.engagee:
 			_viser_en_zoomant(f)
 	_recul_but = clampf(_recul_but * f, minf(mini, _recul_but), haut)
 
@@ -1847,6 +1850,7 @@ func _viser_en_zoomant(f: float) -> void:
 	_tirer += minf(-log(f) / reste_z, 1.0) * reste_e
 
 
+var _approche := false      # le dernier zoom du joueur va vers le sol
 var _tirer := 0.0           # rapprochement demandé, pas encore fait (logarithme)
 
 
@@ -1879,7 +1883,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_deplacer(-mm.relative.x / h, mm.relative.y / h)
 	elif ev is InputEventKey and ev.pressed and not ev.echo:
 		if descente and (ev as InputEventKey).keycode in [KEY_N, KEY_HOME, KEY_TAB]:
-			return   # une ville se prépare : Échap d'abord
+			if descente.active():
+				return   # une ville se prépare : Échap d'abord
+			descente.renoncer()
 		match (ev as InputEventKey).keycode:
 			KEY_N:
 				if Parties.courante.is_empty():   # une partie garde son système
@@ -1893,8 +1899,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 			KEY_TAB:
 				ville_suivante()
 			KEY_ESCAPE:
-				if descente:
-					descente.renoncer()
+				if (descente and descente.active()) or not _ensuite.is_empty():
+					_renoncer()
 				elif _relier_de.x >= 0:
 					annuler()
 				else:
@@ -1907,9 +1913,14 @@ func _changer_vitesse() -> void:
 
 
 func choisir(ad: Vector3i) -> void:
-	if descente:
+	if descente and descente.active():
 		if descente.choisie or ad.x < 0 or ad == descente.carre or not descente.renoncer():
 			return   # sinon : un autre carré que la ville survolée, qui cesse de se préparer
+	elif descente and ad.x >= 0 and ad != descente.carre:
+		descente.renoncer()
+	if not _ensuite.is_empty() and ad != _choix:   # le joueur a changé d'avis
+		_ensuite = []
+		_b_renoncer.visible = false
 	if _relier_de.x >= 0 and ad.x >= 0:
 		_proposer_route(ad)
 		return
@@ -2009,7 +2020,7 @@ static func texte_liens(f: Dictionary, k: String) -> String:
 
 ## Étape 6 : « Relier à une autre ville » — le prochain clic choisit la ville d'arrivée.
 func commencer_relier() -> void:
-	if _choix.x < 0 or _p_ville.is_empty():
+	if _choix.x < 0 or _p_ville.is_empty() or (descente and not descente.renoncer()):
 		return
 	_relier_de = _choix
 	_route_vers = Vector3i(-1, -1, -1)
@@ -2112,7 +2123,7 @@ func _proposer_terra(ad: Vector3i) -> void:
 
 ## Terraforme la zone choisie, ou le corps entier. Renvoie true si c'est fait et enregistré.
 func terraformer(planete: bool) -> bool:
-	if _choix.x < 0 or Terra.refus(fiche, gen, _choix, planete) != "":
+	if _choix.x < 0 or Terra.refus(fiche, gen, _choix, planete) != "" or (descente and not descente.renoncer()):
 		return false
 	var avant := fiche.duplicate(true)
 	Terra.appliquer(fiche, gen, _choix, planete)
@@ -2182,7 +2193,9 @@ func _au_relais() -> bool:
 ## Prépare la ville du carré demandé derrière la planète. choisie : par un bouton ; sinon, le
 ## joueur s'approche d'elle. La caméra ne bouge pas : c'est le joueur qui zoome.
 func _descendre(dem: Dictionary, nom: String, choisie: bool) -> void:
-	_panneau.visible = false
+	if descente:   # une seule à la fois
+		_enchainer(dem, nom)
+		return
 	if _b_renoncer == null:
 		_b_renoncer = Button.new()
 		_b_renoncer.add_theme_font_size_override("font_size", 22)
@@ -2190,14 +2203,74 @@ func _descendre(dem: Dictionary, nom: String, choisie: bool) -> void:
 		_b_renoncer.grow_horizontal = Control.GROW_DIRECTION_BOTH
 		_b_renoncer.offset_top = 24
 		_b_renoncer.focus_mode = Control.FOCUS_NONE
-		_b_renoncer.pressed.connect(func():
-			if descente:
-				descente.renoncer())
+		_b_renoncer.pressed.connect(_renoncer)
 		_hud.add_child(_b_renoncer)
-	masquer()
 	_tirer = 0.0
 	_b_renoncer.visible = false
 	descente = Descente.lancer(self, dem, nom, choisie)
+	if descente.engagee:
+		_panneau.visible = false
+		masquer()
+
+
+var _ensuite: Array = []    # [demande, nom] : ce que le joueur a demandé pendant qu'une autre préparation s'arrête
+
+
+## Le joueur choisit une ville alors qu'une autre se prépare en silence, ou finit de s'arrêter :
+## la sienne suit. Si c'est la même, elle devient son choix.
+func _enchainer(dem: Dictionary, nom: String) -> void:
+	if descente.choisie and descente.etat != Descente.RENONCE:
+		return
+	if descente.etat < Descente.ENTREE and str(dem.action) == "entrer" and descente.carre == _choix:
+		descente.choisie = true
+		descente._depart = _recul_but
+		descente.engagee = true
+		_panneau.visible = false
+		masquer()
+	elif descente.renoncer():
+		_ensuite = [dem, nom]
+		if is_instance_valid(descente.jeu):
+			descente.jeu.presse = true   # le joueur attend
+		_b_renoncer.text = "%s se prépare…  ·  Renoncer" % nom
+		_b_renoncer.visible = true
+
+
+## La préparation précédente est arrêtée, la planète est libre (descente.gd).
+func apres_descente() -> void:
+	descente = null
+	if not _ensuite.is_empty():
+		var e := _ensuite
+		_ensuite = []
+		_descendre(e[0], e[1], true)
+
+
+func _renoncer() -> void:
+	_ensuite = []
+	_b_renoncer.visible = false
+	if descente:
+		descente.renoncer()
+
+
+## La ville préparée en silence est maintenant celle vers laquelle le joueur va, ou plus du tout.
+func engager_descente() -> void:
+	var c := _ville_visee()
+	if c == AUCUN:
+		return
+	if c != descente.carre:
+		descente.renoncer()
+		return
+	choisir(c)
+	descente.engagee = true
+	_panneau.visible = false
+	masquer()
+
+
+## Le joueur remonte : l'écran de la planète revient, la ville reste prête un moment.
+func degager_descente() -> void:
+	descente.engagee = false
+	_tirer = 0.0
+	demasquer()
+	_panneau.visible = _choix.x >= 0
 
 
 # --- Raccord avec la vue de la ville (étape 2, raccord.gd) ---------------------------------
@@ -2231,6 +2304,24 @@ func preparer_raccord(jeu: Node, f: int, x: int, y: int) -> void:
 	_mat.set_shader_parameter("rac_hauteur", jeu.vue_de_haut.hauteur)
 	_mat.set_shader_parameter("rac_couleur", jeu.vue_de_haut.couleur)
 	_mat.set_shader_parameter("rac_demi", Raccord.demi())
+	_relever_lumiere()
+
+
+## Lumière, ciel et brume de la ville du raccord, à cet instant.
+func _relever_lumiere() -> void:
+	var j: Node = _rac.jeu
+	_rac.lumiere = -(j._sun as DirectionalLight3D).global_basis.z
+	_rac.energie = j._sun.light_energy
+	_rac.teinte = j._sun.light_color
+	_rac.nuit = float(j._night)
+	_rac.vide = float(j._ciel.get("vide", 0.0))
+	_rac.brume = float(j._env.fog_density) / float(j.brume_k())
+	_rac.brume_c = j._env.fog_light_color
+	_rac.ciel = j._ciel.get("zenith", Color(0.16, 0.35, 0.72))
+	_rac.horizon = j._ciel.get("horizon", Color(0.62, 0.74, 0.87))
+	_rac.amb_c = j._env.ambient_light_color
+	_rac.amb_e = float(j._env.ambient_light_energy)
+	_rac.part_ciel = float(j._env.ambient_light_sky_contribution)
 
 
 ## La planète porte encore l'aspect d'une autre ville que celle du carré c ?
@@ -2331,19 +2422,7 @@ func _raccorder(ve: Vector3) -> Vector3:
 	var o := _rac_abs()
 	_mat.set_shader_parameter("rac_pos", Vector3(float(o[0]) - float(_cam_abs[0]), float(o[1]) - float(_cam_abs[1]), float(o[2]) - float(_cam_abs[2])))
 	if is_instance_valid(_rac.get("jeu")) and _rac.jeu.is_inside_tree():   # sinon : les dernières valeurs suffisent
-		var j: Node = _rac.jeu
-		_rac.lumiere = -(j._sun as DirectionalLight3D).global_basis.z
-		_rac.energie = j._sun.light_energy
-		_rac.teinte = j._sun.light_color
-		_rac.nuit = float(j._night)
-		_rac.vide = float(j._ciel.get("vide", 0.0))
-		_rac.brume = float(j._env.fog_density) / float(j.brume_k())
-		_rac.brume_c = j._env.fog_light_color
-		_rac.ciel = j._ciel.get("zenith", Color(0.16, 0.35, 0.72))
-		_rac.horizon = j._ciel.get("horizon", Color(0.62, 0.74, 0.87))
-		_rac.amb_c = j._env.ambient_light_color
-		_rac.amb_e = float(j._env.ambient_light_energy)
-		_rac.part_ciel = float(j._env.ambient_light_sky_contribution)
+		_relever_lumiere()
 	if float(_rac.t) < 1.0:   # la ville a changé d'heure depuis la dernière visite
 		_rac.t = minf(float(_rac.t) + get_process_delta_time(), 1.0)
 		for cle in ["lumiere", "energie", "teinte", "nuit", "vide", "brume", "brume_c", "ciel", "horizon", "amb_c", "amb_e", "part_ciel"]:
@@ -2489,9 +2568,12 @@ func _guetter_ville() -> void:
 		return
 	if _choix.x >= 0 and _tr.is_empty():
 		Descente.precharger()
-	if _recul_but > Descente.SEUIL:
+	if _recul_but > Descente.seuil(gen.rayon):
 		_guet = AUCUN
 		return
+	var loin := _recul_but > Descente.SEUIL
+	if loin and (not _approche or (_choix.x >= 0 and _p_ville.is_empty())):
+		return   # il ne zoome pas, ou il a choisi un terrain où fonder
 	if _s2 > 0.5 or _vise >= 0 or not _tr.is_empty() or _relier_de.x >= 0 or _centres.is_empty() or _glisse:
 		return
 	var c := _ville_visee()
@@ -2499,16 +2581,20 @@ func _guetter_ville() -> void:
 		return
 	_guet = c
 	if c != AUCUN:
-		choisir(c)
-		entrer(false)
+		if not loin:
+			choisir(c)
+		_entrer_dans(c, Registre.ville(fiche, c.x, c.y, c.z), false)
 
 
 ## Entre dans la ville du carré choisi (étape 5).
-func entrer(choisie := true) -> void:
-	if descente or _choix.x < 0 or _p_ville.is_empty():
-		return
-	_descendre({"action": "entrer", "graine": gen.graine, "niveau": gen.niveau, "face": _choix.x, "x": _choix.y, "y": _choix.z,
-		"taille": int(_p_ville.get("taille", 128)), "systeme": fiche.systeme, "genre": gen.genre}, str(_p_ville.get("nom", "la ville")), choisie)
+func entrer() -> void:
+	if _choix.x >= 0 and not _p_ville.is_empty():
+		_entrer_dans(_choix, _p_ville, true)
+
+
+func _entrer_dans(c: Vector3i, v: Dictionary, choisie: bool) -> void:
+	_descendre({"action": "entrer", "graine": gen.graine, "niveau": gen.niveau, "face": c.x, "x": c.y, "y": c.z,
+		"taille": int(v.get("taille", 128)), "systeme": fiche.systeme, "genre": gen.genre}, str(v.get("nom", "la ville")), choisie)
 
 
 ## Tab : vue sur la ville suivante.
@@ -2536,7 +2622,7 @@ func nom_propose(c: Vector3i) -> String:
 
 ## Ouvre une nouvelle partie CITÉ sur le carré choisi (étape 4).
 func fonder() -> void:
-	if descente or _choix.x < 0 or not _p_ville.is_empty():
+	if _choix.x < 0 or not _p_ville.is_empty():
 		return
 	_descendre({"action": "fonder", "graine": gen.graine, "niveau": gen.niveau, "face": _choix.x, "x": _choix.y, "y": _choix.z,
 		"taille": _taille, "nom": _p_nom.text.strip_edges() if _p_nom.text.strip_edges() != "" else nom_propose(_choix), "systeme": fiche.systeme, "genre": gen.genre, "sol": gen.version, "endroit": true}, "Votre nouvelle ville", true)
@@ -2545,6 +2631,7 @@ func fonder() -> void:
 ## Place la caméra (tests et captures) : direction visée et recul en mètres.
 func viser(d: Vector3, recul: float, cap := 0.0) -> void:
 	_guet = AUCUN
+	_approche = false
 	raccord = 0.0   # la vue saute ailleurs
 	_vise = -1
 	_tr = {}

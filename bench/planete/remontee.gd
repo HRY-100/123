@@ -85,11 +85,14 @@ func en_direct() -> void:
 func _reduire() -> void:
 	var j := jeu
 	await j.reduire_vue()
-	if is_instance_valid(self):
+	if is_instance_valid(self) and not is_queued_for_deletion():
 		_vue_prete = true
 
 
 func _process(dt: float) -> void:
+	if etat != RENONCE and not is_instance_valid(jeu):   # le joueur a quitté la partie
+		queue_free()
+		return
 	image_max = maxi(image_max, int(dt * 1000000.0))
 	if etat < FONDU and not annule and not directe and _inutile():
 		annule = true

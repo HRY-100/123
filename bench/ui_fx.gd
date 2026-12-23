@@ -21,7 +21,7 @@ func setup(g) -> void:
 
 
 func _on_node_added(n: Node) -> void:
-	if n is BaseButton and not n.has_meta("fx"):
+	if n is BaseButton and not n.has_meta("fx") and game.is_ancestor_of(n):   # pas ceux d'une autre scène : elle peut durer plus longtemps
 		n.set_meta("fx", true)
 		var b := n as BaseButton
 		b.button_down.connect(_press.bind(b))

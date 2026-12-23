@@ -39,6 +39,11 @@ func attendre(f: Callable, images := 6000) -> bool:
 	return false
 
 
+func images(n: int) -> void:
+	for k in n:
+		await process_frame
+
+
 func _process(_dt: float) -> bool:
 	var n := Time.get_ticks_usec()
 	var j = _jeu()
@@ -188,7 +193,7 @@ func _suite() -> void:
 	var crans := [0]
 	await attendre(func():
 		_raccord_vu()
-		if is_instance_valid(p):
+		if is_instance_valid(p) and p.is_inside_tree():
 			if p._suivie == null:
 				if p._recul > dern[0] * 1.001:
 					monte[0] += 1
@@ -235,6 +240,7 @@ func _suite() -> void:
 		await process_frame
 	check("retour par le bouton : vue habituelle du carré, planète telle quelle", absf(p._recul - 25000.0) < 50.0 and p.raccord == 0.0 and p._panneau.visible)
 	# --- Zoom à la main sur la ville, puis demi-tour une fois la ville prête.
+	p.lacher_ville()   # gardée en mémoire (test_memoire.gd), elle serait prête tout de suite
 	var avant := FileAccess.get_file_as_string(Registre.chemin_ville(GRAINE, NIV, A.x, A.y, A.z))
 	var fiche0 := FileAccess.get_file_as_string(Registre.chemin_planete(GRAINE, NIV))
 	p.viser(p.gen.centre_carre(A.x, A.y, A.z), 22000.0)
@@ -254,6 +260,9 @@ func _suite() -> void:
 	check("zoom : ville prête, la planète reste tant que le joueur ne zoome pas", p.descente.etat == Descente.PRETE and absf(p._recul - 2070.0) < 10.0 and not p._b_renoncer.visible, "%.0f m" % p._recul)
 	for k in 16:
 		p._zoom(1.18)
+	await images(5)
+	check("demi-tour : textes revenus, la ville reste prête", p.descente != null and p.descente.etat == Descente.PRETE and not p.descente.engagee and p._aide.visible and p._panneau.visible)
+	p._renoncer()
 	await attendre(func(): return p.descente == null)
 	check("demi-tour : planète rendue", p.descente == null and current_scene == p)
 	check("demi-tour : le zoom arrière du joueur est suivi", await attendre(func(): return p._recul > 24000.0 and p.raccord == 0.0, 900), "%.0f m" % p._recul)

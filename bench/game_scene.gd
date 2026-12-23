@@ -197,9 +197,11 @@ func attendre_vue() -> void:
 	if _pgen:
 		vue_de_haut = await Raccord.carte(self)
 	_update_day_night()   # la planète prend cette lumière
+	process_mode = Node.PROCESS_MODE_DISABLED   # à l'arrêt : l'attente ne coûte rien à la planète
 	_feu = FeuVert.new()
 	prete.emit()
 	await _feu.donne
+	process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## La caméra est à la hauteur du passage : la ville entre à l'écran.
@@ -259,6 +261,7 @@ func reprendre() -> void:
 	_undo.clear()   # comme au chargement
 	_set_speed(0.0)
 	_set_tool(Tool.CAMERA)
+	process_mode = Node.PROCESS_MODE_INHERIT
 	set_process(true)
 	_ui._load_settings()   # changés depuis la planète, peut-être
 	_pl_charger()

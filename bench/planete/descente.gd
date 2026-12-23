@@ -18,7 +18,9 @@ const JEU := "res://bench/game_scene.tscn"
 
 enum {LECTURE, PREPARATION, PRETE, ENTREE, FONDU, RENONCE}
 
-const SEUIL := 20000.0     # m : au-dessous, la ville vers laquelle le joueur zoome se prépare [PI]
+const SEUIL_LOIN := 60000.0   # m : au-dessous, la ville vers laquelle le joueur zoome se prépare, sans rien montrer [PI]
+const PART_RAYON := 0.9    # × le rayon de l'astre : sur un petit corps, elle se prépare plus bas [PI]
+const SEUIL := 20000.0     # m : au-dessous, le joueur va vers elle : textes effacés, la vue se centre [PI]
 const PART_LECTURE := 0.2  # part de l'attente prise par la lecture des fichiers
 const T_FONDU := 0.7       # s
 const T_RACCORD := 0.8     # s : temps le plus court pour prendre ou quitter l'aspect de la ville [PI]
@@ -33,6 +35,7 @@ var planete: Node3D
 var jeu: Node3D
 var etat := LECTURE
 var choisie := true        # par un bouton ; sinon le joueur zoome vers une ville existante
+var engagee := true        # le joueur va vers cette ville ; sinon elle se prépare sans rien changer à l'écran
 var nom := ""
 var demande := {}
 var carre := Vector3i(-1, -1, -1)
@@ -65,8 +68,19 @@ static func lancer(p: Node3D, dem: Dictionary, nom_: String, choisie_: bool) -> 
 	d.fin = Raccord.relais(int(dem.taille))
 	d.bord = int(dem.taille) * Gen.CASE_M * 0.5
 	d._depart = p._recul_but
+	d.engagee = choisie_ or p._recul_but <= SEUIL
 	p.get_tree().root.add_child(d)
 	return d
+
+
+## Hauteur sous laquelle une ville se prépare, sur un astre de ce rayon (m).
+static func seuil(rayon: float) -> float:
+	return clampf(rayon * PART_RAYON, SEUIL, SEUIL_LOIN)
+
+
+## En cours pour le joueur : ni silencieuse, ni abandonnée.
+func active() -> bool:
+	return engagee and etat != RENONCE
 
 
 func _ready() -> void:
@@ -162,9 +176,15 @@ func _suivre() -> void:
 	var h: float = planete._recul_but
 	var ecart: float = planete._dir.angle_to(centre) * planete.gen.rayon
 	if planete.gen.graine != int(demande.graine) or planete._vise >= 0 or not planete._tr.is_empty() \
-			or h > (maxf(_depart * 3.0, SEUIL * 2.0) if choisie else SEUIL * 1.25) or (not choisie and ecart > maxf(1500.0, h * 0.4)):
+			or h > (maxf(_depart * 3.0, SEUIL * 2.0) if choisie else seuil(planete.gen.rayon) * 1.25) or (not choisie and ecart > maxf(1500.0, h * 0.4)):
 		renoncer()
 		return
+	if not engagee and h <= SEUIL:
+		planete.engager_descente()
+		if etat == RENONCE:
+			return
+	elif engagee and not choisie and h > SEUIL * 1.25:   # il s'éloigne : la ville reste prête, sans bruit
+		planete.degager_descente()
 	var attend := etat < PRETE and h <= fin * ATTENTE * 1.01
 	if etat == PREPARATION:
 		jeu.presse = attend and planete._recul < h * 1.02   # caméra arrêtée, le joueur attend : on va plus vite
@@ -351,6 +371,16 @@ func _ranger() -> void:
 		jeu.queue_free()
 
 
+## Le joueur quitte la planète pour l'écran d'accueil : la préparation disparaît avec elle.
+func quitter() -> void:
+	set_process(false)
+	if _rendu_coupe:
+		get_tree().root.disable_3d = false
+	if is_instance_valid(jeu):
+		jeu.free()   # tout de suite : sa préparation, hors de la scène, n'aurait plus d'images à attendre
+	queue_free()
+
+
 ## La planète retrouve la fenêtre principale.
 func _rendre() -> void:
 	set_process(false)
@@ -364,8 +394,9 @@ func _rendre() -> void:
 		r.add_child(planete)
 		get_tree().current_scene = planete
 		planete._cam.make_current()
-	planete.descente = null
+	name = "DescenteFinie"
 	queue_free()
+	planete.apres_descente()
 
 
 ## La planète reçoit les entrées tant qu'elle est à l'écran ; la partie, rien.
