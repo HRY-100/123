@@ -1,7 +1,7 @@
 # Âge I : arbre technologique
 
 **Source : document du propriétaire, 23 décembre 2026.** Il remplace la première proposition pour le passage I → II.
-Rien n'est encore programmé. Le signe ★ marque ce que j'ajoute et qui reste à valider.
+Rien n'est encore programmé. Les effets chiffrés, les coûts et les recherches payantes (à la place de la pratique, point 5) sont dans `docs/ARBRE_DES_AGES.md`, plus récent. Le signe ★ marque ce que j'ajoute et qui reste à valider.
 
 ## 1. Départ : campement nomade
 

@@ -1,0 +1,828 @@
+# Age Of Serenity : l'arbre des douze âges
+
+**Statut : concept, à valider. Rien n'est programmé.** 175 évolutions, 134 bâtiments.
+Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
+
+- L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.
+- ★ = ajout proposé, absent du document (Âge I) ou des fiches (Âges II à XII).
+- Tous les nombres sont des propositions, jamais essayées en partie.
+
+## 1. Les règles
+
+1. **Chaque évolution se sent.** Un gain visible d'au moins 25 %, ou une nouvelle possibilité. Jamais « réduit les pertes » comme seul effet.
+2. **Chaque évolution se complète avec une autre.** Exemple de l'Âge I : sans recherche, un chasseur rapporte 20 viandes par minute ; 22,5 avec A1, 30 avec A2, 36 avec les deux.
+3. **On recherche dans un bâtiment, contre des ressources et du temps.** Le bâtiment est occupé pendant ce temps, comme dans Age of Empires.
+4. **Certains bâtiments en demandent un autre**, ou demandent une évolution.
+5. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
+6. **Rien ne disparaît.** Les bâtiments restent et se transforment. On ne revient pas à l'âge précédent.
+
+**Coûts.** Chaque âge a une unité de coût.
+
+| Recherche | Coût | Durée |
+|---|---|---|
+| Petite | 1 unité | ½ jour (1 minute) |
+| Moyenne | 2 unités | 1 jour (2 minutes) |
+| Grande | 4 unités | 2 jours (4 minutes) |
+| Passage d'âge | 8 unités | selon l'âge |
+
+**Branches.** A : tronc commun. B et C : les voies vers l'âge suivant. D : spécialisations. E (F à l'Âge I) : combat. À l'Âge I, les branches D et E sont celles du document : élevage et agriculture. À l'Âge XII, F est la recherche extrême.
+
+## 2. Vue d'ensemble
+
+| Âge | Unité de coût | Évolutions | Minimum pour passer | Habitants pour passer | Passage |
+|---|---|---|---|---|---|
+| I Préhistoire | 50 nourriture + 50 bois | 19 | de 6 à 9 | tous logés | 3 jours |
+| II Néolithique | 100 nourriture + 75 bois | 15 | de 5 à 7 | 300 | 3 jours |
+| III Antiquité | 150 nourriture + 100 pierre | 16 | de 5 à 7 | 1 000 | 5 jours |
+| IV Moyen Âge | 150 bois + 100 pièces | 13 | de 5 à 6 | 2 000 | 4 jours |
+| V Renaissance | 300 pièces + 150 fer | 16 | de 4 à 7 | 3 500 | 4 jours |
+| VI Révolution industrielle | 500 pièces + 250 charbon | 14 | 7 | 8 000 | 5 jours |
+| VII Ère moderne | 800 pièces + 400 acier | 14 | de 6 à 7 | 12 000 | 5 jours |
+| VIII Ère atomique | 1 200 pièces + 500 aluminium | 15 | de 5 à 6 | 16 000 | 5 jours |
+| IX Ère numérique | 2 000 pièces + 800 silicium | 15 | 5 | 20 000 | 6 jours |
+| X Exploitation spatiale | 3 000 pièces + 1 000 alliages | 13 | de 5 à 6 | 22 000 | 6 jours |
+| XI Colonisation planétaire | 5 000 pièces + 2 000 matériaux locaux | 13 | 7 | 25 000, dont 3 000 hors Terre | 8 jours |
+| XII Ère interstellaire | 8 000 pièces + 4 000 composants | 12 | dernier âge | sans objet | sans objet |
+
+Les onze recherches de passage durent 54 jours, soit 1 h 48 à vitesse normale. Elles remplacent les 185 jours « à tenir » de la première proposition, trop longs pour la dynamique d'Age of Empires.
+
+## Âge I : Préhistoire
+
+8 personnes, 4 hommes et 4 femmes, une grande tente. Elles chassent, cueillent, ramassent du bois et de la pierre.
+
+**Bâtiment principal :** Grande tente communautaire. **Unité de coût :** 50 nourriture + 50 bois.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Outils rudimentaires | Grande tente communautaire | rien | petite | Récolte + 50 % | A2 |
+| A2 | Conservation alimentaire | Grande tente communautaire | rien | petite | Viande, poisson et fruits portés × 2 | A1 |
+| A3 | Outils de construction | Grande tente communautaire | A1 | moyenne | Bâtiments 25 % moins chers ; ouvre les constructions permanentes | A1 |
+| A4 | Contenants | Grande tente communautaire | rien | petite | Graines, bois et pierre portés × 2 | A1, A2 |
+| A5 | Transmission des savoirs ★ | Grande tente communautaire | A4 | moyenne | Recherches 25 % plus rapides | A1 |
+| B1 | Observation animale | Grande tente communautaire | A3 | petite | Animaux capturables marqués sur la carte, chances de capture + 50 % | B2 |
+| B2 | Techniques de capture | Grande tente communautaire | B1 | moyenne | Ouvre les pièges, la capture vivante et l'enclos | B1 |
+| B3 | Apprivoisement | Enclos rudimentaire | rien | moyenne | Domestication 2 fois plus rapide ; ouvre la ferme d'élevage | B2 |
+| C1 | Observation végétale | Grande tente communautaire | A3 | petite | Zones fertiles visibles sur la carte, cueillette + 25 % | A2 |
+| C2 | Sélection des semences | Grande tente communautaire | C1 | moyenne | Récolte des parcelles + 25 % ; ouvre les parcelles et le grenier | A4 |
+| C3 | Outils agricoles primitifs | Parcelles agricoles primitives | rien | petite | Champs préparés 2 fois plus vite | C2 |
+| D1 | Organisation des troupeaux | Ferme d'élevage primitive | rien | moyenne | 10 animaux par éleveur au lieu de 5 | D3 |
+| D2 | Installations et prairies | Ferme d'élevage primitive | rien | moyenne | Moitié moins de nourriture à apporter aux animaux ; ouvre la prairie | D1 |
+| D3 | Gestion de la reproduction | Ferme d'élevage primitive | rien | moyenne | Naissances du troupeau 2 fois plus fréquentes | D1 |
+| E1 | Entretien des cultures | Parcelles agricoles primitives | C3 | moyenne | Récolte des parcelles + 25 % de plus | C2 |
+| E2 | Cycles agricoles | Parcelles agricoles primitives | E1 | moyenne | Attente entre deux récoltes divisée par 2 | E1 |
+| E3 | Outils agricoles perfectionnés | Atelier de fabrication | E2 | grande | 1 personne par parcelle au lieu de 2 | E2 |
+| F1 | Armes de jet ★ | Atelier de fabrication | rien | petite | Portée de chasse et de combat × 2 | B1 |
+| F2 | Arc ★ | Atelier de fabrication | F1 | moyenne | Ouvre l'archer ; chasse + 50 % | A2 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Grande tente communautaire | rien | Loge 8 personnes, reçoit les récoltes |
+| Garde-manger communautaire | A2 + A3 | Point de dépôt de nourriture à placer près des proies et des buissons |
+| Réserve de matériaux | A3 + A4 | Point de dépôt de bois et de pierre |
+| Atelier de fabrication | A1 + A3 | Recherches d'outils et d'armes |
+| Abri familial rudimentaire | A3 | Loge 4 personnes |
+| Hutte en bois et végétaux | A3 + A4 | Loge 8 personnes |
+| Enclos rudimentaire | A3 + B1 + B2 | Garde les animaux capturés vivants |
+| Parcelles agricoles primitives | A3 + C1 + C2 | Première nourriture cultivée |
+| Ferme d'élevage primitive | A3 + B3 + Enclos rudimentaire | Nourriture régulière sans chasse |
+| Prairie d'élevage | Ferme d'élevage primitive + D2 | Les animaux s'y nourrissent seuls |
+| Grenier communautaire | A3 + C2 | Point de dépôt des récoltes, double la réserve de grain |
+| Camp de pêche ★ | rien | Nourriture au bord de l'eau |
+
+### Passage à l'Âge II
+
+**Obligatoire**
+- Un garde-manger en service.
+- Une habitation construite, abri ou hutte.
+- Assez de logements pour toute la population.
+
+**Au choix, 1 sur 3**
+- Agricole : parcelles en service et C3.
+- Pastorale : ferme d'élevage en service.
+- Mixte : les deux. L'agriculture et l'élevage de l'Âge II sont alors déjà acquis.
+
+**Recherche de passage :** 8 unités, 3 jours, à : Grande tente communautaire.
+
+## Âge II : Néolithique
+
+Le camp est devenu un village. La voie choisie à l'Âge I donne déjà A1 (agricole), A2 (pastorale) ou les deux (mixte).
+
+**Bâtiment principal :** Maison communautaire. **Unité de coût :** 100 nourriture + 75 bois.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Agriculture | Maison communautaire | rien | moyenne | Ouvre le champ : 2 fois la récolte d'une parcelle | A3 |
+| A2 | Domestication animale | Maison communautaire | rien | moyenne | Ouvre l'enclos et le tissage : viande et laine sans chasser | D4 |
+| A3 | Techniques de stockage | Maison communautaire | rien | petite | Ouvre le grenier : réserve de nourriture × 3 | A1 |
+| A4 | Brique crue | Maison communautaire | rien | moyenne | 15 habitants par maison au lieu de 10 ; ouvre la poterie | A3 |
+| B1 | Irrigation | Champ | rien | moyenne | Ouvre le point d'eau : récolte + 50 % pour les champs autour | A1, D1 |
+| B2 | Marques administratives | Maison communautaire | A3 | moyenne | Ouvre le stockage protégé : on dépose tout au même endroit, près du travail | C1 |
+| C1 | Poterie | Atelier de poterie | rien | petite | Grain et eau portés × 2 | A1, B2 |
+| C2 | Tissage | Atelier de tissage | rien | petite | Habitants + 40 % de points de vie ; ouvre l'échange de tissus | C1 |
+| C3 | Cuivre | Atelier de métallurgie primitive | rien | grande | Bois et pierre récoltés + 50 % | C1, D4 |
+| D1 | Sélection des cultures | Champ | rien | moyenne | Récolte + 25 % | B1 |
+| D2 | Comptabilité | Espace de stockage protégé | rien | grande | 2 recherches en même temps à la maison communautaire | B2 |
+| D3 | Menuiserie | Atelier de menuiserie | rien | moyenne | Ouvre le bateau de pêche : 3 fois la pêche à pied | C1 |
+| D4 | Animaux de trait ★ | Enclos d'élevage | rien | moyenne | Ouvre le chariot : 1 personne transporte pour 5 | C3 |
+| E1 | Défense villageoise ★ | Maison communautaire | rien | petite | Ouvre le défenseur, le frondeur et la palissade | C2 |
+| E2 | Pointes de cuivre ★ | Atelier de métallurgie primitive | C3 | moyenne | Dégâts des combattants + 50 % | E1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Maison communautaire | rien | Bâtiment principal : le village se dirige d'ici |
+| Maison en matériaux locaux | rien | Loge 10 personnes |
+| Champ | A1 | Produit 2 fois plus qu'une parcelle primitive |
+| Enclos d'élevage | A2 | Viande, lait et laine |
+| Grenier communautaire | A3 | 30 jours de nourriture en réserve |
+| Point d'eau aménagé | B1 | Arrose les champs proches |
+| Espace de stockage protégé | B2 | Point de dépôt pour toutes les ressources |
+| Atelier de poterie | A4 | Poteries et recherches |
+| Atelier de tissage | A2 | Tissus et recherches |
+| Atelier de métallurgie primitive | C1 | Le four de potier devient four à cuivre |
+| Atelier de menuiserie | rien | Bateaux, chariots, charpentes |
+| Palissade | E1 | Ferme le village aux raids |
+
+### Passage à l'Âge III
+
+**Obligatoire**
+- Agriculture, domestication et stockage connus.
+- Maison communautaire, grenier et trois champs.
+- 30 jours de nourriture, sans famine.
+- 300 habitants.
+
+**Au choix, 2 sur 4**
+- Irrigation et point d'eau.
+- Cuivre.
+- Marques administratives et stockage protégé.
+- Poterie et tissage, échangés avec un autre village ★.
+
+**Recherche de passage :** 8 unités, 3 jours, à : Maison communautaire.
+
+## Âge III : Antiquité
+
+Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
+
+**Bâtiment principal :** Centre administratif. **Unité de coût :** 150 nourriture + 100 pierre.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Administration territoriale | Centre administratif | rien | moyenne | Zone constructible × 2 | C1 |
+| A2 | Architecture en pierre | Centre administratif | rien | moyenne | Bâtiments × 2 en points de vie ; ouvre le rempart et le temple | D2 |
+| A3 | Travail du fer ★ | Forge | rien | moyenne | Bois, pierre et métaux récoltés + 50 % | D4 |
+| A4 | Monnaie | Centre administratif | rien | petite | Ouvre le marché : toute ressource peut s'acheter ou se vendre | B2, B3 |
+| B1 | Écriture | Centre administratif | rien | moyenne | Recherches 33 % plus rapides ; ouvre le bâtiment civique | B2 |
+| B2 | Lois et fiscalité | Bâtiment civique | A4 | moyenne | Ouvre l'impôt : 1 pièce par habitant et par jour, sans travailleur | A4 |
+| B3 | Routes commerciales | Marché | rien | moyenne | Ouvre la caravane : plus la cité visitée est loin, plus elle rapporte | D1 |
+| C1 | Réseaux de production | Centre administratif | A1 | moyenne | Ouvre le village : trajets 2 fois plus courts pour les champs et mines éloignés | A1, C2 |
+| C2 | Domaines autonomes ★ | Village | rien | moyenne | Chaque village nourrit seul 100 habitants | C1 |
+| C3 | Cultes communs ★ | Temple | rien | moyenne | Production + 25 % autour du temple | A2 |
+| D1 | Ingénierie civile | Centre administratif | A2 | moyenne | Ouvre routes et ponts : déplacements + 50 % sur la route | B3 |
+| D2 | Conduites d'eau ★ | Centre administratif | A2 | grande | Ouvre l'aqueduc : 60 habitants par quartier au lieu de 40 | A2 |
+| D3 | Diplomatie | Bâtiment civique | rien | moyenne | Ouvre l'alliance : un voisin envoie des renforts et commerce sans taxe | B3 |
+| D4 | Araire ★ | Forge | A3 | moyenne | Récolte des champs + 50 % | A3 |
+| E1 | Infanterie organisée ★ | Camp militaire | rien | moyenne | Ouvre l'infanterie légère, l'infanterie lourde et les formations | A3 |
+| E2 | Machines de siège | Camp militaire | E1 | grande | Ouvre la machine de siège : 5 fois plus de dégâts aux murs | E1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Centre administratif | rien | Bâtiment principal |
+| Quartier résidentiel | rien | Loge 40 personnes |
+| Grenier | rien | Le grenier communautaire, agrandi |
+| Forge | rien | Outils et armes de fer |
+| Rempart | A2 | Mur de pierre autour de la cité |
+| Marché | A4 | Achat et vente de ressources |
+| Bâtiment civique | B1 | Lois, impôts, diplomatie |
+| Village | C1 | Second centre où déposer les récoltes |
+| Temple | A2 | Rassemble la population |
+| Aqueduc | D2 | Amène l'eau de loin |
+| Camp militaire | rien | Forme les soldats |
+
+### Passage à l'Âge IV
+
+**Obligatoire**
+- Administration territoriale et architecture en pierre connues.
+- Forge, grenier et rempart.
+- Une crise ★ (attaque, commerce coupé ou mauvaise récolte) traversée sans perdre le centre administratif. Elle est annoncée à l'avance.
+- 1 000 habitants.
+
+**Au choix, 2 sur 4**
+- Trois villages qui se nourrissent seuls.
+- Lois et fiscalité.
+- Un temple et des cultes communs.
+- Une caravane qui circule pendant la crise.
+
+**Recherche de passage :** 8 unités, 5 jours, à : Centre administratif.
+
+## Âge IV : Moyen Âge
+
+Le grand commerce a reculé. Le pouvoir est local, la terre compte plus que l'or.
+
+**Bâtiment principal :** Bâtiment administratif. **Unité de coût :** 150 bois + 100 pièces.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Artisanat urbain | Bâtiment administratif | rien | moyenne | Ouvre l'atelier : une ressource transformée se vend 3 fois plus cher | A2 |
+| A2 | Réseaux marchands | Marché | rien | moyenne | Ouvre la halle : profit de chaque vente + 50 % | A1 |
+| A3 | Métallurgie | Forge | rien | moyenne | Mines + 50 % ; ouvre l'arsenal | E2 |
+| A4 | Techniques de construction | Bâtiment administratif | rien | moyenne | Maisons à étages : 2 fois plus d'habitants sur la même place | B1 |
+| B1 | Charrue lourde | Domaine seigneurial | rien | moyenne | Récolte des champs + 50 % | B2, D1 |
+| B2 | Moulins | Domaine seigneurial | rien | moyenne | Ouvre le moulin : 2 fois plus de nourriture avec le même grain | B1, B3 |
+| B3 | Imprimerie ★ | Atelier | A3 | grande | Recherches 2 fois plus rapides | D2 |
+| C1 | Navigation maritime et fluviale | Chantier naval | rien | moyenne | Ouvre le navire marchand : 5 fois la charge d'une caravane | A2 |
+| C2 | Poudre et artillerie | Arsenal | rien | grande | Ouvre la bombarde : portée × 2 et murs de pierre percés | A3 |
+| D1 | Collier d'épaule ★ | Domaine seigneurial | rien | petite | Charge des chariots × 2, labour 2 fois plus rapide | B1 |
+| D2 | Études et traductions ★ | Université | rien | moyenne | 2 recherches en même temps au bâtiment administratif | B3 |
+| E1 | Arbalète | Château fort | rien | moyenne | Ouvre l'arbalétrier : 2 fois plus de dégâts aux soldats en armure | E2 |
+| E2 | Protections défensives | Forge | A3 | moyenne | Soldats + 50 % de points de vie ; ouvre le chevalier | A3 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Bâtiment administratif | rien | Bâtiment principal |
+| Marché | rien | Achat et vente |
+| Forge | rien | Outils et armes |
+| Domaine seigneurial | rien | Champs, granges et paysans |
+| Atelier | A1 | Transforme les matières en biens à vendre |
+| Halle | A2 | Grand marché couvert |
+| Moulin | B2 | Eau ou vent à la place des bras |
+| Atelier d'imprimerie ★ | B3 | Produit des livres |
+| Chantier naval | A4 | Navires de mer et de fleuve |
+| Arsenal | A3 | Armes, poudre et canons |
+| Université ★ | A4 | Seconde file de recherches |
+| Château fort | A3 + A4 | Tient une région et abrite ses habitants |
+
+### Passage à l'Âge V
+
+**Obligatoire**
+- Artisanat urbain, réseaux marchands et métallurgie connus.
+- Halle, marché et bâtiment administratif.
+- Commerce bénéficiaire.
+- 2 000 habitants.
+
+**Au choix, 2 sur 4**
+- Imprimerie.
+- Navigation et chantier naval.
+- Poudre et artillerie.
+- Trois moulins en service.
+
+**Recherche de passage :** 8 unités, 4 jours, à : Bâtiment administratif.
+
+## Âge V : Renaissance
+
+Les villes sont riches, les livres circulent, les navires partent au loin.
+
+**Bâtiment principal :** Hôtel de ville. **Unité de coût :** 300 pièces + 150 fer.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Sciences | Hôtel de ville | rien | moyenne | Gisements de fer et de charbon marqués sur la carte ; ouvre la fonderie | A5 |
+| A2 | Mécanismes | Hôtel de ville | rien | moyenne | Production des ateliers + 50 % | A3 |
+| A3 | Production manufacturière | Hôtel de ville | rien | grande | Ouvre la manufacture : 10 ouvriers produisent comme 20 artisans | A2 |
+| A4 | Rotation des cultures ★ | Hôtel de ville | rien | moyenne | Récolte + 50 % : un tiers des paysans peut changer de métier | A3 |
+| A5 | Métallurgie | Fonderie royale | rien | moyenne | Production de fer × 2 | E2 |
+| B1 | Cartographie | Hôtel de ville | rien | moyenne | Ouvre l'explorateur : il révèle des régions entières et leurs ports | B2 |
+| B2 | Construction navale | Grand arsenal naval | B1 | grande | Ouvre le galion : charge × 3 et commerce lointain | B1, D1 |
+| B3 | Métiers à tisser améliorés ★ | Manufacture de tissus | rien | moyenne | Production de tissus × 2 | B2 |
+| C1 | Administration | Hôtel de ville | rien | moyenne | 2 chantiers de plus en même temps ; ouvre l'intendance | C2 |
+| C2 | Fiscalité | Intendance | rien | moyenne | Impôts + 50 % | C3 |
+| C3 | Banque et crédit ★ | Banque | rien | moyenne | Ouvre l'emprunt : 3 mois de revenus disponibles tout de suite | C2 |
+| D1 | Navigation | Grand arsenal naval | rien | petite | Navires 50 % plus rapides | B2 |
+| D2 | Immeubles de brique ★ | Hôtel de ville | rien | moyenne | Habitants par maison + 50 %, l'incendie ne passe plus d'une maison à l'autre | A3 |
+| E1 | Armes à feu | Manufacture d'armes | rien | moyenne | Ouvre le mousquetaire : 2 fois les dégâts d'un arbalétrier | E2 |
+| E2 | Artillerie | Fonderie d'artillerie | rien | moyenne | Ouvre le canon mobile, 2 fois plus rapide à déplacer que la bombarde | E1 |
+| E3 | Fortification bastionnée ★ | Hôtel de ville | E2 | grande | Ouvre la forteresse : 3 fois plus résistante au canon qu'un château | E2 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Hôtel de ville ★ | rien | Bâtiment principal |
+| Fonderie royale | A1 | Transforme le minerai en fer |
+| Manufacture royale | A2 + A3 | Production en grand |
+| Manufacture de tissus ★ | A3 | Tissus à vendre |
+| Grand arsenal naval | rien | Grands navires |
+| Intendance ★ | C1 | Impôts et chantiers |
+| Banque ★ | rien | Prêts et trésor |
+| Manufacture d'armes | A3 | Armes à feu |
+| Fonderie d'artillerie | A5 | Canons et mortiers |
+| Forteresse bastionnée | E3 | Résiste au canon |
+
+### Passage à l'Âge VI
+
+**Obligatoire**
+- Sciences, mécanismes et production manufacturière connus.
+- Manufacture royale, fer produit et gisement de charbon trouvé.
+- Moins de la moitié des travailleurs aux champs ★ (A4 aide beaucoup).
+- 3 500 habitants.
+
+**Au choix, 2 sur 4**
+- Trésor de 12 mois de dépenses ★.
+- Cartographie, galion et commerce lointain.
+- Administration et fiscalité.
+- Production régulière de tissus.
+
+**Recherche de passage :** 8 unités, 4 jours, à : Hôtel de ville.
+
+## Âge VI : Révolution industrielle
+
+Le charbon est là, les manufactures aussi. Il manque la force pour les faire tourner.
+
+**Bâtiment principal :** Préfecture. **Unité de coût :** 500 pièces + 250 charbon.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Machine à vapeur | Préfecture | rien | grande | Production des mines et manufactures × 2 ; ouvre la mine de charbon | A2, B1 |
+| A2 | Sidérurgie | Haut fourneau | rien | moyenne | Ouvre l'acier : bâtiments et machines + 50 % de points de vie | B1 |
+| A3 | Machines-outils | Usine mécanique | rien | moyenne | Production des usines + 50 % | A4 |
+| A4 | Standardisation | Usine mécanique | A3 | moyenne | Usines, trains et armes 30 % moins chers | A3 |
+| A5 | Moteur thermique | Usine mécanique | A3 | grande | Ouvre le camion : 4 fois la charge d'un chariot, sans rails ; ouvre le puits | B1 |
+| B1 | Rails et locomotives | Gare | rien | moyenne | Ouvre le train : 1 train transporte comme 20 chariots | A2 |
+| B2 | Télégraphe | Centre de transmissions | rien | moyenne | Prix de toutes les villes visibles, ventes + 25 % | B1 |
+| C1 | Antisepsie | Hôpital | rien | moyenne | Malades et blessés guéris 2 fois plus vite | C2 |
+| C2 | Fortifications et réserve | Fort moderne | rien | moyenne | Ouvre la mobilisation : 1 habitant sur 20 prend les armes en cas d'alerte | E1 |
+| D1 | Engrais ★ | Usine mécanique | rien | moyenne | Récolte des champs + 50 % | A5 |
+| D2 | Enseignement public ★ | École publique | rien | moyenne | Production des travailleurs formés + 25 %, recherches 25 % plus rapides | A3 |
+| D3 | Logement ouvrier ★ | Préfecture | rien | moyenne | Ouvre le quartier ouvrier : 200 habitants sur un seul lot | A2 |
+| E1 | Armes à répétition | Manufacture d'armes | rien | moyenne | Cadence de tir × 2 | C2 |
+| E2 | Artillerie rayée | Manufacture d'armes | rien | moyenne | Portée des canons + 50 % | E1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Préfecture ★ | rien | Bâtiment principal |
+| Mine de charbon | A1 | Alimente les machines |
+| Haut fourneau | A1 | Fonte et acier |
+| Usine sidérurgique | A2 | Acier en grande quantité |
+| Usine mécanique | A1 | Machines et recherches |
+| Puits de pétrole ★ | A5 | Carburant |
+| Gare | A1 + A2 | Trains de marchandises et de voyageurs |
+| Centre de transmissions | rien | Télégraphe et téléphone |
+| Hôpital | rien | Soigne la population et les blessés |
+| École publique ★ | rien | Forme les travailleurs |
+| Quartier ouvrier | D3 | Loge 200 personnes |
+| Fort moderne | A2 | Défend la région |
+| Manufacture d'armes | A2 | Fusils et canons |
+
+### Passage à l'Âge VII
+
+**Obligatoire**
+- Moteur thermique, machines-outils et standardisation connus.
+- Usine sidérurgique, usine mécanique et gare.
+- Acier et pétrole livrés sans rupture.
+- 8 000 habitants.
+
+**Au choix, 2 sur 4**
+- Télégraphe.
+- Antisepsie et hôpital.
+- Deux villes reliées par le train.
+- Fort moderne et armée de réserve.
+
+**Recherche de passage :** 8 unités, 5 jours, à : Préfecture.
+
+## Âge VII : Ère moderne
+
+Moteurs, acier et pétrole ont changé la ville. Les voisins ont les mêmes armes.
+
+**Bâtiment principal :** Centre de contrôle. **Unité de coût :** 800 pièces + 400 acier.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Radio | Centre de contrôle | rien | moyenne | Champ de vision de toutes les unités + 50 % | A2, C1 |
+| A2 | Radar | Poste radar | rien | moyenne | Attaques vues 1 jour à l'avance | B2 |
+| A3 | Logistique à grande échelle | Centre logistique | rien | moyenne | Ouvre le stock commun : tous les entrepôts partagent leurs ressources, 0 trajet entre eux | A4 |
+| A4 | Carburants | Dépôt de carburant | rien | petite | Véhicules 50 % plus rapides | D1 |
+| A5 | Physique nucléaire ★ | Institut de recherche nucléaire | rien | grande | Gisements d'uranium marqués sur la carte ; ouvre le programme nucléaire | A1 |
+| B1 | Production standardisée | Usine de moteurs | rien | moyenne | Production de toutes les usines + 50 % | A3 |
+| B2 | Aviation | Base aérienne | Usine d'avions | grande | Ouvre le chasseur et l'avion de transport, qui passent au-dessus de tout | A2 |
+| C1 | Transmissions | Centre radio | rien | moyenne | Renforts, secours et pompiers 2 fois plus rapides | A1 |
+| C2 | Diplomatie d'alliance ★ | Ambassade | rien | moyenne | Ouvre l'alliance militaire : l'allié envoie troupes et ressources | C1 |
+| D1 | Tracteur ★ | Usine de moteurs | rien | moyenne | 1 agriculteur fait le travail de 4 | A4 |
+| D2 | Béton armé ★ | Centre de contrôle | rien | moyenne | Immeubles de 8 étages : habitants par lot × 2 | B1 |
+| D3 | Antibiotiques ★ | Hôpital | rien | moyenne | Une épidémie touche 3 fois moins de monde | C1 |
+| E1 | Blindage et chenilles | Usine de chars | rien | grande | Ouvre le char : il traverse les tranchées et protège l'infanterie | B1 |
+| E2 | Sous-marins | Port militaire | rien | moyenne | Ouvre le sous-marin, invisible sans radar | A2 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Centre de contrôle | rien | Bâtiment principal |
+| Poste radar | A1 | Voit venir les avions |
+| Centre logistique | rien | Gère les stocks |
+| Dépôt de carburant | rien | Ravitaille les véhicules |
+| Usine de moteurs | A4 | Moteurs de camions, de chars et d'avions |
+| Hôpital | rien | Hérité de l'Âge VI |
+| Institut de recherche nucléaire ★ | A1 | Recherche sur l'atome |
+| Usine d'avions | B1 | Avions civils et militaires |
+| Base aérienne | A4 | Accueille les avions |
+| Centre radio | A1 | Informe et coordonne |
+| Ambassade ★ | rien | Traités et alliances |
+| Usine de chars | Usine de moteurs | Blindés |
+| Port militaire | rien | Navires et sous-marins |
+
+### Passage à l'Âge VIII
+
+**Obligatoire**
+- Radio, radar et logistique à grande échelle connus.
+- Poste radar, usine de moteurs et hôpital.
+- Programme de recherche nucléaire ★ et accès à l'uranium. Aucune arme n'est demandée.
+- Aucun bâtiment en ruine : la ville est reconstruite ★.
+- 12 000 habitants.
+
+**Au choix, 2 sur 4**
+- Production standardisée et usine d'avions.
+- Transmissions et centre radio.
+- Une alliance avec une autre civilisation ★.
+- Un port militaire ou une base aérienne en service.
+
+**Recherche de passage :** 8 unités, 5 jours, à : Centre de contrôle.
+
+## Âge VIII : Ère atomique
+
+La guerre est finie. Deux courses commencent : l'atome et l'espace.
+
+**Bâtiment principal :** Centre de gouvernement. **Unité de coût :** 1 200 pièces + 500 aluminium.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Transistors | Centre de recherche informatique | rien | moyenne | Recherches 33 % plus rapides | A2 |
+| A2 | Circuits intégrés | Centre de recherche informatique | A1 | moyenne | Appareils électroniques 50 % moins chers | B3 |
+| A3 | Microprocesseurs | Centre de recherche informatique | A2 | grande | Ouvre les bureaux informatisés : revenus des bureaux + 50 % | C3 |
+| A4 | Réseau électrique interconnecté ★ | Centrale électrique | rien | moyenne | Les centrales s'entraident : une panne ne coupe plus aucun quartier, électricité + 25 % | B1 |
+| B1 | Fission contrôlée ★ | Centre de gouvernement | rien | grande | Ouvre la centrale nucléaire : 1 en remplace 5 | A4 |
+| B2 | Sûreté nucléaire ★ | Centrale nucléaire civile | rien | moyenne | Réacteurs à pleine puissance : électricité nucléaire + 50 % | B1 |
+| B3 | Affinage du silicium et des terres rares ★ | Usine de semi-conducteurs | rien | moyenne | Production de composants × 2 | A2 |
+| C1 | Fusées ★ | Centre de gouvernement | rien | grande | Ouvre la base de lancement | C2 |
+| C2 | Satellites ★ | Base de lancement | A1 | grande | Carte entière visible, météo connue 5 jours à l'avance | D1 |
+| C3 | Réseaux expérimentaux | Centre de recherche informatique | A3 | moyenne | 2 centres reliés travaillent ensemble : recherches × 2 | A3 |
+| D1 | Semences modernes ★ | Coopérative agricole | rien | moyenne | Récolte des champs × 2 | C2 |
+| D2 | Avion à réaction ★ | Base aérienne | rien | moyenne | Transport aérien 2 fois plus rapide ; ouvre les vols de voyageurs | E1 |
+| D3 | Préfabrication ★ | Centre de gouvernement | rien | moyenne | Immeubles construits 2 fois plus vite, 50 % d'habitants en plus par lot | A4 |
+| E1 | Missiles guidés ★ | Base aérienne | A1 | grande | Portée des avions et des défenses × 3 | E2 |
+| E2 | Systèmes embarqués | Centre radar | A2 | moyenne | Précision des unités motorisées + 50 % | E1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Centre de gouvernement ★ | rien | Bâtiment principal |
+| Centre de recherche informatique ★ | rien | Électronique et calcul |
+| Centrale électrique ★ | rien | Charbon, pétrole ou gaz |
+| Centrale nucléaire civile | B1 | Remplace 5 centrales classiques |
+| Usine de semi-conducteurs ★ | A2 | Silicium et terres rares |
+| Base de lancement ★ | C1 | Fusées et satellites |
+| Coopérative agricole ★ | rien | Recherches agricoles |
+| Centre radar | rien | Surveille tout le territoire |
+| Base aérienne | rien | Avions à réaction et missiles |
+
+### Passage à l'Âge IX
+
+**Obligatoire**
+- Transistors, circuits intégrés et microprocesseurs connus.
+- Centre de recherche informatique ★.
+- Aucune coupure d'électricité (A4 aide beaucoup).
+- 16 000 habitants.
+
+**Au choix, 2 sur 4**
+- Réseaux expérimentaux.
+- Un satellite en orbite ★.
+- Une centrale nucléaire civile sans incident.
+- Silicium et terres rares livrés régulièrement.
+
+**Recherche de passage :** 8 unités, 5 jours, à : Centre de gouvernement.
+
+## Âge IX : Ère numérique
+
+Tout est relié. La ville produit des données autant que des objets.
+
+**Bâtiment principal :** Centre de gestion urbaine. **Unité de coût :** 2 000 pièces + 800 silicium.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | IA industrielle | Centre de calcul IA | rien | grande | Production des usines + 50 % avec le même personnel | A2 |
+| A2 | IA embarquée | Centre de robotique | rien | grande | Ouvre les robots et l'usine robotisée, qui tourne la nuit : production × 2 | A1 |
+| A3 | Lanceur réutilisable ★ | Centre de lancement | rien | grande | Un lancement coûte 5 fois moins cher | B2 |
+| A4 | Informatique en nuage ★ | Centre de données | rien | moyenne | Chaque administration sert 2 fois plus d'habitants | B1 |
+| B1 | Cryptographie et segmentation | Laboratoire de cybersécurité | rien | moyenne | Après une cyberattaque, services rétablis en 1 jour au lieu de 5 | A4 |
+| B2 | Positionnement par satellites | Centre de gestion urbaine | rien | moyenne | Livraisons et secours 25 % plus rapides, partout sur la carte | D2 |
+| C1 | Batteries ★ | Usine de batteries | rien | moyenne | Ouvre le stockage : le soleil du jour éclaire la ville la nuit | D2 |
+| C2 | Diplomatie spatiale ★ | Centre de gestion urbaine | rien | moyenne | Ouvre l'agence commune : la moitié du coût des missions payée par l'allié | A3 |
+| D1 | Agriculture de précision ★ | Centre de données | rien | moyenne | Récolte + 50 % avec 2 fois moins d'eau | B2 |
+| D2 | IA logistique | Centre de calcul IA | rien | moyenne | Ouvre le camion autonome : il roule jour et nuit, 2 fois plus de livraisons | B2, C1 |
+| D3 | Bâtiments imprimés ★ | Centre de robotique | rien | moyenne | Construction 3 fois plus rapide | A2 |
+| D4 | IA scientifique | Centre de calcul IA | rien | grande | 3 recherches en même temps | A4 |
+| D5 | IA médicale | Centre de calcul IA | rien | moyenne | Chaque hôpital soigne 2 fois plus de patients | A4 |
+| E1 | Drones ★ | Centre de robotique | A2 | moyenne | Ouvre le drone : il éclaire et frappe sans pilote | E2 |
+| E2 | Commandement assisté | Centre de cyberdéfense | rien | moyenne | Unités proches : elles visent ensemble, dégâts + 25 % | E1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Centre de gestion urbaine | rien | Bâtiment principal |
+| Centre de calcul IA | rien | Entraîne les intelligences artificielles |
+| Centre de données | rien | Héberge les services en ligne |
+| Centre de robotique | A1 | Conçoit les robots |
+| Usine robotisée | A2 | Produit jour et nuit |
+| Centre de lancement ★ | rien | Lanceurs lourds |
+| Laboratoire de cybersécurité | rien | Protège les réseaux |
+| Usine de batteries ★ | rien | Lithium, cobalt et nickel |
+| Agence spatiale commune ★ | C2 | Programme partagé avec un allié |
+| Centre de cyberdéfense | rien | Opérations militaires |
+
+### Passage à l'Âge X
+
+**Obligatoire**
+- IA industrielle et IA embarquée connues.
+- Centre de robotique, usine robotisée et centre de données.
+- Trois lancements réussis avec un lanceur réutilisable ★.
+- 20 000 habitants.
+
+**Au choix, 2 sur 4**
+- Une cyberattaque repoussée.
+- Un système de positionnement.
+- Un accord spatial avec une autre civilisation ★.
+- Lithium, cobalt et nickel livrés régulièrement.
+
+**Recherche de passage :** 8 unités, 6 jours, à : Centre de gestion urbaine.
+
+## Âge X : Exploitation spatiale
+
+Aller dans l'espace ne coûte plus une fortune. Il faut maintenant y travailler. Technologies plausibles.
+
+**Bâtiment principal :** Centre spatial. **Unité de coût :** 3 000 pièces + 1 000 alliages.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Exploration | Centre spatial | rien | moyenne | Ouvre la sonde : elle révèle les gisements d'un monde entier | A2 |
+| A2 | Extraction | Base lunaire | rien | grande | Ouvre la mine d'astéroïdes : 1 mine donne autant de métaux rares que 10 sur Terre | B1 |
+| A3 | Énergie spatiale | Centre spatial | A1 | moyenne | Ouvre le réacteur : 3 fois l'énergie des panneaux, même pendant la nuit lunaire | A4 |
+| A4 | Habitats | Habitat orbital | rien | moyenne | 12 astronautes par habitat au lieu de 4, la moitié de l'air et de l'eau recyclée | C1 |
+| A5 | Logistique orbitale | Port orbital | rien | moyenne | Charge des cargos × 2 | C3 |
+| B1 | Métallurgie spatiale | Usine de composants | rien | moyenne | Bases spatiales 50 % moins chères, bâties avec les matériaux trouvés sur place | A2 |
+| B2 | Assemblage en orbite | Chantier naval orbital | rien | moyenne | Ouvre le vaisseau interplanétaire ; vaisseaux construits 2 fois plus vite | A5 |
+| C1 | Cultures sous serre ★ | Serre | rien | moyenne | 1 serre nourrit 20 personnes au lieu de 5 | A4 |
+| C2 | Médecine spatiale ★ | Module médical | rien | moyenne | Séjours hors Terre 2 fois plus longs | A4 |
+| C3 | Carburant local ★ | Raffinerie | rien | moyenne | Trajets entre mondes 50 % moins chers | A5 |
+| D1 | Robotique | Base lunaire | rien | moyenne | Ouvre le robot constructeur : il bâtit sans astronaute | D2 |
+| D2 | Informatique spatiale | Centre spatial | A1 | moyenne | Un opérateur dirige 3 robots au lieu de 1 | D1 |
+| E1 | Protection orbitale ★ | Port orbital | rien | moyenne | Ouvre le vaisseau de garde : débris et attaques arrêtés avant l'impact | A5 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Centre spatial | rien | Bâtiment principal |
+| Base lunaire | A1 | Premier lieu de travail hors Terre |
+| Mine d'astéroïdes | A2 | Métaux rares |
+| Réacteur nucléaire spatial | A3 | Énergie loin du Soleil |
+| Habitat orbital | A1 | Loge 4 astronautes |
+| Port orbital | A1 | Accueille les vaisseaux |
+| Usine de composants | Base lunaire | Fabrique sur place |
+| Chantier naval orbital | Port orbital + B1 | Construit les vaisseaux en orbite |
+| Serre | Habitat orbital | Nourriture hors Terre |
+| Module médical | Habitat orbital | Soigne en orbite |
+| Raffinerie | A2 | Transforme la glace en carburant |
+
+### Passage à l'Âge XI
+
+**Obligatoire**
+- Trois mondes cartographiés et une mine hors Terre.
+- Matériaux produits sur place et énergie durable dans l'espace.
+- Cinq vaisseaux de transport et un port orbital.
+- Un habitat occupé qui produit la moitié de ce qu'il consomme.
+- 22 000 habitants.
+
+**Au choix, 2 sur 4**
+- Une serre en production.
+- Un chantier naval orbital.
+- Un module médical.
+- Une raffinerie de carburant.
+
+**Recherche de passage :** 8 unités, 6 jours, à : Centre spatial.
+
+## Âge XI : Colonisation planétaire
+
+Des gens ne viennent plus travailler hors de la Terre : ils viennent y vivre. Technologies plausibles ou spéculatives.
+
+**Bâtiment principal :** Centre administratif planétaire. **Unité de coût :** 5 000 pièces + 2 000 matériaux locaux.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Voûtes pressurisées ★ | Centre administratif planétaire | rien | grande | Ouvre le dôme urbain : 500 habitants, comme 10 habitats | A2 |
+| A2 | Industrie locale ★ | Complexe industriel | rien | grande | Construction hors Terre 75 % moins chère | A1, A4 |
+| A3 | Cultures en étages ★ | Ferme verticale | rien | moyenne | Récolte sous abri × 4 | B2 |
+| A4 | Robots bâtisseurs lourds ★ | Complexe industriel | rien | moyenne | Chantiers 3 fois plus rapides | A2 |
+| A5 | Propulsion avancée ★ | Laboratoire de propulsion | rien | grande | Trajets entre mondes 2 fois plus rapides ; ouvre la sonde interstellaire | C2 |
+| A6 | Terraformation | Centre de terraformation | rien | grande | Ouvre les champs en plein air sur ce monde, après une longue attente | A3 |
+| B1 | Enseignement colonial ★ | Université | rien | moyenne | Recherches × 2 sur ce monde | A5 |
+| B2 | Recyclage complet ★ | Réservoir | rien | moyenne | Une colonie tient 25 jours sans ravitaillement au lieu de 5 | A3 |
+| C1 | Gouvernement planétaire ★ | Centre administratif planétaire | rien | moyenne | Production + 25 % ; chaque monde dirige seul ses chantiers | C2 |
+| C2 | Lignes interplanétaires ★ | Terminal de passagers | rien | moyenne | Ouvre la ligne régulière : colons et marchandises circulent sans ordre du joueur, arrivées × 2 | A5 |
+| D1 | Prévision des tempêtes ★ | Centre de terraformation | rien | moyenne | Tempêtes connues 3 jours à l'avance : les colons s'abritent à temps | A6 |
+| D2 | Médecine coloniale ★ | Hôpital | rien | moyenne | Naissances hors Terre + 50 % | A1 |
+| E1 | Garde planétaire ★ | Centre de sécurité | rien | moyenne | Ouvre la patrouille : un incident de sécurité réglé 2 fois plus vite | C1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Centre administratif planétaire | rien | Bâtiment principal de chaque monde |
+| Habitat pressurisé | rien | Loge 50 colons |
+| Dôme urbain | A1 | Un quartier à l'air libre sous une voûte |
+| Complexe industriel | rien | Fabrique avec les matériaux locaux |
+| Ferme verticale | rien | Nourriture sous abri |
+| Laboratoire de propulsion ★ | A2 | Prépare le voyage vers d'autres étoiles |
+| Centre de terraformation | A3 | Change l'atmosphère, lentement |
+| Université | rien | Forme et cherche sur place |
+| Réservoir | rien | Eau et air de secours |
+| Hôpital | rien | Soigne les colons |
+| Terminal de passagers | rien | Relie les mondes |
+| Centre de sécurité | rien | Protège la colonie |
+
+### Passage à l'Âge XII
+
+**Obligatoire**
+- Trois colonies permanentes.
+- Industrie, énergie, agriculture, transports et robots dans ces colonies.
+- Un dôme habitable durablement ou une terraformation commencée.
+- Une sonde interstellaire partie.
+- 25 000, dont 3 000 hors Terre habitants.
+
+**Au choix, 2 sur 4**
+- Une université hors Terre.
+- Une colonie 25 jours sans ravitaillement.
+- Un gouvernement planétaire et une population satisfaite.
+- Deux mondes reliés par une ligne régulière.
+
+**Recherche de passage :** 8 unités, 8 jours, à : Centre administratif planétaire.
+
+## Âge XII : Ère interstellaire
+
+La sonde a trouvé d'autres mondes. Il faut maintenant y envoyer des gens. Technologies spéculatives ; la branche F est de la fiction.
+
+**Bâtiment principal :** Commandement de système. **Unité de coût :** 8 000 pièces + 4 000 composants.
+
+### Évolutions
+
+| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
+|---|---|---|---|---|---|---|
+| A1 | Fusion nucléaire | Commandement de système | rien | grande | Énergie × 5 ; ouvre le chantier interstellaire | A2 |
+| A2 | Propulsion nucléaire électrique | Station orbitale interstellaire | rien | moyenne | Trajets dans le système 2 fois plus rapides | A1 |
+| A3 | Vaisseau de génération ★ | Chantier naval | rien | grande | Ouvre le vaisseau-monde : 1 000 colons vivent à bord pendant le voyage | C1 |
+| A4 | Structures géantes ★ | Usine de structures | rien | moyenne | Vaisseaux et stations 50 % moins chers | A3 |
+| B1 | Voile propulsée par laser | Observatoire interstellaire | rien | moyenne | Ouvre la sonde rapide : elle révèle un système voisin et ses mondes habitables | A3 |
+| B2 | Science à distance ★ | Avant-poste scientifique | rien | moyenne | Recherches + 50 % par système exploré | B1 |
+| C1 | Écosystèmes fermés ★ | Complexe résidentiel | rien | moyenne | Vaisseaux et colonies se nourrissent à 100 % | A3 |
+| C2 | Fondation autonome ★ | Base de colonisation | rien | moyenne | Une nouvelle colonie commence avec 5 bâtiments déjà debout | C1 |
+| D1 | Convois interstellaires ★ | Station orbitale interstellaire | A3 | moyenne | Ouvre la route entre étoiles : chaque système relié rapporte 25 % de plus | A2 |
+| E1 | Escorte ★ | Chantier naval | rien | moyenne | Ouvre l'escorteur : les convois passent les zones dangereuses | D1 |
+| F1 | Antimatière | Observatoire interstellaire | A1 | grande | Voyages entre étoiles 2 fois plus courts | A3 |
+| F2 | Trous de ver artificiels (fiction) | Observatoire interstellaire | F1 | grande | Ouvre le passage immédiat entre deux systèmes reliés | D1 |
+
+### Bâtiments
+
+| Bâtiment | Demande | À quoi il sert |
+|---|---|---|
+| Commandement de système | rien | Bâtiment principal |
+| Station orbitale interstellaire | rien | Départ des grands voyages |
+| Usine de structures | rien | Pièces géantes |
+| Chantier naval | A1 | Vaisseaux interstellaires |
+| Observatoire interstellaire | rien | Étudie les autres étoiles |
+| Complexe résidentiel | rien | Loge 1 000 personnes |
+| Base de débarquement | A3 | Premier camp sur un nouveau monde |
+| Base de colonisation | Base de débarquement | Le camp devient une ville |
+| Avant-poste scientifique | B1 | Recherche dans un autre système |
+
+### Fin de partie
+
+L'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils proposés ★).
+
+| Victoire | Condition |
+|---|---|
+| Expansion | Une ville permanente dans 3 systèmes |
+| Science | 5 systèmes étudiés et un avant-poste dans chacun |
+| Économie | 4 routes entre étoiles bénéficiaires |
+| Démographie | 50 000 habitants, dont la moitié hors de la Terre |
+| Industrie | Un vaisseau-monde construit entièrement hors de la Terre |
+| Fédération | Toutes les civilisations encore présentes alliées |
+| Technologie | Toutes les évolutions des branches A à D recherchées |
+| Conquête | Tous les centres principaux adverses pris |
+
+## 3. Les lignées, d'âge en âge
+
+L'arbre s'allonge au lieu d'exploser : chaque lignée continue celle de l'âge précédent.
+
+**Matières**
+- I : Outils rudimentaires
+- II : Cuivre
+- III : Travail du fer
+- IV : Artisanat urbain, Métallurgie
+- V : Mécanismes, Production manufacturière, Métallurgie
+- VI : Sidérurgie, Machines-outils, Standardisation
+- VII : Production standardisée
+- VIII : Circuits intégrés, Affinage du silicium et des terres rares
+- IX : IA industrielle, IA embarquée
+- X : Extraction, Métallurgie spatiale
+- XI : Industrie locale
+- XII : Structures géantes
+
+**Nourriture**
+- I : Observation animale, Techniques de capture, Apprivoisement, Observation végétale, Sélection des semences, Outils agricoles primitifs, Organisation des troupeaux, Installations et prairies, Gestion de la reproduction, Entretien des cultures, Cycles agricoles, Outils agricoles perfectionnés
+- II : Agriculture, Domestication animale, Techniques de stockage, Irrigation, Sélection des cultures, Menuiserie
+- III : Domaines autonomes, Araire
+- IV : Charrue lourde, Moulins
+- V : Rotation des cultures
+- VI : Engrais
+- VII : Tracteur
+- VIII : Semences modernes
+- IX : Agriculture de précision
+- X : Cultures sous serre
+- XI : Cultures en étages, Terraformation, Recyclage complet
+- XII : Écosystèmes fermés
+
+**Transport**
+- I : Conservation alimentaire, Contenants
+- II : Poterie, Animaux de trait
+- III : Réseaux de production, Ingénierie civile
+- IV : Collier d'épaule
+- V : Construction navale, Navigation
+- VI : Moteur thermique, Rails et locomotives
+- VII : Logistique à grande échelle, Carburants
+- VIII : Avion à réaction
+- IX : Lanceur réutilisable, Positionnement par satellites, IA logistique
+- X : Logistique orbitale, Assemblage en orbite, Carburant local
+- XI : Propulsion avancée
+- XII : Propulsion nucléaire électrique, Antimatière, Trous de ver artificiels (fiction)
+
+**Construction**
+- I : Outils de construction
+- II : Brique crue
+- III : Architecture en pierre, Conduites d'eau
+- IV : Techniques de construction
+- V : Immeubles de brique
+- VI : Logement ouvrier
+- VII : Béton armé
+- VIII : Préfabrication
+- IX : Bâtiments imprimés
+- X : Habitats, Robotique
+- XI : Voûtes pressurisées, Robots bâtisseurs lourds
+- XII : Vaisseau de génération, Fondation autonome
+
+**Savoir**
+- I : Transmission des savoirs
+- II : Marques administratives, Comptabilité
+- III : Administration territoriale, Écriture, Cultes communs
+- IV : Imprimerie, Études et traductions
+- V : Sciences, Administration
+- VI : Enseignement public
+- VII : Radio, Physique nucléaire, Transmissions
+- VIII : Transistors, Fusées, Satellites, Réseaux expérimentaux
+- IX : Informatique en nuage, IA scientifique
+- X : Exploration, Informatique spatiale
+- XI : Enseignement colonial, Gouvernement planétaire
+- XII : Voile propulsée par laser, Science à distance
+
+**Combat**
+- I : Armes de jet, Arc
+- II : Défense villageoise, Pointes de cuivre
+- III : Infanterie organisée, Machines de siège
+- IV : Poudre et artillerie, Arbalète, Protections défensives
+- V : Armes à feu, Artillerie, Fortification bastionnée
+- VI : Fortifications et réserve, Armes à répétition, Artillerie rayée
+- VII : Radar, Aviation, Blindage et chenilles, Sous-marins
+- VIII : Missiles guidés, Systèmes embarqués
+- IX : Cryptographie et segmentation, Drones, Commandement assisté
+- X : Protection orbitale
+- XI : Garde planétaire
+- XII : Escorte

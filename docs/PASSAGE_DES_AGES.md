@@ -1,6 +1,6 @@
 # Age Of Serenity : conditions de passage des douze âges
 
-**Statut : proposition à valider. Rien n'est encore dans le jeu.**
+**Statut : première proposition. L'arbre complet, plus récent, est `docs/ARBRE_DES_AGES.md` : c'est lui qui fait foi, surtout pour les durées et les coûts.**
 
 - Les techniques et bâtiments cités viennent des fiches civ-1.
 - Le signe ★ marque ce que les fiches ne contiennent pas et que je propose d'ajouter.
