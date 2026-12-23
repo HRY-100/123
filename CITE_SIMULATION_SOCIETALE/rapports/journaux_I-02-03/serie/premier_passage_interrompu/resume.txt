@@ -1,7 +1,0 @@
---- partie 1 (/home/user/CITE) ---
-test_socle (code 0) : TEST socle : 15 réussis, 0 échecs 
-test_i0101 (code 0) : TEST i0101 : 10 réussis, 0 échecs 
-test_i0102 (code 1) : TEST ÉCHEC  fin de mois : le dernier jour du mois, entre missions et résumé jour 31 : ["économie", "ménages", "démographie", "flotte", "secours", "événements", "budget", "missions", "fin de mois", "résumé de la semaine", "gestion"] TEST ÉCHEC  × 8 : même ordre qu'avec run_days ["économie", "ménages", "démographie", "flotte", "secours", "événements", "budget", "missions", "résumé de la semaine", "gestion"] TEST ÉCHEC  × 1 : même ordre qu'à × 8 et qu'avec run_days ["économie", "ménages", "démographie", "flotte", "secours", "événements", "budget", "missions", "résumé de la semaine", "gestion"] TEST i0102 : 11 réussis, 4 échecs 
-test_i0103 (code 0) : TEST i0103 : 15 réussis, 0 échecs 
-test_i0104 (code 0) : TEST i0104 : 17 réussis, 0 échecs 
-test_i0107 (code 0) : TEST OK     volet A : chargements réussis  TEST i0107 : 9 réussis, 0 échecs 

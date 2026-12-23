@@ -1,8 +1,0 @@
-passage 1 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 990, quartier D2, chômage du quartier 0 %, criminalité 71 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 2 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 419, quartier E1, chômage du quartier 0 %, criminalité 19 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 3 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 3428, quartier E7, chômage du quartier 0 %, criminalité 57 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 4 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 1193, quartier F3, chômage du quartier 0 %, criminalité 64 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 5 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 2483, quartier G5, chômage du quartier 0 %, criminalité 49 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 6 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 2263, quartier C5, chômage du quartier 0 %, criminalité 60 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 7 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 3049, quartier F6, chômage du quartier 0 %, criminalité 61 %) phases 4-5 : 29 réussis, 0 échecs 
-passage 8 : OK     criminalité d'un commerce = police, foncier, chômage du quartier, éclairage (case 1721, quartier H4, chômage du quartier 0 %, criminalité 18 %) phases 4-5 : 29 réussis, 0 échecs 

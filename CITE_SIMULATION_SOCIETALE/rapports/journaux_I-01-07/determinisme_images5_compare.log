@@ -1,4 +1,0 @@
-COMPARE depart images5_a/images5_b : identiques 
-COMPARE fin images5_a/images5_b : différences ['buildings', 'gestion', 'missions', 'money', 'people'] {'hp': 817, 'st': 540, 'ec': 397, 'ea': 101}
-COMPARE argent final : 458371.00 / 458374.49
-COMPARE RÉSULTAT : DIFFÉRENTS

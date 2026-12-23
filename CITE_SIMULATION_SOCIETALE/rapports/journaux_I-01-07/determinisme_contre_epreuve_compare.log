@@ -1,4 +1,0 @@
-COMPARE depart avant_a/avant_b : identiques 
-COMPARE fin avant_a/avant_b : différences ['missions'] 
-COMPARE argent final : 457504.20 / 457504.20
-COMPARE RÉSULTAT : DIFFÉRENTS

@@ -1,3 +1,0 @@
-défaut 1 : 12 échec(s) ; TEST I-02-04 : 18 réussis, 12 échecs
-défaut 2 : 2 échec(s) ; TEST I-02-04 : 28 réussis, 2 échecs
-défaut 3 : 13 échec(s) ; TEST I-02-04 : 17 réussis, 13 échecs

@@ -1,4 +1,0 @@
-COMPARE depart c4_ref/c4_d40 : identiques 
-COMPARE fin c4_ref/c4_d40 : identiques 
-COMPARE argent final : 431496.63 / 431496.63
-COMPARE RÉSULTAT : IDENTIQUES

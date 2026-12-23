@@ -1,7 +1,0 @@
-nouveau 1 : TEST ÉCHEC  deux-roues et taxis dans la circulation (voitures 79, deux-roues 20, taxis 0 affichés au plus) TEST ÉCHEC  des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 3 en attente, 0 montées, 0 à bord) TEST phase 3b : 24 réussis, 2 échecs 
-nouveau 2 : TEST ÉCHEC  des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 3 en attente, 0 montées, 0 à bord) TEST phase 3b : 25 réussis, 1 échecs 
-nouveau 3 : TEST phase 3b : 26 réussis, 0 échecs 
-avant 1 : TEST phase 3b : 26 réussis, 0 échecs 
-avant 2 : TEST phase 3b : 26 réussis, 0 échecs 
-avant 3 : TEST phase 3b : 26 réussis, 0 échecs 
-FINI

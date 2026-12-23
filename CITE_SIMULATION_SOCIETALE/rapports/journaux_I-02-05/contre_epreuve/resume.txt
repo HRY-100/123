@@ -1,5 +1,0 @@
-défaut 1 : 3 échecs ; TEST I-02-05 : 27 réussis, 3 échecs ; 0 erreurs de script
-défaut 2 : 1 échecs ; TEST I-02-05 : 29 réussis, 1 échecs ; 0 erreurs de script
-défaut 3 : 5 échecs ; TEST I-02-05 : 25 réussis, 5 échecs ; 0 erreurs de script
-défaut 4 : 2 échecs ; TEST I-02-05 : 28 réussis, 2 échecs ; 0 erreurs de script
-défaut 5 : 2 échecs ; TEST I-02-05 : 28 réussis, 2 échecs ; 0 erreurs de script
