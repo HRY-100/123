@@ -49,4 +49,4 @@ cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
-Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. **Pas encore là** : rien n'est programmé.
+Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. **Pas encore là** : rien n'est programmé.

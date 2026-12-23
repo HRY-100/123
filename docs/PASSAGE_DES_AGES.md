@@ -5,13 +5,14 @@
 - Les techniques et bâtiments cités viennent des fiches civ-1.
 - Le signe ★ marque ce que les fiches ne contiennent pas et que je propose d'ajouter.
 - Tous les nombres (habitants, jours, quantités) sont mes propositions, jamais essayées en partie.
+- Exception : le passage I → II suit l'arbre du propriétaire (`docs/ARBRE_AGE_01.md`).
 
 ## 1. La règle commune
 
 Le joueur ne paie pas un prix pour changer d'âge : sa société doit avoir réellement changé.
 
 1. **Conditions obligatoires** : ce sans quoi le passage n'aurait pas de sens.
-2. **Voies au choix, 2 sur 4** : les sociétés n'ont pas toutes suivi le même chemin, et une partie ne ressemble donc pas à la précédente.
+2. **Voies au choix, 2 sur 4** : les sociétés n'ont pas toutes suivi le même chemin, et une partie ne ressemble donc pas à la précédente. Pour I → II : une voie sur trois.
 3. **Durée à tenir** : les conditions obligatoires doivent rester vraies plusieurs jours de jeu de suite. Si l'une tombe, le compte s'arrête et reprend dès qu'elle est rétablie, sans repartir de zéro.
 4. **Le joueur décide** : quand tout est prêt, un bouton lui propose de passer. Il peut rester dans son âge.
 5. **Rien ne disparaît** : les anciens bâtiments restent debout et se transforment un par un. On ne revient jamais à l'âge précédent.
@@ -20,7 +21,7 @@ Le joueur ne paie pas un prix pour changer d'âge : sa société doit avoir rée
 
 | Passage | Idée centrale | Habitants | Jours à tenir |
 |---|---|---|---|
-| I → II | Produire sa nourriture | 40 | 10 |
+| I → II | Produire sa nourriture | tous logés | 10 |
 | II → III | Des surplus à la cité | 300 | 15 |
 | III → IV | Survivre à la crise | 1 000 | 15 |
 | IV → V | Commerce, villes et savoir | 2 000 | 20 |
@@ -41,15 +42,16 @@ Les durées à tenir font 185 jours de jeu en tout, soit environ 6 h 10 à vites
 **Dans la réalité.** Le climat se réchauffe et se stabilise il y a environ 11 700 ans. Des groupes se fixent, cultivent des plantes et élèvent des animaux. Cela prend des millénaires et arrive séparément dans plusieurs régions.
 
 **Obligatoire**
-- Connaître la conservation des aliments, la fabrication d'abris et la transmission des savoir-faire.
-- Avoir découvert les graines ★ : cueillir trois fois au même endroit et le voir repousser.
-- Rester sur le même site pendant toute la durée à tenir.
+- Un garde-manger communautaire opérationnel.
+- Une habitation construite.
+- Assez de logements pour toute la population.
 
-**Au choix, 2 sur 4**
-- Garder 10 animaux vivants ★.
-- Avoir 20 jours de nourriture en réserve.
-- Faire vivre deux camps de pêche.
-- Accueillir un autre groupe ou échanger avec lui ★.
+**Une voie au choix, sur 3**
+- Agricole : parcelles et outils agricoles primitifs.
+- Pastorale : enclos, animaux apprivoisés et ferme d'élevage.
+- Mixte : les deux.
+
+Détail et points à trancher : `docs/ARBRE_AGE_01.md`.
 
 ### II → III : du Néolithique à l'Antiquité
 
@@ -219,7 +221,7 @@ Votre fiche prévoit huit voies de victoire : expansion, science, économie, dé
 
 | Âge | Techniques (TEC) | Bâtiments (BAT) | Ressources (RES) |
 |---|---|---|---|
-| 01 | CONSERVATION_ELEMENTAIRE_ALIMENTS, FABRICATION_ABRIS, TRANSMISSION_SAVOIR_FAIRE | CAMP_PECHE | NOURRITURE |
+| 01 | CONSERVATION_ELEMENTAIRE_ALIMENTS, FABRICATION_ABRIS | ZONE_CONSERVATION_SECHAGE_ALIMENTS, ABRI_PREHISTORIQUE | NOURRITURE |
 | 02 | AGRICULTURE, DOMESTICATION_ANIMALE, TECHNIQUES_STOCKAGE, IRRIGATION, CUIVRE_METALLURGIE_PRIMITIVE, COMPTABILITE, MARQUES_ADMINISTRATIVES, POTERIE, TISSAGE | GRENIER_COMMUNAUTAIRE, MAISON_COMMUNAUTAIRE, CHAMP, POINT_EAU_AMENAGE, ATELIER_METALLURGIE_PRIMITIVE | CEREALES, CUIVRE |
 | 03 | ADMINISTRATION_TERRITORIALE, ARCHITECTURE_PIERRE, LOIS, FISCALITE, ROUTES_COMMERCIALES | FORGE, GRENIER, REMPART, CENTRE_ADMINISTRATIF, VILLAGE, TEMPLE, SANCTUAIRE | (aucune) |
 | 04 | RESEAUX_MARCHANDS, ARTISANAT_URBAIN, METALLURGIE, NAVIGATION_MARITIME_FLUVIALE, POUDRE, ARTILLERIE_POUDRE | HALLE, MARCHE, BATIMENT_ADMINISTRATIF, CHANTIER_NAVAL, MOULIN | (aucune) |
