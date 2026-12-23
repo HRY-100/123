@@ -2,6 +2,8 @@ extends "res://bench/city_terrain.gd"
 ## Construction : routes et leur habillage, lots et bâtiments, services, chantiers, pastilles.
 ## (Partie de la scène de jeu ; voir city_data.gd.)
 
+const Defense := preload("res://bench/defense.gd")   # Age Of Serenity : bâtiments militaires
+
 
 ## Une première route gratuite pour démarrer (ponts compris ; la rangée centrale ne
 ## traverse jamais de colline).
@@ -88,7 +90,7 @@ func _build_city_rest() -> void:
 		"bus": Kit.bus_stop_module(km), "barrier": Kit.barrier_module(km), "median": Kit.median_module(km), "rbt": Kit.roundabout_module(km),
 		"bridge": Kit.bridge_module(km), "railing": Kit.railing_module(km), "fire": Kit.fire_module(km),
 		"ubox": Kit.unit_box_module(km), "scaffold": Kit.scaffold_module(km), "crane": Kit.crane_module(km),
-		"tent": Kit.tent_module(km), "soup": Kit.soup_kitchen_module(km),
+		"tent": Kit.tent_module(km), "soup": Kit.soup_kitchen_module(km), "parabole": Defense.parabole(km),
 	}
 	await _souffler()
 	_load_extra_textures()
@@ -905,6 +907,7 @@ func _rebuild_chunk(id: int) -> void:
 	var cur_state := Color(0, 0, 0, 0)
 	# Contexte des fonctions d'architecture (_lbox, _libox, _ltree…).
 	_arch_ctx = {"bxf": bxf, "bcol": bcol, "ixf": ixf, "icol": icol, "trees": trees, "tcol": tcol, "fields": fields, "fcol": fcol}
+	_arch_ctx.merge(Defense.volumes())
 	_arch_mods = mods
 	for bid in _bld.keys():
 		var b: Dictionary = _bld[bid]
@@ -995,6 +998,7 @@ func _rebuild_chunk(id: int) -> void:
 		root.add_child(_make_mmi(_meshes[1], _facade_mat, bxf, bcol, lod0_end, 0.0, true, "LOD1", bcus))
 	if not ixf.is_empty():
 		root.add_child(_make_mmi(_meshes[1], _kit_mats.ind_wall, ixf, icol, 0.0, 0.0, true, "Industrie"))
+	Defense.monter(self, root, _arch_ctx)
 	if not slabs.is_empty():
 		root.add_child(_make_mmi(BoxMesh.new(), _slab_mat, slabs, none, 0.0, 0.0, false, "Dalles"))
 	if not fields.is_empty():
@@ -2036,6 +2040,9 @@ func _build_service(b: Dictionary, center: Vector3, lw: float, ld: float, bxf: A
 	if not (kind in [S_PARK, L_PLAZA, L_BIGPARK, L_STADIUM, S_SOUP]):
 		slabs.append(Transform3D(Basis.from_scale(Vector3(lw - 0.3, 0.2, ld - 0.3)), center + Vector3(0, 0.1, 0)))
 	if _build_service_lv(b, center, lw, ld, mods, _arch_ctx.fields, _arch_ctx.fcol):
+		return
+	if kind in DEFENSE:
+		Defense.dessiner(self, b, center, lw, ld, mods)
 		return
 	match kind:
 		S_POWER:

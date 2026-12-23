@@ -102,9 +102,9 @@ const COST_ZONE := 15
 const COST_ERASE := 30
 
 
-enum Tool { CAMERA, ROAD, RES, COM, OFF, IND, AGRI, ERASE, SERVICE, LEISURE, BUSLINE }
+enum Tool { CAMERA, ROAD, RES, COM, OFF, IND, AGRI, ERASE, SERVICE, LEISURE, BUSLINE, DEFENSE }
 
-const TOOL_NAMES := ["Caméra", "Route", "Résid.", "Comm.", "Bureaux", "Indus.", "Agri.", "Effacer", "Service", "Loisirs", "Lignes"]
+const TOOL_NAMES := ["Caméra", "Route", "Résid.", "Comm.", "Bureaux", "Indus.", "Agri.", "Effacer", "Service", "Loisirs", "Lignes", "Défense"]
 
 const WeatherScript := preload("res://bench/weather.gd")
 
@@ -487,6 +487,27 @@ const L_STADIUM := 20
 
 const LEISURE := [16, 17, 18, 19, 20]
 
+# Age Of Serenity : catégorie « Défense », les bâtiments militaires (dessin : defense.gd).
+# Leurs types se suivent à partir de 33 : une seule clé de budget pour tous (B_DEF).
+const D_CASERNE := 33
+
+const D_TOUR := 34
+
+const D_TERRAIN := 35
+
+const D_ARSENAL := 36
+
+const D_FORT := 37
+
+const D_RADAR := 38
+
+const D_AIR := 39
+
+const DEFENSE := [34, 33, 35, 36, 37, 38, 39]   # du plus simple au plus avancé
+
+## Outils qui posent un bâtiment choisi parmi une liste (le reste se zone).
+const POSES := {Tool.SERVICE: SERVICES, Tool.LEISURE: LEISURE, Tool.DEFENSE: DEFENSE}
+
 const NO_ROAD := [16, 17, 18]   # parcs et places : pas besoin d'être en bord de route
 
 const SVC := {
@@ -511,6 +532,13 @@ const SVC := {
 	28: {"name": "Biblio.", "full": "Bibliothèque", "size": Vector2i(2, 1), "cost": 3500, "upkeep": 120, "radius": 10},
 	29: {"name": "Fêtes", "full": "Salle des fêtes", "size": Vector2i(2, 2), "cost": 5000, "upkeep": 150, "radius": 10},
 	32: {"name": "Assoc.", "full": "Maison des associations", "size": Vector2i(1, 1), "cost": 2500, "upkeep": 80, "radius": 10},
+	33: {"name": "Caserne", "full": "Caserne", "size": Vector2i(2, 2), "cost": 6000, "upkeep": 300, "radius": 0},
+	34: {"name": "Tour", "full": "Tour de guet", "size": Vector2i(1, 1), "cost": 1500, "upkeep": 60, "radius": 0},
+	35: {"name": "Exercice", "full": "Terrain d'exercice", "size": Vector2i(3, 2), "cost": 2500, "upkeep": 100, "radius": 0},
+	36: {"name": "Arsenal", "full": "Arsenal", "size": Vector2i(2, 2), "cost": 8000, "upkeep": 250, "radius": 0},
+	37: {"name": "Fort", "full": "Fort", "size": Vector2i(3, 3), "cost": 20000, "upkeep": 500, "radius": 0},
+	38: {"name": "Radar", "full": "Poste radar", "size": Vector2i(1, 1), "cost": 5000, "upkeep": 200, "radius": 0},
+	39: {"name": "Aérienne", "full": "Base aérienne", "size": Vector2i(4, 3), "cost": 45000, "upkeep": 1200, "radius": 0},
 }
 
 
@@ -582,13 +610,16 @@ const MILESTONES := [["Hameau", 0], ["Village", 300], ["Bourg", 1000], ["Ville",
 
 const TOOL_UNLOCK := {Tool.IND: 1, Tool.OFF: 2, Tool.BUSLINE: 1}
 
-const SVC_UNLOCK := {12: 1, 13: 1, 14: 1, 15: 1, 17: 1, 21: 1, 22: 1, 24: 1, 18: 2, 19: 3, 20: 4, 26: 2, 28: 2, 29: 1, 32: 1}
+const SVC_UNLOCK := {12: 1, 13: 1, 14: 1, 15: 1, 17: 1, 21: 1, 22: 1, 24: 1, 18: 2, 19: 3, 20: 4, 26: 2, 28: 2, 29: 1, 32: 1,
+	33: 1, 35: 1, 36: 2, 37: 2, 38: 3, 39: 4}
 
 const ROAD_UNLOCK := {R_AVENUE: 2, R_HIGHWAY: 3, R_ONEWAY: 1, R_ROUNDABOUT: 1}
 
-const BUDGET_KEYS := [10, 11, 12, 13, 14, 15, 21, 22, 25, 26, 27, 30, 31]
+const BUDGET_KEYS := [10, 11, 12, 13, 14, 15, 21, 22, 25, 26, 27, 30, 31, 33]
 const B_AID := 31                   # I-05-04 : clé de budget de l'aide d'urgence (aid_programs.gd)
 const B_LIGHT := 30                 # clé de budget de l'éclairage public (phase 4)
+const B_DEF := 33                   # Age Of Serenity : un seul budget pour toute la Défense (types 33 et plus)
+const BUDGET_NOMS := {B_LIGHT: "Éclairage public", B_AID: "Aide d'urgence", B_DEF: "Défense"}   # les autres clés portent le nom de leur service
 const LIGHT_COST := 0.6             # € par case de route et par mois, budget 100 %
 const Q_SIZE := 8                   # un quartier = 8 × 8 cases (64 quartiers sur la carte)
 
@@ -923,7 +954,7 @@ var _tax_fonc := 3                    # I-08-01 : impôt foncier appliqué (taux
 var _tax_fonc_vote := 3               # I-08-01 : impôt foncier voté
 var _flow_fonc := 0.0                 # I-08-01 : impôt foncier du mois (projeté)
 
-var _budget := {10: 100, 11: 100, 12: 100, 13: 100, 14: 100, 15: 100, 21: 100, 22: 100, 25: 100, 26: 100, 27: 100, 30: 100, 31: 100}  # % par service (30 : éclairage public ; 31 : aide d'urgence)
+var _budget := {10: 100, 11: 100, 12: 100, 13: 100, 14: 100, 15: 100, 21: 100, 22: 100, 25: 100, 26: 100, 27: 100, 30: 100, 31: 100, 33: 100}  # % par service (30 : éclairage public ; 31 : aide d'urgence ; 33 : Défense)
 
 var _loans: Array = []                # [mois restants, mensualité]
 
@@ -1257,7 +1288,15 @@ func _rng_hash(x: int, z: int, salt: int) -> float:
 
 
 func _budget_f(kind: int) -> float:
-	return int(_budget.get(kind, 100)) / 100.0
+	return int(_budget.get(mini(kind, B_DEF), 100)) / 100.0
+
+
+## Outil du cadran qui pose ce type de bâtiment.
+func outil_de(kind: int) -> int:
+	for t in POSES:
+		if kind in POSES[t]:
+			return t
+	return Tool.SERVICE
 
 
 # --- Événements ----------------------------------------------------------------------

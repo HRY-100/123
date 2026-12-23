@@ -16,7 +16,7 @@ extends RefCounted
 ##   la migration) : postes pourvus d'un coup par des chômeurs (« effectif complet »), pour
 ##   éviter une chute de capacité ; un bâtiment construit ensuite recrute au fil des jours.
 
-const KINDS := [12, 13, 14, 15, 21, 22, 28, 29, 32]
+const KINDS := [12, 13, 14, 15, 21, 22, 28, 29, 32, 33, 34, 35, 36, 37, 38, 39]
 ## Effectif requis au niveau 1, budget 100 %, par niveau de qualification [0, 1, 2] (05_04 §C.1).
 const NEED := {
 	12: [2, 6, 3],     # clinique : 2 agents, 6 soignants, 3 médecins
@@ -28,6 +28,14 @@ const NEED := {
 	28: [1, 2, 1],     # I-07-03 : bibliothèque, 1 agent, 2 bibliothécaires, 1 conservateur [PI]
 	29: [1, 2, 0],     # salle des fêtes : 1 agent, 2 régisseurs [PI]
 	32: [0, 2, 0],     # maison des associations : 2 animateurs [PI]
+	# Age Of Serenity, Défense [PI] : soldats, spécialistes, officiers ou ingénieurs.
+	33: [20, 4, 1],    # caserne
+	34: [3, 0, 0],     # tour de guet
+	35: [2, 3, 0],     # terrain d'exercice
+	36: [4, 6, 1],     # arsenal
+	37: [16, 4, 1],    # fort
+	38: [0, 3, 1],     # poste radar
+	39: [8, 12, 5],    # base aérienne
 }
 const PUB_WAGE := 1900.0          # salaire mensuel net d'un poste public de niveau 1 [PI]
 const PUB_HIRE_SHARE := 0.2       # embauches par jour : 20 % de l'effectif requis (T-SER-03)

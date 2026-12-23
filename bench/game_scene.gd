@@ -924,7 +924,7 @@ func _tool_end() -> void:
 				_on_zones_changed()
 				if _density > 0 and _zone_has_buildings(todo):
 					_show_toast("Zone densifiée : les bâtiments existants seront reconstruits plus haut au fil des mois")
-		Tool.SERVICE, Tool.LEISURE:
+		Tool.SERVICE, Tool.LEISURE, Tool.DEFENSE:
 			_place_service(_drag_b)
 		Tool.BUSLINE:
 			_fleet.toggle_stop(_drag_b.y * N + _drag_b.x)
@@ -1099,7 +1099,7 @@ func _update_preview_cells() -> void:
 		var one: Array[Vector2i] = [_drag_b]
 		_fill_plain(_preview_mmi, one, Color(0.95, 0.72, 0.1, 0.6) if ok else Color(1, 0.25, 0.2, 0.55), 0.35)
 		return
-	if _tool == Tool.SERVICE or _tool == Tool.LEISURE:
+	if POSES.has(_tool):
 		var size: Vector2i = SVC[_svc_type].size
 		var ok := _service_spot_ok(_drag_b, size)
 		cells = _rect(_drag_b, _drag_b + size - Vector2i.ONE)
@@ -1176,7 +1176,7 @@ func _preview_cost() -> int:
 				var idx := c.y * N + c.x
 				n += int(_road[idx] != 0 or _lot[idx] >= 0 or _relief.a_decor(idx))
 			return n * COST_ERASE
-		Tool.SERVICE, Tool.LEISURE:
+		Tool.SERVICE, Tool.LEISURE, Tool.DEFENSE:
 			return int(SVC[_svc_type].cost) + _service_victims(_drag_b, SVC[_svc_type].size).size() * COST_ERASE + _relief.cout(_cases(_drag_b, SVC[_svc_type].size))
 	return 0
 
@@ -2275,7 +2275,7 @@ func _build_message() -> void:
 
 ## Les outils sur le bord de la planète, et les options de chacun sur leur orbite.
 func _build_outils() -> void:
-	var icones := ["camera", "road", "home", "shop", "office", "factory", "farm", "eraser", "service", "park", "bus"]
+	var icones := ["camera", "road", "home", "shop", "office", "factory", "farm", "eraser", "service", "park", "bus", "defense"]
 	for t in TOOL_NAMES.size():
 		var b := _make_button(TOOL_NAMES[t], 0.0, true)
 		var c := Charte.TEXTE
@@ -2302,9 +2302,9 @@ func _build_outils() -> void:
 			drow.add_child(db)
 			_dens_buttons.append([d, db])
 	_set_density(0)
-	for pair in [[Tool.SERVICE, SERVICES], [Tool.LEISURE, LEISURE]]:
-		var row := _make_sub_row(pair[0])
-		for k in pair[1]:
+	for t in POSES:
+		var row := _make_sub_row(t)
+		for k in POSES[t]:
 			var b := _make_button("%s\n%s €" % [SVC[k].name, _fmt(int(SVC[k].cost))], 0.0, true)
 			b.tooltip_text = "%s : entretien %s €/mois" % [SVC[k].full, _fmt(int(SVC[k].upkeep))]
 			b.pressed.connect(_set_service.bind(k))
@@ -2601,7 +2601,7 @@ func _set_service(k: int) -> void:
 	_svc_type = k
 	for key in _svc_buttons.keys():
 		_svc_buttons[key].button_pressed = key == k
-	if _tool == Tool.SERVICE or _tool == Tool.LEISURE:
+	if POSES.has(_tool):
 		_show_toast("%s : %s €, entretien %s €/mois" % [SVC[k].full, _fmt(SVC[k].cost), _fmt(SVC[k].upkeep)])
 
 
@@ -2614,10 +2614,8 @@ func _set_tool(t: int) -> void:
 	_ranger_hud()
 	if t == Tool.BUSLINE:
 		_show_toast("Cliquez sur une route pour ajouter ou retirer un arrêt de la ligne en cours")
-	if t == Tool.SERVICE and not (_svc_type in SERVICES):
-		_set_service(S_POWER)
-	elif t == Tool.LEISURE and not (_svc_type in LEISURE):
-		_set_service(S_PARK)
+	if POSES.has(t) and not (_svc_type in POSES[t]):
+		_set_service(POSES[t][0])
 	for k in _tool_buttons.keys():
 		_tool_buttons[k].button_pressed = k == t
 
@@ -2710,9 +2708,10 @@ const PC_KEYS := {
 	"cite_outil_9": [["p", KEY_9], ["p", KEY_KP_9]],
 	"cite_outil_10": [["p", KEY_0], ["p", KEY_KP_0]],
 	"cite_outil_11": [["l", KEY_L]],
+	"cite_outil_12": [["l", KEY_B]],
 }
 ## Raccourci affiché dans l'infobulle de chaque outil (même ordre que Tool).
-const PC_TOOL_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "L"]
+const PC_TOOL_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "L", "B"]
 const PC_TOOL_HINTS := [
 	"Caméra : glisser pour se déplacer, clic sur un bâtiment pour sa fiche, double clic pour zoomer",
 	"Route : cliquer-glisser pour tracer ; clic droit annule le tracé",
@@ -2725,6 +2724,7 @@ const PC_TOOL_HINTS := [
 	"Service public : cliquer pour poser (aperçu au survol)",
 	"Loisirs : cliquer pour poser (aperçu au survol)",
 	"Lignes de bus : cliquer sur une route pour ajouter ou retirer un arrêt",
+	"Défense : bâtiments militaires, cliquer pour poser (aperçu au survol)",
 ]
 const PC_DRAG_PX := 5.0        # au-delà, un clic devient un glisser
 const PC_ROT_MOUSE := 0.006    # radians par pixel (clic milieu)

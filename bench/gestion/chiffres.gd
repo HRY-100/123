@@ -124,7 +124,8 @@ const SANS := ["coupes", "seau", "sdechets", "segouts"]
 const COUVERTURE := [["Santé", "sante", "sante"], ["École", "ecole", "ecole"], ["Police", "service", "police"], ["Pompiers", "feu", "pompiers"], ["Parcs", "park", "parcs"], ["Bus", "bus", "bus"]]
 const POIDS_COUV := [12.0, 12.0, 8.0, 8.0, 15.0, 10.0]   # city_life.gd _cov_bonus, en points
 const ICONES := {1: "home", 2: "shop", 3: "office", 4: "factory", 5: "farm", 10: "elec", 11: "eau", 12: "sante", 13: "ecole", 14: "service", 15: "feu", 16: "park", 17: "park",
-	18: "park", 19: "target", 20: "target", 21: "bus", 22: "home", 23: "home", 24: "road", 25: "trash", 26: "trash", 27: "vagues", 28: "ecole", 29: "groupe", 32: "groupe"}
+	18: "park", 19: "target", 20: "target", 21: "bus", 22: "home", 23: "home", 24: "road", 25: "trash", 26: "trash", 27: "vagues", 28: "ecole", 29: "groupe", 32: "groupe",
+	33: "defense", 34: "defense", 35: "defense", 36: "defense", 37: "defense", 38: "defense", 39: "defense"}
 
 ## Ce qui se construit pour régler un problème : service (city_data.gd SVC), nom avec article, pluriel.
 const SOLUTIONS := {

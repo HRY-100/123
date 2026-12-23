@@ -453,7 +453,7 @@ func _look(p: Vector3) -> void:
 func _tool(t: int, sub := -1) -> void:
 	close(true)
 	game._set_tool(t)
-	if t == game.Tool.SERVICE or t == game.Tool.LEISURE:
+	if game.POSES.has(t):
 		if sub >= 0:
 			game._set_service(sub)
 	elif t == game.Tool.ROAD and sub > 0:
@@ -1355,7 +1355,7 @@ func _page_budget() -> void:
 	budgets.add_child(bv)
 	bv.add_child(_h2("Budget des services", "· moins de budget = moins de portée"))
 	for k in g.BUDGET_KEYS:
-		var bname: String = "Éclairage public" if k == g.B_LIGHT else ("Aide d'urgence" if k == g.B_AID else str(g.SVC[k].name))
+		var bname: String = g.BUDGET_NOMS[k] if g.BUDGET_NOMS.has(k) else str(g.SVC[k].name)
 		bv.add_child(_stepper(bname, "%d %%" % int(g._budget[k]), _bud.bind(k, -10), _bud.bind(k, 10)))
 	_left.add_child(_two(taxes, budgets))
 	var loans := "Emprunts : %d / %d (%s € chacun, 24 mois)" % [g._loans.size(), g.LOAN_MAX, g._fmt(g.LOAN_AMOUNT)]

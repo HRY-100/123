@@ -177,7 +177,7 @@ func _ville() -> void:
 	var courts := [ECRANS[0], ECRANS[1], ECRANS[3], ECRANS[5], ECRANS[6]]
 	var hud = g._hud_root
 	await tailles("ville : barres et colonne", hud)
-	for t in [T.ROAD, T.RES, T.SERVICE, T.LEISURE, T.BUSLINE]:
+	for t in [T.ROAD, T.RES, T.SERVICE, T.LEISURE, T.BUSLINE, T.DEFENSE]:
 		g._set_tool(t)
 		await tailles("ville : outil " + g.TOOL_NAMES[t], hud, courts, Callable(), _options_libres.bind(g, t))
 	g._set_tool(T.CAMERA)

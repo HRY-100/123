@@ -324,7 +324,7 @@ func _pb() -> void:
 	elif p.has("act") and (p.act as Callable).is_valid():
 		pied.add_child(_bouton(p.bouton, p.act, true))
 	elif not sol.is_empty():
-		pied.add_child(_bouton("Choisir l'emplacement", c.gestion._tool.bind(T.LEISURE if sol[0] >= 16 and sol[0] <= 20 else T.SERVICE, sol[0]), true, "target"))
+		pied.add_child(_bouton("Choisir l'emplacement", c.gestion._tool.bind(g.outil_de(sol[0]), sol[0]), true, "target"))
 
 
 # --- Recherche ----------------------------------------------------------------------------
@@ -433,7 +433,7 @@ func _regler() -> void:
 	corps.add_child(grille)
 	var pas := []   # [clé, étiquette de valeur, actuel, unité]
 	for col in [["Impôts", range(0, 6).map(func(z): return ["t%d" % z, ZONES[z], 1, 0, int(g.TAX_MAX)])],
-			["Budget des services", g.BUDGET_KEYS.map(func(k): return ["b%d" % k, "Éclairage public" if k == g.B_LIGHT else ("Aide d'urgence" if k == g.B_AID else str(g.SVC[k].full)), 10, 50, int(g._gov.budget_max()) if g._gov else 150])]]:
+			["Budget des services", g.BUDGET_KEYS.map(func(k): return ["b%d" % k, g.BUDGET_NOMS[k] if g.BUDGET_NOMS.has(k) else str(g.SVC[k].full), 10, 50, int(g._gov.budget_max()) if g._gov else 150])]]:
 		var v := Kit.pile(Briques.t(6))
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grille.add_child(v)

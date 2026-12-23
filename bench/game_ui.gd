@@ -567,7 +567,7 @@ func hide_info() -> void:
 ## Remède à un problème : prend l'outil et le service qui manquent.
 func _poser_service(k: int) -> Callable:
 	return func():
-		game._set_tool(game.Tool.LEISURE if k in game.LEISURE else game.Tool.SERVICE)
+		game._set_tool(game.outil_de(k))
 		game._set_service(k)
 
 
@@ -605,11 +605,11 @@ func _refresh_info() -> void:
 		var slv: int = game._svc_lv(b)
 		var has_lv: bool = game.SVC_LV_NAMES.has(kind)
 		titre = str(game._svc_name(b))
-		sorte = "Service public" + (" · niveau %d / 3" % slv if has_lv else "")
+		sorte = ("Défense" if kind in game.DEFENSE else "Service public") + (" · niveau %d / 3" % slv if has_lv else "")
 		lines.append("%s  (%d × %d)%s" % [game._svc_name(b), b.w, b.d, ("   niveau %d / 3" % slv) if has_lv else ""])
 		if float(b.get("build", 0.0)) > 0.0:
 			lines.append("TRAVAUX EN COURS : %d %%  (le service continue de fonctionner)" % int(game._build_progress(b) * 100.0))
-		lines.append("Entretien : %s €/mois   Budget : %d %%" % [game._fmt(int(s.upkeep * game.SVC_LV_UPKEEP[slv] * game._budget_f(kind))), int(game._budget.get(kind, 100))])
+		lines.append("Entretien : %s €/mois   Budget : %d %%" % [game._fmt(int(s.upkeep * game.SVC_LV_UPKEEP[slv] * game._budget_f(kind))), roundi(game._budget_f(kind) * 100.0)])
 		if int(s.radius) > 0:
 			lines.append("Zone d'effet : %d cases" % roundi(int(s.radius) * game.SVC_LV_RADIUS[slv]))
 		if kind == game.S_POWER or kind == game.S_WATER:
@@ -672,7 +672,7 @@ func _refresh_info() -> void:
 			if charge > 1.0:
 				problems.push_front(["Saturé : un autre bâtiment, ou plus de budget", _poser_service(kind)])
 		if jauges.size() < 3:
-			var bud := int(game._budget.get(kind, 100))
+			var bud := roundi(game._budget_f(kind) * 100.0)
 			jauges.append(["Budget", "%d %%" % bud, bud / 150.0, -1 if bud >= 100 else 1])
 		if jauges.size() < 3:
 			jauges.append(["Valeur du sol", _pct(game._land[i]), game._land[i], -1])

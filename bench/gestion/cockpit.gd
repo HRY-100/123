@@ -518,6 +518,7 @@ func aller_commande(id: String) -> void:
 	var x := id.split(":")
 	match x[0]:
 		"dossier": aller_dossier(int(x[1]))
+		"poser": gestion._tool(game.outil_de(int(x[1])), int(x[1]))
 		"bloc": agrandir(x[1])
 		"regler": aller_reglages()
 		"emprunt": gestion._loan()
@@ -527,6 +528,11 @@ func commandes() -> Array:
 	var l := COMMANDES.duplicate()
 	for k in Blocs.NOMS:
 		l.append([Blocs.NOMS[k][0], ch.THEMES[Blocs.NOMS[k][1]][0] + " bloc courbe", "gestion", "bloc:" + k])
+	for k in game.DEFENSE:
+		if int(game.SVC_UNLOCK.get(k, 0)) > game._milestone:
+			continue   # pas encore débloqué
+		var s: Dictionary = game.SVC[k]
+		l.append(["Construire : %s (%s €)" % [s.full, game._fmt(int(s.cost))], "défense militaire armée soldats bâtiment", "defense", "poser:%d" % k])
 	return l
 
 

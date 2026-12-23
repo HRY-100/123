@@ -14,7 +14,8 @@ const Kit := preload("res://bench/ui/kit.gd")
 const R := 1100.0            # rayon de la planète
 const VUE := 192.0           # ce qui dépasse du bas de l'écran
 const RETRAIT := 54.0        # outils : sous le bord ; options : au-dessus
-const PAS := 90.0            # d'un outil au suivant
+const PAS := 90.0            # d'un outil au suivant, au plus
+const ETENDUE := 900.0       # du premier outil au dernier : plus loin, la planète descend sous l'écran
 const COIN := 94.0           # colonne d'un coin, marges comprises
 const E_MAX := 1.4625        # 2340 / 1600
 
@@ -369,7 +370,7 @@ func sur(rayon: float, a: float) -> Vector2:
 
 
 func pas_outil() -> float:
-	return minf(PAS * e, (size.x - 2.0 * (COIN - 4.0) * e) / maxi(outils.size(), 1))
+	return minf(minf(PAS, ETENDUE / maxi(outils.size() - 1, 1)) * e, (size.x - 2.0 * (COIN - 4.0) * e) / maxi(outils.size(), 1))
 
 
 func angle_outil(i: int) -> float:
