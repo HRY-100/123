@@ -33,3 +33,9 @@ terrain, coûte de l'argent et emploie des habitants ; il ne protège de rien.
 Le projet s'appelle « Age Of Serenity » : ses parties sont dans leur propre dossier
 (`%APPDATA%\Godot\app_userdata\Age Of Serenity`). Les villes de CITÉ n'y apparaissent pas et ne risquent rien : CITÉ ne
 connaît pas les types 33 à 39, une ville qui en contient ne doit donc pas lui être donnée.
+
+## 3. Zoom rapide (23 décembre 2026, à valider)
+
+Le passage entre l'orbite et la ville charge moins longtemps : calculs sur les autres cœurs, planète et dernière ville
+gardées en mémoire, préparation dès 60 km d'altitude. Même travail dans CITÉ. Mesures et règles : fin du §18 de
+`CITE_SIMULATION_SOCIETALE/10_PLANETE_ZOOM_CONTINU.md`. Essais : `outils/tests/test_memoire.gd` et `test_approche.gd`.

@@ -314,3 +314,29 @@ Demande : « je ne veut pas un zoom automatique c le joueur qui zoom vers la vil
 - **Décor autour de la carte** : il prend la couleur de la planète à cet endroit. Il était 3 à 5 fois plus clair que le sol de la ville (mesuré), ce qui dessinait un carré sombre vu de haut.
 
 **Accès depuis le nouvel écran d'accueil** (branche `interface`, 23 déc. 2026, à valider) : les anciens boutons « Système solaire » et « Planète » du menu principal n'existent plus. On passe par « Nouvelle partie » (Système solaire ou Système aléatoire, puis difficulté), qui ouvre la vue d'ensemble. Le carré du décor de l'accueil est une ville en lecture seule, livrée avec le jeu. Voir `11_INTERFACE.md`.
+
+### Zoom rapide (23 déc. 2026, demande du propriétaire ; à valider)
+
+Demande : « oui raccourcis le chargement du zoom et du dézoom ». Trois changements, sans effet sur la simulation ni sur le dessin du sol.
+
+- **Autres cœurs du processeur** (`bench/fils.gd`) : le sol de la ville, sa vue de haut et les tuiles de la planète se calculent sur les autres cœurs. Le jeu lui-même n'y passe plus que 0,04 s au lieu de 1,8 s pour le sol d'une carte de 128 cases. Seules des données qui ne changent pas y sont lues. Les bâtiments se dessinent par durée et non plus par nombre, et les tranches s'allongent quand l'image a du temps libre.
+- **Gardé en mémoire** : la planète pendant la visite d'une ville, et la dernière ville quittée pendant le survol. Jamais plus d'une planète et d'une ville. Rien n'est gardé au-delà de 2 200 Mo de mémoire vidéo ou sous 1 000 Mo de mémoire vive libre [PI] (`raccord.gd`, `place_en_memoire`).
+- **Quand la ville gardée n'est pas reprise** : autre ville, fichier changé (heure et empreinte du contenu), sol terraformé entre-temps. Elle est alors relue. La ville reprise rattrape l'absence et reçoit les versements des autres villes, comme au chargement.
+- **Préparation dès 60 km** (`descente.gd`, `seuil`) au lieu de 20 km [PI] ; 90 % du rayon sur un petit astre, 20 km au moins. Seulement si le joueur zoome vers le sol. Rien ne change à l'écran avant 20 km, et la vue n'est pas attirée. Un terrain vide choisi, « Fonder », une autre ville, une route ou une terraformation passent avant.
+- **Demi-tour** : au-dessus de 25 km les textes reviennent et la ville reste prête ; au-dessus de 1,25 fois la hauteur de préparation, elle est rendue ou gardée en mémoire.
+
+Mesures sans écran, 60 images/s, 4 cœurs, ville de 900 bâtiments sur la planète 5151, zoom rapide de 60 km au sol en 1,2 s :
+
+| | Avant | Après |
+|---|---|---|
+| Descente, première visite : attente au-dessus de la ville | 5,0 s | 2,1 s |
+| Descente, retour dans la même ville : attente | 5,0 à 5,4 s | 0,6 s |
+| Montée, première fois | 3,5 s | 3,2 s |
+| Montée, fois suivantes | 3,1 à 3,2 s | 1,4 à 1,5 s |
+| Image la plus longue, descente | 108 à 119 ms | 68 à 117 ms |
+
+Avec un zoom plus lent, la préparation se fait pendant la descente et l'attente diminue d'autant.
+
+- **Mémoire** : huit allers-retours de suite, 271 à 272 Mo, nombre d'objets stable.
+- **Contrôle du sol** : empreinte de dix cartes (villes en pente comprises) identique à la version d'avant, ligne à ligne.
+- **Reste** : la première montée ne gagne presque rien. Fluidité et mémoire vidéo à vérifier sur une vraie carte graphique. Le mode de secours OpenGL n'accepte que 256 tuiles de planète à la fois ; au-delà il l'écrit dans le journal, avant comme après ce travail (Vulkan n'est pas concerné). Idée non faite : garder le sol de chaque ville sur le disque.
