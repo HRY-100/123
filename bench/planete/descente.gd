@@ -12,6 +12,7 @@ const Lien := preload("res://bench/planete/planete_lien.gd")
 const Gen := preload("res://bench/planete/planete_gen.gd")
 const Raccord := preload("res://bench/planete/raccord.gd")
 const Echelle := preload("res://bench/ui/echelle.gd")
+const Terra := preload("res://bench/planete/planete_terra.gd")
 const IMAGES_PLANETE := "res://textures/planete/"   # inutiles à la ville
 const JEU := "res://bench/game_scene.tscn"
 
@@ -48,6 +49,7 @@ var _ecran: TextureRect
 var _echelle0 := 1.0
 var _attente := 0
 var _rendu_coupe := false
+var _reprise := false      # la ville est encore en mémoire
 
 
 ## Prépare la ville de la demande derrière la planète p.
@@ -68,6 +70,9 @@ static func lancer(p: Node3D, dem: Dictionary, nom_: String, choisie_: bool) -> 
 
 
 func _ready() -> void:
+	_reprise = _ville_en_memoire()
+	if _reprise:
+		return   # rien à lire
 	precharger()   # la liste, si elle n'a pas été faite au choix du carré
 	_a_lire = _avance_lire
 	_en_cours = _avance_cours
@@ -207,12 +212,24 @@ func _lire() -> void:
 		_preparer()
 
 
+## La dernière ville quittée est celle demandée, et rien n'a changé pour elle ?
+func _ville_en_memoire() -> bool:
+	var v: Node3D = planete.ville_gardee
+	return is_instance_valid(v) and str(demande.action) == "entrer" \
+		and v.meme_ville(demande, Terra.terraformee(planete.fiche, planete.gen, centre))
+
+
 func _preparer() -> void:
 	etat = PREPARATION
 	_isoler()
-	demande["fond"] = true
-	Lien.demande = demande
-	jeu = ((_garde[JEU] if _garde.has(JEU) else load(JEU)) as PackedScene).instantiate()
+	if _reprise:
+		jeu = planete.ville_gardee
+		planete.ville_gardee = null
+	else:
+		planete.lacher_ville()   # une seule ville en mémoire
+		demande["fond"] = true
+		Lien.demande = demande
+		jeu = ((_garde[JEU] if _garde.has(JEU) else load(JEU)) as PackedScene).instantiate()
 	jeu.prete.connect(_sur_prete)
 	jeu.montrable.connect(_sur_montrable)
 	jeu.descente = self
@@ -220,6 +237,8 @@ func _preparer() -> void:
 	arbre.root.add_child(jeu)
 	arbre.root.move_child(self, -1)   # dernier nœud : reçoit les entrées avant la partie
 	arbre.current_scene = jeu
+	if _reprise:
+		jeu.reprendre()
 
 
 ## La planète passe dans sa propre vue, au-dessus de la partie.
@@ -267,7 +286,7 @@ func _tailler() -> void:
 
 func _sur_prete() -> void:
 	if etat == RENONCE:
-		jeu.queue_free()   # rien n'a été enregistré
+		_ranger()
 		return
 	fin = jeu.haut_relais()
 	etat = PRETE
@@ -283,7 +302,7 @@ func _entrer() -> void:
 	planete._tirer = 0.0
 	if not jeu.vue_de_haut.is_empty():
 		jeu.tenir_vue(planete._recul, planete.cap_ville(), planete.plan_ville(planete._dir), float(planete._rac.sol))
-	jeu.feu_vert.emit()
+	jeu.donner_feu()
 
 
 func _sur_montrable() -> void:
@@ -300,7 +319,10 @@ func _sur_montrable() -> void:
 	tw.tween_property(_ecran, "modulate:a", 0.0, T_FONDU)
 	await tw.finished
 	print("Descente terminée : plus longue image %d ms" % (image_max / 1000))
-	queue_free()   # la planète part avec sa vue
+	if Raccord.place_en_memoire():   # elle resservira au zoom arrière
+		planete.attendre_en_memoire()
+		jeu.planete_gardee = planete
+	queue_free()   # sinon, la planète part avec sa vue
 
 
 # --- Renoncer ------------------------------------------------------------------------------
@@ -313,8 +335,20 @@ func renoncer() -> bool:
 	etat = RENONCE
 	planete.fin_descente()
 	if avant == PRETE:
-		jeu.queue_free()
+		_ranger()
 	return true
+
+
+## La ville préparée ne sert pas cette fois ; rien n'a été enregistré. Si elle existe déjà sur la
+## planète, elle reste en mémoire : le joueur peut changer d'avis.
+func _ranger() -> void:
+	if str(demande.action) == "entrer" and jeu.gardable() and Raccord.place_en_memoire():
+		get_tree().root.remove_child(jeu)
+		planete.lacher_ville()
+		planete.ville_gardee = jeu
+		jeu = null
+	else:
+		jeu.queue_free()
 
 
 ## La planète retrouve la fenêtre principale.

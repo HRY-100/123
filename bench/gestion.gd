@@ -88,9 +88,13 @@ func setup(g) -> void:
 
 func _exit_tree() -> void:
 	_montrer_3d()
-	for v in [_left, _aside]:   # hors de l'arbre quand aucun dossier n'est ouvert
-		if is_instance_valid(v) and not v.is_inside_tree():
-			v.queue_free()
+
+
+func _notification(quoi: int) -> void:
+	if quoi == NOTIFICATION_PREDELETE:
+		for v in [_left, _aside]:   # sans parent quand aucun dossier n'est ouvert
+			if is_instance_valid(v) and v.get_parent() == null:
+				v.free()
 
 
 # --- Ouverture -------------------------------------------------------------------------

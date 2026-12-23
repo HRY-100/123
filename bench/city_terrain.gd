@@ -121,12 +121,16 @@ func _planete_cell(cx: int, cz: int, inside: bool) -> Array:
 	return [T_LAND, 0.0]
 
 
+var _terraformee := false   # l'aspect avec lequel le sol a été fait
+
+
 ## Aspect du carré : sol nu de la vraie carte tant que la zone n'est pas terraformée.
 func _aspect_du_corps() -> void:
 	var g = _pgen if _pgen.version == PlaneteGen.VERSION else PlaneteGen.new(int(_planete.graine), int(_planete.niveau), str(_planete.get("genre", "")))
 	var d: Vector3 = g.centre_carre(int(_planete.face), int(_planete.x), int(_planete.y))
 	var fiche := PlaneteTerra.Registre.lire(int(_planete.graine), int(_planete.niveau))
-	var a: Dictionary = g.aspect(d, PlaneteTerra.terraformee(fiche, g, d))
+	_terraformee = PlaneteTerra.terraformee(fiche, g, d)
+	var a: Dictionary = g.aspect(d, _terraformee)
 	_sol_nu = not a.vert
 	# Un peu moins saturé, et relevé quand la carte est très sombre : lisible de près.
 	var c: Color = a.couleur

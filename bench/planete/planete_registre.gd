@@ -25,6 +25,13 @@ static func chemin_ville(graine: int, niveau: int, face: int, x: int, y: int) ->
 	return dossier(graine, niveau) + "ville_%s.json" % cle(face, x, y)
 
 
+## Début du fichier de la ville : heure d'écriture et empreinte du contenu. Même entête, même
+## ville que celle gardée en mémoire. Vide si le fichier manque.
+static func entete_ville(graine: int, niveau: int, face: int, x: int, y: int) -> PackedByteArray:
+	var f := FileAccess.open(chemin_ville(graine, niveau, face, x, y), FileAccess.READ)
+	return f.get_buffer(600) if f else PackedByteArray()
+
+
 static func chemin_planete(graine: int, niveau: int) -> String:
 	return dossier(graine, niveau) + "planete.json"
 

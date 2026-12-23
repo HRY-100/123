@@ -196,7 +196,7 @@ func _suite() -> void:
 				if Time.get_ticks_msec() / 80 != crans[0] and p.descente.etat <= Descente.ENTREE:   # un cran toutes les 80 ms
 					crans[0] = Time.get_ticks_msec() / 80
 					p._zoom(0.85)
-		return not is_instance_valid(p))
+		return not is_instance_valid(p) or not p.is_inside_tree())
 	_mesure("zoomer jusqu'à la ville", false)
 	var g = current_scene
 	check("fonder : la ville est là", g != null and g.get("_booted") == true and g.N == 128 and g._sim_speed > 0.0)
@@ -265,9 +265,9 @@ func _suite() -> void:
 	f.close()
 	_mesure("entrer au zoom")
 	await attendre(func():
-		if is_instance_valid(p) and (p.descente == null or p.descente.etat < Descente.FONDU):
+		if is_instance_valid(p) and p.is_inside_tree() and (p.descente == null or p.descente.etat < Descente.FONDU):
 			p._zoom(0.97)
-		return not is_instance_valid(p))
+		return not is_instance_valid(p) or not p.is_inside_tree())
 	_mesure("entrer au zoom", false)
 	g = current_scene
 	check("zoom : arrivé dans la ville", g != null and g.get("_bld") != null and g._bld.size() >= bat and g._sim_speed > 0.0)

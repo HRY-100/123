@@ -189,7 +189,7 @@ func _suite() -> void:
 		return current_scene != null and is_instance_valid(p) and current_scene == p)
 	print("  relais à %.1f s" % ((Time.get_ticks_msec() - debut_ms) / 1000.0))
 	check("fondu : les deux caméras ensemble", vu.size() > 0 and vu.raccord == 1.0 and vu.suivie and vu.angle < 0.3 and vu.pos < 1.0, str(vu))
-	check("relais : la ville est rendue, la planète a la fenêtre", not is_instance_valid(g) and p.get_parent() == root and not root.disable_3d)
+	check("relais : la ville quitte la scène, la planète a la fenêtre", (not is_instance_valid(g) or not g.is_inside_tree()) and p.get_parent() == root and not root.disable_3d)
 	check("relais : textes et panneau du carré", p._panneau.visible and p._info.visible and p._choix == A and p._b_entrer.visible)
 	for k in 150:
 		_relever()
@@ -220,9 +220,9 @@ func _suite() -> void:
 	check("fichier de la ville : écrit au passage seulement", avant == FileAccess.get_file_as_string(Registre.chemin_ville(GRAINE, NIV, A.x, A.y, A.z)))
 	# --- Aller-retour ; fenêtre réduite pendant le bouton.
 	await attendre(func():
-		if is_instance_valid(p) and (p.descente == null or p.descente.etat < Remontee.FONDU):
+		if is_instance_valid(p) and p.is_inside_tree() and (p.descente == null or p.descente.etat < Remontee.FONDU):
 			p._zoom(0.97)
-		return not is_instance_valid(p))
+		return not is_instance_valid(p) or not p.is_inside_tree())
 	check("zoomer vers la ville quittée : on y rentre", await attendre(_ville_prete))
 	g = current_scene
 	for k in 30:

@@ -156,14 +156,20 @@ func _close_menu() -> void:
 
 ## Ville de la planète déjà notée dans game._ville_adr (étape 5) : chargement puis rattrapage
 ## d'absence ; si le fichier manque ou est refusé, retour au menu principal avec un message.
-func entrer_ville_planete() -> void:
+## en_memoire : la ville est déjà là (game_scene.gd, reprendre), il ne manque que le rattrapage.
+func entrer_ville_planete(en_memoire := false) -> void:
 	_menu.visible = false
-	if await game._load(game.SLOT_PLANETE, true):
+	hide_info()
+	if en_memoire or await game._load(game.SLOT_PLANETE, true):
+		if not en_memoire:
+			game._noter_fichier()
 		if game._fond:
 			# Derrière la planète : la ville est mise à jour avant d'être montrée. Rien n'est écrit
 			# tant que la caméra n'est pas arrivée.
 			var venu: String = game.planete_appliquer_attente()
-			await game.catch_up(game.absence_days())
+			var jours: int = game.absence_days()
+			await game.catch_up(jours)
+			game.absence_rattrapee(jours)
 			await game.attendre_vue()
 			game.planete_solder_attente()
 			_close_menu()
@@ -468,6 +474,8 @@ func garder_niveau(n: int) -> void:
 ## Taille de l'interface selon la fenêtre et le choix du joueur (ui/echelle.gd).
 ## Fenêtre redimensionnée : même taille d'interface choisie.
 func _fenetre_changee() -> void:
+	if not game.is_inside_tree():
+		return   # ville gardée en mémoire : la planète s'en charge
 	Preferences.Echelle.reappliquer(game.get_tree().root)
 
 

@@ -20,6 +20,21 @@ const TOIT := Color(0.42, 0.38, 0.35)
 const ARBRES := Color(0.13, 0.19, 0.08)
 
 
+# Ce que l'on quitte reste en mémoire (la planète pendant la visite d'une ville, la dernière
+# ville pendant le survol de la planète) : y revenir ne recharge rien.
+const VIDEO_MAX := 2200 << 20     # octets de mémoire vidéo déjà pris : au-delà, rien n'est gardé [PI]
+const LIBRE_MIN := 1000 << 20     # octets de mémoire vive à laisser libres [PI]
+static var garder := true         # faux : tout est rendu à chaque passage, comme avant (tests)
+
+
+static func place_en_memoire() -> bool:
+	if not garder or RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) > VIDEO_MAX:
+		return false
+	var m := OS.get_memory_info()
+	var libre := int(m.get("free" if OS.get_name() == "Windows" else "available", -1))
+	return libre < 0 or libre > LIBRE_MIN
+
+
 ## Hauteur où l'on passe de la ville (carte de n cases) à la planète, et l'inverse.
 static func relais(n: int) -> float:
 	return maxf(RELAIS_MIN, 900.0 * n / 64.0)

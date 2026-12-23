@@ -218,6 +218,8 @@ func _ready() -> void:
 
 
 func _fenetre_changee() -> void:
+	if not is_inside_tree():
+		return   # gardée en mémoire : la ville s'en charge
 	Preferences.Echelle.reappliquer(get_tree().root)
 
 
@@ -449,6 +451,8 @@ func noter_lieu() -> void:
 func _notification(quoi: int) -> void:
 	if quoi == NOTIFICATION_WM_CLOSE_REQUEST and _suivie == null and not _tranches:
 		noter_lieu()
+	elif quoi == NOTIFICATION_PREDELETE and is_instance_valid(ville_gardee):
+		ville_gardee.free()
 
 
 ## Remplace la planète affichée (graine, niveau L ; niveau < 0 : tiré de la graine).
@@ -2326,7 +2330,7 @@ func _raccorder(ve: Vector3) -> Vector3:
 	_rac_actif = true
 	var o := _rac_abs()
 	_mat.set_shader_parameter("rac_pos", Vector3(float(o[0]) - float(_cam_abs[0]), float(o[1]) - float(_cam_abs[1]), float(o[2]) - float(_cam_abs[2])))
-	if is_instance_valid(_rac.get("jeu")):   # sinon : renoncement, les dernières valeurs suffisent
+	if is_instance_valid(_rac.get("jeu")) and _rac.jeu.is_inside_tree():   # sinon : les dernières valeurs suffisent
 		var j: Node = _rac.jeu
 		_rac.lumiere = -(j._sun as DirectionalLight3D).global_basis.z
 		_rac.energie = j._sun.light_energy
@@ -2407,6 +2411,42 @@ func cap_planete(yaw: float) -> float:
 	var rp := _repere()   # à cap nul : avant = nord, droite = est
 	_cap = cap0
 	return atan2(avant.dot(rp[2]), avant.dot(rp[1]))
+
+
+var ville_gardee: Node3D   # dernière ville quittée, hors de la scène, telle que son fichier la décrit
+
+
+## Rend la mémoire de la ville gardée.
+func lacher_ville() -> void:
+	if is_instance_valid(ville_gardee):
+		ville_gardee.queue_free()
+	ville_gardee = null
+
+
+## La planète quitte la scène pendant la visite d'une ville : elle ne guette plus rien.
+func attendre_en_memoire() -> void:
+	set_process(false)   # rendu quand elle est à sa place (remontee.gd, _placer)
+	get_parent().remove_child(self)
+	_suivie = null
+	descente = null
+	set_meta("partie", Parties.id_courant())
+
+
+## Elle revient comme si elle venait de s'ouvrir : heure réelle, aspect d'aucune ville.
+func revenir() -> void:
+	raccord = 0.0
+	_rac = {}
+	_tirer = 0.0
+	_glisse = false
+	maintenant()
+
+
+## Cette planète, gardée en mémoire, est celle de la demande (corps, système, partie) ?
+func meme_planete(dem: Dictionary) -> bool:
+	var sg: Array = dem.get("systeme", []) if typeof(dem.get("systeme")) == TYPE_ARRAY else []
+	return sys != null and gen != null and sg.size() == 2 and gen.graine == int(dem.graine) and gen.niveau == int(dem.niveau) \
+		and sys.graine == int(sg[0]) and int(sys.corps[sys.maison].niveau) == int(sg[1]) \
+		and str(get_meta("partie", "")) == Parties.id_courant()
 
 
 ## La partie est rendue : la caméra reste où le joueur l'a mise ; la planète reprend sa forme

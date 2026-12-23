@@ -39,14 +39,10 @@ static func ouvrir(g: Node3D, dem: Dictionary, directe_: bool) -> Node:
 func _ready() -> void:
 	carre = Vector3i(int(demande.face), int(demande.x), int(demande.y))
 	fin = jeu.haut_relais()
-	_a_lire = [SCENE]
-	var sg: Array = demande.get("systeme", []) if typeof(demande.get("systeme")) == TYPE_ARRAY else []
-	if Gen.SOLAIRES.has(int(demande.graine)) or (sg.size() == 2 and Gen.SOLAIRES.has(int(sg[0]))):
-		_lister(IMAGES_PLANETE, _a_lire)
-	else:
-		for f in ResourceLoader.list_directory(IMAGES_PLANETE):   # image lourde commune à toutes les planètes
-			if f.begins_with("terre_masques."):
-				_a_lire.append(IMAGES_PLANETE + f)
+	if is_instance_valid(jeu.planete_gardee) and not jeu.planete_gardee.meme_planete(demande):
+		jeu.planete_gardee.free()   # une autre planète, ou une autre partie
+	if not is_instance_valid(jeu.planete_gardee):   # sinon, elle est déjà en mémoire
+		_lister_planete()
 	_creer_vue()
 	_vue.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_ecran.modulate.a = 0.0
@@ -62,6 +58,17 @@ func _ready() -> void:
 	_b_rester.visible = directe
 	_calque.add_child(_b_rester)
 	_reduire()
+
+
+func _lister_planete() -> void:
+	_a_lire = [SCENE]
+	var sg: Array = demande.get("systeme", []) if typeof(demande.get("systeme")) == TYPE_ARRAY else []
+	if Gen.SOLAIRES.has(int(demande.graine)) or (sg.size() == 2 and Gen.SOLAIRES.has(int(sg[0]))):
+		_lister(IMAGES_PLANETE, _a_lire)
+	else:
+		for f in ResourceLoader.list_directory(IMAGES_PLANETE):   # image lourde commune à toutes les planètes
+			if f.begins_with("terre_masques."):
+				_a_lire.append(IMAGES_PLANETE + f)
 
 
 ## Le bouton, alors que la planète s'ouvrait déjà pour un zoom arrière.
@@ -149,6 +156,13 @@ func _preparer() -> void:
 	if annule:
 		return
 	etat = PREPARATION
+	if is_instance_valid(jeu.planete_gardee):
+		planete = jeu.planete_gardee
+		jeu.planete_gardee = null
+		_vue.add_child(planete)
+		planete.revenir()
+		_ouverte = true
+		return
 	var dem := demande.duplicate()
 	dem["fond"] = true
 	Lien.demande = dem
@@ -221,7 +235,12 @@ func _relayer() -> void:
 	jeu.set_process(false)
 	jeu._set_minimized(false)   # fenêtre réduite : le rendu coupé par la ville est rendu
 	r.disable_3d = true
-	jeu.queue_free()
+	if jeu.gardable() and Raccord.place_en_memoire():   # y revenir ne rechargera rien
+		r.remove_child(jeu)
+		jeu.remontee = null
+		planete.ville_gardee = jeu
+	else:
+		jeu.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	r.size_changed.disconnect(_tailler)
@@ -247,10 +266,13 @@ func rester() -> void:
 	jeu.rester()
 
 
-## La planète, ouverte pour rien, est rendue.
+## La planète, ouverte pour rien, est mise de côté pour le prochain zoom arrière.
 func _abandonner() -> void:
 	set_process(false)
 	_oublier_images()
+	if planete and _ouverte and Raccord.place_en_memoire():
+		planete.attendre_en_memoire()
+		jeu.planete_gardee = planete
 	get_tree().root.size_changed.disconnect(_tailler)
 	jeu.remontee = null
 	queue_free()

@@ -1255,8 +1255,14 @@ func _souffler() -> void:
 
 # --- Ville préparée derrière la planète (planete/descente.gd) -----------------------------
 signal prete        # tout est construit : la ville attend le feu vert
-signal feu_vert     # la caméra arrive : la ville peut commencer à vivre
 signal montrable    # la planète peut s'effacer
+
+
+## La caméra arrive : la ville peut commencer à vivre. Un objet par entrée : une entrée
+## abandonnée disparaît avec le sien et n'est jamais réveillée par la suivante.
+class FeuVert:
+	signal donne
+var _feu: FeuVert
 
 var _en_tranches := false    # calcul long pendant que la ville est à l'écran (remontée)
 const TRANCHE_FOND := 6000   # µs de préparation par image, au moins [PI] : la planète reste fluide

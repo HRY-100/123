@@ -151,10 +151,7 @@ func _ready() -> void:
 	PlaneteLien.demande = {}
 	if not _planete_valide(dem).is_empty():
 		await _depuis_planete(dem)
-		if _fond:
-			_fond = false
-			_loading.finir_en_fond()
-			montrable.emit()
+		_arrivee()
 		print("Ville de la planète prête en %.1f s" % ((Time.get_ticks_usec() - boot_us) / 1000000.0))
 		return
 	if str(dem.get("action", "")) == "charger":   # écran d'accueil : emplacement ou sauvegarde automatique
@@ -200,8 +197,73 @@ func attendre_vue() -> void:
 	if _pgen:
 		vue_de_haut = await Raccord.carte(self)
 	_update_day_night()   # la planète prend cette lumière
+	_feu = FeuVert.new()
 	prete.emit()
-	await feu_vert
+	await _feu.donne
+
+
+## La caméra est à la hauteur du passage : la ville entre à l'écran.
+func donner_feu() -> void:
+	_feu.donne.emit()
+
+
+## La ville est à jour derrière la planète, qui peut s'effacer.
+func _arrivee() -> void:
+	if _fond:
+		_fond = false
+		_loading.finir_en_fond()
+		montrable.emit()
+
+
+# --- Ville et planète gardées en mémoire ---------------------------------------------------
+# Quittée, la ville sort de la scène avec tout ce qu'elle contient ; la planète en est
+# responsable (planete.gd, ville_gardee). Pendant une visite, c'est la ville qui garde la planète.
+var planete_gardee: Node3D
+var _entete := PackedByteArray()   # début du fichier dont l'état en mémoire est la suite exacte
+
+
+## L'état en mémoire correspond maintenant à ce fichier.
+func _noter_fichier() -> void:
+	_entete = _entete_actuel()
+
+
+func _entete_actuel() -> PackedByteArray:
+	if _planete.is_empty():
+		return PackedByteArray()
+	return PlaneteRegistre.entete_ville(int(_planete.graine), int(_planete.niveau), int(_planete.face), int(_planete.x), int(_planete.y))
+
+
+## La ville peut rester en mémoire : tout ce qu'elle a en plus de son fichier (l'absence
+## rattrapée) se retrouverait en la relisant.
+func gardable() -> bool:
+	return _booted and _pgen != null and not _entete.is_empty() and not _attente_versee
+
+
+## La ville gardée est celle de l'adresse dem, et ni son fichier ni son sol n'ont changé ?
+func meme_ville(dem: Dictionary, terraformee: bool) -> bool:
+	for k in ["graine", "niveau", "face", "x", "y"]:
+		if int(_planete.get(k, -1)) != int(dem.get(k, -2)):
+			return false
+	return gardable() and terraformee == _terraformee and _entete == _entete_actuel()
+
+
+## Ville gardée en mémoire, de retour derrière la planète : ce qui dépend du temps et des autres
+## villes est mis à jour comme au chargement, puis elle attend la caméra.
+func reprendre() -> void:
+	_fond = true
+	_depart = {}
+	remontee = null
+	_last_frame_us = 0
+	_slice_us = Time.get_ticks_usec()
+	_loading.commencer_en_fond()
+	_undo.clear()   # comme au chargement
+	_set_speed(0.0)
+	_set_tool(Tool.CAMERA)
+	set_process(true)
+	_ui._load_settings()   # changés depuis la planète, peut-être
+	_pl_charger()
+	await _ui.entrer_ville_planete(true)
+	_arrivee()
 
 
 # --- Entre la ville et la planète : le joueur zoome, la caméra ne part jamais seule ---------
@@ -369,11 +431,16 @@ func planete_sauver() -> bool:
 		"taille": N, "saved_unix": int(Time.get_unix_time_from_system()), "echanges": pl_resume_echanges(),
 		"commerce_villes": int(round(_trade_villes))}, _pl_credits, _pl_migr,
 		{"systeme": pl.get("systeme", [int(pl.graine), int(pl.niveau)]), "genre": str(pl.get("genre", ""))})
+	_noter_fichier()
+	_saved_unix = int(Time.get_unix_time_from_system())   # l'absence compte à partir d'ici
 	if ok:
 		_pl_credits = {}
 		_pl_migr = {}
 		Parties.noter({"type": "ville", "graine": int(pl.graine), "niveau": int(pl.niveau), "face": int(pl.face), "x": int(pl.x), "y": int(pl.y)})
 	return ok
+
+
+var _attente_versee := false   # versé en fond, pas encore soldé dans la fiche
 
 
 ## Étape 6 : à l'ouverture d'une ville de planète, ce qui l'attendait (crédits des villes qui
@@ -404,6 +471,7 @@ func planete_appliquer_attente() -> String:
 		morceaux.append("%d ménage%s venu%s des villes reliées (%d attendu%s)" % [venus, "s" if venus > 1 else "", "s" if venus > 1 else "", int(at.menages), "s" if int(at.menages) > 1 else ""])
 	if morceaux.is_empty():
 		return ""
+	_attente_versee = _fond
 	var txt := "Depuis votre départ : " + ", ".join(morceaux)
 	_log_event(txt, "info")
 	return txt
@@ -411,6 +479,7 @@ func planete_appliquer_attente() -> String:
 
 ## Entrée confirmée : ce que planete_appliquer_attente() a versé en fond quitte la fiche.
 func planete_solder_attente() -> void:
+	_attente_versee = false
 	var pl := _planete
 	if not pl.is_empty():
 		PlaneteRegistre.prendre_attente(int(pl.graine), int(pl.niveau), int(pl.face), int(pl.x), int(pl.y))
@@ -1579,6 +1648,8 @@ func _notification(what: int) -> void:
 		_min_acc = 1.0   # état de la fenêtre relu à l'image suivante
 	elif what == NOTIFICATION_PREDELETE:
 		Fils.finir(self)   # calculs du sol encore en cours
+		if is_instance_valid(planete_gardee):
+			planete_gardee.free()
 
 
 # --- Au repos (optimisation v1.0) --------------------------------------------------------
@@ -3035,6 +3106,13 @@ func absence_days(now_unix: int = -1) -> int:
 	var now := now_unix if now_unix >= 0 else int(Time.get_unix_time_from_system())
 	@warning_ignore("integer_division")
 	return clampi(maxi(0, (now - _saved_unix) / 60) + _catchup_left, 0, CATCHUP_MAX)
+
+
+## Absence rattrapée en mémoire, fichier inchangé : si la ville est mise de côté puis reprise,
+## ces jours ne comptent pas deux fois.
+func absence_rattrapee(jours: int) -> void:
+	if _saved_unix > 0 and jours > 0:
+		_saved_unix = int(Time.get_unix_time_from_system()) if jours >= CATCHUP_MAX else _saved_unix + jours * 60
 
 
 ## Rattrapage : n jours d'étapes de l'horloge (avec clôtures de mois) en mode prudent
