@@ -693,7 +693,7 @@ func _process(delta: float) -> void:
 		_rebuild_chunk(id)
 		_dirty.erase(id)
 		done += 1
-		if done >= 2:
+		if done >= 2 and not (_fond and Time.get_ticks_usec() - t2 < _tranche):   # ville encore cachée : au temps
 			break
 	_prof_add("reconstruction", Time.get_ticks_usec() - t2)
 
@@ -1577,6 +1577,8 @@ func _notification(what: int) -> void:
 		_autosave("fermeture")   # écriture complète avant que le jeu se ferme
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_min_acc = 1.0   # état de la fenêtre relu à l'image suivante
+	elif what == NOTIFICATION_PREDELETE:
+		Fils.finir(self)   # calculs du sol encore en cours
 
 
 # --- Au repos (optimisation v1.0) --------------------------------------------------------

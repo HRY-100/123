@@ -12,6 +12,7 @@ const Lien := preload("res://bench/planete/planete_lien.gd")
 const FOV := Raccord.CHAMP_PLANETE
 const Raccord := preload("res://bench/planete/raccord.gd")
 const Descente := preload("res://bench/planete/descente.gd")
+const Fils := preload("res://bench/fils.gd")
 const Registre := preload("res://bench/planete/planete_registre.gd")
 const Terra := preload("res://bench/planete/planete_terra.gd")
 const Echanges := preload("res://bench/planete/planete_echanges.gd")
@@ -603,7 +604,12 @@ func _tuile(f: int, niv: int, x: int, y: int) -> Tuile:
 # --- Génération d'une tuile ------------------------------------------------------------
 
 func _generer(t: Tuile) -> void:
-	var n := float(1 << t.niv)
+	_poser(t, _calculer(t.face, t.niv, t.x, t.y, t.c, t.taille, gen))
+
+
+## Maillage d'une tuile (aussi dans un fil de calcul : ne lit que ses arguments).
+static func _calculer(face: int, niv: int, tx: int, ty: int, c: Array, taille: float, corps: Gen) -> Array:
+	var n := float(1 << niv)
 	var m := SEG + 3                       # une rangée de plus de chaque côté pour les normales
 	var pos := PackedVector3Array()
 	pos.resize(m * m)
@@ -611,16 +617,16 @@ func _generer(t: Tuile) -> void:
 	hs.resize(m * m)
 	var dirs := PackedVector3Array()
 	dirs.resize(m * m)
-	var r0: float = gen.rayon
-	var cx: float = t.c[0]
-	var cy: float = t.c[1]
-	var cz: float = t.c[2]
+	var r0: float = corps.rayon
+	var cx: float = c[0]
+	var cy: float = c[1]
+	var cz: float = c[2]
 	for j in m:
 		for i in m:
-			var s := (t.x + float(i - 1) / SEG) / n
-			var u := (t.y + float(j - 1) / SEG) / n
-			var d: Vector3 = Gen.dir_de(t.face, s, u)
-			var h: float = gen.altitude(d)
+			var s := (tx + float(i - 1) / SEG) / n
+			var u := (ty + float(j - 1) / SEG) / n
+			var d: Vector3 = Gen.dir_de(face, s, u)
+			var h: float = corps.altitude(d)
 			var r := r0 + maxf(h, 0.0)
 			var k := j * m + i
 			pos[k] = Vector3(float(d.x) * r - cx, float(d.y) * r - cy, float(d.z) * r - cz)
@@ -630,7 +636,7 @@ func _generer(t: Tuile) -> void:
 	var no := PackedVector3Array()
 	var co := PackedColorArray()
 	var uv := PackedVector2Array()
-	var nc := float(gen.carres_par_face())
+	var nc := float(corps.carres_par_face())
 	for j in range(1, SEG + 2):
 		for i in range(1, SEG + 2):
 			var k := j * m + i
@@ -639,8 +645,8 @@ func _generer(t: Tuile) -> void:
 			if hs[k] < 0.0:
 				nn = dirs[k]
 			no.append(nn)
-			co.append(gen.couleur(dirs[k], hs[k]))
-			uv.append(Vector2((t.x + float(i - 1) / SEG) / n * nc, (t.y + float(j - 1) / SEG) / n * nc))
+			co.append(corps.couleur(dirs[k], hs[k]))
+			uv.append(Vector2((tx + float(i - 1) / SEG) / n * nc, (ty + float(j - 1) / SEG) / n * nc))
 	var w := SEG + 1
 	var idx := PackedInt32Array()
 	for j in SEG:
@@ -648,7 +654,7 @@ func _generer(t: Tuile) -> void:
 			var a := j * w + i
 			idx.append_array([a, a + w, a + 1, a + 1, a + w, a + w + 1])
 	# Jupes : le bord de la tuile descend sous le sol pour cacher les fentes entre niveaux.
-	var jupe := t.taille * 0.02 + 15.0
+	var jupe := taille * 0.02 + 15.0
 	var bord: Array = []
 	for i in w:
 		bord.append(i)
@@ -679,6 +685,10 @@ func _generer(t: Tuile) -> void:
 	arr[Mesh.ARRAY_COLOR] = co
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_INDEX] = idx
+	return arr
+
+
+func _poser(t: Tuile, arr: Array) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var mi := MeshInstance3D.new()
@@ -762,38 +772,58 @@ func _cacher(t: Tuile) -> void:
 
 func _generer_attente(cam: Array) -> void:
 	var t0 := Time.get_ticks_usec()
-	while not _attente.is_empty() and Time.get_ticks_usec() - t0 < BUDGET_MS * 1000.0:
-		var best := -1
+	# 1. Les tuiles calculées sont posées, dans la limite de temps de l'image.
+	for id: int in _calculs.keys():
+		if Time.get_ticks_usec() - t0 > BUDGET_MS * 1000.0:
+			break
+		if WorkerThreadPool.is_task_completed(id):
+			WorkerThreadPool.wait_for_task_completion(id)
+			var e: Array = _calculs[id]
+			_calculs.erase(id)
+			if not e[0].morte:
+				_poser(e[0], e[1][0])
+	# 2. Les plus proches partent sur les autres cœurs ; quelques-unes d'avance pour qu'ils ne
+	#    s'arrêtent pas entre deux images.
+	if _attente.is_empty():
+		return
+	_attente = _attente.filter(func(t: Tuile) -> bool: return not t.morte)
+	while not _attente.is_empty() and _calculs.size() < Fils.nombre() * 3:
+		var best := 0
 		var bd := INF
 		for i in _attente.size():
-			var t: Tuile = _attente[i]
-			if t.morte:
-				continue
-			var d := _dist(t, cam) / t.taille
+			var d := _dist(_attente[i], cam) / (_attente[i] as Tuile).taille
 			if d < bd:
 				bd = d
 				best = i
-		if best < 0:
-			_attente.clear()
-			break
 		var t: Tuile = _attente[best]
 		_attente.remove_at(best)
-		_generer(t)
-	var reste: Array = []
-	for t in _attente:
-		if not t.morte:
-			reste.append(t)
-	_attente = reste
+		var r := [null]
+		_calculs[WorkerThreadPool.add_task(_calcul_tuile.bind(r, t.face, t.niv, t.x, t.y, t.c, t.taille, gen), true, "Tuile de planète")] = [t, r]
+
+
+static func _calcul_tuile(r: Array, face: int, niv: int, x: int, y: int, c: Array, taille: float, corps: Gen) -> void:
+	r[0] = _calculer(face, niv, x, y, c, taille, corps)
+
+
+var _calculs := {}   # tâche → [tuile, [maillage calculé]]
+
+
+## La planète disparaît ou quitte l'écran : ses calculs se terminent, ces tuiles restent à faire.
+func _exit_tree() -> void:
+	for id: int in _calculs:
+		WorkerThreadPool.wait_for_task_completion(id)
+		_attente.append(_calculs[id][0])
+	_calculs.clear()
 
 
 ## Rien ne bouge à l'écran : la planète peut passer à 30 images par seconde (cadence.gd).
 func _peut_ralentir() -> bool:
 	return not vitrine and descente == null and _suivie == null and _tr.is_empty() and (raccord <= 0.0 or raccord >= 1.0) \
-		and _attente.is_empty() and _a_cuire.is_empty() and vitesse_t <= 1.0 and absf(_recul / _recul_but - 1.0) < 0.002
+		and en_attente() == 0 and _a_cuire.is_empty() and vitesse_t <= 1.0 and absf(_recul / _recul_but - 1.0) < 0.002
 
 
 func en_attente() -> int:
-	return _attente.size()
+	return _attente.size() + _calculs.size()
 
 
 # --- Système planétaire : positions, caméra, transitions ----------------------------------
@@ -1692,7 +1722,7 @@ func _afficher(alt: float) -> void:
 		txt += "Nouvelle route : cliquez sur la ville à relier (Échap : annuler)\n"
 	if _mesures:
 		txt += "Niveau L = %d · %s carrés de ville\n%d tuiles, %d affichées, %d en attente · %d img/s" % [gen.niveau, _nombre(gen.nb_carres()),
-			nb_tuiles, nb_visibles, _attente.size(), Engine.get_frames_per_second()]
+			nb_tuiles, nb_visibles, en_attente(), Engine.get_frames_per_second()]
 	txt = txt.strip_edges()
 	if _info.text != txt:
 		_info.text = txt

@@ -4,6 +4,8 @@ extends RefCounted
 ## les couleurs de la ville avant de s'effacer.
 ## Repère de la ville : x et z en mètres depuis le centre de la carte, un point tous les 12 m.
 
+const Fils := preload("res://bench/fils.gd")
+
 const COTE := 320                  # points par côté
 const PAS := 12.0                  # m
 const EAU_Y := -1.0                # niveau de l'eau dans la ville
@@ -55,47 +57,94 @@ static func demi() -> float:
 
 
 ## Vue de haut de la ville prête : {"hauteur": texture, "couleur": texture (alpha : eau),
-## "relief": la première image, "sol": hauteur du sol au centre}. Travaille par tranches pendant la préparation en fond.
+## "relief": la première image, "sol": hauteur du sol au centre}. Le sol naturel se calcule sur
+## les autres cœurs : il ne change jamais ; ce que le joueur a aménagé s'ajoute ensuite ici.
 static func carte(g: Node) -> Dictionary:
+	var d := {"moy": _couleurs_moyennes(g), "bois": FastNoiseLite.new(), "large": _couleur_eau(g, 1.0),
+		"rives": [_couleur_eau(g, 0.1), _couleur_eau(g, 0.45)]}
+	d.bois.seed = g._map_seed + 41    # même bruit que les forêts (city_terrain.gd)
+	d.bois.frequency = 0.08
 	var hs := PackedFloat32Array()
-	hs.resize(COTE * COTE)
 	var cs := PackedByteArray()
-	cs.resize(COTE * COTE * 4)
-	var bord: float = g._rsize * g.CELL * 0.5 - 12.0
-	var moy: Array = _couleurs_moyennes(g)
-	var bois := FastNoiseLite.new()    # même bruit que les forêts (city_terrain.gd)
-	bois.seed = g._map_seed + 41
-	bois.frequency = 0.08
-	for j in COTE:
-		await g._souffler()
-		var z := (j + 0.5) * PAS - demi()
-		for i in COTE:
-			var x := (i + 0.5) * PAS - demi()
-			var k := j * COTE + i
-			var h: float
-			var c: Color
-			var eau := false
-			if absf(x) < bord and absf(z) < bord:
-				h = g._ground_h(x, z)
-				eau = h < EAU_Y
-				c = _couleur_sol(g, moy, bois, x, z, h)
-			else:
-				var l: Array = g._lointain(x, z)
-				h = l[0]
-				eau = h < EAU_Y
-				c = _couleur_eau(g, 1.0) if eau else l[1]
-			hs[k] = maxf(h, EAU_Y)
-			cs[k * 4] = c.r8
-			cs[k * 4 + 1] = c.g8
-			cs[k * 4 + 2] = c.b8
-			cs[k * 4 + 3] = 255 if eau else 0
+	var parts: Array = []
+	if g._ht_on:
+		parts = await Fils.tous(g, Fils.bandes(COTE, _rangs.bind(g, d)))
+	else:   # sans Terrain3D, les sommets lus ici changent quand le joueur bâtit : fil principal
+		for j in COTE:
+			parts.append(_rangs(j, j + 1, g, d))
+			await g._souffler()
+	for b in parts:
+		hs.append_array(b[0])
+		cs.append_array(b[1])
 	await g._souffler()
+	if g._relief.actif:
+		_amenager(g, d, hs, cs)
+		await g._souffler()
 	_batir(g, cs)
 	await g._souffler()
 	var ih := Image.create_from_data(COTE, COTE, false, Image.FORMAT_RF, hs.to_byte_array())
 	var ic := Image.create_from_data(COTE, COTE, false, Image.FORMAT_RGBA8, cs)
 	return {"hauteur": ImageTexture.create_from_image(ih), "couleur": ImageTexture.create_from_image(ic), "relief": ih,
 		"sol": maxf(g._ground_h(0.0, 0.0), 0.0)}
+
+
+## Rangées a à b de la vue, sol naturel (fil de calcul) : [hauteurs, couleurs].
+static func _rangs(a: int, b: int, g: Node, d: Dictionary) -> Array:
+	var hs := PackedFloat32Array()
+	hs.resize((b - a) * COTE)
+	var cs := PackedByteArray()
+	cs.resize((b - a) * COTE * 4)
+	var bord: float = g._rsize * g.CELL * 0.5 - 12.0
+	for j in range(a, b):
+		var z := (j + 0.5) * PAS - demi()
+		for i in COTE:
+			var x := (i + 0.5) * PAS - demi()
+			var h: float
+			var c: Color
+			if absf(x) < bord and absf(z) < bord:
+				h = g._sol_naturel(x, z)
+				c = _couleur_sol(g, d, x, z, h)
+			else:
+				var l: Array = g._lointain(x, z)
+				h = l[0]
+				c = d.large if h < EAU_Y else l[1]
+			_point(hs, cs, (j - a) * COTE + i, h, c)
+	return [hs, cs]
+
+
+static func _point(hs: PackedFloat32Array, cs: PackedByteArray, k: int, h: float, c: Color) -> void:
+	hs[k] = maxf(h, EAU_Y)
+	cs[k * 4] = c.r8
+	cs[k * 4 + 1] = c.g8
+	cs[k * 4 + 2] = c.b8
+	cs[k * 4 + 3] = 255 if h < EAU_Y else 0
+
+
+## Terrasses, talus et routes en pente : les cases aménagées et leurs voisines, une case un point.
+static func _amenager(g: Node, d: Dictionary, hs: PackedFloat32Array, cs: PackedByteArray) -> void:
+	var n: int = g.N
+	var o := (COTE - n) >> 1
+	var marge: int = g._relief.LARGEUR_TALUS
+	var terrasse: int = g._relief.TERRASSE
+	var etat: PackedByteArray = g._relief.etat
+	var h0: PackedFloat32Array = g._relief.h0
+	var gx: PackedFloat32Array = g._relief.gx
+	var gz: PackedFloat32Array = g._relief.gz
+	var route: PackedByteArray = g._road
+	var vues := {}
+	for i in n * n:
+		if etat[i] != terrasse and (route[i] == 0 or (h0[i] == 0.0 and gx[i] == 0.0 and gz[i] == 0.0)):
+			continue
+		@warning_ignore("integer_division")
+		var cz := i / n
+		for z in range(cz - marge, cz + marge + 1):
+			for x in range(i % n - marge, i % n + marge + 1):
+				vues[Vector2i(x + o, z + o)] = true
+	for v: Vector2i in vues:
+		var x := (v.x + 0.5) * PAS - demi()
+		var z := (v.y + 0.5) * PAS - demi()
+		var h: float = g._ground_h(x, z)
+		_point(hs, cs, v.y * COTE + v.x, h, _couleur_sol(g, d, x, z, h))
 
 
 ## Couleur moyenne (linéaire) de chaque texture de sol.
@@ -108,7 +157,8 @@ static func _couleurs_moyennes(g: Node) -> Array:
 
 
 ## Sol affiché par Terrain3D (textures × teinte), assombri par les arbres.
-static func _couleur_sol(g: Node, moy: Array, bois: FastNoiseLite, x: float, z: float, h: float) -> Color:
+static func _couleur_sol(g: Node, d: Dictionary, x: float, z: float, h: float) -> Color:
+	var moy: Array = d.moy
 	var c := Color(0.1, 0.13, 0.05)
 	var res: int = g.T3D_RES
 	if g._ht_cols.size() == res * res * 4:
@@ -128,15 +178,15 @@ static func _couleur_sol(g: Node, moy: Array, bois: FastNoiseLite, x: float, z: 
 		for r in [1, 2]:   # bande claire le long des rives
 			for q in [Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
 				if g._ht_type(cu + q.x, cv + q.y) != g.T_WATER:
-					return _couleur_eau(g, 0.1 if r == 1 else 0.45)
-		return _couleur_eau(g, 1.0)
+					return d.rives[r - 1]
+		return d.large
 	if not g._sol_nu:
 		var u: float = x / g.CELL + (g.N - 1) * 0.5
 		var v: float = z / g.CELL + (g.N - 1) * 0.5
 		var dedans: bool = u > -0.5 and v > -0.5 and u < g.N - 0.5 and v < g.N - 0.5
 		var pente: bool = g._ht_type(roundi(u + g.MARGIN_CELLS), roundi(v + g.MARGIN_CELLS)) == g.T_HILL
 		if h < 60.0 and (pente or not dedans):
-			var dens := smoothstep(-0.25, 0.35, bois.get_noise_2d(roundf(u) + g.MARGIN_CELLS, roundf(v) + g.MARGIN_CELLS))
+			var dens := smoothstep(-0.25, 0.35, d.bois.get_noise_2d(roundf(u) + g.MARGIN_CELLS, roundf(v) + g.MARGIN_CELLS))
 			c = c.lerp(ARBRES.srgb_to_linear(), dens * (0.7 if pente else 0.45))
 	return c.linear_to_srgb()
 

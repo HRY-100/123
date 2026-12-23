@@ -2,6 +2,8 @@ extends "res://bench/city_data.gd"
 ## Terrain : relief, eau, Terrain3D, horizon, ciel et atmosphère, rendu.
 ## (Partie de la scène de jeu ; voir city_data.gd.)
 
+const Fils := preload("res://bench/fils.gd")
+
 
 ## Rendu : anticrénelage, ombres, sonde de reflets pour les façades vitrées.
 func _setup_render() -> void:
@@ -174,177 +176,105 @@ func _generate_terrain() -> void:
 	_slice_us = Time.get_ticks_usec()
 	if _loading:
 		_loading.step("Relief, rivières et littoral…", 0.15)
+	# Les calculs se font sur les autres cœurs (fils.gd) ; ici, seulement les nœuds et les images.
 	# 1. Types et hauteurs sur la carte + marge décorative.
 	var M := MARGIN_CELLS
 	var R := N + 2 * M
 	var rtype := PackedByteArray()
-	rtype.resize(R * R)
 	var rh := PackedFloat32Array()
-	rh.resize(R * R)
-	for rz in R:
-		await _slice()
-		for rx in R:
-			var t: Array = _terrain_at(rx - M, rz - M, na, nb)
-			rtype[rz * R + rx] = t[0]
-			rh[rz * R + rx] = t[1]
+	for b in await Fils.tous(self, Fils.bandes(R, _calcul_types.bind(na, nb))):
+		rtype.append_array(b[0])
+		rh.append_array(b[1])
 	for z in N:
 		for x in N:
 			_terrain[z * N + x] = rtype[(z + M) * R + x + M]
-	# 2. Adoucit les collines : hauteur pleine à 3 cases du terrain plat.
-	var dist := PackedInt32Array()
-	dist.resize(R * R)
-	dist.fill(99)
-	var q := PackedInt32Array()
-	for i in R * R:
-		if rtype[i] != T_HILL:
-			dist[i] = 0
-			q.append(i)
-	var head := 0
-	while head < q.size():
-		if head % 2048 == 0:
-			await _souffler()
-		var i := q[head]
-		head += 1
-		var x := i % R
-		@warning_ignore("integer_division")
-		var z := i / R
-		for nbi in [i + 1 if x + 1 < R else -1, i - 1 if x > 0 else -1, i + R if z + 1 < R else -1, i - R if z > 0 else -1]:
-			if nbi >= 0 and dist[nbi] > dist[i] + 1:
-				dist[nbi] = dist[i] + 1
-				q.append(nbi)
-	for i in R * R:
-		if rtype[i] == T_HILL:
-			rh[i] *= clampf(dist[i] / 3.0, 0.34, 1.0)
+	# 2. Collines adoucies ; profondeur de l'eau par case, pour sa couleur et l'écume.
+	var r: Array = await Fils.tous(self, [_calcul_pentes.bind(rtype, rh, R), _calcul_profondeur.bind(rtype, R)])
+	rh = r[0]
+	var depth_img: Image = r[1]
 	_rtype = rtype
 	_rh = rh
 	_rsize = R
 
 	if _loading:
 		_loading.step("Modelage du terrain…", 0.25)
-	# 3. Maillage : un sommet tous les 6 m (centres et bords des cases).
-	var half_cells := (N - 1) * 0.5
+	# 3. Hauteurs : un sommet tous les 6 m (centres et bords des cases), et le sol de Terrain3D.
+	#    En même temps : forêts, rochers et haies, horizon, textures de sol.
 	var extent := (N * 0.5 + M) * CELL
 	_hv_n = int(extent * 2.0 / TERRAIN_STEP) + 1
 	_hv_origin = -extent
-	_heights.resize(_hv_n * _hv_n)
 	_ht_on = use_terrain3d and ClassDB.class_exists("Terrain3D")
-	var secours := not _ht_on   # avec Terrain3D, seules les hauteurs servent : pas de maillage
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var map_half := N * CELL * 0.5
-	for vz in _hv_n:
-		await _slice()
-		if _loading and vz % 20 == 0:
-			_loading.progress(0.25 + 0.15 * vz / float(_hv_n))
-		for vx in _hv_n:
-			var wx := _hv_origin + vx * TERRAIN_STEP
-			var wz := _hv_origin + vz * TERRAIN_STEP
-			var u := wx / CELL + half_cells + M
-			var v := wz / CELL + half_cells + M
-			var xs := [roundi(u)] if absf(u - roundf(u)) < 0.01 else [floori(u), ceili(u)]
-			var zs := [roundi(v)] if absf(v - roundf(v)) < 0.01 else [floori(v), ceili(v)]
-			var any_land := false
-			var any_water := false
-			var hsum := 0.0
-			var hn := 0
-			for cz in zs:
-				for cx in xs:
-					var ccx := clampi(cx, 0, R - 1)
-					var ccz := clampi(cz, 0, R - 1)
-					var t := rtype[ccz * R + ccx]
-					if t == T_LAND:
-						any_land = true
-					elif t == T_WATER:
-						any_water = true
-					else:
-						hsum += rh[ccz * R + ccx]
-						hn += 1
-			var out_d := maxf(absf(wx), absf(wz)) - map_half
-			var h := 0.0
-			var col := Color(0.27, 0.35, 0.2)
-			if any_land:
-				if out_d > 0.0:  # douces ondulations hors de la carte
-					h = maxf(0.0, nc.get_noise_2d(wx, wz)) * 10.0 * smoothstep(0.0, 90.0, out_d)
-				if any_water:
-					col = Color(0.55, 0.5, 0.36)  # rive sableuse
-			elif any_water:
-				h = -3.0
-				col = Color(0.32, 0.3, 0.22)
-			else:
-				h = hsum / hn
-				col = Color(0.27, 0.35, 0.2).lerp(Color(0.42, 0.4, 0.36), smoothstep(10.0, 26.0, h))
-			if _sol_nu:
-				col = _sol_couleur.srgb_to_linear() if h > -2.0 else col
-			var g := 0.92 + nc.get_noise_2d(wx * 9.0, wz * 9.0) * 0.12
-			col = Color(col.r * g, col.g * g, col.b * g)
-			_heights[vz * _hv_n + vx] = h
-			if not secours:
-				continue
-			st.set_color(col)
-			st.set_uv(Vector2(wx, wz))
-			st.add_vertex(Vector3(wx, h, wz))
-	for vz in _hv_n - 1 if secours else 0:
-		for vx in _hv_n - 1:
-			var i0 := vz * _hv_n + vx
-			# Sens horaire vu du dessus = face avant (Godot).
-			st.add_index(i0)
-			st.add_index(i0 + 1)
-			st.add_index(i0 + _hv_n)
-			st.add_index(i0 + 1)
-			st.add_index(i0 + _hv_n + 1)
-			st.add_index(i0 + _hv_n)
 	_ht_noise = nc
-	var mesh: ArrayMesh = null
-	if secours:
-		st.generate_normals()
-		mesh = st.commit()
+	var secours := not _ht_on   # avec Terrain3D, seules les hauteurs servent : pas de maillage
+	var sommets := Fils.bandes(_hv_n, _calcul_sommets.bind(R, nc, secours))
+	_an_radii = _rayons_horizon()
+	var horizon := Fils.bandes(_an_radii.size(), _calcul_horizon.bind(_bruit(4242, 0.0006, 5), _ref_planete()))
+	var vegetation := _calcul_vegetation.bind(_bruit(41, 0.08))
+	var bruits := {"zones": _bruit(303, 0.02), "chemins": _bruit(505, 0.0035, 2), "bois": _bruit(41, 0.08)}
+	var hauteurs: Array = []
+	var textures: Array = []
+	if _ht_on:
+		hauteurs = Fils.bandes(T3D_RES, _calcul_sol.bind(bruits))
+		textures = _textures_a_faire()
+	var lot: Array = sommets + hauteurs + textures
+	var suite: Array = horizon + [vegetation]
+	if _ht_on:
+		lot += [_calcul_berges] + suite
+	r = await Fils.tous(self, lot)
+	var cols := PackedColorArray()
+	_heights = PackedFloat32Array()
+	for b in r.slice(0, sommets.size()):
+		_heights.append_array(b[0])
+		cols.append_array(b[1])
+	if secours:   # leur hauteur se lit sur ces sommets
+		r.append_array(await Fils.tous(self, suite))
+	var plantes: Dictionary = r.pop_back()
+	_an_h = PackedFloat32Array()
+	_an_col = PackedColorArray()
+	for b in r.slice(r.size() - horizon.size()):
+		_an_h.append_array(b[0])
+		_an_col.append_array(b[1])
+	# 4. Ce qui dépend des hauteurs : textures et herbe du sol, bande qui joint l'horizon.
+	if _loading:
+		_loading.step("Herbe, roche, sable et neige…", 0.45)
+	var h := PackedFloat32Array()
+	var water := PackedByteArray()
+	var pousses := PackedFloat64Array()
+	var fin: Array = [_calcul_anneau]
+	if _pgen:
+		fin.append(_calcul_bordure)
+	var nb_fin := fin.size()
+	if _ht_on:
+		var k0 := sommets.size()
+		for b in r.slice(k0, k0 + hauteurs.size()):
+			h.append_array(b[0])
+			water.append_array(b[1])
+			pousses.append_array(b[2])
+		_garder_textures(r.slice(k0 + hauteurs.size(), k0 + hauteurs.size() + textures.size()))
+		var berges: PackedByteArray = r[k0 + hauteurs.size() + textures.size()]
+		fin += [_calcul_herbe.bind(pousses)] + Fils.bandes(T3D_RES, _calcul_teintes.bind(h, water, berges, bruits))
+	var f: Array = await Fils.tous(self, fin)
+	_slice_us = Time.get_ticks_usec()
 
 	if _terrain_root:
 		_terrain_root.queue_free()
 	_terrain_root = Node3D.new()
 	_terrain_root.name = "Terrain"
 	add_child(_terrain_root)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.95
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if _ht_on:
 		var t0 := Time.get_ticks_usec()
-		await _t3d_build()
-		print("Terrain Terrain3D généré en %.0f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+		await _t3d_build(h, f.slice(nb_fin + 1), f[nb_fin])
+		print("Terrain Terrain3D posé en %.0f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	else:
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.95
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var ground := MeshInstance3D.new()
 		ground.name = "Sol"
-		ground.mesh = mesh
+		ground.mesh = _maillage_secours(cols)
 		ground.material_override = mat
 		_terrain_root.add_child(ground)
-	# Eau : profondeur par case (distance à la rive) pour la couleur et l'écume.
-	var depth_img := Image.create(R, R, false, Image.FORMAT_L8)
-	var wdist := PackedInt32Array()
-	wdist.resize(R * R)
-	wdist.fill(99)
-	var wq := PackedInt32Array()
-	for i in R * R:
-		if rtype[i] != T_WATER:
-			wdist[i] = 0
-			wq.append(i)
-	var wh := 0
-	while wh < wq.size():
-		if wh % 2048 == 0:
-			await _souffler()
-		var i := wq[wh]
-		wh += 1
-		var x := i % R
-		@warning_ignore("integer_division")
-		var z := i / R
-		for nbi in [i + 1 if x + 1 < R else -1, i - 1 if x > 0 else -1, i + R if z + 1 < R else -1, i - R if z > 0 else -1]:
-			if nbi >= 0 and wdist[nbi] > wdist[i] + 1:
-				wdist[nbi] = wdist[i] + 1
-				wq.append(nbi)
-	for i in R * R:
-		var dv := 0.0 if rtype[i] != T_WATER else clampf(wdist[i] / 8.0, 0.12, 1.0)
-		@warning_ignore("integer_division")
-		depth_img.set_pixel(i % R, i / R, Color(dv, dv, dv))
 	var wplane := PlaneMesh.new()
 	wplane.size = Vector2(14000.0, 14000.0)   # jusqu'à l'horizon (mer, lacs du décor lointain)
 	wplane.subdivide_width = 220
@@ -361,26 +291,203 @@ func _generate_terrain() -> void:
 		wmat.set_shader_parameter("shallow", Color(0.20, 0.13, 0.06))   # Titan : méthane
 		wmat.set_shader_parameter("deep", Color(0.05, 0.03, 0.015))
 	_water_mat = wmat
-	var water := MeshInstance3D.new()
-	water.name = "Eau"
-	water.mesh = wplane
-	water.material_override = wmat
-	water.position = Vector3(0, WATER_Y, 0)
-	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_terrain_root.add_child(water)
+	var water_mi := MeshInstance3D.new()
+	water_mi.name = "Eau"
+	water_mi.mesh = wplane
+	water_mi.material_override = wmat
+	water_mi.position = Vector3(0, WATER_Y, 0)
+	water_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_terrain_root.add_child(water_mi)
 
 	if _loading:
 		_loading.step("Plantation des forêts et des rochers…", 0.85)
-	# 4. Forêts : collines et campagne autour de la carte.
+	var n_bush := 0
+	for e: Array in (plantes.buissons as Dictionary).values():
+		await _souffler()
+		n_bush += e[0].size()
+		_terrain_root.add_child(_make_mmi(_bush_mesh, null, e[0], e[1], 0.0, 380.0, true, "Buissons"))
+	print("Décor : %d buissons (haies et lisières)" % n_bush)
+	for e: Array in (plantes.arbres as Dictionary).values():
+		await _souffler()
+		var pres := _make_mmi(_tree0, null, e[0], e[1], 0.0, 90.0, true, "Foret")
+		var loin := _make_mmi(_tree1, null, e[0], e[1], 90.0, 1100.0, false, "ForetLoin")
+		_terrain_root.add_child(pres)
+		_terrain_root.add_child(loin)
+		_relief.ajouter_decor([pres.multimesh, loin.multimesh], e[0])
+	var no_col: Array[Color] = []
+	for xf: Array[Transform3D] in (plantes.rochers as Dictionary).values():
+		await _souffler()
+		var rochers := _make_mmi(_rock_mesh, null, xf, no_col, 0.0, 500.0, true, "Rochers")
+		_terrain_root.add_child(rochers)
+		_relief.ajouter_decor([rochers.multimesh], xf)
+	if _loading:
+		_loading.step("Montagnes de l'horizon…", 0.95)
+	await _souffler()
+	_poser_horizon(f.slice(0, nb_fin))
+
+
+## Bruit du terrain : graine de la carte + s.
+func _bruit(s: int, frequence: float, octaves := 0) -> FastNoiseLite:
+	var n := FastNoiseLite.new()
+	n.seed = _map_seed + s
+	n.frequency = frequence
+	if octaves > 0:
+		n.fractal_octaves = octaves
+	return n
+
+
+# --- Calculs du sol (autres cœurs) -----------------------------------------------------
+# Appelés par Fils.tous() hors du fil principal : ni nœud, ni texture, ni donnée de la partie
+# en cours ; seulement la carte (N, _rtype, _rh, _pgen), qui ne change pas pendant ce temps.
+
+## Types et hauteurs des rangées a à b (carte + marge).
+func _calcul_types(a: int, b: int, na: FastNoiseLite, nb: FastNoiseLite) -> Array:
+	var R := N + 2 * MARGIN_CELLS
+	var types := PackedByteArray()
+	var hauts := PackedFloat32Array()
+	types.resize((b - a) * R)
+	hauts.resize((b - a) * R)
+	for rz in range(a, b):
+		for rx in R:
+			var t: Array = _terrain_at(rx - MARGIN_CELLS, rz - MARGIN_CELLS, na, nb)
+			types[(rz - a) * R + rx] = t[0]
+			hauts[(rz - a) * R + rx] = t[1]
+	return [types, hauts]
+
+
+## Distance (en cases) de chaque case de ce type à la plus proche d'un autre type ; 0 ailleurs.
+static func _distances(rtype: PackedByteArray, R: int, type: int) -> PackedInt32Array:
+	var dist := PackedInt32Array()
+	dist.resize(R * R)
+	dist.fill(99)
+	var q := PackedInt32Array()
+	for i in R * R:
+		if rtype[i] != type:
+			dist[i] = 0
+			q.append(i)
+	var head := 0
+	while head < q.size():
+		var i := q[head]
+		head += 1
+		var x := i % R
+		@warning_ignore("integer_division")
+		var z := i / R
+		for nbi in [i + 1 if x + 1 < R else -1, i - 1 if x > 0 else -1, i + R if z + 1 < R else -1, i - R if z > 0 else -1]:
+			if nbi >= 0 and dist[nbi] > dist[i] + 1:
+				dist[nbi] = dist[i] + 1
+				q.append(nbi)
+	return dist
+
+
+## Adoucit les collines : hauteur pleine à 3 cases du terrain plat.
+func _calcul_pentes(rtype: PackedByteArray, rh: PackedFloat32Array, R: int) -> PackedFloat32Array:
+	var dist := _distances(rtype, R, T_HILL)
+	for i in R * R:
+		if rtype[i] == T_HILL:
+			rh[i] *= clampf(dist[i] / 3.0, 0.34, 1.0)
+	return rh
+
+
+## Eau : profondeur par case (distance à la rive).
+func _calcul_profondeur(rtype: PackedByteArray, R: int) -> Image:
+	var depth_img := Image.create(R, R, false, Image.FORMAT_L8)
+	var wdist := _distances(rtype, R, T_WATER)
+	for i in R * R:
+		var dv := 0.0 if rtype[i] != T_WATER else clampf(wdist[i] / 8.0, 0.12, 1.0)
+		@warning_ignore("integer_division")
+		depth_img.set_pixel(i % R, i / R, Color(dv, dv, dv))
+	return depth_img
+
+
+## Sommets du maillage, rangées a à b : hauteurs, et couleurs si ce maillage est affiché.
+func _calcul_sommets(a: int, b: int, R: int, nc: FastNoiseLite, couleurs: bool) -> Array:
+	var half_cells := (N - 1) * 0.5
+	var map_half := N * CELL * 0.5
+	var hauts := PackedFloat32Array()
+	var teintes := PackedColorArray()
+	for vz in range(a, b):
+		for vx in _hv_n:
+			var wx := _hv_origin + vx * TERRAIN_STEP
+			var wz := _hv_origin + vz * TERRAIN_STEP
+			var u := wx / CELL + half_cells + MARGIN_CELLS
+			var v := wz / CELL + half_cells + MARGIN_CELLS
+			var xs := [roundi(u)] if absf(u - roundf(u)) < 0.01 else [floori(u), ceili(u)]
+			var zs := [roundi(v)] if absf(v - roundf(v)) < 0.01 else [floori(v), ceili(v)]
+			var any_land := false
+			var any_water := false
+			var hsum := 0.0
+			var hn := 0
+			for cz in zs:
+				for cx in xs:
+					var ccx := clampi(cx, 0, R - 1)
+					var ccz := clampi(cz, 0, R - 1)
+					var t := _rtype[ccz * R + ccx]
+					if t == T_LAND:
+						any_land = true
+					elif t == T_WATER:
+						any_water = true
+					else:
+						hsum += _rh[ccz * R + ccx]
+						hn += 1
+			var out_d := maxf(absf(wx), absf(wz)) - map_half
+			var h := 0.0
+			var col := Color(0.27, 0.35, 0.2)
+			if any_land:
+				if out_d > 0.0:  # douces ondulations hors de la carte
+					h = maxf(0.0, nc.get_noise_2d(wx, wz)) * 10.0 * smoothstep(0.0, 90.0, out_d)
+				if any_water:
+					col = Color(0.55, 0.5, 0.36)  # rive sableuse
+			elif any_water:
+				h = -3.0
+				col = Color(0.32, 0.3, 0.22)
+			else:
+				h = hsum / hn
+				col = Color(0.27, 0.35, 0.2).lerp(Color(0.42, 0.4, 0.36), smoothstep(10.0, 26.0, h))
+			hauts.append(h)
+			if not couleurs:
+				continue
+			if _sol_nu:
+				col = _sol_couleur.srgb_to_linear() if h > -2.0 else col
+			var g := 0.92 + nc.get_noise_2d(wx * 9.0, wz * 9.0) * 0.12
+			teintes.append(Color(col.r * g, col.g * g, col.b * g))
+	return [hauts, teintes]
+
+
+## Maillage affiché sans le module Terrain3D.
+func _maillage_secours(cols: PackedColorArray) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for vz in _hv_n:
+		for vx in _hv_n:
+			var wx := _hv_origin + vx * TERRAIN_STEP
+			var wz := _hv_origin + vz * TERRAIN_STEP
+			st.set_color(cols[vz * _hv_n + vx])
+			st.set_uv(Vector2(wx, wz))
+			st.add_vertex(Vector3(wx, _heights[vz * _hv_n + vx], wz))
+	for vz in _hv_n - 1:
+		for vx in _hv_n - 1:
+			var i0 := vz * _hv_n + vx
+			# Sens horaire vu du dessus = face avant (Godot).
+			for k in [0, 1, _hv_n, 1, _hv_n + 1, _hv_n]:
+				st.add_index(i0 + k)
+	st.generate_normals()
+	return st.commit()
+
+
+## Forêts, rochers, haies et lisières : {"arbres": {carré de 96 m: [places, couleurs]}, "rochers":
+## {carré: places}, "buissons": comme les arbres}.
+func _calcul_vegetation(forest: FastNoiseLite) -> Dictionary:
+	var M := MARGIN_CELLS
+	var R := _rsize
+	var rtype := _rtype
+	var rh := _rh
+	var half_cells := (N - 1) * 0.5
+	var map_half := N * CELL * 0.5
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _map_seed + 9
-	var forest := FastNoiseLite.new()
-	forest.seed = _map_seed + 41
-	forest.frequency = 0.08
 	var bins := {}
 	var rock_bins := {}
 	for rz in R:
-		await _slice()
 		for rx in R:
 			var t := rtype[rz * R + rx]
 			if t == T_WATER:
@@ -402,7 +509,7 @@ func _generate_terrain() -> void:
 					var xa: Array[Transform3D] = []
 					rock_bins[key] = xa
 				var rb := Basis.from_scale(Vector3(sc * rng.randf_range(0.8, 1.4), sc * rng.randf_range(0.5, 0.9), sc))
-				rock_bins[key].append(Transform3D(rb.rotated(Vector3.UP, rng.randf() * TAU), Vector3(wx, _ground_h(wx, wz) - 0.15 * sc, wz)))
+				rock_bins[key].append(Transform3D(rb.rotated(Vector3.UP, rng.randf() * TAU), Vector3(wx, _sol_naturel(wx, wz) - 0.15 * sc, wz)))
 			var inside := rx >= M and rz >= M and rx < M + N and rz < M + N
 			var n := 0
 			# Forêts en massifs (bruit), pas d'arbres au-dessus de 60 m (rochers, neige).
@@ -427,7 +534,7 @@ func _generate_terrain() -> void:
 					bins[key] = [xa, ca]
 				var sc := rng.randf_range(0.8, 1.5)
 				bins[key][0].append(Transform3D(Basis.from_scale(Vector3(sc, sc, sc)).rotated(Vector3.UP, rng.randf() * TAU),
-					Vector3(wx, _ground_h(wx, wz) - 0.1, wz)))
+					Vector3(wx, _sol_naturel(wx, wz) - 0.1, wz)))
 				var g := rng.randf_range(0.75, 1.1)
 				bins[key][1].append(Color(0.18 * g, 0.33 * g, 0.14 * g))
 	# Haies : le long des bords des parcelles de la campagne (mêmes parcelles que la teinte du sol).
@@ -439,14 +546,13 @@ func _generate_terrain() -> void:
 			var ca: Array[Color] = []
 			bush_bins[key] = [xa, ca]
 		var bb := Basis.from_scale(Vector3(sc * rng.randf_range(0.9, 1.4), sc * rng.randf_range(0.7, 1.1), sc)).rotated(Vector3.UP, rng.randf() * TAU)
-		bush_bins[key][0].append(Transform3D(bb, Vector3(wx, _ground_h(wx, wz) - 0.1, wz)))
+		bush_bins[key][0].append(Transform3D(bb, Vector3(wx, _sol_naturel(wx, wz) - 0.1, wz)))
 		bush_bins[key][1].append(col)
 	var ext := (N * 0.5 + M) * CELL
 	var fa := 0.35
 	var ca2 := cos(fa)
 	var sa2 := sin(fa)
 	for pu in range(floori(-ext * 1.5 / 45.0), ceili(ext * 1.5 / 45.0)):
-		await _slice()
 		for pv in range(floori(-ext * 1.5 / 30.0), ceili(ext * 1.5 / 30.0)):
 			if _sol_nu or _rng_hash(pu, pv, 77) >= 0.75:
 				continue   # pas un champ : pas de haie
@@ -466,7 +572,7 @@ func _generate_terrain() -> void:
 						continue
 					var cu := roundi(wx / CELL + half_cells + M)
 					var cv := roundi(wz / CELL + half_cells + M)
-					if _ht_type(cu, cv) != T_LAND or _ground_h(wx, wz) > 9.0:
+					if _ht_type(cu, cv) != T_LAND or _sol_naturel(wx, wz) > 9.0:
 						continue
 					var g := rng.randf_range(0.7, 1.0)
 					add_bush.call(wx, wz, Color(0.16 * g, 0.29 * g, 0.12 * g), rng.randf_range(0.8, 1.2))
@@ -485,28 +591,168 @@ func _generate_terrain() -> void:
 				var wz := (rz - M - half_cells) * CELL + rng.randf_range(-5.5, 5.5)
 				var g2 := rng.randf_range(0.75, 1.15)
 				add_bush.call(wx, wz, Color(0.2 * g2, 0.33 * g2, 0.13 * g2), rng.randf_range(0.6, 1.3))
-	var n_bush := 0
-	for key in bush_bins.keys():
-		var e: Array = bush_bins[key]
-		n_bush += e[0].size()
-		_terrain_root.add_child(_make_mmi(_bush_mesh, null, e[0], e[1], 0.0, 380.0, true, "Buissons"))
-	print("Décor : %d buissons (haies et lisières)" % n_bush)
-	for key in bins.keys():
-		var e: Array = bins[key]
-		var pres := _make_mmi(_tree0, null, e[0], e[1], 0.0, 90.0, true, "Foret")
-		var loin := _make_mmi(_tree1, null, e[0], e[1], 90.0, 1100.0, false, "ForetLoin")
-		_terrain_root.add_child(pres)
-		_terrain_root.add_child(loin)
-		_relief.ajouter_decor([pres.multimesh, loin.multimesh], e[0])
-	var no_col: Array[Color] = []
-	for key in rock_bins.keys():
-		var rochers := _make_mmi(_rock_mesh, null, rock_bins[key], no_col, 0.0, 500.0, true, "Rochers")
-		_terrain_root.add_child(rochers)
-		_relief.ajouter_decor([rochers.multimesh], rock_bins[key])
-	if _loading:
-		_loading.step("Montagnes de l'horizon…", 0.95)
-	await get_tree().process_frame
-	await _build_far_ring()
+	return {"arbres": bins, "rochers": rock_bins, "buissons": bush_bins}
+
+
+## Berges : cases à une case au plus de l'eau.
+func _calcul_berges() -> PackedByteArray:
+	var near_w := PackedByteArray()
+	near_w.resize(_rsize * _rsize)
+	for cz in _rsize:
+		for cx in _rsize:
+			var nw := 0
+			for dz in range(-1, 2):
+				for dx in range(-1, 2):
+					if _ht_type(cx + dx, cz + dz) == T_WATER:
+						nw = 1
+			near_w[cz * _rsize + cx] = nw
+	return near_w
+
+
+## Sol de Terrain3D, rangées a à b : hauteurs, eau, et points où l'herbe peut pousser, quatre
+## nombres chacun (x, z, chance d'une touffe, chance d'une fleur ou −1).
+func _calcul_sol(a: int, b: int, bruits: Dictionary) -> Array:
+	var patches: FastNoiseLite = bruits.zones
+	var path_n: FastNoiseLite = bruits.chemins
+	var extent := float(_rsize * CELL)
+	var px_m := extent / T3D_RES
+	var half := extent * 0.5
+	var map_half := N * CELL * 0.5
+	var half_cells := (N - 1) * 0.5
+	var h := PackedFloat32Array()
+	h.resize((b - a) * T3D_RES)
+	var water := PackedByteArray()
+	water.resize((b - a) * T3D_RES)
+	var pousses := PackedFloat64Array()
+	for pz in range(a, b):
+		for px in T3D_RES:
+			var wx := px * px_m - half
+			var wz := pz * px_m - half
+			var i := (pz - a) * T3D_RES + px
+			h[i] = _sol_naturel(wx, wz)
+			var own := _ht_type(roundi(wx / CELL + half_cells + MARGIN_CELLS), roundi(wz / CELL + half_cells + MARGIN_CELLS))
+			water[i] = int(own == T_WATER)
+			var outside := absf(wx) > map_half + 6.0 or absf(wz) > map_half + 6.0
+			if terrain_grass and not _sol_nu and own != T_WATER and (own == T_HILL or outside) and absf(path_n.get_noise_2d(wx, wz)) > 0.03:
+				var pn := patches.get_noise_2d(wx, wz)
+				var dens := clampf(0.6 + pn, 0.0, 1.0)
+				pousses.append(wx)
+				pousses.append(wz)
+				pousses.append(dens * GRASS_PER_PX)
+				pousses.append(FLOWERS_PER_PX * pn if own == T_LAND and pn > 0.0 else -1.0)
+	return [h, water, pousses]
+
+
+## Touffes d'herbe et fleurs, tirées dans l'ordre des points.
+func _calcul_herbe(pousses: PackedFloat64Array) -> Dictionary:
+	var px_m := float(_rsize * CELL) / T3D_RES
+	var map_half := N * CELL * 0.5
+	var grng := RandomNumberGenerator.new()
+	grng.seed = _map_seed + 404
+	var grass_pts := []
+	var flower_pts := []
+	for k in range(0, pousses.size(), 4):
+		var wx := pousses[k]
+		var wz := pousses[k + 1]
+		if grng.randf() < pousses[k + 2]:
+			grass_pts.append(Vector2(wx + grng.randf() * px_m, wz + grng.randf() * px_m))
+		if pousses[k + 3] >= 0.0 and grng.randf() < pousses[k + 3]:
+			flower_pts.append(Vector2(wx + grng.randf() * px_m, wz + grng.randf() * px_m))
+	var xf: Array[Transform3D] = []
+	var fx: Array[Transform3D] = []
+	var pentes := {}   # herbe des pentes de la carte : à part, retirée case par case (relief.gd)
+	if grass_pts.is_empty():
+		return {"herbe": xf, "pentes": pentes, "fleurs": fx, "a_fleurs": not flower_pts.is_empty()}
+	for gp: Vector2 in grass_pts:
+		var y := _sol_naturel(gp.x, gp.y)
+		var b := Basis(Vector3.UP, grng.randf() * TAU).scaled(Vector3.ONE * grng.randf_range(0.7, 1.3))
+		if absf(gp.x) < map_half and absf(gp.y) < map_half:
+			var cle := Vector2i(floori(gp.x / 48.0), floori(gp.y / 48.0))
+			if not pentes.has(cle):
+				var xa: Array[Transform3D] = []
+				pentes[cle] = xa
+			pentes[cle].append(Transform3D(b, Vector3(gp.x, y + 0.4, gp.y)))
+			continue
+		xf.append(Transform3D(b, Vector3(gp.x, y, gp.y)))
+	for fp: Vector2 in flower_pts:
+		var b2 := Basis(Vector3.UP, grng.randf() * TAU).scaled(Vector3.ONE * grng.randf_range(0.7, 1.2))
+		fx.append(Transform3D(b2, Vector3(fp.x, _sol_naturel(fp.x, fp.y), fp.y)))
+	return {"herbe": xf, "pentes": pentes, "fleurs": fx, "a_fleurs": not flower_pts.is_empty()}
+
+
+## Textures et teintes du sol de Terrain3D, rangées a à b : [teintes, choix des textures].
+func _calcul_teintes(a: int, b: int, h: PackedFloat32Array, water: PackedByteArray, near_w: PackedByteArray, bruits: Dictionary) -> Array:
+	var patches: FastNoiseLite = bruits.zones
+	var path_n: FastNoiseLite = bruits.chemins    # chemins de terre dans la campagne
+	var forest_n: FastNoiseLite = bruits.bois     # même bruit que les forêts : sous-bois
+	var extent := float(_rsize * CELL)
+	var px_m := extent / T3D_RES
+	var half := extent * 0.5
+	var map_half := N * CELL * 0.5
+	var half_cells := (N - 1) * 0.5
+	var cols := PackedByteArray()
+	cols.resize((b - a) * T3D_RES * 4)
+	var ctrl := PackedInt32Array()
+	ctrl.resize((b - a) * T3D_RES)
+	for pz in range(a, b):
+		for px in T3D_RES:
+			var i := pz * T3D_RES + px
+			var o := i - a * T3D_RES
+			var hl := h[pz * T3D_RES + maxi(px - 1, 0)]
+			var hr := h[pz * T3D_RES + mini(px + 1, T3D_RES - 1)]
+			var hd := h[maxi(pz - 1, 0) * T3D_RES + px]
+			var hu := h[mini(pz + 1, T3D_RES - 1) * T3D_RES + px]
+			var n := Vector3(hl - hr, 2.0 * px_m, hd - hu).normalized()
+			var slope := 1.0 - n.y
+			var wx := px * px_m - half
+			var wz := pz * px_m - half
+			# Textures : herbe (0), roche (1) sur les pentes et en altitude, sable (2) sous
+			# l'eau et sur les berges, neige (3) au sommet des montagnes.
+			var rock := clampf(smoothstep(0.12, 0.3, slope) + smoothstep(30.0, 55.0, h[i]) * 0.7, 0.0, 1.0)
+			var snow := clampf(smoothstep(70.0, 92.0, h[i] + patches.get_noise_2d(wx, wz) * 12.0) * (1.0 - smoothstep(0.35, 0.6, slope)), 0.0, 1.0)
+			var cu := roundi(wx / CELL + half_cells + MARGIN_CELLS)
+			var cv := roundi(wz / CELL + half_cells + MARGIN_CELLS)
+			var bank := near_w[clampi(cv, 0, _rsize - 1) * _rsize + clampi(cu, 0, _rsize - 1)] == 1
+			var in_map := absf(wx) < map_half and absf(wz) < map_half
+			var fdens := 0.0 if in_map else smoothstep(-0.25, 0.35, forest_n.get_noise_2d(wx / CELL + half_cells + MARGIN_CELLS, wz / CELL + half_cells + MARGIN_CELLS))
+			var path := not in_map and slope < 0.08 and absf(path_n.get_noise_2d(wx, wz)) < 0.03 and water[i] == 0
+			var base := 0
+			var over := 3 if snow > rock else 1
+			var blend := maxf(rock, snow)
+			if water[i] == 1 or h[i] < -0.2:
+				base = 2                       # fond sableux sous l'eau
+				over = 4
+				blend = 0.35 * patches.get_noise_2d(wx * 2.0, wz * 2.0) + 0.3   # vase par endroits
+			elif bank:
+				base = 4 if _map_type != 2 else 2   # berges de terre (sable sur le littoral)
+				over = 0
+				blend = clampf(0.45 + patches.get_noise_2d(wx * 3.0, wz * 3.0), 0.0, 1.0)
+			elif path:
+				base = 4
+				over = 0
+				blend = 0.15
+			elif fdens > 0.35 and rock < 0.5 and snow < 0.3:
+				over = 4                       # sous-bois : terre et feuilles mortes
+				blend = maxf(blend, (fdens - 0.35) * 0.9)
+			if _sol_nu:                        # sol nu : poussière ou glace (5), roche sur les pentes
+				base = 5
+				over = 1
+				blend = rock * 0.6 if water[i] == 0 else 0.0
+			ctrl[o] = (base << 27) | (over << 22) | (int(round(clampf(blend, 0.0, 1.0) * 255.0)) << 14)
+			var tint := _ht_tint(wx, wz, h[i], slope, patches)
+			if fdens > 0.2:
+				tint = tint.lerp(Color(0.62, 0.6, 0.5), (fdens - 0.2) * 0.5)   # sol plus sombre sous les arbres
+			if _sol_nu:
+				tint = _sol_couleur * (1.0 + patches.get_noise_2d(wx * 1.3, wz * 1.3) * 0.14)
+				if water[i] == 1:
+					tint = tint.darkened(0.35)
+			if bank and water[i] == 0:
+				tint = tint.darkened(0.12)           # terre humide
+			cols[o * 4] = tint.r8
+			cols[o * 4 + 1] = tint.g8
+			cols[o * 4 + 2] = tint.b8
+			cols[o * 4 + 3] = 90 if bank else 128   # berges humides plus brillantes
+	return [cols, ctrl]
 
 
 ## Hauteur du sol affiché (Terrain3D ou maillage de secours) en un point.
@@ -557,129 +803,15 @@ func _ht_cell_h(cx: int, cz: int) -> float:
 ## Sol Terrain3D : hauteurs, mélange herbe / roche / sable / neige, teintes, herbe en 3D.
 ## Les cases constructibles restent exactement à 0 m. Créé par ClassDB : le jeu se lance
 ## aussi sans le module (maillage de secours).
-func _t3d_build() -> void:
+func _t3d_build(h: PackedFloat32Array, teintes: Array, plantes: Dictionary) -> void:
 	var extent := float(_rsize * CELL)
 	var px_m := extent / T3D_RES
 	var half := extent * 0.5
 	var cols := PackedByteArray()
-	cols.resize(T3D_RES * T3D_RES * 4)
 	var ctrl := PackedInt32Array()
-	ctrl.resize(T3D_RES * T3D_RES)
-	var patches := FastNoiseLite.new()
-	patches.seed = _map_seed + 303
-	patches.frequency = 0.02
-	var map_half := N * CELL * 0.5
-	var half_cells := (N - 1) * 0.5
-	var h := PackedFloat32Array()
-	h.resize(T3D_RES * T3D_RES)
-	var water := PackedByteArray()
-	water.resize(T3D_RES * T3D_RES)
-	var grass_pts := []
-	var flower_pts := []
-	# Berges : cases à une case au plus de l'eau.
-	var near_w := PackedByteArray()
-	near_w.resize(_rsize * _rsize)
-	for cz in _rsize:
-		await _slice()
-		for cx in _rsize:
-			var nw := 0
-			for dz in range(-1, 2):
-				for dx in range(-1, 2):
-					if _ht_type(cx + dx, cz + dz) == T_WATER:
-						nw = 1
-			near_w[cz * _rsize + cx] = nw
-	var path_n := FastNoiseLite.new()     # chemins de terre dans la campagne
-	path_n.seed = _map_seed + 505
-	path_n.frequency = 0.0035
-	path_n.fractal_octaves = 2
-	var forest_n := FastNoiseLite.new()   # même bruit que les forêts : sous-bois
-	forest_n.seed = _map_seed + 41
-	forest_n.frequency = 0.08
-	var grng := RandomNumberGenerator.new()
-	grng.seed = _map_seed + 404
-	if _loading:
-		_loading.step("Hauteurs du sol…", 0.42)
-	for pz in T3D_RES:
-		await _slice()
-		if _loading and pz % 32 == 0:
-			_loading.progress(0.42 + 0.2 * pz / float(T3D_RES))
-		for px in T3D_RES:
-			var wx := px * px_m - half
-			var wz := pz * px_m - half
-			var i := pz * T3D_RES + px
-			h[i] = _ground_h(wx, wz)
-			var own := _ht_type(roundi(wx / CELL + half_cells + MARGIN_CELLS), roundi(wz / CELL + half_cells + MARGIN_CELLS))
-			water[i] = int(own == T_WATER)
-			var outside := absf(wx) > map_half + 6.0 or absf(wz) > map_half + 6.0
-			if terrain_grass and not _sol_nu and own != T_WATER and (own == T_HILL or outside) and absf(path_n.get_noise_2d(wx, wz)) > 0.03:
-				var pn := patches.get_noise_2d(wx, wz)
-				var dens := clampf(0.6 + pn, 0.0, 1.0)
-				if grng.randf() < dens * GRASS_PER_PX:
-					grass_pts.append(Vector2(wx + grng.randf() * px_m, wz + grng.randf() * px_m))
-				if own == T_LAND and pn > 0.0 and grng.randf() < FLOWERS_PER_PX * pn:
-					flower_pts.append(Vector2(wx + grng.randf() * px_m, wz + grng.randf() * px_m))
-	if _loading:
-		_loading.step("Herbe, roche, sable et neige…", 0.62)
-	for pz in T3D_RES:
-		await _slice()
-		if _loading and pz % 32 == 0:
-			_loading.progress(0.62 + 0.2 * pz / float(T3D_RES))
-		for px in T3D_RES:
-			var i := pz * T3D_RES + px
-			var hl := h[pz * T3D_RES + maxi(px - 1, 0)]
-			var hr := h[pz * T3D_RES + mini(px + 1, T3D_RES - 1)]
-			var hd := h[maxi(pz - 1, 0) * T3D_RES + px]
-			var hu := h[mini(pz + 1, T3D_RES - 1) * T3D_RES + px]
-			var n := Vector3(hl - hr, 2.0 * px_m, hd - hu).normalized()
-			var slope := 1.0 - n.y
-			var wx := px * px_m - half
-			var wz := pz * px_m - half
-			# Textures : herbe (0), roche (1) sur les pentes et en altitude, sable (2) sous
-			# l'eau et sur les berges, neige (3) au sommet des montagnes.
-			var rock := clampf(smoothstep(0.12, 0.3, slope) + smoothstep(30.0, 55.0, h[i]) * 0.7, 0.0, 1.0)
-			var snow := clampf(smoothstep(70.0, 92.0, h[i] + patches.get_noise_2d(wx, wz) * 12.0) * (1.0 - smoothstep(0.35, 0.6, slope)), 0.0, 1.0)
-			var cu := roundi(wx / CELL + half_cells + MARGIN_CELLS)
-			var cv := roundi(wz / CELL + half_cells + MARGIN_CELLS)
-			var bank := near_w[clampi(cv, 0, _rsize - 1) * _rsize + clampi(cu, 0, _rsize - 1)] == 1
-			var in_map := absf(wx) < map_half and absf(wz) < map_half
-			var fdens := 0.0 if in_map else smoothstep(-0.25, 0.35, forest_n.get_noise_2d(wx / CELL + half_cells + MARGIN_CELLS, wz / CELL + half_cells + MARGIN_CELLS))
-			var path := not in_map and slope < 0.08 and absf(path_n.get_noise_2d(wx, wz)) < 0.03 and water[i] == 0
-			var base := 0
-			var over := 3 if snow > rock else 1
-			var blend := maxf(rock, snow)
-			if water[i] == 1 or h[i] < -0.2:
-				base = 2                       # fond sableux sous l'eau
-				over = 4
-				blend = 0.35 * patches.get_noise_2d(wx * 2.0, wz * 2.0) + 0.3   # vase par endroits
-			elif bank:
-				base = 4 if _map_type != 2 else 2   # berges de terre (sable sur le littoral)
-				over = 0
-				blend = clampf(0.45 + patches.get_noise_2d(wx * 3.0, wz * 3.0), 0.0, 1.0)
-			elif path:
-				base = 4
-				over = 0
-				blend = 0.15
-			elif fdens > 0.35 and rock < 0.5 and snow < 0.3:
-				over = 4                       # sous-bois : terre et feuilles mortes
-				blend = maxf(blend, (fdens - 0.35) * 0.9)
-			if _sol_nu:                        # sol nu : poussière ou glace (5), roche sur les pentes
-				base = 5
-				over = 1
-				blend = rock * 0.6 if water[i] == 0 else 0.0
-			ctrl[i] = (base << 27) | (over << 22) | (int(round(clampf(blend, 0.0, 1.0) * 255.0)) << 14)
-			var tint := _ht_tint(wx, wz, h[i], slope, patches)
-			if fdens > 0.2:
-				tint = tint.lerp(Color(0.62, 0.6, 0.5), (fdens - 0.2) * 0.5)   # sol plus sombre sous les arbres
-			if _sol_nu:
-				tint = _sol_couleur * (1.0 + patches.get_noise_2d(wx * 1.3, wz * 1.3) * 0.14)
-				if water[i] == 1:
-					tint = tint.darkened(0.35)
-			if bank and water[i] == 0:
-				tint = tint.darkened(0.12)           # terre humide
-			cols[i * 4] = tint.r8
-			cols[i * 4 + 1] = tint.g8
-			cols[i * 4 + 2] = tint.b8
-			cols[i * 4 + 3] = 90 if bank else 128   # berges humides plus brillantes
+	for b in teintes:
+		cols.append_array(b[0])
+		ctrl.append_array(b[1])
 	if _pgen:   # lus par planete/raccord.gd
 		_ht_cols = cols
 		_ht_ctrl = ctrl
@@ -701,27 +833,17 @@ func _t3d_build() -> void:
 	mat.set("auto_shader_enabled", false)
 	t3d.set("material", mat)
 	var assets: Resource = ClassDB.instantiate("Terrain3DAssets")
-	var specs := [
-		["grass", Color(0.25, 0.36, 0.17), Color(0.36, 0.45, 0.22)],
-		["rock", Color(0.36, 0.34, 0.31), Color(0.55, 0.53, 0.49)],
-		["sand", Color(0.55, 0.5, 0.37), Color(0.7, 0.65, 0.5)],
-		["snow", Color(0.82, 0.86, 0.92), Color(0.97, 0.98, 1.0)],
-		["dirt", Color(0.27, 0.21, 0.14), Color(0.42, 0.34, 0.24)],
-	]
-	if _sol_nu:
-		specs.append(["sol_nu", Color(0.72, 0.72, 0.72), Color(1.0, 1.0, 1.0)])   # gris clair, teinté par la carte
 	var flat_n := Image.create(T3D_TEX, T3D_TEX, false, Image.FORMAT_RGBA8)
 	flat_n.fill(Color(0.5, 0.5, 1.0, 0.85))   # normale à plat, rugosité 0,85 dans l'alpha
 	flat_n.generate_mipmaps()
 	var normal_tex := ImageTexture.create_from_image(flat_n)
+	var specs := _textures_sol()
 	for k in specs.size():
 		await _souffler()
 		var ta: Resource = ClassDB.instantiate("Terrain3DTextureAsset")
 		ta.set("name", specs[k][0])
-		ta.set("albedo_texture", _ht_ground_texture(specs[k][0], specs[k][1], specs[k][2], k))
-		await _souffler()
-		var nt: Texture2D = await _t3d_normal(specs[k][0])
-		ta.set("normal_texture", nt if nt else normal_tex)
+		ta.set("albedo_texture", _t3d_cache["a_" + specs[k][0]])
+		ta.set("normal_texture", _t3d_cache.get("n_" + specs[k][0], normal_tex))
 		ta.set("detiling_rotation", 0.25)
 		ta.set("detiling_shift", 0.15)
 		ta.set("uv_scale", 0.25)            # une répétition tous les ~4 m
@@ -744,7 +866,7 @@ func _t3d_build() -> void:
 		gm.roughness = 1.0
 		grass_asset.set("material_override", gm)
 		assets.call("set_mesh_asset", 0, grass_asset)
-	if terrain_grass and not flower_pts.is_empty():
+	if terrain_grass and bool(plantes.a_fleurs):
 		var fl: Resource = ClassDB.instantiate("Terrain3DMeshAsset")
 		fl.set("name", "fleurs")
 		fl.set("generated_type", 1)
@@ -767,38 +889,23 @@ func _t3d_build() -> void:
 	_terrain_root.add_child(t3d)
 	var data: Object = t3d.get("data")
 	data.call("import_images", [heightmap, ctrlmap, colormap], Vector3(-half, 0.0, -half), 0.0, 1.0)
-	if grass_asset and not grass_pts.is_empty():
-		var xf: Array[Transform3D] = []
-		var pentes := {}   # herbe des pentes de la carte : à part, retirée case par case (relief.gd)
-		for gp in grass_pts:
-			await _souffler()
-			var y := _ground_h(gp.x, gp.y)
-			var b := Basis(Vector3.UP, grng.randf() * TAU).scaled(Vector3.ONE * grng.randf_range(0.7, 1.3))
-			if absf(gp.x) < map_half and absf(gp.y) < map_half:
-				var cle := Vector2i(floori(gp.x / 48.0), floori(gp.y / 48.0))
-				if not pentes.has(cle):
-					var xa: Array[Transform3D] = []
-					pentes[cle] = xa
-				pentes[cle].append(Transform3D(b, Vector3(gp.x, y + 0.4, gp.y)))
-				continue
-			xf.append(Transform3D(b, Vector3(gp.x, y, gp.y)))
+	var xf: Array[Transform3D] = plantes.herbe
+	var fx: Array[Transform3D] = plantes.fleurs
+	var pentes: Dictionary = plantes.pentes
+	if grass_asset and not (xf.is_empty() and pentes.is_empty()):
 		var sans: Array[Color] = []
 		var touffe: Mesh = grass_asset.call("get_mesh", 0)
 		var matiere: Material = grass_asset.get("material_override")
 		for cle in pentes:
+			await _souffler()
 			var mi := _make_mmi(touffe, matiere, pentes[cle], sans, 0.0, 90.0, false, "HerbePente")
 			mi.add_to_group("herbe_pente")
 			_terrain_root.add_child(mi)
 			_relief.ajouter_decor([mi.multimesh], pentes[cle], true)
 		await _planter(t3d, 0, xf)
 		_grass_asset = grass_asset
-		print("Terrain3D : %d touffes d'herbe, %d fleurs" % [xf.size(), flower_pts.size()])
+		print("Terrain3D : %d touffes d'herbe, %d fleurs" % [xf.size(), fx.size()])
 		if _flower_asset:
-			var fx: Array[Transform3D] = []
-			for fp in flower_pts:
-				await _souffler()
-				var b2 := Basis(Vector3.UP, grng.randf() * TAU).scaled(Vector3.ONE * grng.randf_range(0.7, 1.2))
-				fx.append(Transform3D(b2, Vector3(fp.x, _ground_h(fp.x, fp.y), fp.y)))
 			await _planter(t3d, 1, fx)
 		_set_grass_visible(terrain_grass and (_diag == null or _diag.quality < 2))
 	_t3d_node = t3d
@@ -822,38 +929,89 @@ func _set_grass_visible(v: bool) -> void:
 		mi.visible = v
 
 
+## Textures du sol, dans l'ordre de leurs numéros : nom, teintes de secours sombre et claire.
+func _textures_sol() -> Array:
+	var specs := [
+		["grass", Color(0.25, 0.36, 0.17), Color(0.36, 0.45, 0.22)],
+		["rock", Color(0.36, 0.34, 0.31), Color(0.55, 0.53, 0.49)],
+		["sand", Color(0.55, 0.5, 0.37), Color(0.7, 0.65, 0.5)],
+		["snow", Color(0.82, 0.86, 0.92), Color(0.97, 0.98, 1.0)],
+		["dirt", Color(0.27, 0.21, 0.14), Color(0.42, 0.34, 0.24)],
+	]
+	if _sol_nu:
+		specs.append(["sol_nu", Color(0.72, 0.72, 0.72), Color(1.0, 1.0, 1.0)])   # gris clair, teinté par la carte
+	return specs
+
+
+## Calculs des textures de sol qui manquent (Fils.tous) : [clé, image, teinte moyenne ou null].
+func _textures_a_faire() -> Array:
+	var out: Array = []
+	var specs := _textures_sol()
+	for k in specs.size():
+		var nom: String = specs[k][0]
+		if not _t3d_cache.has("a_" + nom):
+			var a := _tex("terrain/" + nom, "albedo")
+			out.append(_calcul_albedo.bind(nom, a.get_image() if a else null, specs[k][1], specs[k][2], k))
+		if not _t3d_cache.has("n_" + nom):
+			var n := _tex("terrain/" + nom, "normal")
+			var r := _tex("terrain/" + nom, "rough")
+			if n:
+				out.append(_calcul_normale.bind(nom, n.get_image(), r.get_image() if r else null))
+	return out
+
+
+func _garder_textures(faites: Array) -> void:
+	for f: Array in faites:
+		_t3d_cache[f[0]] = ImageTexture.create_from_image(f[1])
+		if f[2] != null:
+			_t3d_cache["m_" + str(f[0]).substr(2)] = f[2]
+
+
 ## Normale d'une texture de sol (textures/terrain/<nom>/normal), à la taille commune.
-func _t3d_normal(folder: String) -> Texture2D:
-	if _t3d_cache.has("n_" + folder):
-		return _t3d_cache["n_" + folder]
-	var real := _tex("terrain/" + folder, "normal")
-	if real == null:
-		return null
-	var img := real.get_image()
+static func _calcul_normale(nom: String, img: Image, rimg: Image) -> Array:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
 	if img.get_width() != T3D_TEX:
 		img.resize(T3D_TEX, T3D_TEX)
-	var rough := _tex("terrain/" + folder, "rough")
-	var rimg: Image = null
-	if rough:
-		rimg = rough.get_image()
+	if rimg:
 		if rimg.is_compressed():
 			rimg.decompress()
 		rimg.convert(Image.FORMAT_L8)
 		rimg.resize(img.get_width(), img.get_height())
 	# Terrain3D lit la rugosité dans l'alpha de la normale.
 	for y in img.get_height():
-		await _souffler()
 		for x in img.get_width():
 			var c := img.get_pixel(x, y)
 			c.a = rimg.get_pixel(x, y).r if rimg else 0.85
 			img.set_pixel(x, y, c)
 	img.generate_mipmaps()
-	var tex := ImageTexture.create_from_image(img)
-	_t3d_cache["n_" + folder] = tex
-	return tex
+	return ["n_" + nom, img, null]
+
+
+## Texture de sol : photo si res://textures/terrain/<nom>/albedo.jpg existe, sinon bruit coloré.
+static func _calcul_albedo(nom: String, img: Image, dark: Color, light: Color, salt: int) -> Array:
+	if img:
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+	else:
+		var n := FastNoiseLite.new()
+		n.seed = 1000 + salt
+		n.frequency = 0.03
+		n.fractal_octaves = 4
+		var src := n.get_seamless_image(256, 256)
+		img = Image.create(256, 256, false, Image.FORMAT_RGBA8)
+		for y in 256:
+			for x in 256:
+				var c := dark.lerp(light, src.get_pixel(x, y).r)
+				img.set_pixel(x, y, Color(c.r, c.g, c.b, 0.5))
+	if img.get_width() != T3D_TEX or img.get_height() != T3D_TEX:
+		img.resize(T3D_TEX, T3D_TEX)   # Terrain3D exige la même taille pour toutes
+	img.generate_mipmaps()
+	var pts := img.get_data()   # dernier niveau réduit : un seul point, la couleur moyenne
+	var np := pts.size()
+	return ["a_" + nom, img, Color8(pts[np - 4], pts[np - 3], pts[np - 2])]
 
 
 ## Fleurs des prés (coquelicots, marguerites, boutons d'or) sur tiges, avec transparence.
@@ -929,8 +1087,8 @@ func _lointain(x: float, z: float) -> Array:
 	var bx := clampf(x, -b, b)
 	var bz := clampf(z, -b, b)
 	var hors := Vector2(x - bx, z - bz).length()
-	if hors < BORDURE:   # raccordé au bord du terrain
-		h = maxf(h, lerpf(_ground_h(bx, bz), h, hors / BORDURE))
+	if hors < BORDURE:   # raccordé au bord du terrain (jamais aménagé : il est hors de la carte)
+		h = maxf(h, lerpf(_sol_naturel(bx, bz), h, hors / BORDURE))
 	return [h,
 		_an_col[k + s0].lerp(_an_col[k + s1], fa).lerp(_an_col[q + s0].lerp(_an_col[q + s1], fa), fr).linear_to_srgb()]
 
@@ -941,43 +1099,41 @@ func _lointain_planete(x: float, z: float, ref: float) -> float:
 	return -25.0 if h < 0.0 else maxf(h - ref, 1.0)
 
 
-## Décor lointain : anneau de relief jusqu'à 7 km (montagnes enneigées, ou mer côté large
-## sur le littoral), raccordé au bord du terrain et noyé dans la brume.
-func _build_far_ring() -> void:
-	var half := _rsize * CELL * 0.5
+# Décor lointain : anneau de relief jusqu'à 7 km (montagnes enneigées, ou mer côté large
+# sur le littoral), raccordé au bord du terrain et noyé dans la brume.
+
+func _rayons_horizon() -> Array[float]:
 	var radii: Array[float] = []
-	var r := half - 60.0
+	var r := _rsize * CELL * 0.5 - 60.0
 	while r < 7000.0:
 		radii.append(r)
 		r += maxf(40.0, r * 0.08)
-	var segs := ANNEAU_SEGS
-	var ref := 0.0
-	if _pgen:   # ville de planète : le vrai relief d'alentour
-		ref = _pbase + _pgen.regional(_pgen.centre_carre(int(_planete.face), int(_planete.x), int(_planete.y)))
-	_an_radii = radii
-	_an_h.resize(radii.size() * segs)
-	_an_col.resize(radii.size() * segs)
-	var big := FastNoiseLite.new()
-	big.seed = _map_seed + 4242
-	big.frequency = 0.0006
-	big.fractal_octaves = 5
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for ri in radii.size():
-		for si in segs:
-			if si % 32 == 0:
-				await _souffler()
-			var a := TAU * si / segs
-			var d := Vector2(cos(a), sin(a))
-			var p := d * radii[ri]
+	return radii
+
+
+## Altitude de la ville sur sa planète (0 hors planète) : le vrai relief d'alentour s'y mesure.
+func _ref_planete() -> float:
+	return _pbase + _pgen.regional(_pgen.centre_carre(int(_planete.face), int(_planete.x), int(_planete.y))) if _pgen else 0.0
+
+
+## Anneau, rayons a à b (fil de calcul) : [hauteurs, couleurs linéaires].
+func _calcul_horizon(a: int, b: int, big: FastNoiseLite, ref: float) -> Array:
+	var half := _rsize * CELL * 0.5
+	var hauts := PackedFloat32Array()
+	var teintes := PackedColorArray()
+	for ri in range(a, b):
+		for si in ANNEAU_SEGS:
+			var ang := TAU * si / ANNEAU_SEGS
+			var d := Vector2(cos(ang), sin(ang))
+			var p := d * _an_radii[ri]
 			var inside := absf(p.x) < half - 4.0 and absf(p.y) < half - 4.0
 			var h := 0.0
 			if inside:
-				h = _ground_h(p.x, p.y) - 4.0   # caché sous le terrain
+				h = _sol_naturel(p.x, p.y) - 4.0   # caché sous le terrain
 			else:
 				var q := Vector2(clampf(p.x, -half + 4.0, half - 4.0), clampf(p.y, -half + 4.0, half - 4.0))
-				var he := _ground_h(q.x, q.y)
-				var far := (1.0 - absf(big.get_noise_2d(p.x, p.y))) * 520.0 * smoothstep(300.0, 2500.0, radii[ri]) + 20.0
+				var he := _sol_naturel(q.x, q.y)
+				var far := (1.0 - absf(big.get_noise_2d(p.x, p.y))) * 520.0 * smoothstep(300.0, 2500.0, _an_radii[ri]) + 20.0
 				if _map_type == 2 and p.x > 0.0:
 					far = -25.0  # le large
 				if _pgen:
@@ -997,11 +1153,23 @@ func _build_far_ring() -> void:
 				col = Color(0.3, 0.28, 0.2)
 			if _sol_nu:
 				col = _sol_couleur.srgb_to_linear() * lerpf(0.85, 1.05, clampf(h / 400.0, 0.0, 1.0))
-			_an_h[ri * segs + si] = h
-			_an_col[ri * segs + si] = col
-			st.set_color(col)
-			st.add_vertex(Vector3(p.x, h, p.y))
-	for ri in radii.size() - 1:
+			hauts.append(h)
+			teintes.append(col)
+	return [hauts, teintes]
+
+
+## Maillage de l'anneau (fil de calcul).
+func _calcul_anneau() -> Array:
+	var segs := ANNEAU_SEGS
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ri in _an_radii.size():
+		for si in segs:
+			var a := TAU * si / segs
+			var p := Vector2(cos(a), sin(a)) * _an_radii[ri]
+			st.set_color(_an_col[ri * segs + si])
+			st.add_vertex(Vector3(p.x, _an_h[ri * segs + si], p.y))
+	for ri in _an_radii.size() - 1:
 		for si in segs:
 			var a0 := ri * segs + si
 			var a1 := ri * segs + (si + 1) % segs
@@ -1014,25 +1182,11 @@ func _build_far_ring() -> void:
 			st.add_index(b0)
 			st.add_index(b1)
 	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var mi := MeshInstance3D.new()
-	mi.name = "DecorLointain"
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_terrain_root.add_child(mi)
-	if _pgen:
-		await _border_terrain(mat)
-		# Corps sans liquide alentour : pas de nappe d'eau sous le décor.
-		if not _rtype.has(T_WATER) and Array(_an_h).min() > -20.0:
-			(_terrain_root.get_node("Eau") as Node3D).visible = false
+	return st.commit_to_arrays()
 
 
-## Bande entre le bord du terrain et le décor lointain, trop grossier pour le suivre.
-func _border_terrain(mat: Material) -> void:
+## Bande entre le bord du terrain et le décor lointain, trop grossier pour le suivre (fil de calcul).
+func _calcul_bordure() -> Array:
 	var b := _rsize * CELL * 0.5 - 4.0
 	var n := int(b * 2.0 / CELL)
 	# Commence loin sous le terrain : vu de haut, Terrain3D simplifie son bord et le recule.
@@ -1041,7 +1195,6 @@ func _border_terrain(mat: Material) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for cote in 4:
-		await _souffler()
 		for i in n + 1:
 			var a := lerpf(-b, b, float(i) / n)
 			for loin: float in rangs:
@@ -1049,9 +1202,9 @@ func _border_terrain(mat: Material) -> void:
 				var l := _lointain(p.x, p.y)
 				var h := float(l[0]) - 0.15
 				if loin < b - 12.0:   # au plus bas des alentours : ne perce jamais le terrain
-					h = _ground_h(p.x, p.y)
+					h = _sol_naturel(p.x, p.y)
 					for v in [Vector2(9, 0), Vector2(-9, 0), Vector2(0, 9), Vector2(0, -9)]:
-						h = minf(h, _ground_h(p.x + v.x, p.y + v.y))
+						h = minf(h, _sol_naturel(p.x + v.x, p.y + v.y))
 					h -= 0.3
 				st.set_color((l[1] as Color).srgb_to_linear())
 				st.add_vertex(Vector3(p.x, h, p.y))
@@ -1061,12 +1214,27 @@ func _border_terrain(mat: Material) -> void:
 				for q in [0, 1, m, m, 1, m + 1]:
 					st.add_index(o + i * m + r + q)
 	st.generate_normals()
-	var mi := MeshInstance3D.new()
-	mi.name = "Bordure"
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_terrain_root.add_child(mi)
+	return st.commit_to_arrays()
+
+
+## maillages : celui de l'anneau, puis celui de la bande de raccord (ville de planète).
+func _poser_horizon(maillages: Array) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for k in maillages.size():
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, maillages[k])
+		var mi := MeshInstance3D.new()
+		mi.name = ["DecorLointain", "Bordure"][k]
+		mi.mesh = mesh
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_terrain_root.add_child(mi)
+	# Corps sans liquide alentour : pas de nappe d'eau sous le décor.
+	if _pgen and not _rtype.has(T_WATER) and Array(_an_h).min() > -20.0:
+		(_terrain_root.get_node("Eau") as Node3D).visible = false
 
 
 # --- Ciel et atmosphère --------------------------------------------------------------
@@ -1156,39 +1324,6 @@ func _update_day_night() -> void:
 		_env.ambient_light_color = Color(0.62, 0.62, 0.66)
 		_env.ambient_light_energy = 0.55
 	_env.fog_density = 0.00045 * brume_k() if _ciel.get("vide", 0.0) == 0.0 else 0.0   # sans air, pas de brume
-
-
-## Texture de sol : photo si res://textures/terrain/<nom>/albedo.jpg existe, sinon bruit coloré.
-func _ht_ground_texture(folder: String, dark: Color, light: Color, salt: int) -> Texture2D:
-	if _t3d_cache.has("a_" + folder):
-		return _t3d_cache["a_" + folder]
-	var real := _tex("terrain/" + folder, "albedo")
-	var img: Image
-	if real:
-		img = real.get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-	else:
-		var n := FastNoiseLite.new()
-		n.seed = 1000 + salt
-		n.frequency = 0.03
-		n.fractal_octaves = 4
-		var src := n.get_seamless_image(256, 256)
-		img = Image.create(256, 256, false, Image.FORMAT_RGBA8)
-		for y in 256:
-			for x in 256:
-				var c := dark.lerp(light, src.get_pixel(x, y).r)
-				img.set_pixel(x, y, Color(c.r, c.g, c.b, 0.5))
-	if img.get_width() != T3D_TEX or img.get_height() != T3D_TEX:
-		img.resize(T3D_TEX, T3D_TEX)   # Terrain3D exige la même taille pour toutes
-	img.generate_mipmaps()
-	var pts := img.get_data()   # dernier niveau réduit : un seul point, la couleur moyenne
-	var np := pts.size()
-	_t3d_cache["m_" + folder] = Color8(pts[np - 4], pts[np - 3], pts[np - 2])
-	var tex := ImageTexture.create_from_image(img)
-	_t3d_cache["a_" + folder] = tex
-	return tex
 
 
 ## Brins d'herbe (texture avec transparence) pour la couche de détail.

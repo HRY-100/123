@@ -855,7 +855,7 @@ var _grass_asset: Resource              # herbe en 3D de Terrain3D (pour la coup
 
 var _flower_asset: Resource             # fleurs des prés de Terrain3D
 
-var _t3d_cache := {}                  # textures de sol préparées (gardées d'une carte à l'autre)
+static var _t3d_cache := {}           # textures de sol préparées (gardées d'une ville à l'autre)
 
 var _bush_mesh: ArrayMesh              # buissons (haies, lisières)
 
@@ -1224,9 +1224,27 @@ func _prof_add(key: String, us: int) -> void:
 
 
 func _slice() -> void:
-	if Time.get_ticks_usec() - _slice_us > (TRANCHE_FOND if (_fond or _en_tranches) and not presse else 14000):
+	var fond := (_fond or _en_tranches) and not presse
+	var fait := Time.get_ticks_usec() - _slice_us
+	if fait > (_tranche if fond else 14000):
 		await get_tree().process_frame
-		_slice_us = Time.get_ticks_usec()
+		var n := Time.get_ticks_usec()
+		if fond and fait < _tranche * 2:   # sinon : un seul morceau trop long, ou une attente
+			_regler_tranche(n - _slice_us)
+		_slice_us = n
+
+
+## Préparation en fond : tant que l'image tient sa cadence, la part de travail grandit ; dès
+## qu'elle tarde, la part revient. us : durée de l'image qui vient de passer.
+func _regler_tranche(us: int) -> void:
+	var ips := float(Engine.max_fps)
+	if ips <= 0.0:
+		ips = DisplayServer.screen_get_refresh_rate()
+	var image := 1000000.0 / (clampf(ips, 30.0, 240.0) if ips > 0.0 else 60.0)
+	if us > image * 1.4:
+		_tranche = maxi(_tranche - 2000, TRANCHE_FOND)
+	elif us < image * 1.15:
+		_tranche = mini(_tranche + 500, maxi(int(image * PART_FOND), TRANCHE_FOND))
 
 
 ## Pause entre deux préparatifs, seulement quand la ville se prépare derrière la planète.
@@ -1241,7 +1259,9 @@ signal feu_vert     # la caméra arrive : la ville peut commencer à vivre
 signal montrable    # la planète peut s'effacer
 
 var _en_tranches := false    # calcul long pendant que la ville est à l'écran (remontée)
-const TRANCHE_FOND := 6000   # µs de préparation par image [PI] : la planète reste fluide
+const TRANCHE_FOND := 6000   # µs de préparation par image, au moins [PI] : la planète reste fluide
+const PART_FOND := 0.6       # part de la durée d'une image, au plus, quand la machine suit [PI]
+var _tranche := TRANCHE_FOND # µs par image, réglés selon la machine (_regler_tranche)
 var presse := false          # le joueur attend la ville, caméra arrêtée : tranches plus longues
 var _fond := false           # vrai de la descente jusqu'au feu vert et à la fin de l'entrée
 
