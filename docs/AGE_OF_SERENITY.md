@@ -39,3 +39,10 @@ connaît pas les types 33 à 39, une ville qui en contient ne doit donc pas lui 
 Le passage entre l'orbite et la ville charge moins longtemps : calculs sur les autres cœurs, planète et dernière ville
 gardées en mémoire, préparation dès 60 km d'altitude. Même travail dans CITÉ. Mesures et règles : fin du §18 de
 `CITE_SIMULATION_SOCIETALE/10_PLANETE_ZOOM_CONTINU.md`. Essais : `outils/tests/test_memoire.gd` et `test_approche.gd`.
+
+## 4. Modèles 3D par âge (23 décembre 2026, lot d'essai, à valider)
+
+Onze installations de l'Âge I et le même logement aux douze âges, fabriqués par `outils/blender/ages/`. Règles de
+cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
+
+**Pas encore là** : ces modèles ne sont pas dans le jeu. Rien ne change à l'écran tant qu'ils ne sont pas branchés.
