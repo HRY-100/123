@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1848 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.8 s (objectif < 15 s)
+TEST graine 4242
+Terrain3D : 60079 touffes d'herbe, 4677 fleurs
+Terrain Terrain3D généré en 1498 ms
+Décor : 2631 buissons (haies et lisières)
+TEST graine de carte 15738, 0 bâtiments au départ
+TEST OK     une rue droite d'au moins 3 cases pour le sens unique (5 cases)
+TEST OK     sens unique posé et payé (40 € par case) (5 cases, 200 €)
+TEST OK     simulation : le sens interdit n'existe plus, le sens permis oui (+x 648, −x -1, physique −x 646)
+TEST OK     itinéraires : les voitures contournent, les piétons passent (voiture 21 cases, 0 à contresens ; piéton 5 cases)
+TEST OK     même tracé une 2e fois : double sens rétabli, gratuit 
+TEST OK     tracé dans l'autre sens (valeur 3)
+TEST OK     annuler rend le double sens 
+TEST OK     un carrefour de rues accepte un rond-point 
+TEST OK     rond-point posé et payé (1 500 €) 
+TEST OK     simulation : carrefour en rond-point (céder le passage à l'entrée) (type 4)
+TEST OK     rond-point retiré puis rétabli par Annuler 
+TEST OK     route effacée : la règle disparaît avec elle 
+TEST OK     ligne de bus en service (4 arrêts, dépôt) (2 bus)
+TEST OK     trajet relié par la ligne : arrêt de montée et de descente 
+TEST OK     deux-roues et taxis dans la circulation (voitures 8, deux-roues 68, taxis 1 affichés au plus)
+TEST OK     des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 5 en attente ; voyageur placé : 1 montée(s), plus en attente true ; montées au hasard : 4)
+TEST OK     les trajets en bus sont comptés (29 trajets en bus, hier et aujourd'hui)
+TEST OK     dépassements sur les avenues (2 voies par sens) (9 dépassements)
+TEST OK     camion de pompiers envoyé et visible (départ true, 14 secours vus)
+TEST OK     les voitures cèdent le passage aux secours (13 fois)
+TEST OK     voies : jamais plus de 2 par sens 
+TEST OK     fin de journée : montées de la veille gardées pour Gestion (7)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1034)
+       [1] _save (res://bench/game_scene.gd:1211)
+       [2] _run (res://outils/tests/test_phase3b.gd:276)
+TEST OK     sauvegarde au format 9 ou plus avec sens uniques et ronds-points 
+TEST OK     rechargement : mêmes sens uniques, ronds-points et lignes (5 cases à sens unique, 1 ronds-points)
+Chargement de l'emplacement 9 : format 8 → 9 : grille « oneway » vide
+Chargement de l'emplacement 9 : format 8 → 9 : grille « rbt » vide
+Chargement de l'emplacement 9 : format 9 → 10 : délai de grâce des réseaux jusqu'au jour 30
+Chargement de l'emplacement 9 : format 10 → 11 : identifiants attribués (1390 bâtiments, 4102 personnes, 1763 ménages)
+Chargement de l'emplacement 9 : format 10 → 11 : calendrier réel, mois 0 commencé au jour 0
+Chargement de l'emplacement 9 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 0 logements vacants
+Chargement de l'emplacement 9 : 2 personne(s) sans emploi après chargement : lieu de travail introuvable
+TEST OK     sauvegarde 8 chargée : rues à double sens, sans rond-point 
+TEST OK     après chargement de la version 8, la circulation repart (46 voitures)
+TEST phase 3b : 26 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

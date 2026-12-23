@@ -1,0 +1,5 @@
+diff -r /home/user/CITE/bench/demography.gd /tmp/claude-0/s/701227041736/scratchpad/d13/projet/bench/demography.gd
+663c663
+< 	if not _has_room(c, hh.home[h_host], n_guest) and hh.home[h_host] != hh.home[h_guest]:
+---
+> 	if false and not _has_room(c, hh.home[h_host], n_guest) and hh.home[h_host] != hh.home[h_guest]:

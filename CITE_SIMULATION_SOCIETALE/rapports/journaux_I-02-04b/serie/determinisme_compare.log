@@ -1,0 +1,4 @@
+COMPARE depart i0204b_a/i0204b_b : identiques 
+COMPARE fin i0204b_a/i0204b_b : identiques 
+COMPARE argent final : 431496.63 / 431496.63
+COMPARE RÉSULTAT : IDENTIQUES

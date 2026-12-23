@@ -1,0 +1,32 @@
+{
+  "genre": "",
+  "graine": 2000000.0,
+  "niveau": 8.0,
+  "systeme": [
+    2000000,
+    8
+  ],
+  "villes": {
+    "4_152_249": {
+      "argent": 8771955,
+      "commerce_villes": 0,
+      "date_jeu": "lundi 15 janvier, 08 h",
+      "echanges": {
+        "biens": 0,
+        "eau": 0,
+        "elec": 0,
+        "emplois": 5379.0,
+        "nourriture": 0.0
+      },
+      "face": 4,
+      "jour": 14,
+      "nom": "Baie-Claire",
+      "pop": 4432,
+      "saved_unix": 1798005159,
+      "taille": 64,
+      "x": 152,
+      "y": 249
+    }
+  },
+  "vue": {}
+}

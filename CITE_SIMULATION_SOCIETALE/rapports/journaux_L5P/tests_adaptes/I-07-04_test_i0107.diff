@@ -1,0 +1,16 @@
+--- a/outils/tests/test_i0107.gd	2026-12-19 01:26:37.879229432 +0000
++++ b/outils/tests/test_i0107.gd	2026-12-19 01:26:37.889452368 +0000
+@@ -128,10 +128,11 @@
+ 	g._save(8)
+ 	g._save(6)   # point de départ de determinisme_30j.gd (une partie par processus)
+ 	var mods := {"habitants": g._citizens._rng, "emploi": g._citizens._rng_emploi, "mobilité": g._citizens._rng_mob,
+-		"économie": g._economy._rng, "secours": g._dispatch._rng, "climat": g._weather._rng, "missions": g._missions._rng,
++		"économie": g._economy._rng, "secours": g._dispatch._rng, "missions": g._missions._rng,
+ 		"flotte": g._fleet._rng}
++	# I-07-04 (D-211) : le climat ne tire plus sur un générateur ; climate.gd hache (graine, jour).
+ 	var noms := {"habitants": "demographie", "emploi": "emploi", "mobilité": "mobilite", "économie": "economie",
+-		"secours": "secours", "climat": "climat", "missions": "missions", "flotte": "flotte"}
++		"secours": "secours", "missions": "missions", "flotte": "flotte"}
+ 	var faux := []
+ 	for k in mods:
+ 		if mods[k] != g._registry.rng(noms[k]):

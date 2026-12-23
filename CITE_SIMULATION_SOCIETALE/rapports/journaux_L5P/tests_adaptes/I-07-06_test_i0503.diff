@@ -1,0 +1,37 @@
+# Justification : I-07-06 (05_07 §C.8) remplace le terme b.pol des besoins de soins par 2 × exposition × vulnérabilité ;
+# l'exposition vient du module environnement (env.expo). Le test fixe donc l'exposition (0 puis 1) au lieu de b.pol.
+--- /tmp/claude-0/s/701227041736/scratchpad/t0503.orig	2026-12-19 01:57:29.300056639 +0000
++++ outils/tests/test_i0503.gd	2026-12-19 01:57:35.711082862 +0000
+@@ -113,19 +113,29 @@
+ 	check("mortalité : × 1 en santé normale, × (1 + 1,5 × (1 − santé)) rapporté à la référence sinon", absf(m0 - 1.0) < 1e-6 and absf(m1 - 2.2 / 1.6) < 1e-4, "(%.3f, %.3f)" % [m0, m1])
+ 
+ 	# --- T-SER-10 : pollution forte.
+-	for b in g._bld.values():
++	# I-07-06 : les besoins lisent l'exposition (env.expo, 05_07 §C.8) et non plus b.pol ;
++	# le test fixe donc l'exposition des logements (0 puis 1) et vide le cache des facteurs.
++	for id in g._bld:
++		var b = g._bld[id]
+ 		if int(b.kind) == g.Z_RES:
+ 			b.pol = 0.0
+ 			b.unsan = 0.0
++			g._environ.expo[int(id)] = 0.0
++	gi._bcache.clear()
+ 	var sans := passe_sante(12)
+ 	var s_av: float = gi.sante_avg
+-	for b in g._bld.values():
++	for id in g._bld:
++		var b = g._bld[id]
+ 		if int(b.kind) == g.Z_RES:
+ 			b.pol = 1.0
++			g._environ.expo[int(id)] = 1.0
++	gi._bcache.clear()
+ 	var avec := passe_sante(12)
+ 	var s_ap: float = gi.sante_avg
+-	check("T-SER-10 : pollution forte → besoins de soins en hausse (attendu × 2,5) et santé moyenne en baisse", float(avec) > 1.6 * float(sans) and s_ap < s_av,
++	check("T-SER-10 : pollution forte → besoins de soins en hausse (attendu × (1 + 2 × vulnérabilité) ≥ 3) et santé moyenne en baisse", float(avec) > 1.6 * float(sans) and s_ap < s_av,
+ 		"(besoins %d → %d ; santé %.4f → %.4f)" % [sans, avec, s_av, s_ap])
++	g._environ.expo.clear()
++	gi._bcache.clear()
+ 	for b in g._bld.values():
+ 		if int(b.kind) == g.Z_RES:
+ 			b.pol = 0.0

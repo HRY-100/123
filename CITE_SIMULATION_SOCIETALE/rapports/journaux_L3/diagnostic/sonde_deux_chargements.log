@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58449 touffes d'herbe, 3212 fleurs
+Terrain Terrain3D généré en 2344 ms
+Décor : 2786 buissons (haies et lisières)
+Démarrage complet en 3.3 s (objectif < 15 s)
+Terrain3D : 59317 touffes d'herbe, 4718 fleurs
+Terrain Terrain3D généré en 2595 ms
+Décor : 2913 buissons (haies et lisières)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:899)
+       [2] _run (res://outils/sondes/sonde_deux_chargements.gd:54)
+       [3] _jour (res://outils/sondes/sonde_deux_chargements.gd:22)
+SONDE jour 0 : identiques (10431 lignes)
+SONDE jour 1 : identiques (10708 lignes)
+SONDE jour 2 écart : p1038 j1 f217 l1 h875 w918 a1 s1  /  p1038 j1 f217 l1 h408 w918 a1 s1
+SONDE jour 2 écart : p3282 j1 f5 l0 h1127 w132 a1 s0  /  p3282 j1 f5 l0 h1058 w132 a1 s0
+SONDE jour 2 écart : p5717 j0 f-1 l0 h518 w-1 a1 s2  /  p5717 j0 f-1 l0 h395 w-1 a1 s2
+SONDE jour 2 écart : p7610 j0 f-1 l0 h586 w-1 a0 s0  /  p7610 j0 f-1 l0 h178 w-1 a0 s0
+SONDE jour 2 écart : p7611 j0 f-1 l0 h586 w-1 a1 s1  /  p7611 j0 f-1 l0 h178 w-1 a1 s1
+SONDE jour 2 écart : p7612 j0 f-1 l0 h586 w-1 a1 s2  /  p7612 j0 f-1 l0 h178 w-1 a1 s2
+SONDE jour 2 écart : p7653 j0 f-1 l0 h460 w-1 a0 s0  /  p7653 j0 f-1 l0 h490 w-1 a0 s0
+SONDE jour 2 écart : p7654 j0 f-1 l0 h460 w-1 a1 s0  /  p7654 j0 f-1 l0 h490 w-1 a1 s0
+SONDE jour 2 écart : p7655 j0 f-1 l0 h460 w-1 a1 s1  /  p7655 j0 f-1 l0 h490 w-1 a1 s1
+SONDE jour 2 écart : p7656 j0 f-1 l0 h172 w-1 a0 s0  /  p7656 j0 f-1 l0 h108 w-1 a0 s0
+SONDE jour 2 écart : p7657 j0 f-1 l0 h172 w-1 a0 s0  /  p7657 j0 f-1 l0 h108 w-1 a0 s0
+SONDE jour 2 écart : p7658 j0 f-1 l0 h172 w-1 a1 s1  /  p7658 j0 f-1 l0 h108 w-1 a1 s1
+SONDE jour 2 : 10971 / 10971 lignes
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

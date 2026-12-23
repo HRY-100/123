@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1775 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59919 touffes d'herbe, 4628 fleurs
+Terrain Terrain3D généré en 1524 ms
+Décor : 2749 buissons (haies et lisières)
+TEST état : 4077 habitants (résidents 4080), 4083 agents, 1763 ménages, 0 en groupes
+TEST OK     des ménages se sont installés (1763 ménages, 4083 agents)
+TEST OK     ville entière en agents : chaque habitant suivi appartient à un ménage (4083 agents, 1763 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     ville entière en agents : compteurs des agents exacts (actifs 2527/2527, employés 2525/2525, logés 4083/4083)
+TEST OK     ville entière en agents : revenus = salaires + pensions + aides (écart 0.00 € sur 5 749 840 €/mois, médiane 2900 €, 0 % sous 1200 €)
+TEST coût du calcul quotidien des ménages : 3.74 ms pour 4083 agents
+TEST coût par image des habitants : 0.380 ms en moyenne (4083 agents, lot de 1/8)
+TEST OK     plafond respecté : agents ≤ 1 500 + un ménage (1504 agents)
+TEST OK     groupes = population − agents (groupes 2606, résidents 4110, agents 1504)
+TEST OK     habitants par immeuble : somme = population (somme 4119, résidents 4110, 487 immeubles arrondis)
+TEST OK     emplois cohérents (employés ≤ actifs, ≤ postes) (employés 2732, actifs 2732, postes 7071)
+TEST OK     chômage comparable entre agents et groupes (agents 0 %, groupes 0 %)
+TEST OK     population mixte : chaque habitant suivi appartient à un ménage (1504 agents, 770 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     population mixte : compteurs des agents exacts (actifs 1000/1000, employés 1000/1000, logés 1504/1504)
+TEST OK     population mixte : revenus = salaires + pensions + aides (écart 0.00 € sur 2 312 740 €/mois, médiane 2700 €, 0 % sous 1200 €)
+TEST OK     expulsion : habitants retirés de l'immeuble (3 habitants, 1 sans solution)
+TEST OK     après expulsion : chaque habitant suivi appartient à un ménage (1504 agents, 770 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     après expulsion : compteurs des agents exacts (actifs 1000/1000, employés 1000/1000, logés 1504/1504)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:735)
+       [1] _save (res://bench/game_scene.gd:797)
+       [2] _run (res://outils/tests/test_menages.gd:165)
+TEST OK     sauvegarde au format 6 ou plus avec les habitants (version 10.0, 1504 agents, 770 ménages, 372 Ko)
+TEST OK     rechargement : mêmes habitants, ménages, profils, âges et emplois (avant 1504/770/1000 employés, après 1504/770/1000 employés)
+TEST OK     rechargement : chaque habitant dans le même immeuble 
+TEST OK     après rechargement : chaque habitant suivi appartient à un ménage (1504 agents, 770 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     après rechargement : compteurs des agents exacts (actifs 1000/1000, employés 1000/1000, logés 1504/1504)
+TEST ménages : 20 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

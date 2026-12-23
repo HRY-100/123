@@ -1,0 +1,6 @@
+Bisection test_i0204 (série finale L5P)
+I-07-01 : 28/30 (T-OBL-02, pondérés 30 jours)
+I-05-03 : 30/30
+I-06-01 : 28/30 (mêmes échecs)
+I-05-05 : 30/30
+=> introduite par I-06-01

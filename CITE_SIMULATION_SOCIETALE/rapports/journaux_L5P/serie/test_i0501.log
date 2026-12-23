@@ -1,0 +1,38 @@
+TEST OK     ville d'essai : deux rues sans lien et une clinique au bord de la première (origine 20, 30)
+TEST OK     T-SER-06 : case à 9.0 cases à vol d'oiseau (rayon 10), de l'autre côté de la « rivière » : couverture 0 sans pont, > 0 avec un pont (sans pont 0.000, avec pont 0.143)
+TEST OK     T-SER-07 : recalcul de l'accès par le réseau ≤ 2 ms (médiane de 5, réseau en cache) ([1748, 1786, 1855, 1986, 1990] µs)
+TEST OK     parcs et loisirs : couverture en disque conservée 
+TEST OK     saturation : la charge de la clinique est calculée d'après les immeubles rattachés (6 cliniques, charge max 0.02)
+TEST I-05-01 : 5 réussis, 0 échecs
+--- 40 dernières lignes ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58425 touffes d'herbe, 3233 fleurs
+Terrain Terrain3D généré en 2372 ms
+Décor : 2609 buissons (haies et lisières)
+Démarrage complet en 3.4 s (objectif < 15 s)
+Terrain3D : 60219 touffes d'herbe, 4687 fleurs
+Terrain Terrain3D généré en 2641 ms
+Décor : 2689 buissons (haies et lisières)
+TEST OK     ville d'essai : deux rues sans lien et une clinique au bord de la première (origine 20, 30)
+TEST OK     T-SER-06 : case à 9.0 cases à vol d'oiseau (rayon 10), de l'autre côté de la « rivière » : couverture 0 sans pont, > 0 avec un pont (sans pont 0.000, avec pont 0.143)
+Terrain3D : 60183 touffes d'herbe, 4271 fleurs
+Terrain Terrain3D généré en 1455 ms
+Décor : 2734 buissons (haies et lisières)
+TEST OK     T-SER-07 : recalcul de l'accès par le réseau ≤ 2 ms (médiane de 5, réseau en cache) ([1748, 1786, 1855, 1986, 1990] µs)
+TEST OK     parcs et loisirs : couverture en disque conservée 
+TEST OK     saturation : la charge de la clinique est calculée d'après les immeubles rattachés (6 cliniques, charge max 0.02)
+TEST I-05-01 : 5 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 64 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

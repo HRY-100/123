@@ -1,0 +1,24 @@
+test_socle (code 0) : TEST socle : 15 réussis, 0 échecs 
+test_i0101 (code 0) : TEST i0101 : 10 réussis, 0 échecs 
+test_i0102 (code 0) : TEST i0102 : 15 réussis, 0 échecs 
+test_i0103 (code 0) : TEST i0103 : 15 réussis, 0 échecs 
+test_i0104 (code 1) : TEST ÉCHEC  360 jours : des entités ont bien disparu (le contrôle porte sur quelque chose) (bâtiments 0, personnes 0, ménages 0 disparus) TEST i0104 : 16 réussis, 1 échecs 
+test_i0107 (code 0) : TEST OK     volet A : chargements réussis  TEST i0107 : 9 réussis, 0 échecs 
+test_i0105 (code 0) : TEST i0105 : 22 réussis, 0 échecs 
+test_i0106 (code 0) : TEST i0106 : 23 réussis, 0 échecs 
+test_i0108 (code 0) : TEST I-01-08 : 35 réussis, 0 échecs 
+test_i0109 (code 0) : TEST I-01-09 : 20 réussis, 0 échecs 
+test_etat (code 0) : 
+test_run (code 0) : TEST FIN 
+test_compat (code 0) : TEST FIN 
+test_menages (code 0) : TEST ménages : 20 réussis, 0 échecs 
+test_phase2 (code 0) : SCRIPT ERROR: Invalid access to property or key 'bad' on a base object of type 'Dictionary'. 
+test_phase3 (code 0) : TEST phase 3a : 19 réussis, 0 échecs 
+test_phase3b (code 0) : TEST phase 3b : 26 réussis, 0 échecs 
+test_phase45 (code 0) : TEST phases 4-5 : 29 réussis, 0 échecs 
+test_audit (code 0) : 
+T-INT-09 sans image (code 0) : COMPARE RÉSULTAT : IDENTIQUES
+test_input (code 0) : TEST contrôles PC : 38 réussis, 0 échecs 
+controle_code (code 0) : CONTRÔLES : 9 règle(s) active(s), 0 échec(s)
+CITE_SIMULATION_SOCIETALE/rapports/journaux_I-01-09/serie/test_phase2.log
+TOUT_FINI

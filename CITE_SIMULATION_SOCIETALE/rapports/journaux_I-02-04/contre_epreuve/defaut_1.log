@@ -1,0 +1,70 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1889 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.9 s (objectif < 15 s)
+TEST OK     départ du foyer : 0,15 à 18 ans, 0,25 à 21-22 ans, 0,35 de 25 à 30 ans, 0 hors de 18-30 ans (18 : 0.150 ; 21 : 0.236 ; 25 : 0.350 ; 30 : 0.350)
+TEST OK     niveau gardé : modeste, intermédiaire, aisé et étudiant gardés ; retraité et monoparental → modeste 
+TEST OK     D-27 A : revenu d'un jeune adulte : salaire du profil s'il a un emploi, sinon 950 € 
+Terrain3D : 59123 touffes d'herbe, 4729 fleurs
+Terrain Terrain3D généré en 1500 ms
+Décor : 2936 buissons (haies et lisières)
+TEST ville : 4062 habitants, 1766 ménages, 4062 agents, jour 1
+TEST ÉCHEC  ville de départ : comptes exacts, INV-02 ["logés : 29 immeubles faux"]
+TEST OK     T-OBL-02 : un jeune de 20 ans quitte le foyer : ménage d'une personne dans un autre logement, majeur, leave_fail à 0, événement « menage_forme » (décohabitation) (ménage 1 membre(s), logement 935 → 659, événement true ; logés chez les parents 6 → 6)
+TEST ÉCHEC  comptes exacts et INV-02 après le départ du foyer ["logés : 85 immeubles faux"]
+TEST ÉCHEC  T-OBL-02 : mise en couple : un seul ménage dans le logement du premier (égalité de taille, place libre), l'autre ménage retiré et sa place libérée, population inchangée, « menage_forme » (couple) (ménage 50 : 2 membres ; logés 11 → 11 et 11 → 11 ; événement true)
+TEST OK     T-OBL-02 : le couple formé est reconnu par les naissances (deux adultes à 2 ans d'écart, femme de 28 ans) (probabilité 0.119)
+TEST ÉCHEC  comptes exacts et INV-02 après la mise en couple ["logés : 87 immeubles faux"]
+TEST OK     sans logement : le jeune reste chez ses parents, leave_fail augmente à chaque échec (1, puis 2) ; pas de départ de la ville avant le 2e échec (leave_fail après chaque essai [1, 2, 3, 4, "parti"])
+TEST OK     après 2 échecs : départ de la ville (probabilité 0,3 par échec), demande − 1, « depart » (décohabitation), parents restés (parti au 5e essai ; population 4054 → 4053 ; demande 4054 → 4053)
+TEST ÉCHEC  comptes exacts et INV-02 après les échecs ["logés : 87 immeubles faux"]
+TEST OK     D-25 A : deux logements pleins et aucun logement trouvé : pas de couple cette année, rien ne change 
+TEST ÉCHEC  T-DEM-11 : la mise en couple qui déborde déclenche une recherche : le couple s'installe dans un autre logement qui a la place ; les deux places sont libérées (logement 136 et 160 → 420 ; logés 12 → 11, 12 → 12 ; capacité 12 pour 4)
+TEST OK     T-DEM-11 : une naissance est refusée dans un logement plein (naissances 21 → 21)
+TEST ÉCHEC  comptes exacts et INV-02 après T-DEM-11 ["logés : 89 immeubles faux"]
+TEST OK     séparation : un adulte part avec un ménage d'une personne (ou quitte la ville sans logement), les enfants restent, le ménage devient monoparental, « menage_separe » (adultes restés 1 ; parti dans le ménage 1769 ; profil 5 ; événements « menage_separe » 1)
+TEST OK     recomposition : l'adulte seul avec enfants et son partenaire forment un ménage (enfants compris), profil recalculé (plus monoparental), « menage_forme » (recomposition) (2 → 3 membres, profil 0)
+TEST OK     6 membres au plus : un ménage de 2 et un ménage de 5 ne s'unissent pas 
+TEST OK     partenaire venu de l'extérieur : une personne nouvelle (adulte de 26 à 36 ans, du sexe voulu, sans emploi, agent), population + 1, demande + 1 (âge 28, sexe 1, statut 4 ; population 4055 → 4056 ; demande 4055 → 4056)
+TEST ÉCHEC  comptes exacts et INV-02 après séparation, recomposition et partenaire venu d'ailleurs ["logés : 93 immeubles faux"]
+TEST ÉCHEC  60 jours : INV-01, INV-02, aucun logement au-delà de sa capacité, comptes exacts, chaque jour (60 jours faux jour 5 : ["logés : 121 immeubles faux"])
+TEST OK     séparations sur 60 jours ≈ 0,02 par couple et par année de vie (± 4 écarts-types) (425 observées, 411.2 attendues)
+TEST OK     couples formés : part de même sexe ≈ 3 % (au plus 8 %) (14 sur 482 couples)
+TEST OK     événements « menage_forme » (décohabitation, couple) et « menage_separe » publiés ; cités par le résumé de la semaine ({ "couple": 482, "recomposition": 148, "decohabitation": 1009 } ; séparations 415 ; « Cette semaine : 17 naissances, 14 décès, 24 nouveaux ménages, 6 séparations, 2 partis. »)
+MESURE 60 jours : population 4056 → 4006 ; mises en couple 626 (dont 103 partenaires venus d'ailleurs), départs du foyer 1009, séparations 425, jeunes partis 0, séparés partis 26, naissances 490, décès 611
+MESURE jour 64 : 2322 ménages, jeunes de 18 à 30 ans chez leurs parents 171, ménages d'un seul adulte 1225, ménages de 3 adultes ou plus 119
+MESURE dernière année de vie : natalité 8.2 ‰, mortalité 10.7 ‰
+MESURE T-DEM-13 : 7.59 ms par jour pour 4006 personnes (moyenne de 60 jours), soit 18.94 ms à 10 000 (machine de travail)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:889)
+       [2] _run (res://outils/tests/test_i0204.gd:680)
+       [3] _jour (res://outils/tests/test_i0204.gd:178)
+       [4] frames (res://outils/tests/test_i0204.gd:63)
+TEST OK     sauvegarde : compteurs des ménages formés et séparés, et leave_fail, relus à l'identique ([23, 27, 15, 0, 1, 3, 656, 1017, 450, 1, 28, 110])
+TEST OK     deux chargements du même fichier : mêmes couples, départs du foyer, séparations, naissances, décès, population et ménages les 3 jours suivants ([[668, 1040, 459, 516, 664, 3997, 2336], [687, 1058, 461, 519, 672, 3997, 2339], [701, 1075, 466, 523, 683, 3994, 2345]] / [[668, 1040, 459, 516, 664, 3997, 2336], [687, 1058, 461, 519, 672, 3997, 2339], [701, 1075, 466, 523, 683, 3994, 2345]])
+Terrain3D : 60064 touffes d'herbe, 4296 fleurs
+Terrain Terrain3D généré en 1468 ms
+Décor : 2615 buissons (haies et lisières)
+TEST pondérée : 1752 ménages dont 13 pondérés après fusion, 500 agents, population 4065
+TEST ÉCHEC  D-26 A : transitions sur des ménages pondérés, copies détachées une à une (3 au plus ici), comptes exacts, INV-02 et population après chacune (9 copies détachées : ["séparation (poids 2 → 1, ménages 1752 → 1753)", "séparation (poids 2 → 1, ménages 1753 → 1754)", "séparation (poids 2 → 1, ménages 1754 → 1757)", "mise en couple (poids 2 → 0, ménages 1757 → 1756)", "séparation (poids 2 → 1, ménages 1756 → 1759)", "séparation (poids 2 → 1, ménages 1759 → 1762)", "séparation (poids 2 → 1, ménages 1762 → 1765)", "séparation (poids 2 → 1, ménages 1765 → 1768)"] séparation : ["logés : 18 immeubles faux"] population 4065 → 4063 ; séparation : ["logés : 18 immeubles faux"] population 4063 → 4061 ; séparation : ["logés : 20 immeubles faux"] population 4061 → 4061 ; mise en couple : ["logés : 23 immeubles faux"] population 4061 → 4061 ; séparation : ["logés : 24 immeubles faux"] population 4061 → 4061 ; séparation : ["logés : 26 immeubles faux"] population 4061 → 4061 ; séparation : ["logés : 28 immeubles faux"] population 4061 → 4061 ; séparation : ["logés : 30 immeubles faux"] population 4061 → 4061 ; )
+TEST ÉCHEC  §E.2 : un ménage avec agents uni à un ménage sans agents devient un ménage sans agents ; population et comptes exacts ["logés : 30 immeubles faux"]
+TEST ÉCHEC  ménages pondérés, 30 jours : INV-01, INV-02, capacité et comptes exacts chaque jour ; des transitions ont eu lieu (30 jours faux jour 2 : ["logés : 49 immeubles faux"] ; couples 265, départs du foyer 431, séparations 193)
+TEST I-02-04 : 18 réussis, 12 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

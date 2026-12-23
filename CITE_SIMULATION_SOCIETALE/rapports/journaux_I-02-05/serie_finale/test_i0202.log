@@ -1,0 +1,107 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1763 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.6 s (objectif < 15 s)
+TEST OK     étape 5 : ville_6, habitants fantômes devenus des ménages, population = ancien residents ± 1 ménage (2931 personnes dans le fichier, 4003 après, population 4003 pour 4001 ; ["format 10 → 11 : identifiants attribués (1388 bâtiments, 2931 personnes, 1313 ménages)", "format 10 → 11 : 1072 habitant(s) sans ménage devenu(s) 490 ménage(s) (490 avec agents, 0 pondéré(s)) ; population 4003 pour 4001 attendus"])
+TEST OK     étape 5 : aucun logement au-delà de sa capacité, tous les ménages en logement (0 logements débordés, 0 hors logement)
+TEST OK     étape 5 : nouvelles personnes datées dans leur tranche, sans emploi ; identifiants uniques (0 faux sur 1072 ; 4003 identifiants pour 4003 personnes)
+TEST OK     étape 5 : migration reproductible 
+TEST OK     étape 5 : ville_8 (sans fantômes) : mêmes personnes, poids 1, toutes avec agent (4217 personnes)
+TEST OK     étape 5 : grande ville : plafond d'agents atteint, ménages pondérés, enregistrements ≤ HH_RECORDS_MAX, place manquante comptée comme départs (4217 agents, 8233 personnes enregistrées, 3690 ménages dont 368 pondérés, population 9100 ; ["format 10 → 11 : 190900 habitant(s) sans place libre dans les logements, comptés comme partis de la ville"])
+TEST OK     étape 5 : la grande ville migrée passe la réparation sans retouche []
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1393 ms
+Décor : 2611 buissons (haies et lisières)
+Chargement de l'emplacement 4 : format 10 → 11 : identifiants attribués (1388 bâtiments, 2931 personnes, 1313 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 378 logements vacants
+Chargement de l'emplacement 4 : format 10 → 11 : dates de naissance tirées (797 enfants, 1811 actifs, 323 seniors)
+Chargement de l'emplacement 4 : format 10 → 11 : 1072 habitant(s) sans ménage devenu(s) 490 ménage(s) (490 avec agents, 0 pondéré(s)) ; population 4003 pour 4001 attendus
+TEST OK     ville_6 chargée : population affichée = Σ taille × poids = ancien residents ± 1 ménage (population 4003, Σ 4003, residents 4001 ; )
+Terrain3D : 59481 touffes d'herbe, 4229 fleurs
+Terrain Terrain3D généré en 1406 ms
+Décor : 2652 buissons (haies et lisières)
+TEST ville A : { "pop": 4235, "adultes": 0.60708382526564, "emploi": 1.0, "revenu": 2900.0, "taille": 2.31673960612691 }
+Terrain3D : 60435 touffes d'herbe, 4350 fleurs
+Terrain Terrain3D généré en 1438 ms
+Décor : 2627 buissons (haies et lisières)
+TEST ville B : { "pop": 4218, "adultes": 0.61759127548601, "emploi": 1.0, "revenu": 3040.0, "taille": 2.34986072423398 }
+Terrain3D : 59132 touffes d'herbe, 4210 fleurs
+Terrain Terrain3D généré en 1379 ms
+Décor : 2698 buissons (haies et lisières)
+TEST ville B : { "pop": 4233, "adultes": 0.6210725253957, "emploi": 1.0, "revenu": 2900.0, "taille": 2.2831715210356 }
+Terrain3D : 59678 touffes d'herbe, 4442 fleurs
+Terrain Terrain3D généré en 1429 ms
+Décor : 2638 buissons (haies et lisières)
+TEST ville A : { "pop": 4239, "adultes": 0.62349610757254, "emploi": 1.0, "revenu": 2900.0, "taille": 2.33040131940627 }
+Terrain3D : 59709 touffes d'herbe, 4826 fleurs
+Terrain Terrain3D généré en 1434 ms
+Décor : 2904 buissons (haies et lisières)
+TEST ville A : { "pop": 4221, "adultes": 0.61383558398484, "emploi": 1.0, "revenu": 2900.0, "taille": 2.2512 }
+Terrain3D : 58892 touffes d'herbe, 4783 fleurs
+Terrain Terrain3D généré en 1424 ms
+Décor : 3003 buissons (haies et lisières)
+TEST ville B : { "pop": 4229, "adultes": 0.62567982974699, "emploi": 1.0, "revenu": 2900.0, "taille": 2.25186368477103 }
+TEST OK     villes A (sans pondération) : tout le monde a un agent, comptes exacts (0 villes fausses)
+TEST état B : 4229 habitants, 501 agents, 4229 personnes enregistrées, 1878 ménages
+TEST OK     T-DEM-10 : agents ≤ 500 + un ménage, le reste en ménages sans agents (501 agents, 3728 personnes sans agent)
+TEST OK     T-DEM-10 : population exacte (affichée = Σ taille × poids), comptes pondérés exacts, enregistrements ≤ HH_RECORDS_MAX 
+TEST OK     T-DEM-10 : fusion : ménages identiques regroupés, population et comptes inchangés (16 fusionnés, 1878 → 1862 ménages, 16 pondérés ; population 4229 → 4229 ; )
+TEST OK     T-DEM-10 : agrégats des villes pondérées identiques à ± 2 % à ceux des villes sans pondération (moyennes de 3) (A { "pop": 4231.66666666667, "adultes": 0.61480517227434, "emploi": 1.0, "revenu": 2900.0, "taille": 2.29944697517773 } ; B { "pop": 4226.66666666667, "adultes": 0.62144787687623, "emploi": 1.0, "revenu": 2946.66666666667, "taille": 2.29496531001354 } ; hors bornes : [])
+TEST OK     chômage comparable entre agents et personnes sans agent (agents 0 %, sans agent 0 %)
+TEST OK     détachement : expulsion d'un immeuble à ménages pondérés : immeuble vidé, population − sans-solution, comptes exacts (24 habitants dans l'immeuble, 1 sans solution, 1862 → 1862 ménages ; )
+TEST OK     aucun logement au-delà de sa capacité (personnes pondérées) (0)
+Sauvegarde d'ancien format conservée : user://ville_4.v10.json
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:889)
+       [2] _run (res://outils/tests/test_i0202.gd:336)
+       [3] frames (res://outils/tests/test_i0202.gd:44)
+TEST OK     T-DEM-06 : rechargement : mêmes personnes (avec ou sans agent), ménages, poids, formations ; même population (0 personnes et 0 ménages différents ; population 4230 → 4230)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#4689:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#4689:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+TEST OK     T-DEM-07 / INV-01 : population affichée = Σ taille × poids, chacun de 100 jours (0 jours faux  ; population entre 4452 et 7420 ; 4088 ménages)
+TEST OK     après 100 jours : comptes pondérés exacts, enregistrements ≤ HH_RECORDS_MAX 
+TEST I-02-02 : 19 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

@@ -1,0 +1,9 @@
+# Point de restauration local (P9-D2) : jamais publié
+.godot/
+*.zip
+journaux_tests/
+assets_blender/
+__pycache__/
+
+# Photos de matériaux téléchargées (outils Blender), non versionnées
+textures_externes/

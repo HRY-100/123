@@ -1,0 +1,325 @@
+extends Node
+## Animations et retours visuels de l'interface : effets de tous les boutons (survol, focus,
+## clic : ui/effets_boutons.gd), entrées des panneaux, compteurs animés, pulsations d'alerte,
+## jeu d'icônes vectorielles. Les fenêtres ont leurs mouvements à part (ui/orbite.gd).
+## Tout passe par des Tween sur modulate, scale et position (pas de recalcul de mise en page),
+## et le réglage « Animations : réduites » coupe tout mouvement.
+
+const Effets := preload("res://bench/ui/effets_boutons.gd")
+
+var game
+var _appui := Vector2.ZERO         # dernier point touché, et quand (ms)
+var _appui_t := -100000
+var reduce := false          # animations réduites (réglage)
+var _icons := {}             # cache des icônes rendues
+
+
+func setup(g) -> void:
+	game = g
+	# Tout bouton ajouté à l'interface reçoit son retour au toucher, une seule fois.
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(n: Node) -> void:
+	if n is BaseButton and not n.has_meta("fx"):
+		n.set_meta("fx", true)
+		var b := n as BaseButton
+		b.button_down.connect(_press.bind(b))
+		b.button_up.connect(_release.bind(b))
+		b.mouse_entered.connect(_approche.bind(b))
+		b.focus_entered.connect(_approche.bind(b))
+
+
+## Effets du bouton, créés à la première approche.
+func _approche(b: BaseButton) -> void:
+	if not is_instance_valid(b) or b.disabled:
+		return
+	effets(b).reveiller()
+
+
+func effets(b: BaseButton) -> Effets:
+	if not b.has_meta("fx_effets"):
+		var e := Effets.new(b, self)
+		b.add_child(e, false, Node.INTERNAL_MODE_BACK)
+		b.set_meta("fx_effets", e)
+	return b.get_meta("fx_effets")
+
+
+## Point d'où part une fenêtre : le bouton qu'on vient de toucher, sinon le milieu.
+func origine(milieu: Vector2) -> Vector2:
+	return _appui if Time.get_ticks_msec() - _appui_t < 1200 else milieu
+
+
+# --- Briques ---------------------------------------------------------------------------
+
+func dur(s: float) -> float:
+	return 0.0 if reduce else s
+
+
+func arreter(c: Node, key: String) -> void:
+	if c.has_meta(key):
+		var old = c.get_meta(key)
+		if old is Tween and (old as Tween).is_valid():
+			(old as Tween).kill()
+
+
+func _tween(c: Node, key: String) -> Tween:
+	arreter(c, key)
+	var tw := c.create_tween()
+	c.set_meta(key, tw)
+	return tw
+
+
+func _center_pivot(c: Control) -> void:
+	c.pivot_offset = c.size * 0.5
+
+
+## Bouton enfoncé : une onde part du point touché et le bouton se rétrécit (0,06 s) ; relâché :
+## retour souple. Un grand bouton se rétrécit moins.
+func _press(b: Control) -> void:
+	if not is_instance_valid(b):
+		return
+	var r := Rect2(Vector2.ZERO, b.size)
+	var p := b.get_local_mouse_position()
+	if not r.has_point(p) or (b.has_focus(true) and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)):
+		p = r.get_center()   # appuyé au clavier
+	_appui = b.get_global_transform() * p
+	_appui_t = Time.get_ticks_msec()
+	if reduce:
+		return
+	effets(b as BaseButton).onde(p)
+	_center_pivot(b)
+	var tw := _tween(b, "fx_press")
+	tw.tween_property(b, "scale", Vector2.ONE * (1.0 - clampf(12.0 / maxf(b.size.x, 1.0), 0.012, 0.05)), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _release(b: Control) -> void:
+	if not is_instance_valid(b):
+		return
+	if reduce:
+		b.scale = Vector2.ONE
+		return
+	var tw := _tween(b, "fx_press")
+	tw.tween_property(b, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Apparition progressive : fondu et léger grossissement, avec un délai pour l'effet cascade.
+func appear(c: CanvasItem, delay := 0.0, from_scale := 0.97) -> void:
+	if not is_instance_valid(c):
+		return
+	if reduce:
+		c.modulate.a = 1.0
+		return
+	c.modulate.a = 0.0
+	if c is Control:
+		(c as Control).scale = Vector2(from_scale, from_scale)
+	_appear_later.call_deferred(c, delay, from_scale)
+
+
+func _appear_later(c: CanvasItem, delay: float, from_scale: float) -> void:
+	if not is_instance_valid(c):
+		return
+	if c is Control:
+		_center_pivot(c as Control)
+	var tw := _tween(c, "fx_appear")
+	tw.set_parallel(true)
+	tw.tween_property(c, "modulate:a", 1.0, 0.22).set_delay(delay)
+	if c is Control and from_scale != 1.0:
+		tw.tween_property(c, "scale", Vector2.ONE, 0.28).set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Cascade : chaque enfant apparaît 30 ms après le précédent (au plus 12 décalages).
+func stagger(parent: Node, step := 0.03, start := 0.0) -> void:
+	var i := 0
+	for ch in parent.get_children():
+		if ch is CanvasItem and (ch as CanvasItem).visible:
+			appear(ch, start + step * mini(i, 12), 0.98)
+			i += 1
+
+
+## Entrée d'un panneau : glisse depuis un côté (dx, dy) en fondu.
+func slide_in(c: Control, dx: float, dy: float) -> void:
+	if reduce or not is_instance_valid(c):
+		c.modulate.a = 1.0
+		return
+	# Décalage à l'écran seulement : la mise en page garde la main sur la place du panneau.
+	c.modulate.a = 0.0
+	c.offset_transform_enabled = true
+	c.offset_transform_position = Vector2(dx, dy)
+	var tw := _tween(c, "fx_slide")
+	tw.set_parallel(true)
+	tw.tween_property(c, "offset_transform_position", Vector2.ZERO, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(c, "modulate:a", 1.0, 0.2)
+
+
+## Modale : grossit légèrement depuis 94 % en fondu.
+func pop_in(c: Control) -> void:
+	appear(c, 0.0, 0.94)
+
+
+## Disparition en fondu, puis action (masquer, libérer…).
+func fade_out(c: CanvasItem, then: Callable = Callable()) -> void:
+	if reduce or not is_instance_valid(c):
+		if then.is_valid():
+			then.call()
+		return
+	var tw := _tween(c, "fx_appear")
+	tw.tween_property(c, "modulate:a", 0.0, 0.14)
+	if then.is_valid():
+		tw.tween_callback(then)
+	tw.tween_callback(func(): c.modulate.a = 1.0)
+
+
+## Le panneau s'anime à chaque fois qu'il devient visible.
+func register_panel(c: Control, kind := "pop", stagger_box: Node = null) -> void:
+	c.visibility_changed.connect(_on_panel_shown.bind(c, kind, stagger_box))
+
+
+func _on_panel_shown(c: Control, kind: String, box: Node) -> void:
+	if not c.is_visible_in_tree():
+		return
+	match kind:
+		"left": slide_in(c, -60.0, 0.0)
+		"right": slide_in(c, 60.0, 0.0)
+		"down": slide_in(c, 0.0, -30.0)
+		"up": slide_in(c, 0.0, 40.0)
+		"fade": appear(c, 0.0, 1.0)
+		_: pop_in(c)
+	if box:
+		stagger(box, 0.025, 0.05)
+
+
+## Pulsation d'attention (alerte, nouvelle demande).
+func pulse(c: Control, times := 2) -> void:
+	if reduce or not is_instance_valid(c):
+		return
+	_center_pivot(c)
+	var tw := _tween(c, "fx_pulse")
+	for _i in times:
+		tw.tween_property(c, "scale", Vector2(1.06, 1.06), 0.12).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(c, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_SINE)
+
+
+## Compteur animé (argent, habitants) : défile de l'ancienne à la nouvelle valeur.
+func count(l: Label, from: float, to: float, fmt: Callable) -> void:
+	if reduce or absf(to - from) < 1.0:
+		l.text = fmt.call(to)
+		return
+	var tw := _tween(l, "fx_count")
+	tw.tween_method(func(v: float): l.text = fmt.call(v), from, to, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+## Barre de progression qui se remplit.
+func fill(pb: Range, to: float) -> void:
+	if reduce:
+		pb.value = to
+		return
+	pb.value = 0.0
+	var tw := _tween(pb, "fx_fill")
+	tw.tween_property(pb, "value", to, 0.6).set_delay(0.1).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Bouton en cours d'action : libellé d'attente, désactivé ; done() rétablit.
+func busy(b: Button, text: String) -> void:
+	if not b.has_meta("fx_label"):
+		b.set_meta("fx_label", b.text)
+	b.text = text
+	b.disabled = true
+
+
+func done(b: Button) -> void:
+	if is_instance_valid(b) and b.has_meta("fx_label"):
+		b.text = str(b.get_meta("fx_label"))
+		b.remove_meta("fx_label")
+		b.disabled = false
+
+
+# --- Icônes (tracés au trait, 24 × 24, rendues en texture) --------------------------------
+
+const ICON_PATHS := {
+	"camera": "M3 8h4l2-3h6l2 3h4v11H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+	"road": "M8 3L4 21 M16 3l4 18 M12 4v3 M12 10v3 M12 16v3",
+	"home": "M4 11l8-7 8 7 M6 9.5V20h12V9.5 M10 20v-6h4v6",
+	"shop": "M4 9l1.5-5h13L20 9 M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z M5 13v7h14v-7 M10 20v-4h4v4",
+	"office": "M5 21V4h10v17 M15 9h4v12 M3 21h18 M8 7h4 M8 11h4 M8 15h4",
+	"factory": "M3 21V11l5 3V11l5 3V7l4-3v17z M3 21h18 M17 21V4h3v17",
+	"farm": "M12 21V10 M12 10c0-3 2-6 6-6 0 4-3 6-6 6z M12 14c0-3-2-5-6-5 0 4 3 5 6 5z M5 21h14",
+	"eraser": "M19 20H8l-4-4 10-10 6 6-7 7 M14 6l6 6",
+	"service": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M12 9v6 M9 12h6",
+	"park": "M12 21v-5 M8 16h8l-4-7-4 7z M7 12h10l-5-8-5 8z",
+	"bus": "M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11 M5 12h14 M5 17h14 M7 17v3 M17 17v3 M8 8h8",
+	"gestion": "M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
+	"layers": "M12 3l9 5-9 5-9-5z M3 13l9 5 9-5",
+	"weather": "M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z",
+	"walk": "M13 4a1.5 1.5 0 1 0 0 .1 M10 21l2-6 3 3v4 M12 15l-1-6 4 1 2 3 M11 9l-3 2v3",
+	"undo": "M9 14L4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3",
+	"bulb": "M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c1 1 1 2 1 2.5h6c0-.5 0-1.5 1-2.5A6 6 0 0 0 12 3z",
+	"flag": "M5 21V4 M5 4h11l-2 4 2 4H5",
+	"news": "M4 5h13v14a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2z M17 9h3v10a1 1 0 0 1-2 0 M7 9h7 M7 13h7 M7 17h4",
+	"menu": "M4 7h16 M4 12h16 M4 17h16",
+	"close": "M6 6l12 12 M18 6L6 18",
+	"search": "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M20 20l-4.8-4.8",
+	"save": "M5 4h11l3 3v13H5z M8 4v5h7V4 M8 20v-6h8v6",
+	"folder": "M3 7v12h18V9h-9l-2-2z",
+	"gear": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12l2-1-1-3-2 .2-1.3-1.3.2-2-3-1-1 2h-1.8l-1-2-3 1 .2 2L6 7.2 4 7 3 10l2 1v2l-2 1 1 3 2-.2 1.3 1.3-.2 2 3 1 1-2h1.8l1 2 3-1-.2-2 1.3-1.3 2 .2 1-3-2-1z",
+	"trash": "M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3",
+	"check": "M5 12l5 5L20 7",
+	"alert": "M12 4l9 16H3z M12 10v4 M12 17v.5",
+	"info": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v6 M12 7.5v.5",
+	"play": "M8 5l11 7-11 7z",
+	"pause": "M8 5v14 M16 5v14",
+	"target": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 12v.1",
+	"arrow_up": "M12 19V5 M6 11l6-6 6 6",
+	"chev_down": "M6 9l6 6 6-6",
+	"ecran": "M3 5h18v11H3z M8 20h8 M12 16v4",
+	"image": "M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M15.5 9a1 1 0 1 0 0 .1",
+	"son": "M4 10v4h4l5 4V6l-5 4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11",
+	"planete": "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M6.5 14.5C3 17 2 19 3 20c2 1.500 8-2 12-6s7-9 6-10.500c-1-1-3 0-5.500 2.500",
+	"groupe": "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3.500 2.500-6 6-6s6 2.500 6 6 M16 5.500a3 3 0 0 1 0 5.500 M17.500 14.500c2.300.8 3.500 3 3.500 5.500",
+	"quitter": "M14 4H5v16h9 M10 12h11 M17 8l4 4-4 4",
+	"elec": "M13 3L5 14h6l-1 7 8-11h-6z",
+	"eau": "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z",
+	"vagues": "M3 8c3-3 6 3 9 0s6 3 9 0 M3 15c3-3 6 3 9 0s6 3 9 0",
+	"sante": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z",
+	"ecole": "M3 9l9-5 9 5-9 5z M7 11.500V16c3 2.500 7 2.500 10 0v-4.500 M21 9v6",
+	"feu": "M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z M7 21h10",
+	"argent": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M15.500 9a4 4 0 1 0 0 6 M7 11h6 M7 13.500h6",
+	"moral": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8.500 14c2 2.500 5 2.500 7 0 M9 9.500v.5 M15 9.500v.5",
+	"travail": "M4 8h16v11H4z M9 8V5h6v3 M4 13h16",
+	"epingle": "M9 4h6l-1 6 3 3H7l3-3z M12 13v7",
+	"plus": "M12 5v14 M5 12h14",
+	"moins": "M5 12h14",
+	"regler": "M4 7h10 M18 7h2 M16 5v4 M4 17h2 M10 17h10 M8 15v4",
+	"demi": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 3v18",
+	"liste": "M9 6h11 M9 12h11 M9 18h11 M4 6h.1 M4 12h.1 M4 18h.1",
+	"chev_droite": "M9 6l6 6-6 6",
+	"chev_gauche": "M15 6l-6 6 6 6",
+	"arrow_down": "M12 5v14 M6 13l6 6 6-6",
+}
+
+
+## Icône au trait, mise en cache (taille en px, couleur du trait).
+func icon(name: String, size := 36, col := Color(0.91, 0.93, 0.96)) -> Texture2D:
+	var key := "%s_%d_%s" % [name, size, col.to_html(false)]
+	if _icons.has(key):
+		return _icons[key]
+	var d: String = ICON_PATHS.get(name, ICON_PATHS.info)
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#%s" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="%s"/></svg>' % [col.to_html(false), d]
+	var img := Image.new()
+	var err := img.load_svg_from_string(svg, size / 24.0)
+	var tex: Texture2D = null
+	if err == OK:
+		tex = ImageTexture.create_from_image(img)
+	_icons[key] = tex
+	return tex
+
+
+## Pose une icône sur un bouton (à gauche, ou au-dessus du texte).
+func set_icon(b: Button, name: String, size := 36, top := false) -> void:
+	b.icon = icon(name, size)
+	b.expand_icon = false
+	if top:
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	else:
+		b.add_theme_constant_override("h_separation", 12)

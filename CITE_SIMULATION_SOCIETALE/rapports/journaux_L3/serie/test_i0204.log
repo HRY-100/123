@@ -1,0 +1,122 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1777 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+TEST OK     départ du foyer : 0,15 à 18 ans, 0,25 à 21-22 ans, 0,35 de 25 à 30 ans, 0 hors de 18-30 ans (18 : 0.150 ; 21 : 0.236 ; 25 : 0.350 ; 30 : 0.350)
+TEST OK     niveau gardé : modeste, intermédiaire, aisé et étudiant gardés ; retraité et monoparental → modeste 
+TEST OK     D-27 A : revenu d'un jeune adulte : salaire du profil s'il a un emploi, sinon 950 € 
+Terrain3D : 59937 touffes d'herbe, 4376 fleurs
+Terrain Terrain3D généré en 1413 ms
+Décor : 2898 buissons (haies et lisières)
+TEST ville : 4026 habitants, 1770 ménages, 4026 agents, jour 1
+TEST OK     ville de départ : comptes exacts, INV-02 
+TEST OK     T-OBL-02 : un jeune de 20 ans quitte le foyer : ménage d'une personne dans un autre logement, majeur, leave_fail à 0, événement « menage_forme » (décohabitation) (ménage 1 membre(s), logement 732 → 860, événement true ; logés chez les parents 24 → 20)
+TEST OK     comptes exacts et INV-02 après le départ du foyer 
+TEST OK     T-OBL-02 : mise en couple : un seul ménage dans le logement du premier (égalité de taille, place libre), l'autre ménage retiré et sa place libérée, population inchangée, « menage_forme » (couple) (ménage 136 : 2 membres ; logés 11 → 12 et 6 → 5 ; événement true)
+TEST OK     T-OBL-02 : le couple formé est reconnu par les naissances (deux adultes à 2 ans d'écart, femme de 28 ans) (probabilité 0.119)
+TEST OK     comptes exacts et INV-02 après la mise en couple 
+TEST OK     sans logement : le jeune reste chez ses parents, leave_fail augmente à chaque échec (1, puis 2) ; pas de départ de la ville avant le 2e échec (leave_fail après chaque essai [1, "parti"])
+TEST OK     après 2 échecs : départ de la ville (probabilité 0,3 par échec), demande − 1, « depart » (décohabitation), parents restés (parti au 2e essai ; population 4210 → 4209 ; demande 4210 → 4209)
+TEST OK     comptes exacts et INV-02 après les échecs 
+TEST OK     D-25 A : deux logements pleins et aucun logement trouvé : pas de couple cette année, rien ne change 
+TEST OK     T-DEM-11 : la mise en couple qui déborde déclenche une recherche : le couple s'installe dans un autre logement qui a la place ; les deux places sont libérées (logement 101 et 648 → 1014 ; logés 12 → 11, 6 → 5 ; capacité 6 pour 6)
+TEST OK     T-DEM-11 : une naissance est refusée dans un logement plein (naissances 26 → 26)
+TEST OK     comptes exacts et INV-02 après T-DEM-11 
+TEST OK     séparation : un adulte part avec un ménage d'une personne (ou quitte la ville sans logement), les enfants restent, le ménage devient monoparental, « menage_separe » (adultes restés 1 ; parti dans le ménage 1874 ; profil 5 ; événements « menage_separe » 1)
+TEST OK     recomposition : l'adulte seul avec enfants et son partenaire forment un ménage (enfants compris), profil recalculé (plus monoparental), « menage_forme » (recomposition) (2 → 3 membres, profil 0)
+TEST OK     6 membres au plus : un ménage de 3 et un ménage de 5 ne s'unissent pas 
+TEST OK     partenaire venu de l'extérieur : une personne nouvelle (adulte de 26 à 36 ans, du sexe voulu, sans emploi, agent), population + 1, demande + 1 (âge 35, sexe 0, statut 4 ; population 4211 → 4212 ; demande 4211 → 4212)
+TEST OK     comptes exacts et INV-02 après séparation, recomposition et partenaire venu d'ailleurs 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#0669:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#0669:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+TEST OK     60 jours : INV-01, INV-02, aucun logement au-delà de sa capacité, comptes exacts, chaque jour (0 jours faux )
+TEST OK     séparations sur 60 jours ≈ 0,02 par couple et par année de vie (± 4 écarts-types) (754 observées, 820.9 attendues)
+TEST OK     couples formés : part de même sexe ≈ 3 % (au plus 8 %) (17 sur 652 couples)
+TEST OK     événements « menage_forme » (décohabitation, couple) et « menage_separe » publiés ; cités par le résumé de la semaine ({ "couple": 652, "recomposition": 164, "decohabitation": 1714 } ; séparations 663 ; « Cette semaine : 9 naissances, 29 décès, 59 nouveaux ménages, 8 séparations, 18 ménages arrivés, 2 partis, 5 déménagements en ville. »)
+MESURE 60 jours : population 4212 → 9142 ; mises en couple 812 (dont 92 partenaires venus d'ailleurs), départs du foyer 1714, séparations 754, jeunes partis 2, séparés partis 120, naissances 414, décès 1136
+MESURE jour 64 : 5618 ménages, jeunes de 18 à 30 ans chez leurs parents 442, ménages d'un seul adulte 3209, ménages de 3 adultes ou plus 295
+MESURE dernière année de vie : natalité 2.2 ‰, mortalité 7.7 ‰
+MESURE T-DEM-13 : 20.34 ms par jour pour 9142 personnes (moyenne de 60 jours), soit 22.25 ms à 10 000 (machine de travail)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:899)
+       [2] _run (res://outils/tests/test_i0204.gd:680)
+       [3] _jour (res://outils/tests/test_i0204.gd:178)
+       [4] frames (res://outils/tests/test_i0204.gd:63)
+TEST OK     sauvegarde : compteurs des ménages formés et séparés, et leave_fail, relus à l'identique ([39, 75, 25, 0, 6, 0, 837, 1729, 792, 3, 121, 98, 0, 0, 0, 0, 0, 0])
+TEST OK     deux chargements du même fichier : mêmes couples, départs du foyer, séparations, naissances, décès, population et ménages les 3 jours suivants ([[853, 1760, 804, 447, 1192, 9150, 5655], [873, 1801, 824, 455, 1219, 9155, 5702], [890, 1839, 835, 458, 1255, 9146, 5731]] / [[853, 1760, 804, 447, 1192, 9150, 5655], [873, 1801, 824, 455, 1219, 9155, 5702], [890, 1839, 835, 458, 1255, 9146, 5731]])
+Terrain3D : 59975 touffes d'herbe, 4137 fleurs
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1098)
+ERROR: Terrain3DAssets#8602:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1098)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1098)
+ERROR: Terrain3DAssets#8602:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1098)
+Terrain Terrain3D généré en 1441 ms
+Décor : 2580 buissons (haies et lisières)
+TEST pondérée : 1748 ménages dont 5 pondérés après fusion, 500 agents, population 4025
+TEST ÉCHEC  D-26 A : transitions sur des ménages pondérés, copies détachées une à une (3 au plus ici), comptes exacts, INV-02 et population après chacune (2 copies détachées : ["mise en couple (poids 3 → 1, ménages 1748 → 1748)"] )
+TEST OK     §E.2 : un ménage avec agents uni à un ménage sans agents devient un ménage sans agents ; population et comptes exacts 
+TEST OK     ménages pondérés, 30 jours : INV-01, INV-02, capacité et comptes exacts chaque jour ; des transitions ont eu lieu (0 jours faux  ; couples 369, départs du foyer 568, séparations 351)
+TEST I-02-04 : 29 réussis, 1 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

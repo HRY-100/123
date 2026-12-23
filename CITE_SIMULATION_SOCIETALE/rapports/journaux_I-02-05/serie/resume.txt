@@ -1,0 +1,12 @@
+T-INT-09 sans image (code 0) : COMPARE RÉSULTAT : IDENTIQUES
+test_i0111_fenetre sans affichage (code 0) : TEST I-01-11 fenêtre réduite : 9 réussis, 0 échecs 
+(conteneur redémarré pendant test_i0111_fenetre sous écran virtuel : reprise ci-dessous)
+test_i0111_fenetre (code 134) : handle_crash: Program crashed with signal 11 
+test_i0111_fenetre, 2e essai (code 0) : TEST I-01-11 fenêtre réduite : 7 réussis, 0 échecs 
+test_input (code 134) : handle_crash: Program crashed with signal 11 
+controle_code (projet) (code 0) : CONTRÔLES : 13 règle(s) active(s), 0 échec(s)
+PARTIE_2_FINIE
+test_input, 2e essai (code 134) : handle_crash: Program crashed with signal 11 
+test_input, code d'avant (avant-I-02-05) dans la copie (code 0) : TEST contrôles PC : 38 réussis, 0 échecs 
+test_input, nouveau code dans la copie (code 134) : handle_crash: Program crashed with signal 11 
+test_input, code d'avant dans la copie, 2e essai (code 134) : handle_crash: Program crashed with signal 11

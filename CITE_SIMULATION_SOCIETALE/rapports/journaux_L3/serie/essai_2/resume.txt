@@ -1,0 +1,15 @@
+--- partie 1 (/home/user/CITE) ---
+test_i0301 (code 0) : TEST I-03-01 : 21 réussis, 0 échecs 
+test_i0302 (code 0) : TEST ÉCHEC  T-OBL-04 : candidats retenus plus proches que la moyenne des chômeurs (0.0 min contre 11.9)  TEST ÉCHEC  T-OBL-05 : les moins anciens d'abord (dans chaque niveau)  TEST ÉCHEC  T-ECO-11 : chômage dans [3 ; 20] % des jours 20 à 120 ; variation sur 10 jours ≤ 5 points (max 1.2) ; INV-03 chaque jour (100 jours hors bornes, 0 jours INV-03 faux) TEST I-03-02 : 8 réussis, 4 échecs 
+test_i0303 (code 0) : TEST I-03-03 : 15 réussis, 0 échecs 
+test_i0304 (code 0) : TEST ÉCHEC  T-ECO-04 (partie I-03-04) : aides en hausse, de l'ordre de l'aide chômage × licenciés (± 30 %) (+-4190 € ; 15 × 950) TEST ÉCHEC  budget_menace publié quand la dette dépasse 2 mois de loyer (ids hid, bld ; vals dette, mois) (0 événements) TEST ÉCHEC  deux chargements, 4 jours : mêmes comptes (["épargne 14932473 dette 839 mois 1 pg 1.0246 pf 0.8000 sg 370.2 sf 9646.2 capt 4343636 chom 0.0190", "épargne 15146542  / ["épargne 14932473 dette 839 mois 1 pg 1.0246 pf 0.8000 sg 370.2 sf 9646.2 capt 4343636 chom 0.0190", "épargne 15146542 ) TEST I-03-04 : 8 réussis, 5 échecs 
+test_i0305 (code 0) : TEST ÉCHEC  T-ECO-04 : 20 fermetures : recette des entreprises en baisse de l'impôt des fermées (± 5 %), aides en hausse (baisse -11.01 ; attendue -11.01 ; impôt des fermées 20.79 ; aides 108400 → 107820) TEST I-03-05 : 3 réussis, 1 échecs 
+test_socle (code 0) : TEST socle : 15 réussis, 0 échecs 
+test_i0101 (code 0) : TEST i0101 : 10 réussis, 0 échecs 
+test_i0102 (code 0) : TEST i0102 : 15 réussis, 0 échecs 
+test_i0103 (code 0) : TEST i0103 : 15 réussis, 0 échecs 
+test_i0104 (code 0) : TEST i0104 : 17 réussis, 0 échecs 
+test_i0107 (code 0) : TEST OK     volet A : chargements réussis  TEST i0107 : 9 réussis, 0 échecs 
+test_i0105 (code 1) : TEST ÉCHEC  jour rejoué : seuls les nouveaux événements sont livrés (4 livraisons pour 3 nouveaux événements, 2 abonnés de priorité 45) TEST i0105 : 21 réussis, 1 échecs 
+test_i0106 (code 0) : TEST i0106 : 23 réussis, 0 échecs 
+test_i0108 (code 0) : TEST I-01-08 : 35 réussis, 0 échecs 

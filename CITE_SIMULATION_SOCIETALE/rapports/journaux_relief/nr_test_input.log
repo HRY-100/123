@@ -1,0 +1,63 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1862 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.8 s (objectif < 15 s)
+Terrain3D : 60149 touffes d'herbe, 4088 fleurs
+Terrain Terrain3D généré en 1496 ms
+Décor : 2528 buissons (haies et lisières)
+TEST fenêtre (64, 64) échelle interface 0.44999998807907
+TEST OK     Z (AZERTY) avance la caméra (-96.87973, 0.0, -141.6087)
+TEST OK     flèche gauche déplace la caméra 
+TEST OK     E pivote la caméra 0.60 -> 1.32
+TEST OK     + zoome 260 -> 137
+TEST ÉCHEC  molette dézoome 137 -> 137
+TEST OK     touche 2 choisit Route outil 1
+TEST OK     ligne libre trouvée (10, 35)
+TEST OK     case visée = case sous le curseur (10, 35) / (10, 35)
+TEST ÉCHEC  cliquer-glisser trace une route 64 -> 64
+TEST OK     clic droit abandonne le tracé 64
+TEST OK     Ctrl+Z annule la route 64
+TEST OK     route retracée 64
+TEST OK     touche 3 choisit Résid. 
+TEST ÉCHEC  cliquer-glisser zone 0 -> 0
+TEST OK     touche 9 choisit Service 
+TEST OK     emplacement de service trouvé (10, 33)
+TEST ÉCHEC  survol montre l'aperçu 0 cases
+TEST ÉCHEC  clic pose le service case (10, 33) : -1 -> -1
+TEST OK     Échap revient à l'outil Caméra 
+TEST ÉCHEC  clic sur un bâtiment ouvre sa fiche 
+TEST OK     Échap ferme la fiche 
+TEST ÉCHEC  clic droit glissé déplace la caméra 
+TEST ÉCHEC  clic gauche glissé (Caméra) déplace la caméra 
+TEST ÉCHEC  clic milieu glissé pivote la caméra 
+TEST ÉCHEC  double clic zoome vers le point 150 -> 150
+TEST ÉCHEC  F3 = vitesse x4 
+TEST OK     Espace met en pause 
+TEST ÉCHEC  Espace reprend à la même vitesse 
+TEST ÉCHEC  G ouvre Gestion 
+TEST OK     Échap ferme Gestion 
+TEST ÉCHEC  J ouvre le journal 
+TEST OK     V change de vue 
+TEST OK     Échap (rien d'ouvert) ouvre la pause 
+TEST OK     les raccourcis sont bloqués pendant la pause 
+TEST OK     Échap ferme la pause 
+TEST OK     Flânerie : Z fait marcher 1.28 m
+TEST ÉCHEC  Flânerie : bouton tenu + souris = regarder 
+TEST OK     Échap quitte la Flânerie 
+TEST contrôles PC : 23 réussis, 15 échecs
+TEST FIN
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 83 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

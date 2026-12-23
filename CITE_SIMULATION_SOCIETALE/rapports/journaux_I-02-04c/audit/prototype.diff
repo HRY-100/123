@@ -1,0 +1,136 @@
+--- bench/demography.gd	2026-12-13 12:42:57.516844223 +0000
++++ prototype/bench/demography.gd	2026-12-13 16:45:58.187635345 +0000
+@@ -228,26 +228,67 @@
+ 
+ # --- Traitement quotidien (§F.1, F.2) ----------------------------------------------------
+ 
++const PARTS := 4   # PROTOTYPE (copie)
++var _snap := PackedInt32Array()
++var _cuts := PackedInt32Array()
++var _part_next := 0
++var part_us := PackedInt32Array([0, 0, 0, 0])
++var snap_us := 0
++
+ func on_day() -> void:
++	for q in range(-1, PARTS):
++		on_part(q)
++
++func on_part(q: int) -> void:
+ 	var t0 := Time.get_ticks_usec()
+ 	var c = game._citizens
+ 	if c == null:
+ 		return
+ 	var day: int = c.today()
+-	if day == done_day:
++	if q == -1:
++		if day == done_day:
++			return
++		done_day = day
++		_roll_year(day, c)
++		_snap = c.demo_snapshot(posmod(day, CitizensRef.DEMO_YEAR_DAYS), day)
++		# Coupures aux limites des ménages, à peu près le même nombre de personnes par tranche.
++		_cuts = PackedInt32Array([0])
++		var tot := 0
++		var x0 := 0
++		while x0 < _snap.size():
++			tot += _snap[x0 + 1]
++			x0 += SNAP_HH + _snap[x0 + 1] * SNAP_MEM
++		var acc := 0
++		x0 = 0
++		while x0 < _snap.size():
++			acc += _snap[x0 + 1]
++			x0 += SNAP_HH + _snap[x0 + 1] * SNAP_MEM
++			if _cuts.size() < PARTS and acc * PARTS >= tot * _cuts.size():
++				_cuts.append(x0)
++		while _cuts.size() < PARTS:
++			_cuts.append(_snap.size())
++		_cuts.append(_snap.size())
++		_part_next = 0
++		cost_us = 0
++		if c._ids_n != game._bld.size():
++			c._scan_homes()   # ESSAI : logements libres relevés ici plutôt qu'à la première recherche
++		snap_us = Time.get_ticks_usec() - t0
++		cost_us = snap_us
++		game._prof_add("démographie", snap_us)
++		return
++	if done_day != day or q != _part_next:
+ 		return
+-	done_day = day
+-	_roll_year(day, c)
+-	var snap: PackedInt32Array = c.demo_snapshot(posmod(day, CitizensRef.DEMO_YEAR_DAYS), day)
+-	var x := 0
++	_part_next = q + 1
++	var x := _cuts[q]
+ 	var forced := not force_death.is_empty()
+ 	var forced_b := not force_birth.is_empty()
+-	while x < snap.size():
+-		var n := snap[x + 1]
+-		_process_household(snap, x, day, c, forced, forced_b)
++	while x < _cuts[q + 1]:
++		var n := _snap[x + 1]
++		_process_household(_snap, x, day, c, forced, forced_b)
+ 		x += SNAP_HH + n * SNAP_MEM
+-	cost_us = Time.get_ticks_usec() - t0
+-	game._prof_add("démographie", cost_us)
++	part_us[q] = Time.get_ticks_usec() - t0
++	cost_us += part_us[q]
++	game._prof_add("démographie", part_us[q])
+ 
+ 
+ ## Nouvelle année de vie : la précédente passe dans l'historique.
+--- bench/city_life.gd	2026-12-13 15:32:21.325177513 +0000
++++ prototype/bench/city_life.gd	2026-12-13 16:39:13.750353543 +0000
+@@ -259,7 +259,9 @@
+ func _subscribe_day_steps(clock) -> void:
+ 	clock.subscribe("day", 20, "économie", func(): if _economy: _economy.on_day())   # comptes des entreprises, embauches, faillites
+ 	clock.subscribe("day", 30, "ménages", func(): if _citizens: _citizens.on_day())  # revenus, loyers et déménagements des ménages
+-	clock.subscribe("day", 40, "démographie", func(): if _demography: _demography.on_day())  # I-02-03 : décès, passages d'âge, naissances (un tiers des ménages)
++	clock.subscribe("day", 40, "démographie : relevé", func(): if _demography: _demography.on_part(-1))
++	for q in 4:
++		clock.subscribe("day", 40, "démographie %d/4" % (q + 1), func(): if _demography: _demography.on_part(q))  # I-02-03 : décès, passages d'âge, naissances (un tiers des ménages)
+ 	clock.subscribe("day", 50, "flotte", func(): if _fleet: _fleet.on_day())         # montées en bus de la journée, abandons aux arrêts
+ 	clock.subscribe("day", 50, "secours", func(): if _dispatch: _dispatch.on_day())  # bilan des secours, interpellations qui s'estompent
+ 	clock.subscribe("day", 60, "événements", _day_events)                            # incendies, usure… (1/30 du mois)
+--- bench/households.gd	2026-12-13 02:45:51.541048251 +0000
++++ prototype/bench/households.gd	2026-12-13 16:43:03.284099137 +0000
+@@ -91,7 +91,7 @@
+ 
+ ## « h_id » : identifiant lu dans une sauvegarde (format 11) ; −1 : nouvel identifiant.
+ ## I-02-02 : « w » poids (ménages identiques représentés), « day » jour de formation.
+-func add(h_home: int, p: int, h_id: int = -1, w: int = 1, day: int = -1) -> int:
++func add(h_home: int, p: int, h_id: int = -1, w: int = 1, day: int = -1, tier: int = -1, tiers: int = 1) -> int:
+ 	if home.size() <= n:
+ 		var cap := maxi(256, home.size() * 2)
+ 		home.resize(cap)
+@@ -109,6 +109,11 @@
+ 		hid[h] = h_id
+ 	else:
+ 		hid[h] = registry.new_id("hid") if registry else -1
++		# ESSAI D-32 : identifiant du même tiers que le ménage d'origine (même jour de traitement).
++		var essais := 0
++		while tier >= 0 and registry and posmod(hid[h], tiers) != tier and essais < tiers:
++			hid[h] = registry.new_id("hid")
++			essais += 1
+ 	if hid[h] > 0:
+ 		index_of_hid[hid[h]] = h
+ 	home[h] = h_home
+--- bench/citizens.gd	2026-12-13 15:27:17.042033992 +0000
++++ prototype/bench/citizens.gd	2026-12-13 16:43:03.285010066 +0000
+@@ -892,7 +892,7 @@
+ ## k, logé en « dest » (mêmes personnes : naissance, sexe, statut, emploi). Renvoie son indice.
+ func _detach(h: int, k: int, dest: int) -> int:
+ 	_reweight(h, int(hh.weight[h]) - k)
+-	var h2: int = hh.add(dest, int(hh.prof[h]), -1, k, int(hh.formed[h]))
++	var h2: int = hh.add(dest, int(hh.prof[h]), -1, k, int(hh.formed[h]), posmod(int(hh.hid[h]), DEMO_YEAR_DAYS), DEMO_YEAR_DAYS)
+ 	for m in hh.size[h]:
+ 		var src: int = hh.member(h, m)
+ 		var i := _add_person(dest, int(_age[src]), h2)
+@@ -1009,7 +1009,7 @@
+ ## Nouveau ménage d'une personne pour i (ménage de poids 1), au logement « dest », profil
+ ## « p ». Renvoie l'identifiant stable (hid) du nouveau ménage.
+ func new_household_for(i: int, dest: int, p: int, day: int) -> int:
+-	var h2: int = hh.add(dest, p, -1, 1, day)
++	var h2: int = hh.add(dest, p, -1, 1, day, posmod(int(hh.hid[_hh[i]]), DEMO_YEAR_DAYS), DEMO_YEAR_DAYS)
+ 	var hid2: int = hh.hid[h2]
+ 	move_person(i, h2)
+ 	h2 = int(hh.index_of_hid[hid2])

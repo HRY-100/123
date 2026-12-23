@@ -1,0 +1,36 @@
+== k1e1 passe 1 / passe 2 (même processus)
+ jour +0 : 4 écarts, 1 chemins
+      4 /buildings[]/hp   ex: CLE /buildings[141]/hp
+ jour +1 : 462 écarts, 8 chemins
+     46 /buildings[]/ea   ex: VAL /buildings[325]/ea 0.828 | 0.827
+    146 /buildings[]/ec   ex: VAL /buildings[139]/ec 2451.0 | 2450.0
+    264 /buildings[]/hp   ex: VAL /buildings[102]/hp 99.75 | 99.76
+      2 /gestion/hist[][]   ex: VAL /gestion/hist[3][11] 0.625860268463359 | 0.628944831199391
+      1 /ledger/month/commerce   ex: VAL /ledger/month/commerce -369.677419354838 | -368.709677419355
+      1 /ledger/month/impots_entreprises   ex: VAL /ledger/month/impots_entreprises 278.539023857793 | 278.486229724836
+      1 /ledger/month/impots_menages   ex: VAL /ledger/month/impots_menages 1083.23674757422 | 1083.20451949893
+      1 /money   ex: VAL /money 472815.298352077 | 472816.181071804
+ jour +2 : 1133 écarts, 10 chemins
+    261 /buildings[]/ea   ex: VAL /buildings[103]/ea 0.89 | 0.891
+    274 /buildings[]/ec   ex: VAL /buildings[108]/ec 1278.0 | 1277.0
+    588 /buildings[]/hp   ex: VAL /buildings[94]/hp 98.82 | 98.83
+      4 /gestion/hist[][]   ex: VAL /gestion/hist[3][11] 0.625860268463359 | 0.628944831199391
+      1 /ledger/month/commerce   ex: VAL /ledger/month/commerce -399.032258064516 | -397.096774193548
+      1 /ledger/month/impots_entreprises   ex: VAL /ledger/month/impots_entreprises 300.067790340712 | 299.962001121515
+      1 /ledger/month/impots_menages   ex: VAL /ledger/month/impots_menages 1173.46840925987 | 1173.40275965219
+      1 /money   ex: VAL /money 471966.303941536 | 471968.06798658
+      1 /people/hh_home   ex: VAL /people/hh_home mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg | mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg
+      1 /people/home   ex: VAL /people/home mgEAAJoBAADRAwAAcgIAAHICAAByAgAAcgIAAL8DAAB6AwAA+Q | mgEAAJoBAADRAwAAcgIAAHICAAByAgAAcgIAAL8DAAB6AwAA+Q
+ jour +3 : 819 écarts, 12 chemins
+    131 /buildings[]/ea   ex: VAL /buildings[103]/ea 0.897 | 0.898
+    236 /buildings[]/ec   ex: VAL /buildings[112]/ec 2459.0 | 2458.0
+    438 /buildings[]/hp   ex: VAL /buildings[94]/hp 98.73 | 98.74
+      6 /gestion/hist[][]   ex: VAL /gestion/hist[3][11] 0.625860268463359 | 0.628944831199391
+      1 /ledger/month/commerce   ex: VAL /ledger/month/commerce -428.387096774193 | -425.483870967742
+      1 /ledger/month/impots_entreprises   ex: VAL /ledger/month/impots_entreprises 321.681277265108 | 321.522272742866
+      1 /ledger/month/impots_menages   ex: VAL /ledger/month/impots_menages 1263.66190592431 | 1263.56325669036
+      1 /missions/journal[][]   ex: VAL /missions/journal[0][2] Cette semaine : 33 naissances, 31 décès, 98 nouvea | Cette semaine : 24 naissances, 20 décès, 58 nouvea
+      1 /missions/wp   ex: VAL /missions/wp 4049.0 | 4051.0
+      1 /money   ex: VAL /money 471117.356086415 | 471120.001658465
+      1 /people/hh_home   ex: VAL /people/hh_home mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg | mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg
+      1 /people/home   ex: VAL /people/home mgEAAJoBAADRAwAAcgIAAHICAAByAgAAcgIAAL8DAAB6AwAA+Q | mgEAAJoBAADRAwAAcgIAAHICAAByAgAAcgIAAL8DAAB6AwAA+Q

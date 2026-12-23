@@ -1,0 +1,15 @@
+import exit=0 dur=8s
+test_compat exit=0 dur=8s
+test_etat exit=0 dur=12s
+test_menages exit=0 dur=23s
+test_phase2 exit=0 dur=17s
+test_phase3 exit=0 dur=51s
+test_phase3b exit=0 dur=50s
+test_phase45 exit=0 dur=51s
+test_run exit=0 dur=156s
+test_audit exit=0 dur=47s
+test_input exit=1 dur=16s
+test_ui_rapide exit=0 dur=5s
+test_ui exit=0 dur=23s
+win_test_input exit=0 dur=193s
+FIN

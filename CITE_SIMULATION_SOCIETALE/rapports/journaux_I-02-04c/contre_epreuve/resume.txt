@@ -1,0 +1,6 @@
+défaut 1 (code 1) : TEST I-02-04c : 8 réussis, 7 échecs 
+défaut 2 (code 1) : TEST I-02-04c : 13 réussis, 2 échecs 
+défaut 3 (code 1) : TEST I-02-04c : 13 réussis, 2 échecs 
+défaut 4 (code 1) : TEST I-02-04c : 11 réussis, 4 échecs 
+défaut 5 (code 1) : TEST I-02-04c : 14 réussis, 1 échecs 
+CONTRE_EPREUVE_FINIE

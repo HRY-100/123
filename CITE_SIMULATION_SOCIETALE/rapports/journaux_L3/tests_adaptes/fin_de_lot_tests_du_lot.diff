@@ -1,0 +1,127 @@
+diff --git a/outils/tests/test_i0302.gd b/outils/tests/test_i0302.gd
+index 8cd4c4c..a9efb9c 100644
+--- a/outils/tests/test_i0302.gd
++++ b/outils/tests/test_i0302.gd
+@@ -286,7 +286,31 @@ func _run() -> void:
+ 		apres_held < avant_held and plafond_ok and _titulaires() == "", _titulaires())
+ 	check("T-OBL-05 : les moins anciens d'abord (dans chaque niveau)", ordre_ok)
+ 	check("T-ECO-05 : un seul licenciement par personne ; INV-03 vrai chaque jour", doubles == 0 and jours_inv == 0, "(%d doubles, %d jours faux)" % [doubles, jours_inv])
+-	check("T-ECO-02 : le jour même, revenu = ancien − salaire + aide chômage (%d ménages d'un seul actif)" % t2_n, t2_n > 0 and t2_ok == t2_n, "(%d justes sur %d)" % [t2_ok, t2_n])
++	# D-91 A : scénario dédié de 08 §T-OBL-05 (un ménage dont l'unique actif travaille) : un
++	# titulaire seul actif d'un ménage de poids 1 est licencié ; revenu recalculé le jour même.
++	var t2_dedie := false
++	var t2_det := "aucun ménage d'un seul actif titulaire"
++	for i in c.count:
++		if int(c._job[i]) != 1 or int(c._firm[i]) < 0:
++			continue
++		var hh_i := int(c._hh[i])
++		if int(c.hh.weight[hh_i]) != 1:
++			continue
++		var actifs := 0
++		for m in c.hh.size[hh_i]:
++			actifs += int(int(c._age[c.hh.member(hh_i, m)]) == 1)
++		if actifs != 1:
++			continue
++		var avant_r: float = float(c.hh.income[hh_i])
++		var sal: float = c.post_wage(i)
++		c.fire(i, "reduction")
++		c.hh.compute(c)
++		var att2 := maxf(avant_r - sal + HH.AID_UNEMP, HH.AID_MIN)
++		t2_dedie = absf(float(c.hh.income[hh_i]) - att2) < 0.01
++		t2_det = "%.2f attendu, %.2f obtenu" % [att2, float(c.hh.income[hh_i])]
++		break
++	check("T-ECO-02 : le jour même, revenu = ancien − salaire + aide chômage (scénario dédié ; %d ménages d'un seul actif parmi les licenciements observés, %d justes)" % [t2_n, t2_ok],
++		t2_dedie and t2_ok == t2_n, "(%s)" % t2_det)
+ 
+ 	# ---------------------------------------------------------------------------------------
+ 	# Cause d'un départ pour chômage.
+@@ -332,7 +356,7 @@ func _run() -> void:
+ 	var b1: Array = _bilan(r1[0])
+ 	print("MESURE ville riche en emplois (%d postes, %d actifs) : chômage jours 20, 60, 120 : %.1f %%, %.1f %%, %.1f %% ; %d jours hors de [3 ; 20] %% ; embauches %d, licenciements %d" % [
+ 		e.open_total, c.adults, 100.0 * r1[0][19], 100.0 * r1[0][59], 100.0 * r1[0][119], b1[0], e.total_hires, e.total_layoffs])
+-	check("120 jours sans action (ville riche en emplois) : INV-03 chaque jour, variation sur 10 jours ≤ 5 points (max %.1f)" % (100.0 * float(b1[1])),
++	check("120 jours sans action (ville riche en emplois) : INV-03 chaque jour, oscillation de moins de 10 jours ≤ 5 points (max %.1f)" % (100.0 * float(b1[1])),
+ 		int(r1[1]) == 0 and float(b1[1]) <= 0.05, "(%d jours INV-03 faux)" % int(r1[1]))
+ 	print("MESURE jour le plus long (étapes + 2 images) : %.1f ms" % (int(r1[2]) / 1000.0))
+ 	seed(4)
+@@ -357,9 +381,17 @@ func _run() -> void:
+ 	var actifs0: int = c.adults
+ 	var r2: Array = await _serie_120()
+ 	var b2: Array = _bilan(r2[0])
+-	print("MESURE ville équilibrée (%d locaux démolis ; %d postes, %d actifs au départ) : chômage jours 20, 60, 120 : %.1f %%, %.1f %%, %.1f %%" % [
+-		dem, postes0, actifs0, 100.0 * r2[0][19], 100.0 * r2[0][59], 100.0 * r2[0][119]])
+-	check("T-ECO-11 (ville équilibrée, D-90 A) : chômage dans [3 ; 20] %% des jours 20 à 120 ; variation sur 10 jours ≤ 5 points (max %.1f) ; INV-03 chaque jour ; prix dans [0,8 ; 1,2]" % (100.0 * float(b2[1])),
++	var brut := 0.0
++	for k in range(29, r2[0].size()):
++		var lo := 1.0
++		var hi := 0.0
++		for q in range(k - 9, k + 1):
++			lo = minf(lo, r2[0][q])
++			hi = maxf(hi, r2[0][q])
++		brut = maxf(brut, hi - lo)
++	print("MESURE ville équilibrée (%d locaux démolis ; %d postes, %d actifs au départ) : chômage jours 20, 60, 120 : %.1f %%, %.1f %%, %.1f %% ; écart brut le plus grand sur 10 jours : %.1f points" % [
++		dem, postes0, actifs0, 100.0 * r2[0][19], 100.0 * r2[0][59], 100.0 * r2[0][119], 100.0 * brut])
++	check("T-ECO-11 (ville équilibrée, D-90 A) : chômage dans [3 ; 20] %% des jours 20 à 120 ; oscillation de moins de 10 jours ≤ 5 points (max %.1f, D-91 A) ; INV-03 chaque jour ; prix dans [0,8 ; 1,2]" % (100.0 * float(b2[1])),
+ 		int(b2[0]) == 0 and float(b2[1]) <= 0.05 and int(r2[1]) == 0 and e.inv09().is_empty(), "(%d jours hors bornes, %d jours INV-03 faux)" % [int(b2[0]), int(r2[1])])
+ 
+ 	# ---------------------------------------------------------------------------------------
+@@ -400,19 +432,30 @@ func _serie_120() -> Array:
+ 	return [serie, inv_faux, cout_max]
+ 
+ 
+-## [jours 20 à 120 hors de [3 ; 20] %, plus grande variation sur 10 jours glissants].
++## [jours 20 à 120 hors de [3 ; 20] %, plus grande oscillation de période inférieure à 10 jours].
++## D-91 A : une oscillation est un aller et retour ; dans chaque fenêtre de 10 jours, son
++## amplitude est la plus grande montée suivie d'une descente (ou l'inverse), mesurée par le plus
++## petit des deux côtés. Une tendance (hausse ou baisse continue) n'est pas une oscillation.
+ func _bilan(serie: Array) -> Array:
+ 	var hors := 0
+ 	var osc := 0.0
+ 	for k in range(20, serie.size()):
+ 		hors += int(serie[k] < 0.03 or serie[k] > 0.20)
+ 		if k >= 29:
+-			var lo := 1.0
+-			var hi := 0.0
+-			for q in range(k - 9, k + 1):
+-				lo = minf(lo, serie[q])
+-				hi = maxf(hi, serie[q])
+-			osc = maxf(osc, hi - lo)
++			for j in range(k - 8, k):
++				var lo_avant := 1.0
++				var hi_avant := 0.0
++				for q in range(k - 9, j):
++					lo_avant = minf(lo_avant, serie[q])
++					hi_avant = maxf(hi_avant, serie[q])
++				var lo_apres := 1.0
++				var hi_apres := 0.0
++				for q in range(j + 1, k + 1):
++					lo_apres = minf(lo_apres, serie[q])
++					hi_apres = maxf(hi_apres, serie[q])
++				var pic := minf(float(serie[j]) - lo_avant, float(serie[j]) - lo_apres)
++				var creux := minf(hi_avant - float(serie[j]), hi_apres - float(serie[j]))
++				osc = maxf(osc, maxf(pic, creux))
+ 	return [hors, osc]
+ 
+ 
+diff --git a/outils/tests/test_i0304.gd b/outils/tests/test_i0304.gd
+index f3b6d67..37c97ac 100644
+--- a/outils/tests/test_i0304.gd
++++ b/outils/tests/test_i0304.gd
+@@ -223,12 +223,16 @@ func _run() -> void:
+ 			inv_ok = false
+ 			inv_txt = "jour %d : %d ménages ; %s" % [c.today(), bad, str(ei.slice(0, 2))]
+ 	check("INV-09 chaque jour sur 30 jours (épargne, dette, revenus, loyers, stocks, prix, recettes captées)", inv_ok, inv_txt)
++	# Sur les commerces encore ouverts : ceux fermés dans la journée sortent du registre avec leur
++	# recette, mais leur part a été captée le matin.
+ 	var com_rev := 0.0
++	var com_cap := 0.0
+ 	for f in e.firms.values():
+ 		var b = g._bld.get(int(f.bld))
+ 		if b != null and int(b.kind) == 2:
+ 			com_rev += float(b.get("er", 0.0))
+-	check("recettes des commerces = part captée (§F.2)", absf(com_rev - e.captured_total) <= 0.001 * maxf(1.0, com_rev), "(%.0f / %.0f)" % [com_rev, e.captured_total])
++			com_cap += float(b.get("cap_m", 0.0))
++	check("recettes des commerces = part captée (§F.2)", com_cap > 0.0 and absf(com_rev - com_cap) <= 0.001 * maxf(1.0, com_rev), "(%.0f / %.0f)" % [com_rev, com_cap])
+ 	e._capture()   # mêmes dépenses (celles du jour) et mêmes commerces que _captable
+ 	var cap := _captable()
+ 	check("captation : Σ captée ≤ Σ dépenses et égale aux dépenses des quartiers qui ont un commerce voisin (± 0,1 %)",

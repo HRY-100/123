@@ -1,0 +1,57 @@
+test_i0501 (code 0, 11 s) : TEST I-05-01 : 5 réussis, 0 échecs TEST I-05-01 : 5 réussis, 0 échecs 
+test_i0502 (code 1, 11 s) : TEST I-05-02 : 12 réussis, 1 échecs TEST I-05-02 : 12 réussis, 1 échecs 
+test_i0503 (code 0, 9 s) : TEST I-05-03 : 11 réussis, 0 échecs TEST I-05-03 : 11 réussis, 0 échecs 
+test_i0504 (code 0, 9 s) : TEST I-05-04 : 12 réussis, 0 échecs TEST I-05-04 : 12 réussis, 0 échecs 
+test_i0505 (code 0, 9 s) : TEST I-05-05 : 12 réussis, 0 échecs TEST I-05-05 : 12 réussis, 0 échecs 
+test_i0601 (code 0, 9 s) : TEST I-06-01 : 13 réussis, 0 échecs TEST I-06-01 : 13 réussis, 0 échecs 
+test_i0602 (code 0, 9 s) : TEST I-06-02 : 16 réussis, 0 échecs TEST I-06-02 : 16 réussis, 0 échecs 
+test_i0603 (code 0, 9 s) : 
+test_i0604 (code 0, 10 s) : TEST I-06-04 : 16 réussis, 0 échecs TEST I-06-04 : 16 réussis, 0 échecs 
+test_i0701 (code 0, 9 s) : TEST I-07-01 : 14 réussis, 0 échecs TEST I-07-01 : 14 réussis, 0 échecs 
+test_i0702 (code 0, 10 s) : TEST I-07-02 : 20 réussis, 0 échecs TEST I-07-02 : 20 réussis, 0 échecs 
+test_i0703 (code 0, 10 s) : TEST I-07-03 : 18 réussis, 0 échecs TEST I-07-03 : 18 réussis, 0 échecs 
+test_i0704 (code 0, 7 s) : RÉSULTAT : 22 réussis, 0 échecs 
+test_i0705 (code 0, 11 s) : RÉSULTAT : 28 réussis, 0 échecs 
+test_i0706 (code 1, 12 s) : RÉSULTAT : 20 réussis, 1 échecs 
+test_i0801 (code 0, 9 s) : TEST I-08-01 : 30 réussis, 0 échecs TEST I-08-01 : 30 réussis, 0 échecs 
+test_i0802 (code 0, 13 s) : TEST I-08-02 : 35 réussis, 0 échecs TEST I-08-02 : 35 réussis, 0 échecs 
+test_i0803 (code 0, 19 s) : TEST I-08-03 : 38 réussis, 0 échecs TEST I-08-03 : 38 réussis, 0 échecs 
+test_i0804 (code 0, 27 s) : TEST I-08-04 : 26 réussis, 0 échecs TEST I-08-04 : 26 réussis, 0 échecs 
+test_i0901 (code 0, 15 s) : TEST I-09-01 : 16 réussis, 0 échecs TEST I-09-01 : 16 réussis, 0 échecs 
+test_i0401 (code 0, 29 s) : TEST I-04-01 : 14 réussis, 0 échecs TEST I-04-01 : 14 réussis, 0 échecs 
+test_i0402 (code 0, 29 s) : TEST I-04-02 : 14 réussis, 0 échecs TEST I-04-02 : 14 réussis, 0 échecs 
+test_i0403 (code 0, 25 s) : TEST I-04-03 : 9 réussis, 0 échecs TEST I-04-03 : 9 réussis, 0 échecs 
+test_i0404 (code 0, 20 s) : TEST I-04-04 : 15 réussis, 0 échecs TEST I-04-04 : 15 réussis, 0 échecs 
+test_i0301 (code 0, 39 s) : TEST I-03-01 : 21 réussis, 0 échecs TEST I-03-01 : 21 réussis, 0 échecs 
+test_i0302 (code 0, 134 s) : TEST I-03-02 : 11 réussis, 2 échecs TEST I-03-02 : 11 réussis, 2 échecs 
+test_i0303 (code 0, 34 s) : TEST I-03-03 : 15 réussis, 0 échecs TEST I-03-03 : 15 réussis, 0 échecs 
+test_i0304 (code 0, 30 s) : TEST I-03-04 : 12 réussis, 0 échecs TEST I-03-04 : 12 réussis, 0 échecs 
+test_i0305 (code 0, 20 s) : TEST I-03-05 : 3 réussis, 1 échecs TEST I-03-05 : 3 réussis, 1 échecs 
+test_socle (code 0, 17 s) : TEST socle : 15 réussis, 0 échecs TEST socle : 15 réussis, 0 échecs 
+test_i0101 (code 0, 11 s) : TEST i0101 : 10 réussis, 0 échecs TEST i0101 : 10 réussis, 0 échecs 
+test_i0102 (code 1, 37 s) : TEST i0102 : 11 réussis, 4 échecs TEST i0102 : 11 réussis, 4 échecs 
+test_i0103 (code 0, 82 s) : TEST i0103 : 15 réussis, 0 échecs TEST i0103 : 15 réussis, 0 échecs 
+test_i0104 (code 0, 102 s) : TEST i0104 : 17 réussis, 0 échecs TEST i0104 : 17 réussis, 0 échecs 
+test_i0107 (code 0, 29 s) : TEST i0107 : 9 réussis, 0 échecs TEST i0107 : 9 réussis, 0 échecs 
+test_i0105 (code 0, 47 s) : TEST i0105 : 22 réussis, 0 échecs TEST i0105 : 22 réussis, 0 échecs 
+test_i0106 (code 0, 16 s) : TEST i0106 : 23 réussis, 0 échecs TEST i0106 : 23 réussis, 0 échecs 
+test_i0108 (code 0, 27 s) : TEST I-01-08 : 35 réussis, 0 échecs TEST I-01-08 : 35 réussis, 0 échecs 
+test_i0109 (code 0, 9 s) : TEST I-01-09 : 20 réussis, 0 échecs TEST I-01-09 : 20 réussis, 0 échecs 
+test_i0110 (code 0, 9 s) : TEST I-01-10 : 8 réussis, 0 échecs TEST I-01-10 : 8 réussis, 0 échecs 
+test_i0111 (code 0, 62 s) : TEST I-01-11 sauvegarde automatique : 25 réussis, 0 échecs TEST I-01-11 sauvegarde automatique : 25 réussis, 0 échecs 
+test_i0201 (code 0, 8 s) : TEST I-02-01 : 24 réussis, 0 échecs TEST I-02-01 : 24 réussis, 0 échecs 
+test_i0202 (code 0, 140 s) : TEST I-02-02 : 19 réussis, 0 échecs TEST I-02-02 : 19 réussis, 0 échecs 
+test_i0203 (code 0, 18 s) : TEST I-02-03 : 13 réussis, 1 échecs TEST I-02-03 : 13 réussis, 1 échecs 
+test_i0204 (code 0, 60 s) : TEST I-02-04 : 28 réussis, 2 échecs TEST I-02-04 : 28 réussis, 2 échecs 
+test_i0204b (code 0, 38 s) : TEST I-02-04b : 8 réussis, 0 échecs TEST I-02-04b : 8 réussis, 0 échecs 
+test_i0204c (code 1, 25 s) : TEST I-02-04c : 12 réussis, 3 échecs TEST I-02-04c : 12 réussis, 3 échecs 
+test_i0205 (code 0, 25 s) : TEST I-02-05 : 28 réussis, 2 échecs TEST I-02-05 : 28 réussis, 2 échecs 
+test_etat (code 0, 12 s) : 
+test_run (code 0, 157 s) : TEST FIN TEST FIN 
+test_compat (code 0, 6 s) : TEST FIN TEST FIN 
+test_menages (code 0, 24 s) : TEST ménages : 20 réussis, 0 échecs TEST ménages : 20 réussis, 0 échecs 
+test_phase2 (code 0, 19 s) : TEST phase 2 : 18 réussis, 0 échecs TEST phase 2 : 18 réussis, 0 échecs 
+test_phase3 (code 0, 52 s) : TEST phase 3a : 15 réussis, 4 échecs TEST phase 3a : 15 réussis, 4 échecs 
+test_phase3b (code 0, 52 s) : TEST phase 3b : 25 réussis, 1 échecs TEST phase 3b : 25 réussis, 1 échecs 
+test_phase45 (code 0, 87 s) : TEST phases 4-5 : 27 réussis, 2 échecs TEST phases 4-5 : 27 réussis, 2 échecs 
+test_audit (code 0, 48 s) : 

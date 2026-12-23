@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1789 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.8 s (objectif < 15 s)
+ERROR: Couldn't find the given section "jeu" and key "deces_incidents", and no default was given.
+   at: get_value (core/io/config_file.cpp:60)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://outils/tests/test_i0203.gd:170)
+       [1] frames (res://outils/tests/test_i0203.gd:58)
+TEST OK     T-DEM-08 : espérance de vie à la naissance de la table dans [80 ; 86] ans (femmes, hommes, ensemble) (femmes 85.9, hommes 80.5, ensemble 83.1 ; calcul de l'audit : 85,9 / 80,5 / 83,1)
+TEST OK     q(a) : 4 ‰ à la naissance, croissante, hommes au-dessus des femmes, plafonnée à 0,5 (q(40) femmes 0.00081, hommes 0.00132 ; q(80) 0.0295 / 0.0482)
+TEST OK     fécondité : facteurs d'âge de la mère, d'enfants (3 et plus : aucune), de revenu ; mère de 18 à 44 ans ; écart de couple ≤ 5 ans (femme-homme 30 ans : 0.140)
+TEST OK     T-DEM-17 : aucune naissance pour les couples homme-homme et les pères seuls ; femme-femme ≈ 0,35 × femme-homme (± 0,1) ; mère seule ≈ 0,10 ({ "femme-homme": 282, "femme-femme": 105, "homme-homme": 0, "mère seule": 23, "père seul": 0 } ; rapport 0.37)
+Terrain3D : 59473 touffes d'herbe, 4235 fleurs
+Terrain Terrain3D généré en 1414 ms
+Décor : 2610 buissons (haies et lisières)
+TEST ville : 4248 habitants, 1825 ménages, 4248 agents, jour 1
+TEST OK     ville de départ : comptes exacts 
+TEST OK     T-DEM-16 : période de grâce (jour < 30) : aucun décès lié aux incidents, même sans secours (jour 1, 0 décès, 24 blessés graves)
+TEST OK     T-DEM-04 : décès forcés en 3 jours (une année de vie) : les personnes ne sont plus dans la ville, décès comptés (37 décès en 3 jours)
+TEST OK     T-DEM-04 : le poste de l'actif et la place à l'école de l'enfant sont libérés (poste 795 : 5 → 4 ; école 48 : 147 → 127, d'autres personnes ont pu y entrer)
+TEST OK     T-DEM-04 : dernier membre d'un ménage : ménage retiré, sa place libérée dans le logement (logés dans l'immeuble : 12 → 12, des arrivées ont pu suivre)
+TEST OK     D-15 A : enfants sans adulte placés en famille : ménage retiré, départ compté (motif « placement ») (1 enfants dans le ménage, 6 placés en 3 jours, départs de la semaine 1 → 7 ; ménage encore là : false, 0 adultes)
+TEST OK     INV-01 et comptes exacts après les décès forcés 
+TEST 3 jours : population 4248 → 4836, 11 naissances, 37 décès
+TEST OK     D-14 A : demande d'installation = demande + naissances − décès − enfants placés + partenaires venus d'ailleurs − partis faute de logement (un traitement quotidien) (demande 4834 → 4838 ; 6 naissances, 4 décès, 0 placés, 2 venus d'ailleurs, 0 partis faute de logement)
+TEST OK     T-DEM-01 : naissance forcée dans un couple femme-homme : nouveau-né du jour, petite enfance, agent du ménage, événement « naissance » (pid 4911, né le jour 7, ménage 2 → 3 membres)
+TEST OK     T-DEM-02 : de 0 à 2 ans, aucune place à l'école ; à l'heure de partir, le nouveau-né reste à la maison (un élève témoin part) (0 jours avec une place ; nouveau-né : état 0 → 0, école -1 ; témoin : état 0)
+TEST OK     T-DEM-03 : élève à 3 ans (jour de naissance + 9, vu dans les 3 jours suivants) (né le jour 7, élève le jour 16)
+TEST OK     T-DEM-03 : majeur à 18 ans (jour + 54, vu dans les 3 jours) : actif sans emploi ou en poste (majeur le jour 61)
+TEST OK     INV-01 : population affichée = Σ taille × poids, chacun des jours de l'essai (0 jours faux)
+TEST OK     comptes exacts après 60 jours de naissances et de décès 
+TEST jour 61 : population 8328, 601 naissances, 1021 décès, 0 placés en tout ; historique 20 années
+TEST dernière année de vie : { "year": 19, "births": 43, "deaths": 74, "inc": 0, "pop": 8268, "natalite": 5.2007740686986, "mortalite": 8.95016932752782 }
+TEST OK     événements « naissance », « deces », « passage_age » comptés ; résumé de la semaine qui les cite (601, 1021, 4706)
+TEST OK     §C.4 bis : secours à temps (sous le délai sans risque) : aucun décès (0)
+TEST OK     §C.4 bis : incendie sans secours : des victimes, au plus 3 par incendie (30 décès sur 40 incendies, au plus 3)
+TEST OK     §C.4 bis : malaise sans ambulance (Réalistes) : décès ≈ 20 % (30 % après 75 ans) (56 sur 300, 19 %)
+TEST OK     §C.4 bis : plafond quotidien respecté (0,3 ‰ de la population, 1 au moins) (2 décès pour un plafond de 2)
+TEST OK     réglage « Réduits » (par défaut) : environ la moitié des décès de « Réalistes » (33 sur 300)
+TEST OK     T-DEM-18 : réglage « Désactivés » : aucun décès lié aux incidents, des blessés graves (0 décès, 102 blessés graves)
+TEST OK     blessé grave : reste chez lui à l'heure de partir (un témoin part), garde son poste (blessé : état 0, poste 1237 → 1237 ; témoin : état 2)
+TEST OK     dispatch.gd : un incendie et un malaise en retard passent par la démographie (blessés graves ou décès) (incendie : +1, malaise : +1)
+TEST OK     comptes exacts après les essais d'incidents 
+MESURE T-DEM-13 : 23.61 ms par jour pour 8550 personnes, soit 27.61 ms à 10 000 (machine de travail)
+TEST ÉCHEC  T-DEM-13 : coût du traitement quotidien ≤ 2 ms à 10 000 personnes (machine de travail) (27.61 ms)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:889)
+       [2] _run (res://outils/tests/test_i0203.gd:525)
+       [3] _jour (res://outils/tests/test_i0203.gd:146)
+       [4] frames (res://outils/tests/test_i0203.gd:58)
+TEST OK     sauvegarde en cours d'année de vie : compteurs et historique relus à l'identique, population identique (année 24, 24 entrées d'historique ; population 8550 → 8550)
+TEST OK     deux chargements du même fichier : mêmes naissances, décès et population les 3 jours suivants ([[783, 1503, 8611], [793, 1537, 8669], [807, 1555, 8730]] / [[783, 1503, 8611], [793, 1537, 8669], [807, 1555, 8730]])
+Terrain3D : 59644 touffes d'herbe, 3945 fleurs
+Terrain Terrain3D généré en 1400 ms
+Décor : 2523 buissons (haies et lisières)

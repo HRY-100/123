@@ -1,0 +1,95 @@
+diff --git a/outils/tests/forcer.gd b/outils/tests/forcer.gd
+index 5d66b0b..936e849 100644
+--- a/outils/tests/forcer.gd
++++ b/outils/tests/forcer.gd
+@@ -23,7 +23,8 @@ static func premier(g, kind: int) -> int:
+ 	return -1
+ 
+ 
+-## Faillite immédiate de l'entreprise du bâtiment (comportement de la révision 17).
++## Fermeture immédiate de l'entreprise du bâtiment (I-03-03 : le local devient vacant, sans
++## repreneur immédiat ; avant, comportement de la révision 17).
+ static func faillite(g, id: int) -> void:
+ 	if g._economy:
+ 		g._economy.bankrupt(id)
+diff --git a/outils/tests/test_i0109.gd b/outils/tests/test_i0109.gd
+index 2c3c6ac..ea4ade9 100644
+--- a/outils/tests/test_i0109.gd
++++ b/outils/tests/test_i0109.gd
+@@ -258,7 +258,9 @@ func _run() -> void:
+ 		return
+ 	var hp_c := float(g._bld[cid].get("hp", 100.0))
+ 	g._economy.bankrupt(cid)
+-	check("faillite : repreneur, bâtiment ni abîmé ni abandonné", g._bld.has(cid) and int(g._bld[cid].occ) == g.OCC_OCCUPIED
++	# I-03-03 (T-ECO-16, mise à jour justifiée) : sans repreneur immédiat, le local fermé est
++	# vacant (statut d'occupation « vacant ») ; toujours ni abîmé ni abandonné (D-3 A).
++	check("faillite : local vacant, bâtiment ni abîmé ni abandonné", g._bld.has(cid) and int(g._bld[cid].occ) == g.OCC_VACANT
+ 		and float(g._bld[cid].get("hp", 100.0)) == hp_c and not g._bld[cid].has("bad"),
+ 		"(bâtiment %d : %s)" % [cid, str({"occ": g._bld[cid].get("occ"), "hp": g._bld[cid].get("hp"), "kind": g._bld[cid].kind}) if g._bld.has(cid) else "absent"])
+ 	var n_b: int = g._bld.size()
+diff --git a/outils/tests/test_phase2.gd b/outils/tests/test_phase2.gd
+index 5903393..27bf29e 100644
+--- a/outils/tests/test_phase2.gd
++++ b/outils/tests/test_phase2.gd
+@@ -94,10 +94,12 @@ func _run() -> void:
+ 		var k := int(b.kind)
+ 		if k >= 2 and k <= 5 and not g.is_abandoned(b):   # Décision D-3 A du 12 déc. 2026 : « bad » retiré (I-01-09)
+ 			biz += 1
+-			with_ent += int(b.has("et") and b.has("ec"))
+-			act_ok = act_ok and float(b.ea) >= 0.4 and float(b.ea) <= 1.0
++			# I-03-03 (T-ECO-16, mise à jour justifiée) : un local fermé est vacant (« fc »), sans
++			# entreprise ; il compte comme local suivi, son activité n'est pas lue.
++			with_ent += int((b.has("et") and b.has("ec")) or (b.has("fc") and not b.has("et")))
++			act_ok = act_ok and (not b.has("et") or (float(b.ea) >= 0.4 and float(b.ea) <= 1.0))
+ 			rev += float(b.get("er", 0.0))
+-	check("chaque bâtiment d'emploi a son entreprise", biz > 50 and with_ent == biz, "(%d / %d)" % [with_ent, biz])
++	check("chaque bâtiment d'emploi a son entreprise (ou est un local vacant, I-03-03)", biz > 50 and with_ent == biz, "(%d / %d)" % [with_ent, biz])
+ 	check("activité entre 40 et 100 %, comptes additionnés", act_ok and absf(rev - eco.revenue) < 1.0,
+ 		"(CA %s €/mois, résultat %s €, %d en difficulté)" % [g._fmt(int(eco.revenue)), g._fmt(int(eco.profit)), eco.in_difficulty])
+ 	var t_types := ", ".join(eco.by_type.keys().slice(0, 5))
+@@ -112,13 +114,22 @@ func _run() -> void:
+ 			break
+ 	var fb: Dictionary = g._bld[fid]
+ 	var hp_avant := float(fb.get("hp", 100.0))
+-	fb.ec = -1e7
+-	var f0: int = g._ev.count_month("faillite")
++	# I-03-03 (T-ECO-16, mise à jour justifiée) : plus de repreneur immédiat. La fermeture vient
++	# après 2 jours consécutifs sous le seuil (05_02 §C.1) ; le local devient vacant, l'événement
++	# est « entreprise_fermee » (qui remplace « faillite »), avec son article.
++	var f0: int = g._ev.count_month("entreprise_fermee")
+ 	var j0: int = g._missions.journal.size()
++	fb.ec = -1e7
++	eco.on_day()
++	var ouverte_j1: bool = int(fb.get("firm", -1)) > 0
++	if fb.has("ec"):
++		fb.ec = -1e7
+ 	eco.on_day()
+-	check("faillite : événement, article, repreneur, bâtiment ni abîmé ni abandonné", g._ev.count_month("faillite") == f0 + 1
+-		and not g.is_abandoned(fb) and float(fb.get("hp", 100.0)) == hp_avant
+-		and not fb.has("ec") and g._missions.journal.size() == j0 + 1, "(hp %.1f → %.1f, journal %d → %d)" % [hp_avant, float(fb.get("hp", 100.0)), j0, g._missions.journal.size()])
++	check("fermeture : après 2 jours sous le seuil, événement, article, local vacant, bâtiment ni abîmé ni abandonné", ouverte_j1
++		and g._ev.count_month("entreprise_fermee") == f0 + 1
++		and not g.is_abandoned(fb) and float(fb.get("hp", 100.0)) == hp_avant and int(fb.occ) == g.OCC_VACANT
++		and not fb.has("ec") and not fb.has("et") and fb.has("fc") and g._missions.journal.size() == j0 + 1,
++		"(hp %.1f → %.1f, journal %d → %d, occ %d)" % [hp_avant, float(fb.get("hp", 100.0)), j0, g._missions.journal.size(), int(fb.get("occ", -1))])
+ 
+ 	# 3. Loyers : quartier, génération, taille ; taux d'effort.
+ 	var rb: Dictionary = {}
+diff --git a/outils/tests/test_socle.gd b/outils/tests/test_socle.gd
+index 832fb54..1562577 100644
+--- a/outils/tests/test_socle.gd
++++ b/outils/tests/test_socle.gd
+@@ -66,8 +66,11 @@ func _run() -> void:
+ 	if com >= 0 and g._bld[com].has("et"):
+ 		g._bld[com].ea = 0.95
+ 		Forcer.faillite(g, com)
+-		check("forçage : faillite (repreneur immédiat en révision 17)", is_equal_approx(float(g._bld[com].ea), 0.6),
+-			"(activité %.2f)" % float(g._bld[com].ea))
++		# I-03-03 (T-ECO-16, mise à jour justifiée) : plus de repreneur immédiat ; le local fermé
++		# est vacant, sans entreprise.
++		check("forçage : fermeture (local vacant, sans repreneur immédiat, I-03-03)", not g._bld[com].has("et")
++			and int(g._bld[com].get("firm", -1)) <= 0 and int(g._bld[com].occ) == g.OCC_VACANT,
++			"(occ %d, et %s)" % [int(g._bld[com].get("occ", -1)), str(g._bld[com].get("et", "—"))])
+ 	else:
+ 		check("forçage : faillite", false, "aucun commerce avec entreprise")
+ 	var res := Forcer.premier(g, g.Z_RES)

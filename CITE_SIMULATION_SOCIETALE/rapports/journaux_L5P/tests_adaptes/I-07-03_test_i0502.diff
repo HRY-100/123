@@ -1,0 +1,71 @@
+# Justification : (1) depuis I-05-03, institutions._clinic_day prend 2 arguments et sert une file
+# de personnes : l'appel à 3 arguments faisait planter le test, et T-SER-02 alimente maintenant la file.
+# (2) le contrôle « habitants en poste public » dépendait du tirage de l'ordre du recrutement (milliers
+# de postes privés libres) : sans habitant recruté, une embauche directe vérifie employeur et salaire.
+diff --git a/outils/tests/test_i0502.gd b/outils/tests/test_i0502.gd
+index c4f9dc6..a93ae7b 100644
+--- a/outils/tests/test_i0502.gd
++++ b/outils/tests/test_i0502.gd
+@@ -157,7 +157,27 @@ func _run() -> void:
+ 		if int(c._firm[i]) >= 0 and bool(g._economy.firms.get(int(c._firm[i]), {}).get("pub", false)):
+ 			publics += c._w(i)
+ 			paie_ok = paie_ok and absf(c.post_wage(i) - gi.wage_of(int(c._plevel[i]))) < 0.01
+-	check("des habitants occupent des postes publics (employeur « Ville »), payés au salaire public", publics > 0 and paie_ok, "(%d habitants, jour %d)" % [publics, c.today()])
++	# Lot 5+ : la ville de test a des milliers de postes privés libres pour une centaine de
++	# chômeurs ; les institutions n'en reçoivent que si l'ordre tiré du recrutement les place tôt
++	# (0 à 80 selon les passages). Sans habitant en poste public, on en embauche un directement
++	# pour vérifier l'employeur « Ville » et le salaire public.
++	var direct := 0
++	if publics == 0:
++		for f in pubs():
++			if direct > 0:
++				break
++			for l in [1, 0]:
++				if g._economy.free_at(f, l) <= 0 or direct > 0:
++					continue
++				for i in c.count:
++					if c._age[i] == 1 and int(c._firm[i]) < 0 and c._w(i) == 1 and int(c._skill[i]) >= l:
++						if c.hire(i, int(f.fid), l, 10.0):
++							direct = 1
++							publics = 1
++							paie_ok = int(c._firm[i]) == int(f.fid) and absf(c.post_wage(i) - gi.wage_of(l)) < 0.01
++						break
++	check("des habitants occupent des postes publics (employeur « Ville »), payés au salaire public", publics > 0 and paie_ok,
++		"(%d habitants, jour %d%s)" % [publics, c.today(), " ; embauche directe, aucun par le recrutement ce passage" if direct > 0 else ""])
+ 
+ 	# --- T-SER-09 : liste d'attente servie dans l'ordre (05_04 §C.3). Les élèves sont inscrits
+ 	# au fil des images ; les journées enchaînées du test n'en inscrivent pas : trois enfants sans
+@@ -218,9 +238,9 @@ func _run() -> void:
+ 		"(%d institutions, %d en attente, %d extérieurs, %d titulaires ; avant : %d, %d, %d)" % [pubs().size(), gi.waiting_total(), ext_l, held_l, avant_wait, avant_ext, avant_held])
+ 
+ 	# --- T-SER-02 : capacité insuffisante → attente croissante. La ville de test est trop petite
+-	# pour saturer une clinique de 1 500 places (baisser le budget réduit aussi la portée) : la
+-	# demande d'une clinique est fixée au double de sa capacité effective, puis la règle de la
+-	# journée (institutions._clinic_day) est appliquée 10 jours.
++	# pour saturer une clinique de 1 500 places (baisser le budget réduit aussi la portée) : chaque
++	# jour, une demande égale au double du débit entre dans la file de la clinique, puis la règle
++	# de la journée (institutions._clinic_day) est appliquée, 10 jours de suite.
+ 	var clin := {}
+ 	for f in pubs():
+ 		if int(f.kind) == g.S_HEALTH and clin.is_empty():
+@@ -229,12 +249,18 @@ func _run() -> void:
+ 	if not clin.is_empty():
+ 		var cb: Dictionary = g._bld[int(clin.bld)]
+ 		clin.qn = 0.0
++		# I-05-03 : la clinique sert une file de personnes (pid, nombre, jour d'entrée, événement) ;
++		# la demande du jour entre dans la file, au double du débit.
++		clin.file = []
++		var debit: float = gi.cap_eff(cb) * gi.SOIN_RATE
+ 		for k in 10:
+-			cb.dem = 2.0 * gi.cap_eff(cb)
+-			gi._clinic_day(clin, cb, gi.rate_of(cb))
++			var pid := int(c._pid[k % c.count])
++			clin.file.append([pid, maxi(1, int(ceil(2.0 * debit))), c.today(), -1])
++			gi._clinic_day(clin, cb)
+ 			waits.append(snappedf(float(clin.wait), 0.01))
+ 		clin.qn = 0.0
+ 		clin.wait = 0.0
++		clin.file = []
+ 	check("T-SER-02 : demande = 2 × capacité → attente moyenne croissante sur 10 jours", waits.size() == 10 and float(waits[9]) > float(waits[4]) and float(waits[4]) > 0.0, str(waits))
+ 
+ 	# --- T-SER-03 : nouvelle école, chantier puis embauches.

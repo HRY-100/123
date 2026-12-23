@@ -1,0 +1,57 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1889 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.8 s (objectif < 15 s)
+Terrain3D : 60029 touffes d'herbe, 2606 fleurs
+Terrain Terrain3D généré en 1609 ms
+Décor : 1533 buissons (haies et lisières)
+  ok    rien d'aménagé au départ
+  ok    colline trouvée près de la route : 32.0 m
+  ok    prix annoncé = prix payé, terrassement compris : 3420 € pour 11 cases en pente
+  ok    la route passe sur la colline, à sa hauteur : jusqu'à 14.0 m (sommet 32.0)
+  ok    pente limitée : 3.5 m par case
+  ok    chaussée continue, sans marche : 0.006 m
+  ok    arbres et rochers de la route retirés : 10 case(s) boisée(s)
+  mesure : tracé 5 ms, sol de 24 cases 22 ms
+  ok    le sol ne perce pas la chaussée : 0 point(s)
+  ok    bords taillés en talus : 3.3 m à 3 m du bord
+  ok    zones acceptées sur la pente : 24 cases
+  ok    bâtiments posés en hauteur, au niveau de leur rue : 19 posés, 6 au-dessus de 5 m, 0 faux
+  ok    arbres et rochers des lots retirés
+  ok    service posé sur la pente
+  ok    annuler rend la pente et ses arbres
+  ok    « Effacer » retire arbres et rochers
+  ok    annuler les replante
+  ok    case visée = case sous le curseur, en hauteur : (15, 48) / (15, 48)
+  ok    réseau des voitures à la bonne hauteur
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1034)
+       [1] _save (res://bench/game_scene.gd:1211)
+       [2] _essais (res://outils/tests/test_relief.gd:248)
+  ok    sauvegarde écrite : 29 cases
+Terrain3D : 60336 touffes d'herbe, 2247 fleurs
+Terrain Terrain3D généré en 1643 ms
+Décor : 1477 buissons (haies et lisières)
+  ok    nouvelle partie : relief vierge
+Terrain3D : 60029 touffes d'herbe, 2606 fleurs
+Terrain Terrain3D généré en 1612 ms
+Décor : 1533 buissons (haies et lisières)
+  ok    chargement : mêmes terrasses, mêmes routes
+TEST RELIEF : 21 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 64 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

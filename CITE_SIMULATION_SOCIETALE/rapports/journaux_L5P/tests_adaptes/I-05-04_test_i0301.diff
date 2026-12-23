@@ -1,0 +1,65 @@
+--- a/outils/tests/test_i0301.gd
++++ b/outils/tests/test_i0301.gd
+@@ -107,12 +107,15 @@
+ 		if f.is_empty() or int(f.bld) != int(id):
+ 			faux.append(id)
+ 	var vus := {}
++	var pub := 0   # I-05-02 : les institutions publiques sont des entrées de firms (pub), hors locaux
+ 	for fid in e.firms.keys():
+ 		if vus.has(int(fid)) or not g._registry.issued("fid", int(fid)):
+ 			faux.append("fid %d" % int(fid))
+ 		vus[int(fid)] = true
+-	if locaux != e.firms.size() or not faux.is_empty():
+-		return "%d locaux avec « et », %d entreprises ; faux : %s" % [locaux, e.firms.size(), str(faux.slice(0, 5))]
++		if bool(e.firms[fid].get("pub", false)):
++			pub += 1
++	if locaux != e.firms.size() - pub or not faux.is_empty():
++		return "%d locaux avec « et », %d entreprises (+ %d institutions) ; faux : %s" % [locaux, e.firms.size() - pub, pub, str(faux.slice(0, 5))]
+ 	return ""
+ 
+ 
+@@ -163,6 +166,9 @@
+ 	var faux := 0
+ 	var pire := ""
+ 	var attendu := {}
++	var uc := {}      # I-05-04 : allocation enfant sous condition (revenu par UC), chômage 24 mois
++	var kids := {}
++	var jour: int = c.today()
+ 	for i in c.n_pers:
+ 		var h := int(c._hh[i])
+ 		var p := int(H.prof[h])
+@@ -172,15 +178,23 @@
+ 				if int(c._job[i]) == 1:
+ 					var f: Dictionary = e.firms[int(c._firm[i])]
+ 					v = float(f.wage[int(c._plevel[i])])
++				elif int(c._unemp[i]) != -1 and jour - int(c._unemp[i]) > HH.UNEMP_DAYS:
++					v = 0.0
+ 				else:
+ 					v = HH.AID_UNEMP
+ 			2:
+ 				v = HH.PENSION
+ 			_:
+-				v = HH.AID_CHILD if p == 0 or p == 5 else 0.0
++				kids[h] = int(kids.get(h, 0)) + 1
+ 		attendu[h] = float(attendu.get(h, 0.0)) + v
++		var ans: int = int(floor(float(jour - c._birth[i]) / float(c.DEMO_YEAR_DAYS)))
++		var u0 := float(uc.get(h, 0.0))
++		uc[h] = u0 + ((1.0 if u0 == 0.0 else 0.5) if ans >= 14 else 0.3)
+ 	for h in H.n:
+-		var a := maxf(float(attendu.get(h, 0.0)), HH.AID_MIN)
++		var a0 := float(attendu.get(h, 0.0))
++		if int(kids.get(h, 0)) > 0 and HH.child_aid_ok(a0, float(uc.get(h, 0.0))):
++			a0 += HH.AID_CHILD * int(kids[h])
++		var a := maxf(a0, HH.AID_MIN)
+ 		if absf(a - float(H.income[h])) > 0.01 * maxf(1.0, a / 1000.0):
+ 			faux += 1
+ 			if pire == "":
+@@ -193,6 +207,8 @@
+ 	var faux := 0
+ 	for fid in e.firms.keys():
+ 		var f: Dictionary = e.firms[fid]
++		if bool(f.get("pub", false)):
++			continue   # I-05-02 : institution publique, sans compte d'entreprise (salaires publics : test_i0502)
+ 		var b: Dictionary = g._bld[int(f.bld)]
+ 		var acc: Array = e.accounts(int(f.bld), b)
+ 		var m := 0.0

@@ -1,0 +1,60 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1861 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.6 s (objectif < 15 s)
+Terrain3D : 59064 touffes d'herbe, 4415 fleurs
+Terrain Terrain3D généré en 1562 ms
+Décor : 2553 buissons (haies et lisières)
+TEST OK     auto_city : centrales et dépôts (plus de 5 000) engagés puis soldés à la fin de leur chantier (0 engagements, reste 0)
+TEST OK     T-GOV-06 : Σ des écritures = variation du solde (5 jours) et écart du grand livre nul (Δ solde 12044.98, Σ écritures 12044.98, écart -0.0000)
+TEST OK     T-GOV-06 : aucune écriture de _money hors ledger.gd (contrôle du code) []
+TEST OK     sections : la somme des sections = la somme des écritures du mois (-442927.66 contre -442927.66)
+TEST OK     sections : impôts en recettes, entretien en fonctionnement, travaux en investissement, emprunts en dette 
+TEST OK     épargne brute = recettes − dépenses de fonctionnement (16072.3)
+TEST OK     impôt foncier écrit au grand livre (catégorie impot_foncier) (11.7)
+TEST OK     impôt foncier au taux 3 : bas (moins de 5 % des recettes fiscales) (54 sur 1463)
+TEST OK     T-GOV-14 : bilan mensuel hors impôt foncier inchangé (± 5 %) (-22307 − 54 contre -22361)
+TEST OK     impôt foncier relevé (3 → 13) : répercuté dans le loyer de marché (révision du bail) (774.3 → 796.8)
+TEST OK     T-GOV-07 : taux voté 15, taux appliqué toujours 9 le jour même 
+TEST OK     T-GOV-07 : recettes des ménages inchangées le jour même (1270.6 → 1270.6)
+TEST OK     T-GOV-07 : événement « taux_impot » avec l'ancien et le nouveau taux 
+TEST OK     T-GOV-07 : recettes des ménages en hausse le mois suivant (× 15 ÷ 9) (1270.6 → 2117.7)
+TEST OK     T-GOV-07 : attractivité en baisse après la clôture (− 2 % par point au-dessus de 9 : × 0,88) (0.476 contre 0.541 au taux 9 ; avant la clôture 0.321)
+TEST OK     T-GOV-08 : impôt borné à 20 et à 0 (zones et foncier) (20, 0, 20)
+TEST OK     T-GOV-08 : les dilemmes passent par _change_tax (aucune écriture directe de _tax) 
+TEST OK     emplacement libre pour un incinérateur (12 000) (2, 2)
+TEST OK     T-GOV-09 : incinérateur engagé (12 000), première tranche seulement à la pose (payé 3060 dont démolitions 60, 4 tranches)
+TEST OK     T-GOV-09 : chantier neuf de 4 jours, équipement hors service pendant le chantier 
+TEST OK     T-GOV-09 : après un jour de chantier, deux tranches payées (payé 6000)
+TEST OK     T-GOV-09 : tranche impossible → chantier suspendu, sans dette (solde inchangé) 
+TEST OK     T-GOV-09 : chantier suspendu : il n'avance plus (240.0 → 240.0)
+TEST OK     T-GOV-09 : fonds revenus → tranche payée, chantier repris 
+TEST OK     T-GOV-09 : fin du chantier : 12 000 payés au total, équipement en service, engagement clos (reste 0)
+TEST OK     aucune catégorie inconnue au grand livre 
+TEST OK     annulation d'un équipement engagé : bâtiment retiré, engagement annulé, tranches remboursées (445012 → 445012)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1152)
+       [1] _save (res://bench/game_scene.gd:1329)
+       [2] _run (res://outils/tests/test_i0801.gd:279)
+       [3] day (res://outils/tests/test_i0801.gd:47)
+       [4] frames (res://outils/tests/test_i0801.gd:34)
+TEST OK     sauvegarde : taux votés et impôt foncier relus (11/9, 4/3)
+TEST OK     sauvegarde : engagement relu (total, payé) et chantier neuf hors service 
+TEST OK     sauvegarde antérieure (sans « fiscal ») : taux votés = taux appliqués, impôt foncier à 3, aucun engagement 
+TEST I-08-01 : 30 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

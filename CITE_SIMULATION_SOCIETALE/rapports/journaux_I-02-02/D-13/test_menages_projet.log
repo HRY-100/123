@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1787 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59664 touffes d'herbe, 4399 fleurs
+Terrain Terrain3D généré en 1414 ms
+Décor : 2533 buissons (haies et lisières)
+TEST état : 4080 habitants (demande 4080), 4080 agents, 1765 ménages, 0 en ménages pondérés
+TEST OK     des ménages se sont installés (1765 ménages, 4080 agents)
+TEST OK     ville entière en agents : chaque habitant suivi appartient à un ménage (4080 agents, 1765 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     ville entière en agents : compteurs des agents exacts (actifs 2545/2545, employés 2544/2544, logés 4080/4080)
+TEST OK     ville entière en agents : revenus = salaires + pensions + aides (écart 0.00 € sur 5 775 930 €/mois, médiane 2900 €, 0 % sous 1200 €)
+TEST coût du calcul quotidien des ménages : 4.65 ms pour 4080 agents
+TEST coût par image des habitants : 0.385 ms en moyenne (4080 agents, lot de 1/8)
+TEST OK     plafond respecté : agents ≤ 1 500 + un ménage (1506 agents)
+TEST OK     ménages pondérés = population − agents (ménages pondérés 2602 personnes, population 4108, agents 1506)
+TEST OK     habitants par immeuble : somme = population (somme 4108, population 4108)
+TEST OK     emplois cohérents (employés ≤ actifs, ≤ postes) (employés 2558, actifs 2560, postes 7071)
+TEST OK     chômage comparable entre agents et ménages pondérés (agents 0 %, ménages pondérés 0 %)
+TEST OK     population mixte : chaque habitant suivi appartient à un ménage (1506 agents, 1777 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     population mixte : compteurs des agents exacts (actifs 948/948, employés 948/948, logés 4108/4108)
+TEST OK     population mixte : revenus = salaires + pensions + aides (écart 0.00 € sur 5 814 220 €/mois, médiane 2900 €, 0 % sous 1200 €)
+TEST OK     expulsion : habitants retirés de l'immeuble (12 habitants, 0 sans solution)
+TEST OK     après expulsion : chaque habitant suivi appartient à un ménage (1506 agents, 1777 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     après expulsion : compteurs des agents exacts (actifs 948/948, employés 948/948, logés 4108/4108)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:753)
+       [1] _save (res://bench/game_scene.gd:885)
+       [2] _run (res://outils/tests/test_menages.gd:171)
+TEST OK     sauvegarde au format 6 ou plus avec les habitants (version 11.0, 4108 agents, 1777 ménages, 520 Ko)
+TEST OK     rechargement : mêmes habitants, ménages, profils, âges et emplois (avant 1506/1777/948 employés, après 1506/1777/948 employés)
+TEST OK     rechargement : chaque habitant dans le même immeuble 
+TEST OK     après rechargement : chaque habitant suivi appartient à un ménage (1506 agents, 1777 ménages, 0 liens faux, 0 ménages vides)
+TEST OK     après rechargement : compteurs des agents exacts (actifs 948/948, employés 948/948, logés 4108/4108)
+TEST ménages : 20 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

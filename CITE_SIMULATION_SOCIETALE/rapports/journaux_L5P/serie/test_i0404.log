@@ -1,0 +1,55 @@
+TEST OK     T-LOG-07 : aucune écriture de « bad » dans bench/*.gd (contrôle statique) []
+TEST OK     usure : immeuble vide depuis plus de 3 jours : − (âge + vacance) par jour (1.598 PV ; attendu 1.52, plus criminalité et maladie ; 0 habitants)
+TEST OK     entretien : immeuble occupé à ≥ 50 % : hp en hausse (+0.263 PV, occupation 100 %)
+TEST OK     T-LOG-07 : immeuble vide abandonné seulement après plus de 6 jours de vacance et sous hp 30 (vacant au jour 6, abandonné au jour 13, hp 26.3)
+TEST OK     T-LOG-07 : immeuble occupé à hp 25 jamais abandonné 
+TEST OK     événement « logement_degrade » au passage sous 60 d'un immeuble vide (un seul) [60]
+TEST OK     T-OBL-07 (outil) : chaque ménage évacué a un état (relogé, hébergé, rue) (6 ménages : 5 relogés, 0 hébergés, 1 à la rue, 0 sans état)
+TEST OK     T-OBL-07 (outil) : aucune référence au bâtiment démoli (INV-06) ; cases libérées (0 références)
+TEST OK     T-OBL-07 (outil) : population inchangée et égale à la somme des ménages (INV-01) (4030 → 4030 ; ménages 4030)
+TEST OK     T-OBL-07 (outil) : événement d'évacuation « expulsion » publié 
+TEST OK     T-OBL-07 (condamnation) : condamné et évacué le jour même ; chaque ménage a un état (condamné au jour 2 ; 6 ménages, 0 encore dans l'immeuble)
+TEST OK     T-OBL-07 (condamnation) : démolition 6 jours après la condamnation, jamais avant ; événement « demolition » (condamné 2, démoli 8)
+TEST OK     T-OBL-07 (condamnation) : après la démolition, aucune référence (INV-06) ; INV-01 
+TEST OK     « logement_degrade » sans avalanche : au plus 3 événements par immeuble d'habitation sur tout le test (1)
+TEST OK     T-LOG-05 sans écart après les démolitions []
+TEST I-04-04 : 15 réussis, 0 échecs
+--- 40 dernières lignes ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+TEST OK     T-LOG-07 : aucune écriture de « bad » dans bench/*.gd (contrôle statique) []
+Terrain3D : 58430 touffes d'herbe, 3201 fleurs
+Terrain Terrain3D généré en 2345 ms
+Décor : 2669 buissons (haies et lisières)
+Démarrage complet en 3.3 s (objectif < 15 s)
+Terrain3D : 59903 touffes d'herbe, 4285 fleurs
+Terrain Terrain3D généré en 2617 ms
+Décor : 2795 buissons (haies et lisières)
+TEST OK     usure : immeuble vide depuis plus de 3 jours : − (âge + vacance) par jour (1.598 PV ; attendu 1.52, plus criminalité et maladie ; 0 habitants)
+TEST OK     entretien : immeuble occupé à ≥ 50 % : hp en hausse (+0.263 PV, occupation 100 %)
+TEST OK     T-LOG-07 : immeuble vide abandonné seulement après plus de 6 jours de vacance et sous hp 30 (vacant au jour 6, abandonné au jour 13, hp 26.3)
+TEST OK     T-LOG-07 : immeuble occupé à hp 25 jamais abandonné 
+TEST OK     événement « logement_degrade » au passage sous 60 d'un immeuble vide (un seul) [60]
+TEST OK     T-OBL-07 (outil) : chaque ménage évacué a un état (relogé, hébergé, rue) (6 ménages : 5 relogés, 0 hébergés, 1 à la rue, 0 sans état)
+TEST OK     T-OBL-07 (outil) : aucune référence au bâtiment démoli (INV-06) ; cases libérées (0 références)
+TEST OK     T-OBL-07 (outil) : population inchangée et égale à la somme des ménages (INV-01) (4030 → 4030 ; ménages 4030)
+TEST OK     T-OBL-07 (outil) : événement d'évacuation « expulsion » publié 
+TEST OK     T-OBL-07 (condamnation) : condamné et évacué le jour même ; chaque ménage a un état (condamné au jour 2 ; 6 ménages, 0 encore dans l'immeuble)
+TEST OK     T-OBL-07 (condamnation) : démolition 6 jours après la condamnation, jamais avant ; événement « demolition » (condamné 2, démoli 8)
+TEST OK     T-OBL-07 (condamnation) : après la démolition, aucune référence (INV-06) ; INV-01 
+TEST OK     « logement_degrade » sans avalanche : au plus 3 événements par immeuble d'habitation sur tout le test (1)
+TEST OK     T-LOG-05 sans écart après les démolitions []
+TEST I-04-04 : 15 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

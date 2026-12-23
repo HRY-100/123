@@ -1,0 +1,14 @@
+# Justification : depuis I-05-02, les institutions ont une entrée dans economy.firms (« firm » public) sans activité « ea » ;
+# T-OBL-05 choisissait la plus grande entreprise pourvue, parfois une institution (erreur de script, test bloqué).
+# Le choix est limité aux entreprises (is_business). Défaut antérieur à I-08, trouvé pendant la série d'I-08-02.
+--- /tmp/claude-0/s/701227041736/scratchpad/t0302.orig	2026-12-19 08:17:39.058309816 +0000
++++ outils/tests/test_i0302.gd	2026-12-19 08:17:39.069269154 +0000
+@@ -205,6 +205,8 @@
+ 	f = {}
+ 	var fn := 0
+ 	for f2 in e.firms.values():
++		if not Eco.is_business(int(g._bld[int(f2.bld)].kind)):
++			continue   # I-05-02 : les institutions sont dans e.firms, sans activité « ea »
+ 		var o2: int = int(f2.open[0]) + int(f2.open[1]) + int(f2.open[2])
+ 		if Eco.held_total(f2) >= o2 and Eco.held_total(f2) > fn:
+ 			fn = Eco.held_total(f2)

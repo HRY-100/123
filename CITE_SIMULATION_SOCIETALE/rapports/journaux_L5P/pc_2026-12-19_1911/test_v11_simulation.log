@@ -1,0 +1,249 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 4×, synchro verticale oui, limite aucune img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 3012 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 4.4 s (objectif < 15 s)
+Terrain3D : 59667 touffes d'herbe, 4452 fleurs
+Terrain Terrain3D généré en 2584 ms
+Décor : 2957 buissons (haies et lisières)
+MESURE T-SIM-01 graine 0 : chômage 0.0 à 2.7 %, 330 jour(s) hors bornes, 0 oscillation(s), 4792 habitants, 318 entreprises
+Terrain3D : 60099 touffes d'herbe, 4276 fleurs
+Terrain Terrain3D généré en 3226 ms
+Décor : 2714 buissons (haies et lisières)
+MESURE T-SIM-01 graine 1 : chômage 0.0 à 2.3 %, 330 jour(s) hors bornes, 0 oscillation(s), 4719 habitants, 328 entreprises
+Terrain3D : 59146 touffes d'herbe, 4771 fleurs
+Terrain Terrain3D généré en 2588 ms
+Décor : 2927 buissons (haies et lisières)
+MESURE T-SIM-01 graine 2 : chômage 0.0 à 2.3 %, 330 jour(s) hors bornes, 0 oscillation(s), 4535 habitants, 325 entreprises
+Terrain3D : 60264 touffes d'herbe, 4554 fleurs
+Terrain Terrain3D généré en 2694 ms
+Décor : 2775 buissons (haies et lisières)
+MESURE T-SIM-01 graine 3 : chômage 0.0 à 2.5 %, 330 jour(s) hors bornes, 0 oscillation(s), 4692 habitants, 321 entreprises
+Terrain3D : 58549 touffes d'herbe, 4352 fleurs
+Terrain Terrain3D généré en 2790 ms
+Décor : 2791 buissons (haies et lisières)
+MESURE T-SIM-01 graine 4 : chômage 0.0 à 2.9 %, 330 jour(s) hors bornes, 0 oscillation(s), 4668 habitants, 293 entreprises
+TEST OK     T-SIM-01 : 5 graines × 360 jours : chômage au plus 20 % après l'installation graine 0 : chômage 0.0 à 2.7 %, 330 jour(s) hors bornes, 0 oscillation(s), 4792 habitants, 318 entreprises; graine 1 : chômage 0.0 à 2.3 %, 330 jour(s) hors bornes, 0 oscillation(s), 4719 habitants, 328 entreprises; graine 2 : chômage 0.0 à 2.3 %, 330 jour(s) hors bornes, 0 oscillation(s), 4535 habitants, 325 entreprises; graine 3 : chômage 0.0 à 2.5 %, 330 jour(s) hors bornes, 0 oscillation(s), 4692 habitants, 321 entreprises; graine 4 : chômage 0.0 à 2.9 %, 330 jour(s) hors bornes, 0 oscillation(s), 4668 habitants, 293 entreprises
+CONSTAT T-SIM-01 plancher de 3 % (D-272) : graine 0 : chômage 0.0 à 2.7 %, 330 jour(s) hors bornes, 0 oscillation(s), 4792 habitants, 318 entreprises; graine 1 : chômage 0.0 à 2.3 %, 330 jour(s) hors bornes, 0 oscillation(s), 4719 habitants, 328 entreprises; graine 2 : chômage 0.0 à 2.3 %, 330 jour(s) hors bornes, 0 oscillation(s), 4535 habitants, 325 entreprises; graine 3 : chômage 0.0 à 2.5 %, 330 jour(s) hors bornes, 0 oscillation(s), 4692 habitants, 321 entreprises; graine 4 : chômage 0.0 à 2.9 %, 330 jour(s) hors bornes, 0 oscillation(s), 4668 habitants, 293 entreprises
+TEST OK     T-SIM-01 : aucune oscillation de période < 10 jours et d'amplitude > 3 points 
+Terrain3D : 59685 touffes d'herbe, 4168 fleurs
+Terrain Terrain3D généré en 2819 ms
+Décor : 2625 buissons (haies et lisières)
+MESURE T-SIM-03 témoin : 498 entreprises actives → 290 à 90 jours (58 %), chômage 1.3 %, pic 1.8 %
+Terrain3D : 59685 touffes d'herbe, 4168 fleurs
+Terrain Terrain3D généré en 2755 ms
+Décor : 2625 buissons (haies et lisières)
+MESURE T-SIM-03 choc : 343 entreprises actives → 233 à 90 jours (68 %), chômage 1.9 %, pic 14.5 %
+TEST OK     T-SIM-03 : 30 % des entreprises fermées (147) : la spirale s'arrête (actives à 90 jours, part ≥ témoin − 10 points) (choc 68 %, témoin 58 %)
+TEST OK     T-SIM-03 : chômage revenu sous 20 % en 90 jours (1.9 % à 90 jours, pic 14.5 %)
+MESURE durée totale : 925 s
+TEST v11 simulation : 4 réussis, 0 échecs
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+
+--- sortie d'erreurs (stderr) ---
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#3323:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#3323:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_v11_simulation.gd:123)
+       [3] day (res://outils/tests/test_v11_simulation.gd:61)
+       [4] frames (res://outils/tests/test_v11_simulation.gd:48)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#9736:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#9736:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#2900:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#2900:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+

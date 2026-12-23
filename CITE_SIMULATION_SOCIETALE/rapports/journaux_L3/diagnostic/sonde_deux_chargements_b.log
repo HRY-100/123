@@ -1,0 +1,43 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58382 touffes d'herbe, 3190 fleurs
+Terrain Terrain3D généré en 2354 ms
+Décor : 2656 buissons (haies et lisières)
+Démarrage complet en 3.3 s (objectif < 15 s)
+Terrain3D : 59761 touffes d'herbe, 4502 fleurs
+Terrain Terrain3D généré en 2588 ms
+Décor : 2761 buissons (haies et lisières)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:899)
+       [2] _run (res://outils/sondes/sonde_deux_chargements.gd:56)
+       [3] _jour (res://outils/sondes/sonde_deux_chargements.gd:22)
+SONDE jour 0 : identiques (10461 lignes)
+SONDE jour 1 écart : rng cit -2647462339555177242 emploi 635774037430868109 mob 4453818919311385042 pers 5692805157744532361 qual -8374471392687854518 eco -6327059388729127986  /  rng cit -6885989605526694747 emploi 635774037430868109 mob -2307239023291677898 pers 6076425151411369758 qual 7519446616346171974 eco -6327059388729127986
+SONDE jour 1 écart : m1 home1229 w1 n4 sav10506.68 debt0.00 inc10400.00  /  p7537 j0 f-1 l0 h535 w-1 a0 s0
+SONDE jour 1 écart : m2 home1056 w1 n4 sav5227.81 debt0.00 inc4200.00  /  p7538 j0 f-1 l0 h535 w-1 a1 s0
+SONDE jour 1 écart : m3 home451 w1 n4 sav5523.21 debt0.00 inc6000.00  /  p7539 j0 f-1 l0 h535 w-1 a1 s0
+SONDE jour 1 écart : m4 home1034 w1 n1 sav3445.68 debt0.00 inc2700.00  /  p7540 j0 f-1 l0 h148 w-1 a1 s2
+SONDE jour 1 écart : m5 home1012 w1 n2 sav1819.98 debt0.00 inc1260.00  /  p7541 j0 f-1 l0 h148 w-1 a1 s1
+SONDE jour 1 écart : m6 home601 w1 n1 sav2781.20 debt0.00 inc2600.00  /  p7542 j0 f-1 l0 h631 w-1 a0 s0
+SONDE jour 1 écart : m7 home763 w1 n2 sav3743.67 debt0.00 inc3880.00  /  p7543 j0 f-1 l0 h631 w-1 a1 s2
+SONDE jour 1 écart : m8 home467 w1 n2 sav5207.02 debt0.00 inc3600.00  /  p7544 j0 f-1 l0 h631 w-1 a1 s1
+SONDE jour 1 écart : m9 home313 w1 n3 sav6101.54 debt0.00 inc5900.00  /  m1 home1229 w1 n4 sav10506.68 debt0.00 inc10400.00
+SONDE jour 1 écart : m10 home169 w1 n2 sav3802.22 debt0.00 inc5640.00  /  m2 home1056 w1 n4 sav5227.81 debt0.00 inc4200.00
+SONDE jour 1 écart : m11 home623 w1 n4 sav8550.17 debt0.00 inc4400.00  /  m3 home451 w1 n4 sav5523.21 debt0.00 inc6000.00
+SONDE jour 1 : 10723 / 10734 lignes
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

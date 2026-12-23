@@ -1,0 +1,13 @@
+# Justification : I-08-01 (05_08 §C.2, D-233) : un taux voté s'applique à la clôture du mois.
+# L'outil de forçage applique le vote tout de suite (il sert à poser un état de test).
+--- /tmp/claude-0/s/701227041736/scratchpad/forcer.orig	2026-12-19 02:08:43.036696435 +0000
++++ outils/tests/forcer.gd	2026-12-19 02:08:43.048345117 +0000
+@@ -42,5 +42,7 @@
+ 
+ 
+ ## Taux d'impôt d'une zone, par la commande existante _change_tax (city_life.gd:848).
++## I-08-01 : le taux voté ne s'applique qu'à la clôture du mois ; le forçage l'applique tout de suite.
+ static func impot(g, zone: int, taux: int) -> void:
+-	g._change_tax(zone, taux - int(g._tax[zone]))
++	g._change_tax(zone, taux - int(g._tax_vote[zone]))
++	g._apply_tax_votes()

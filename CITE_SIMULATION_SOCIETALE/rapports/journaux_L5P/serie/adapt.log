@@ -1,0 +1,14 @@
+== test_i0102
+TEST i0102 : 15 réussis, 0 échecs
+== test_phase3
+TEST phase 3a : 19 réussis, 0 échecs
+== test_i0302
+TEST ÉCHEC  T-ECO-11 (ville équilibrée, D-90 A) : chômage dans [3 ; 20] % des jours 20 à 120 ; oscillation de moins de 10 jours ≤ 5 points (max 1.1, D-91 A) ; INV-03 chaque jour ; prix dans [0,8 ; 1,2] (79 jours hors bornes, 0 jours INV-03 faux)
+TEST I-03-02 : 12 réussis, 1 échecs
+== test_i0203
+TEST ÉCHEC  réglage « Réduits » (par défaut) : environ la moitié des décès de « Réalistes » (0 sur 300)
+TEST ÉCHEC  T-DEM-18 : réglage « Désactivés » : aucun décès lié aux incidents, des blessés graves (0 décès, 0 blessés graves)
+SCRIPT ERROR: Out of bounds get index '3' (on base: 'Array')
+== test_i0502
+TEST I-05-02 : 12 réussis, 0 échecs
+FIN

@@ -1,0 +1,52 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1872 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59665 touffes d'herbe, 4717 fleurs
+Terrain Terrain3D généré en 1516 ms
+Décor : 2977 buissons (haies et lisières)
+TEST OK     chaque actif employé a un employeur (1129 / 1129 actifs employés, 2419 adultes)
+TEST OK     des enfants ont une école (si la ville en a) (618 / 1170 enfants, 6 écoles)
+TEST OK     après 12 s : employeurs et écoles cohérents (1747 affectés, 0 mauvais types, 0 compteurs faux, 0 bâtiments trop pleins)
+TEST OK     durées de trajet calculées par logement (5 à 60 min) (1747 agents, 630 logements, 0 hors bornes)
+TEST OK     trajets comptés par motif (travail, courses ou loisirs, retours) (travail 21, école 8, courses 279, loisirs 121, retours 732)
+TEST OK     voitures de la simulation en mode trajets, arrivées et garées (9 en circulation, 70 arrivées, cible 9, file 200)
+TEST OK     carrefours : feux (avenues), stops (rue → avenue) et priorité à droite (rues) (feux 16, stops 52, priorité à droite 42, faux 0)
+TEST OK     carrefours : jamais deux axes engagés en même temps (199 relevés, 0 conflits)
+TEST OK     des voitures attendent aux carrefours, sans blocage général (5 % à l'arrêt à un carrefour en moyenne)
+TEST OK     bâtiment Parking construit près d'un commerce (150 places) (commerce 110, parking 1399, 1 parkings)
+TEST OK     stationnement : bâtiment, puis parking public, puis recherche d'une place (parking true, complet true, bâtiment true)
+TEST OK     aucun bâtiment n'a plus de voitures garées que de places (200 bâtiments, 0 trop pleins)
+TEST OK     piétons qui marchent vers une destination, par les rues (73 en marche, 5 arrivés, 1 attentes au feu, 0 pas faux)
+TEST OK     avant sauvegarde : employeurs et écoles cohérents (2791 affectés, 0 mauvais types, 0 compteurs faux, 0 bâtiments trop pleins)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1152)
+       [1] _save (res://bench/game_scene.gd:1329)
+       [2] _run (res://outils/tests/test_phase3.gd:282)
+TEST OK     sauvegarde au format 8 ou plus avec les employeurs 
+TEST OK     rechargement : mêmes employeurs et écoles (2791 / 2791 affectés, 566 / 566 bâtiments)
+TEST ÉCHEC  après rechargement : employeurs et écoles cohérents (2791 affectés, 0 mauvais types, 0 compteurs faux, 1 bâtiments trop pleins)
+Chargement de l'emplacement 9 : format 9 → 10 : délai de grâce des réseaux jusqu'au jour 30
+Chargement de l'emplacement 9 : format 10 → 11 : identifiants attribués (1397 bâtiments, 4111 personnes, 1777 ménages)
+Chargement de l'emplacement 9 : format 10 → 11 : calendrier réel, mois 0 commencé au jour 0
+Chargement de l'emplacement 9 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 0 logements vacants
+TEST OK     sauvegarde 7 chargée, employeurs redonnés (au chargement 0, après 6 s 1943)
+TEST ÉCHEC  après chargement de la version 7 : employeurs et écoles cohérents (1943 affectés, 0 mauvais types, 0 compteurs faux, 1 bâtiments trop pleins)
+TEST coût quotidien : habitants 163.96 ms, puis destinations et employeurs 5.63 ms (image suivante) ; itinéraires calculés 832
+TEST phase 3a : 17 réussis, 2 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

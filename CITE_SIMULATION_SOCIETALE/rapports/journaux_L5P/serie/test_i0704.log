@@ -1,0 +1,63 @@
+TEST OK     module climate.gd créé par la partie 
+TEST OK     T-ENV-07 : même graine → même suite météo (720 jours) 
+TEST OK     autre graine → autre suite 720 jours différents
+TEST OK     été plus chaud que l'hiver (≈ +17 °C) hiver, printemps, été, automne : [3.2, 9.6, 20.8, 14.5] °C
+TEST OK     températures dans 12 ± 13 °C min -0.6, max 24.6
+TEST OK     pluie : ≈ 0,30 hiver, 0,25 mi-saisons, 0,15 été [0.3, 0.22, 0.13, 0.25]
+TEST OK     forte pluie ≈ 10 % des jours de pluie (90ᵉ centile) 85 / 804
+TEST OK     vent gardé ≈ 60 % des jours 0.599
+TEST OK     vent dans ses bornes, jours secs comptés 
+TEST OK     bandeau : température, ciel et vent 9 °C · pluie · vent d'est modéré
+TEST OK     écart jour-nuit 8 °C (max 15 h, min 3 h) 
+TEST OK     étape « climat » avant la logistique 0 / 1
+TEST OK     le climat simule le jour traité par l'horloge 1 / 1
+TEST OK     T-ENV-07 : l'affichage suit l'état simulé (12 jours) 
+TEST OK     bouton « Météo » : affichage changé, état simulé intact 
+TEST OK     météo automatique : affichage repris au jour suivant 
+TEST OK     sans météo automatique : l'affichage garde le choix du joueur 
+TEST OK     weather.gd ne tire plus au hasard 
+TEST OK     suite jouée par l'horloge = suite simulée (graine, jour) 
+TEST OK     chargement : état climatique relu 
+TEST OK     sauvegarde : même suite météo après chargement (8 jours) 
+TEST OK     sauvegarde sans section « climat » : aucun jour simulé 
+--- 40 dernières lignes ---
+TEST OK     T-ENV-07 : même graine → même suite météo (720 jours) 
+TEST OK     autre graine → autre suite 720 jours différents
+TEST OK     été plus chaud que l'hiver (≈ +17 °C) hiver, printemps, été, automne : [3.2, 9.6, 20.8, 14.5] °C
+TEST OK     températures dans 12 ± 13 °C min -0.6, max 24.6
+TEST OK     pluie : ≈ 0,30 hiver, 0,25 mi-saisons, 0,15 été [0.3, 0.22, 0.13, 0.25]
+TEST OK     forte pluie ≈ 10 % des jours de pluie (90ᵉ centile) 85 / 804
+TEST OK     vent gardé ≈ 60 % des jours 0.599
+TEST OK     vent dans ses bornes, jours secs comptés 
+TEST OK     bandeau : température, ciel et vent 9 °C · pluie · vent d'est modéré
+TEST OK     écart jour-nuit 8 °C (max 15 h, min 3 h) 
+TEST OK     étape « climat » avant la logistique 0 / 1
+TEST OK     le climat simule le jour traité par l'horloge 1 / 1
+TEST OK     T-ENV-07 : l'affichage suit l'état simulé (12 jours) 
+TEST OK     bouton « Météo » : affichage changé, état simulé intact 
+TEST OK     météo automatique : affichage repris au jour suivant 
+Terrain3D : 60099 touffes d'herbe, 4134 fleurs
+Terrain Terrain3D généré en 1426 ms
+Décor : 2408 buissons (haies et lisières)
+TEST OK     sans météo automatique : l'affichage garde le choix du joueur 
+TEST OK     weather.gd ne tire plus au hasard 
+TEST OK     suite jouée par l'horloge = suite simulée (graine, jour) 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0704.gd:195)
+       [3] day (res://outils/tests/test_i0704.gd:44)
+       [4] frames (res://outils/tests/test_i0704.gd:31)
+TEST OK     chargement : état climatique relu 
+TEST OK     sauvegarde : même suite météo après chargement (8 jours) 
+TEST OK     sauvegarde sans section « climat » : aucun jour simulé 
+RÉSULTAT : 22 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 64 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

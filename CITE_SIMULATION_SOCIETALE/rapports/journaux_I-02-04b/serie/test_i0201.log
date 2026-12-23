@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+TEST OK     tirage : tous les âges dans leur tranche (0–17, 18–63, 64–90) (0 hors tranche sur 12832 personnes)
+TEST OK     tirage : adultes des ménages « Étudiant » de 18 à 25 ans (0 hors bornes)
+TEST OK     tirage : couples à 5 ans d'écart au plus (0 sur 3166 couples)
+TEST OK     tirage : enfants de 18 à 45 ans plus jeunes que le parent le plus jeune (0 hors bornes)
+TEST OK     tirage : couples de même sexe vers 3 % (entre 1,5 et 4,5 %) (2.65 % de 3166 couples)
+TEST OK     tirage : femmes vers 50 % (entre 48 et 52 %) (50.1 % de 12832 personnes)
+TEST OK     tirage : même graine, même résultat 
+Terrain3D : 59339 touffes d'herbe, 4383 fleurs
+Terrain Terrain3D généré en 2767 ms
+Décor : 2652 buissons (haies et lisières)
+Démarrage complet en 3.8 s (objectif < 15 s)
+Terrain3D : 59631 touffes d'herbe, 4448 fleurs
+Terrain Terrain3D généré en 2948 ms
+Décor : 2846 buissons (haies et lisières)
+Chargement de l'emplacement 4 : format 10 → 11 : identifiants attribués (1391 bâtiments, 4217 personnes, 1837 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 282 logements vacants
+Chargement de l'emplacement 4 : format 10 → 11 : dates de naissance tirées (1195 enfants, 2580 actifs, 442 seniors)
+Chargement de l'emplacement 4 : format 10 → 11 : population = somme des ménages (4217 personnes, 4217 attendues : aucun habitant à créer)
+TEST OK     T-DEM-12 : ville_8 (format 10) se charge, 4 217 personnes (4217)
+TEST OK     T-DEM-12 : tranches dérivées identiques à l'ancien « age », personne par personne (0 différences)
+TEST OK     T-DEM-12 : âges dans les tranches au jour du chargement (0 hors tranche ; jour 1)
+TEST OK     T-DEM-12 : statuts d'après la tranche, l'âge et l'emploi (D-9 A) (0 faux)
+TEST OK     T-DEM-12 : chômeurs entrés au chômage le jour du chargement, les autres à −1 (0 faux)
+TEST OK     T-DEM-12 : aucune blessure, aucun échec de départ, sexe 0 ou 1 (0)
+TEST OK     T-DEM-12 : emplois inchangés (2578, 2578 dans le fichier)
+Chargement de l'emplacement 4 : format 10 → 11 : identifiants attribués (1391 bâtiments, 4217 personnes, 1837 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 282 logements vacants
+Chargement de l'emplacement 4 : format 10 → 11 : dates de naissance tirées (1195 enfants, 2580 actifs, 442 seniors)
+Chargement de l'emplacement 4 : format 10 → 11 : population = somme des ménages (4217 personnes, 4217 attendues : aucun habitant à créer)
+TEST OK     T-DEM-12 : migration reproductible (deuxième chargement, mêmes dates et sexes) 
+TEST OK     format 11 sans dates : complété au chargement, format inchangé, mêmes dates que la migration 10 → 11 ["format 11 (avant I-02-01) : dates de naissance tirées (1195 enfants, 2580 actifs, 442 seniors)"]
+TEST OK     réparation : statut incohérent recalculé (retraité ayant un emploi → actif occupé) ["1 personne(s) au statut ou au sexe incohérent, recalculé"]
+TEST OK     vieillissement conforme (8 jours) : dates de naissance gardées ; statut et tranche changés seulement par un passage d'âge, au bon âge (0 changements non conformes, 501 passages d'âge, sur 4153 personnes restées ; jour 1 → 9)
+TEST OK     arrivées : dates de naissance dans la tranche, statut cohérent (58 arrivants du jeu, 96 ajoutés ici) (0 + 0 faux)
+Sauvegarde d'ancien format conservée : user://ville_4.v10.json
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:889)
+       [2] _run (res://outils/tests/test_i0201.gd:274)
+       [3] _load (res://bench/game_scene.gd:1409)
+       [4] _generate_terrain (res://bench/city_terrain.gd:437)
+TEST OK     T-DEM-06 : mêmes pid, naissances, sexes, statuts, blessures, chômage, échecs, ménage (hid) et logement (0 différences sur 4307 personnes)
+TEST OK     T-DEM-06 : générateur « personnes » sauvegardé avec les autres 
+TEST OK     T-DEM-02 (partie âge) : à 3 ans, petite enfance → élève [0, 1]
+TEST OK     T-DEM-03 : à 18 ans, statut étudiant, chômeur ou occupé et tranche 1 ; école libérée ; un actif de plus ([1, 4] ; statut 4 ; actifs 2726 → 2727)
+TEST OK     retraite à 64 ans : statut retraité, tranche 2, poste libéré, un actif et un emploi de moins ([3, 6])
+TEST I-02-01 : 24 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 63 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 14 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

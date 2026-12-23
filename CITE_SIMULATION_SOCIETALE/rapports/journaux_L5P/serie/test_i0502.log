@@ -1,0 +1,55 @@
+TEST ÉCHEC  T-SER-16 : emplacement 3 chargé, capacités des services au premier jour à ± 1 % (avant 0, premier jour 0, écart 0.00 %, 1 institutions)
+TEST OK     une institution par bâtiment de service (santé, école, police, pompiers, bus, foyer) (26 / 26)
+TEST OK     effectif de départ complet au premier jour ; capacités inchangées à ± 1 % (capacité 53700 → 53700 ; agents extérieurs 294)
+TEST OK     INV-03 : titulaires ≤ postes ouverts (entreprises et institutions) []
+TEST OK     grand livre : salaires publics comptés à part (1485 sur 13331 €/mois)
+TEST OK     T-SER-01 : la demande des cliniques suit les habitants rattachés (± 5 %) (demande ×3.537, habitants ×3.646)
+TEST OK     des habitants occupent des postes publics (employeur « Ville »), payés au salaire public (1 habitants, jour 4 ; embauche directe, aucun par le recrutement ce passage)
+TEST OK     T-SER-09 : deux places libérées → les deux premiers inscrits ; le troisième attend en tête (places 2, file 1)
+TEST OK     T-SER-09 : avec une liste d'attente, un nouvel élève s'inscrit derrière au lieu de prendre une place 
+TEST OK     sauvegarde : institutions, titulaires, agents extérieurs et liste d'attente relus (26 institutions, 2 en attente, 294 extérieurs, 1 titulaires ; avant : 2, 294, 1)
+TEST OK     T-SER-02 : demande = 2 × capacité → attente moyenne croissante sur 10 jours [1.11, 2.0, 3.11, 4.0, 5.11, 6.0, 7.11, 8.0, 9.11, 10.0]
+TEST OK     T-SER-03 : nouvelle école sans personnel pendant le chantier, effectif complet en 10 jours au plus (4 jours)
+TEST OK     INV-03 en fin d'essai 
+TEST I-05-02 : 12 réussis, 1 échecs
+--- 40 dernières lignes ---
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1804 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 60295 touffes d'herbe, 4529 fleurs
+Terrain Terrain3D généré en 1444 ms
+Décor : 2792 buissons (haies et lisières)
+TEST ÉCHEC  T-SER-16 : emplacement 3 chargé, capacités des services au premier jour à ± 1 % (avant 0, premier jour 0, écart 0.00 %, 1 institutions)
+Terrain3D : 59743 touffes d'herbe, 4310 fleurs
+Terrain Terrain3D généré en 1433 ms
+Décor : 2736 buissons (haies et lisières)
+TEST OK     une institution par bâtiment de service (santé, école, police, pompiers, bus, foyer) (26 / 26)
+TEST OK     effectif de départ complet au premier jour ; capacités inchangées à ± 1 % (capacité 53700 → 53700 ; agents extérieurs 294)
+TEST OK     INV-03 : titulaires ≤ postes ouverts (entreprises et institutions) []
+TEST OK     grand livre : salaires publics comptés à part (1485 sur 13331 €/mois)
+TEST OK     T-SER-01 : la demande des cliniques suit les habitants rattachés (± 5 %) (demande ×3.537, habitants ×3.646)
+TEST OK     des habitants occupent des postes publics (employeur « Ville »), payés au salaire public (1 habitants, jour 4 ; embauche directe, aucun par le recrutement ce passage)
+TEST OK     T-SER-09 : deux places libérées → les deux premiers inscrits ; le troisième attend en tête (places 2, file 1)
+TEST OK     T-SER-09 : avec une liste d'attente, un nouvel élève s'inscrit derrière au lieu de prendre une place 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0502.gd:227)
+       [3] day (res://outils/tests/test_i0502.gd:52)
+       [4] frames (res://outils/tests/test_i0502.gd:39)
+TEST OK     sauvegarde : institutions, titulaires, agents extérieurs et liste d'attente relus (26 institutions, 2 en attente, 294 extérieurs, 1 titulaires ; avant : 2, 294, 1)
+TEST OK     T-SER-02 : demande = 2 × capacité → attente moyenne croissante sur 10 jours [1.11, 2.0, 3.11, 4.0, 5.11, 6.0, 7.11, 8.0, 9.11, 10.0]
+TEST OK     T-SER-03 : nouvelle école sans personnel pendant le chantier, effectif complet en 10 jours au plus (4 jours)
+TEST OK     INV-03 en fin d'essai 
+TEST I-05-02 : 12 réussis, 1 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

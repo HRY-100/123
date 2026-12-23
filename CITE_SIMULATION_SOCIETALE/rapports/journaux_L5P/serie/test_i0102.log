@@ -1,0 +1,58 @@
+TEST OK     horloge créée par le jeu 
+TEST ÉCHEC  run_days : ordre de la phase 6 ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "résumé de la semaine", "gestion"]
+TEST OK     run_days : aucune étape en attente après 
+TEST OK     T-INT-10 : priorité 45 voit l'écriture de 40 le jour même [true, true, true]
+TEST OK     T-INT-10 : priorité 20 la voit le lendemain [false, true, true]
+TEST ÉCHEC  fin de mois : le dernier jour du mois, entre missions et résumé jour 31 : ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "fin de mois", "résumé de la semaine", "gestion"]
+TEST OK     fin de mois : une seule fois sur 27 jours (1)
+TEST OK     × 8 : deux jours passés en images réelles (jour 31 → 33)
+TEST ÉCHEC  × 8 : même ordre qu'avec run_days ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "résumé de la semaine", "gestion"]
+TEST mesure : étapes d'horloge par image, maximum 54.98 ms ; étape la plus longue 54.97 ms ; détail { "climat": 63, "logistique": 9173, "économie": 35273, "essai lit (20)": 20, "ménages": 54974, "vie sociale 1/4": 4404, "vie sociale 2/4": 5276, "vie sociale 3/4": 3578, "vie sociale 4/4": 4874, "satisfaction": 6851, "plaintes": 5456, "démographie : relevé": 1716, "démographie 1/4": 4120, "démographie 2/4": 5000, "démographie 3/4": 4402, "démographie 4/4": 4560, "essai écrit": 11, "arrivées 1/4": 9455, "arrivées 2/4": 5309, "arrivées 3/4": 4950, "arrivées 4/4": 9040, "essai lit (45)": 17, "santé 1/3": 3947, "santé 2/3": 2929, "santé 3/3": 3501, "flotte": 26, "secours": 26, "événements": 9315, "environnement": 6742, "gouvernance": 10049, "politique": 633, "politiques": 19, "budget": 3022, "missions": 1928, "résumé de la semaine": 7, "gestion": 23 }
+TEST OK     T-PERF-02 : aucune image au-delà de 6 ms, sauf une étape seule plus longue (54.98 ms)
+TEST ÉCHEC  × 1 : même ordre qu'à × 8 et qu'avec run_days ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "résumé de la semaine", "gestion"]
+TEST OK     journée commencée, étapes en attente (35)
+TEST OK     sauvegarde : journée terminée avant l'écriture 
+TEST OK     chargement : relu, horloge repartie sans étape en double 
+TEST OK     invariants actifs []
+TEST i0102 : 11 réussis, 4 échecs
+--- 40 dernières lignes ---
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1778 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1436 ms
+Décor : 2611 buissons (haies et lisières)
+TEST OK     horloge créée par le jeu 
+TEST ÉCHEC  run_days : ordre de la phase 6 ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "résumé de la semaine", "gestion"]
+TEST OK     run_days : aucune étape en attente après 
+TEST OK     T-INT-10 : priorité 45 voit l'écriture de 40 le jour même [true, true, true]
+TEST OK     T-INT-10 : priorité 20 la voit le lendemain [false, true, true]
+TEST ÉCHEC  fin de mois : le dernier jour du mois, entre missions et résumé jour 31 : ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "fin de mois", "résumé de la semaine", "gestion"]
+TEST OK     fin de mois : une seule fois sur 27 jours (1)
+TEST OK     × 8 : deux jours passés en images réelles (jour 31 → 33)
+TEST ÉCHEC  × 8 : même ordre qu'avec run_days ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "résumé de la semaine", "gestion"]
+TEST mesure : étapes d'horloge par image, maximum 54.98 ms ; étape la plus longue 54.97 ms ; détail { "climat": 63, "logistique": 9173, "économie": 35273, "essai lit (20)": 20, "ménages": 54974, "vie sociale 1/4": 4404, "vie sociale 2/4": 5276, "vie sociale 3/4": 3578, "vie sociale 4/4": 4874, "satisfaction": 6851, "plaintes": 5456, "démographie : relevé": 1716, "démographie 1/4": 4120, "démographie 2/4": 5000, "démographie 3/4": 4402, "démographie 4/4": 4560, "essai écrit": 11, "arrivées 1/4": 9455, "arrivées 2/4": 5309, "arrivées 3/4": 4950, "arrivées 4/4": 9040, "essai lit (45)": 17, "santé 1/3": 3947, "santé 2/3": 2929, "santé 3/3": 3501, "flotte": 26, "secours": 26, "événements": 9315, "environnement": 6742, "gouvernance": 10049, "politique": 633, "politiques": 19, "budget": 3022, "missions": 1928, "résumé de la semaine": 7, "gestion": 23 }
+TEST OK     T-PERF-02 : aucune image au-delà de 6 ms, sauf une étape seule plus longue (54.98 ms)
+TEST ÉCHEC  × 1 : même ordre qu'à × 8 et qu'avec run_days ["climat", "logistique", "économie", "ménages", "vie sociale 1/4", "vie sociale 2/4", "vie sociale 3/4", "vie sociale 4/4", "satisfaction", "plaintes", "démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4", "arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4", "santé 1/3", "santé 2/3", "santé 3/3", "flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques", "budget", "missions", "résumé de la semaine", "gestion"]
+TEST OK     journée commencée, étapes en attente (35)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0102.gd:131)
+       [3] attendre_jour (res://outils/tests/test_i0102.gd:56)
+TEST OK     sauvegarde : journée terminée avant l'écriture 
+TEST OK     chargement : relu, horloge repartie sans étape en double 
+TEST OK     invariants actifs []
+TEST i0102 : 11 réussis, 4 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

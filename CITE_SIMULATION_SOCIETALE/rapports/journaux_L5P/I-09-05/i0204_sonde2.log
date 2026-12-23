@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1990 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.9 s (objectif < 15 s)
+Terrain3D : 60364 touffes d'herbe, 4469 fleurs
+Terrain Terrain3D généré en 1489 ms
+Décor : 2895 buissons (haies et lisières)
+TOTAUX jour 0 : couples 4 (ext 1), départs du foyer 0, séparations 4, jeunes partis 0, séparés partis 0, naissances 7, décès 7, coût 6084 µs, transitions cumulées 2644 µs, naissances 836 µs
+SONDE jour 0 : population 4070, 1800 ménages, 4070 habitants pour une capacité de 9462 (5392 places libres) ; 762 bâtiments d'habitation, 448 avec au moins 1 place, 407 avec au moins 2
+SONDE jour 0 : jeunes de 18 à 30 ans chez leurs parents 14 (dont 14 en emploi ; par profil du ménage [3, 5, 2, 0, 0, 4]) ; adultes seuls de 20 à 50 ans sans enfant : femmes 130, hommes 113 ; adultes seuls avec enfants 143 ; couples femme-homme 1064, femme-femme 16, homme-homme 15 ; ménages de 3 adultes ou plus 10
+SONDE jour 0 : revenu 950 € : loyers d'une personne abordables à 40 % dans 0 bâtiments libres sur 448 (à 54 % : 61) ; logement social à 40 % : 0 sur 0
+SONDE jour 0 : revenu 1450 € : loyers d'une personne abordables à 40 % dans 166 bâtiments libres sur 448 (à 54 % : 442) ; logement social à 40 % : 0 sur 0
+SONDE jour 0 : revenu 2300 € : loyers d'une personne abordables à 40 % dans 448 bâtiments libres sur 448 (à 54 % : 448) ; logement social à 40 % : 0 sur 0
+SONDE jour 0 : revenu 4200 € : loyers d'une personne abordables à 40 % dans 448 bâtiments libres sur 448 (à 54 % : 448) ; logement social à 40 % : 0 sur 0
+SONDE jour 0 : loyer d'une personne, bâtiments libres : min 449, médian 612, max 823
+TOTAUX jour 30 : couples 266 (ext 49), départs du foyer 377, séparations 212, jeunes partis 0, séparés partis 17, naissances 188, décès 266, coût 7032 µs, transitions cumulées 118227 µs, naissances 22881 µs
+SONDE jour 30 : population 4021, 2035 ménages, 4021 habitants pour une capacité de 9462 (5441 places libres) ; 762 bâtiments d'habitation, 560 avec au moins 1 place, 451 avec au moins 2
+SONDE jour 30 : jeunes de 18 à 30 ans chez leurs parents 178 (dont 75 en emploi ; par profil du ménage [81, 60, 18, 0, 0, 19]) ; adultes seuls de 20 à 50 ans sans enfant : femmes 162, hommes 167 ; adultes seuls avec enfants 83 ; couples femme-homme 977, femme-femme 21, homme-homme 16 ; ménages de 3 adultes ou plus 132
+SONDE jour 30 : revenu 950 € : loyers d'une personne abordables à 40 % dans 0 bâtiments libres sur 560 (à 54 % : 171) ; logement social à 40 % : 0 sur 0
+SONDE jour 30 : revenu 1450 € : loyers d'une personne abordables à 40 % dans 281 bâtiments libres sur 560 (à 54 % : 555) ; logement social à 40 % : 0 sur 0
+SONDE jour 30 : revenu 2300 € : loyers d'une personne abordables à 40 % dans 560 bâtiments libres sur 560 (à 54 % : 560) ; logement social à 40 % : 0 sur 0
+SONDE jour 30 : revenu 4200 € : loyers d'une personne abordables à 40 % dans 560 bâtiments libres sur 560 (à 54 % : 560) ; logement social à 40 % : 0 sur 0
+SONDE jour 30 : loyer d'une personne, bâtiments libres : min 449, médian 579, max 821
+TOTAUX jour 60 : couples 605 (ext 112), départs du foyer 934, séparations 420, jeunes partis 0, séparés partis 41, naissances 419, décès 606, coût 8250 µs, transitions cumulées 260093 µs, naissances 47617 µs
+SONDE jour 60 : population 3947, 2298 ménages, 3947 habitants pour une capacité de 9480 (5533 places libres) ; 762 bâtiments d'habitation, 576 avec au moins 1 place, 456 avec au moins 2
+SONDE jour 60 : jeunes de 18 à 30 ans chez leurs parents 203 (dont 99 en emploi ; par profil du ménage [85, 60, 26, 8, 0, 24]) ; adultes seuls de 20 à 50 ans sans enfant : femmes 225, hommes 230 ; adultes seuls avec enfants 40 ; couples femme-homme 977, femme-femme 20, homme-homme 12 ; ménages de 3 adultes ou plus 146
+SONDE jour 60 : revenu 950 € : loyers d'une personne abordables à 40 % dans 0 bâtiments libres sur 576 (à 54 % : 191) ; logement social à 40 % : 0 sur 0
+SONDE jour 60 : revenu 1450 € : loyers d'une personne abordables à 40 % dans 294 bâtiments libres sur 576 (à 54 % : 571) ; logement social à 40 % : 0 sur 0
+SONDE jour 60 : revenu 2300 € : loyers d'une personne abordables à 40 % dans 576 bâtiments libres sur 576 (à 54 % : 576) ; logement social à 40 % : 0 sur 0
+SONDE jour 60 : revenu 4200 € : loyers d'une personne abordables à 40 % dans 576 bâtiments libres sur 576 (à 54 % : 576) ; logement social à 40 % : 0 sur 0
+SONDE jour 60 : loyer d'une personne, bâtiments libres : min 449, médian 576, max 820
+SONDE FIN
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
