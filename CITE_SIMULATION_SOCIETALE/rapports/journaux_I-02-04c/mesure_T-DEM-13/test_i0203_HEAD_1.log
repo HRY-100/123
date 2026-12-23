@@ -1,0 +1,179 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1809 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+ERROR: Couldn't find the given section "jeu" and key "deces_incidents", and no default was given.
+   at: get_value (core/io/config_file.cpp:60)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://outils/tests/test_i0203.gd:170)
+       [1] frames (res://outils/tests/test_i0203.gd:58)
+TEST OK     T-DEM-08 : espérance de vie à la naissance de la table dans [80 ; 86] ans (femmes, hommes, ensemble) (femmes 85.9, hommes 80.5, ensemble 83.1 ; calcul de l'audit : 85,9 / 80,5 / 83,1)
+TEST OK     q(a) : 4 ‰ à la naissance, croissante, hommes au-dessus des femmes, plafonnée à 0,5 (q(40) femmes 0.00081, hommes 0.00132 ; q(80) 0.0295 / 0.0482)
+TEST OK     fécondité : facteurs d'âge de la mère, d'enfants (3 et plus : aucune), de revenu ; mère de 18 à 44 ans ; écart de couple ≤ 5 ans (femme-homme 30 ans : 0.140)
+TEST OK     T-DEM-17 : aucune naissance pour les couples homme-homme et les pères seuls ; femme-femme ≈ 0,35 × femme-homme (± 0,1) ; mère seule ≈ 0,10 ({ "femme-homme": 282, "femme-femme": 105, "homme-homme": 0, "mère seule": 23, "père seul": 0 } ; rapport 0.37)
+Terrain3D : 59977 touffes d'herbe, 4080 fleurs
+Terrain Terrain3D généré en 1411 ms
+Décor : 2476 buissons (haies et lisières)
+TEST ville : 4064 habitants, 1776 ménages, 4064 agents, jour 1
+TEST OK     ville de départ : comptes exacts 
+TEST OK     T-DEM-16 : période de grâce (jour < 30) : aucun décès lié aux incidents, même sans secours (jour 1, 0 décès, 27 blessés graves)
+TEST OK     T-DEM-04 : décès forcés en 3 jours (une année de vie) : les personnes ne sont plus dans la ville, décès comptés (26 décès en 3 jours)
+TEST OK     T-DEM-04 : le poste de l'actif et la place à l'école de l'enfant sont libérés (poste 943 : 5 → 4 ; école 45 : 162 → 144, d'autres personnes ont pu y entrer)
+TEST OK     T-DEM-04 : dernier membre d'un ménage : ménage retiré, sa place libérée dans le logement (logés dans l'immeuble : 6 → 4, des arrivées ont pu suivre)
+TEST OK     D-15 A : enfants sans adulte placés en famille : ménage retiré, départ compté (motif « placement ») (1 enfants dans le ménage, 3 placés en 3 jours, départs de la semaine 2 → 5 ; ménage encore là : false, 0 adultes)
+TEST OK     INV-01 et comptes exacts après les décès forcés 
+TEST 3 jours : population 4064 → 4056, 16 naissances, 26 décès
+TEST OK     D-14 A : demande d'installation = demande + naissances − décès − enfants placés + partenaires venus d'ailleurs − partis faute de logement (un traitement quotidien) (demande 4056 → 4054 ; 4 naissances, 10 décès, 0 placés, 5 venus d'ailleurs, 1 partis faute de logement)
+TEST OK     T-DEM-01 : naissance forcée dans un couple femme-homme : nouveau-né du jour, petite enfance, agent du ménage, événement « naissance » (pid 4114, né le jour 6, ménage 2 → 3 membres)
+TEST OK     T-DEM-02 : de 0 à 2 ans, aucune place à l'école ; à l'heure de partir, le nouveau-né reste à la maison (un élève témoin part) (0 jours avec une place ; nouveau-né : état 0 → 0, école -1 ; témoin : état 2)
+TEST OK     T-DEM-03 : élève à 3 ans (jour de naissance + 9, vu dans les 3 jours suivants) (né le jour 6, élève le jour 15)
+TEST OK     T-DEM-03 : majeur à 18 ans (jour + 54, vu dans les 3 jours) : actif sans emploi ou en poste (majeur le jour 60)
+TEST OK     INV-01 : population affichée = Σ taille × poids, chacun des jours de l'essai (0 jours faux)
+TEST OK     comptes exacts après 60 jours de naissances et de décès 
+TEST jour 60 : population 3956, 425 naissances, 597 décès, 0 placés en tout ; historique 20 années
+TEST dernière année de vie : { "year": 19, "births": 31, "deaths": 32, "inc": 0, "pop": 3965, "natalite": 7.81841109709962, "mortalite": 8.07061790668348 }
+TEST OK     événements « naissance », « deces », « passage_age » comptés ; résumé de la semaine qui les cite (425, 597, 2707)
+TEST OK     §C.4 bis : secours à temps (sous le délai sans risque) : aucun décès (0)
+TEST OK     §C.4 bis : incendie sans secours : des victimes, au plus 3 par incendie (17 décès sur 40 incendies, au plus 2)
+TEST OK     §C.4 bis : malaise sans ambulance (Réalistes) : décès ≈ 20 % (30 % après 75 ans) (68 sur 300, 23 %)
+TEST OK     §C.4 bis : plafond quotidien respecté (0,3 ‰ de la population, 1 au moins) (1 décès pour un plafond de 1)
+TEST OK     réglage « Réduits » (par défaut) : environ la moitié des décès de « Réalistes » (27 sur 300)
+TEST OK     T-DEM-18 : réglage « Désactivés » : aucun décès lié aux incidents, des blessés graves (0 décès, 78 blessés graves)
+TEST OK     blessé grave : reste chez lui à l'heure de partir (un témoin part), garde son poste (blessé : état 0, poste 901 → 901 ; témoin : état 2)
+TEST OK     dispatch.gd : un incendie et un malaise en retard passent par la démographie (blessés graves ou décès) (incendie : +1, malaise : +1)
+TEST OK     comptes exacts après les essais d'incidents 
+MESURE T-DEM-13 : 8.27 ms par jour pour 3811 personnes, soit 21.71 ms à 10 000 (machine de travail)
+TEST ÉCHEC  T-DEM-13 : coût du traitement quotidien ≤ 2 ms à 10 000 personnes (machine de travail) (21.71 ms)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:889)
+       [2] _run (res://outils/tests/test_i0203.gd:523)
+       [3] _jour (res://outils/tests/test_i0203.gd:146)
+       [4] frames (res://outils/tests/test_i0203.gd:58)
+TEST OK     sauvegarde en cours d'année de vie : compteurs et historique relus à l'identique, population identique (année 24, 24 entrées d'historique ; population 3808 → 3808)
+TEST OK     deux chargements du même fichier : mêmes naissances, décès et population les 3 jours suivants ([[538, 869, 3812], [543, 882, 3808], [548, 894, 3804]] / [[538, 869, 3812], [543, 882, 3808], [548, 894, 3804]])
+Terrain3D : 59590 touffes d'herbe, 4173 fleurs
+Terrain Terrain3D généré en 1416 ms
+Décor : 2775 buissons (haies et lisières)
+TEST pondérée : 1733 ménages dont 17 pondérés au départ ; 30 jours : 204 naissances, 238 décès, 1 événements à plusieurs copies
+TEST OK     ménages pondérés : naissances et décès en copies détachées, INV-01 chaque jour, comptes exacts chaque jour (17 ménages pondérés, 34 copies en tout ; 0 jours faux, 0 jours aux comptes faux ; )
+Terrain3D : 60165 touffes d'herbe, 4501 fleurs
+Terrain Terrain3D généré en 1511 ms
+Décor : 2564 buissons (haies et lisières)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#4463:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#4463:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+MESURE T-DEM-16 : 12 stations retirées ; 30 jours : 343 décès dont 17 liés aux incidents (5.0 %), au plus 1 en un jour ; 32 bâtiments brûlés ; 0 blessés graves cette année de vie ; population 3929
+TEST OK     T-DEM-16 : sans caserne ni clinique, « Réalistes » : des décès liés aux incidents, au plus 20 % des décès ; plafond quotidien jamais dépassé (17 sur 343, 5.0 % ; par jour de calendrier : { 31: 1, 32: 1, 33: 1, 34: 1, 35: 1, 36: 1, 38: 1, 42: 1, 44: 1, 45: 1, 47: 1, 48: 1, 49: 1, 52: 1, 54: 1, 57: 1, 59: 1 } ; plafond 1 à 1 ; 0 jours au-delà)
+TEST OK     comptes exacts après 30 jours sans services 
+Terrain3D : 60362 touffes d'herbe, 4903 fleurs
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+ERROR: Terrain3DAssets#9335:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+ERROR: Terrain3DAssets#9335:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+Terrain Terrain3D généré en 1434 ms
+Décor : 2988 buissons (haies et lisières)
+TEST OK     T-DEM-16 : sous 500 habitants (jour 31), aucun décès lié aux incidents, même sans secours (310 habitants, 0 décès)
+Terrain3D : 59490 touffes d'herbe, 4497 fleurs
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+ERROR: Terrain3DAssets#1606:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+ERROR: Terrain3DAssets#1606:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1093)
+Terrain Terrain3D généré en 1442 ms
+Décor : 2849 buissons (haies et lisières)
+TEST pyramide stationnaire : 6000 personnes posées (0 enfants sans mère d'âge possible laissés de côté), 3425 ménages ; moins de 18 ans 20 %, 64 ans et plus 24 %
+MESURE T-DEM-09 : décès attendus la 1re année (Σ q) 70.6 soit 11.8 ‰
+MESURE T-DEM-09 : naissances attendues la 1re année (§C.3) 42.0 soit 7.0 ‰ ; avec la place 7.0 ‰ ; 796 ménages où une naissance est possible ; 908 femmes de 18 à 44 ans (15 %)
+MESURE T-DEM-09 jour 3 : population 5946, naissances 34, décès 93 depuis le début
+MESURE T-DEM-09 jour 18 : population 5819, naissances 219, décès 444 depuis le début
+MESURE T-DEM-09 jour 36 : population 5609, naissances 376, décès 857 depuis le début
+MESURE T-DEM-09 jour 72 : population 5129, naissances 684, décès 1745 depuis le début
+MESURE T-DEM-09 : 684 naissances, 1745 décès en 24 années de vie, population moyenne 5585 ; natalité 5.1 ‰, mortalité 13.0 ‰ ; 9 départs de ménages, 0 enfants placés
+TEST ÉCHEC  T-DEM-09 : mortalité brute sur 72 jours dans [7 ; 13] ‰ (pyramide stationnaire) (13.0 ‰)
+TEST ÉCHEC  T-DEM-09 : natalité brute sur 72 jours dans [7 ; 13] ‰ (pyramide stationnaire) (5.1 ‰)
+TEST OK     T-DEM-09 (D-20 A) : mortalité brute sur les 6 premières années de vie (18 jours) dans [7 ; 13] ‰ (pyramide stationnaire) (444 décès, population moyenne 5901 : 12.5 ‰)
+TEST OK     T-DEM-09 (D-20 A) : naissances de la 1re année = attendu de §C.3 (avec la place), à 3 écarts-types près (34 observées, 42.0 attendues, écart-type 6.2)
+TEST OK     T-DEM-09 : comptes exacts après 72 jours 
+TEST I-02-03 : 37 réussis, 3 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

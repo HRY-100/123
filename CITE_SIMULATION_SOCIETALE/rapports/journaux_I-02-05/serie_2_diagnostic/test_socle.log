@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1761 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.6 s (objectif < 15 s)
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1419 ms
+Décor : 2611 buissons (haies et lisières)
+TEST ville de référence : { "batiments": 1388, "routes": 1154, "agents": 0, "argent": 441000.0 }
+TEST OK     ville de référence construite (1388 bâtiments, 1154 routes)
+TEST OK     habitants créés (4002 agents)
+TEST invariants actifs : ["INV-02", "INV-04", "INV-05", "INV-06", "INV-07", "INV-08", "INV-09", "INV-10", "INV-12"]
+TEST OK     invariants actifs sur la ville neuve []
+TEST OK     avance de 10 jours sans attente (jour 0 → 10)
+TEST OK     invariants actifs vrais chaque jour (0 jour(s) en échec)
+TEST OK     forçage : faillite (repreneur immédiat en révision 17) (activité 0.60)
+TEST OK     forçage : dégâts (hp 99.1 → 79.1)
+TEST OK     forçage : impôt 12 
+TEST OK     forçage : impôt borné à 20 par _change_tax 
+TEST OK     forçage : argent 
+TEST OK     invariants actifs après forçages []
+TEST OK     contre-épreuve : compteur de lieu faussé détecté (INV-04) ["INV-04 lieu 1269 : compteur 24 ≠ 23 agents affectés"]
+TEST OK     contre-épreuve : ménage hors liste détecté (INV-02) ["INV-02 agent 0 : ménage 2661 hors liste"]
+TEST OK     contre-épreuve : impôt à 25 détecté (INV-09) ["INV-09 impôt de la zone 4 : 25"]
+TEST OK     état rétabli après la contre-épreuve 
+TEST socle : 15 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

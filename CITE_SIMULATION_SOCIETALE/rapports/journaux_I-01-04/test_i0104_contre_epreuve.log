@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1774 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.6 s (objectif < 15 s)
+TEST OK     registre : identifiants croissants par type, à partir de 1 
+TEST OK     registre : compteurs relus tels quels 
+TEST OK     registre : compteur absent ou invalide → 1 
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1413 ms
+Décor : 2611 buissons (haies et lisières)
+TEST OK     ville de référence : INV-07 (bâtiments, personnes, ménages) []
+TEST OK     ville de référence : chaque personne et chaque ménage a un identifiant (2590 personnes, 1125 ménages)
+TEST OK     10 000 retraits : effectués (10001 personnes, 4332 ménages retirés, 4332 tours)
+TEST ÉCHEC  10 000 retraits : tables identifiant → indice exactes (INV-07) ["agent 0 : pid 8060 → indice 2590", "agent 1 : pid 12369 → indice 2588", "agent 2 : pid 12168 → indice 2587"]
+TEST OK     10 000 retraits : aucun identifiant réutilisé par une nouvelle personne ou un nouveau ménage []
+TEST OK     10 000 retraits : aucune personne retirée n'est encore présente (0)
+TEST ÉCHEC  10 000 retraits : invariants actifs ["INV-07 agent 0 : pid 8060 → indice 2590", "INV-07 agent 1 : pid 12369 → indice 2588", "INV-07 agent 2 : pid 12168 → indice 2587"]
+TEST mesure : 10001 retraits et remplissages en 188 ms (18.8 µs par personne retirée)
+TEST OK     360 jours : aucun identifiant réapparu après sa disparition []
+TEST OK     360 jours : des entités ont bien disparu (le contrôle porte sur quelque chose) (bâtiments 564, personnes 1271, ménages 635 disparus)
+TEST OK     360 jours : compteurs seulement croissants { "bid": 1393, "pid": 14003, "hid": 6022 }
+TEST ÉCHEC  360 jours : INV-07 vrai tous les 30 jours ["jour 30 : [\"agent 0 : pid 8060 → indice 2590\", \"agent 1 : pid 12369 → indice 2588\"]", "jour 60 : [\"agent 0 : pid 8060 → indice 2590\", \"agent 1 : pid 12369 → indice 2588\"]"]
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:727)
+       [1] _save (res://bench/game_scene.gd:791)
+       [2] _run (res://outils/tests/test_i0104.gd:147)
+       [3] frames (res://outils/tests/test_i0104.gd:34)
+TEST OK     chargement : mêmes effectifs, tables exactes (INV-07) (2730/2730 personnes, 1054/1054 ménages) []
+TEST OK     chargement : identifiants renumérotés à partir de 1 (format 10, pas d'identifiants sauvegardés) (plus petit pid 1, compteurs { "bid": 829, "pid": 2731, "hid": 1055 }, 828 bâtiments)
+TEST OK     invariants actifs à la fin []
+TEST i0104 : 14 réussis, 3 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

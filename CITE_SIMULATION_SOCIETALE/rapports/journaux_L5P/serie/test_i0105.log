@@ -1,0 +1,64 @@
+TEST OK     bus présent, aucun abonné dans le jeu 
+TEST OK     post() : même ligne de journal qu'avant [date, type, texte] ["lundi 1 janvier, 08 h", "info", "Essai de compatibilité"]
+TEST OK     post() : enregistrement numéroté, src « ? » { "kind": "info", "src": "?", "ids": {  }, "vals": { "n": 1, "groupes": [] }, "cause": -1, "text": "Essai de compatibilité", "id": 3, "day": 0, "prio": 1000, "depth": 0 }
+TEST OK     post() : compteurs inchangés dans leur principe 
+TEST OK     post() sans texte : compté, pas de ligne de journal 
+TEST OK     emit_record : ligne de journal et identifiant 
+TEST OK     T-INT-10 : la priorité 45 reçoit le jour même [["45", 967, 1, 1], ["45", 968, 1, 1], ["45", 1131, 2, 2], ["45", 1132, 2, 2], ["45", 1280, 3, 3], ["45", 1281, 3, 3]]
+TEST OK     T-INT-10 : la priorité 20 reçoit le lendemain [["20", 967, 1, 2], ["20", 968, 1, 2], ["20", 1131, 2, 3], ["20", 1132, 2, 3]]
+TEST OK     même priorité : ordre d'abonnement, puis ordre de publication ["45:0", "45:1", "45b:0", "45b:1"]
+TEST OK     étape 40 : 6 événements publiés, avec la priorité 40 
+TEST OK     hors des étapes : reçu le lendemain par 20, 45 et 45b [["20", 1294, 3, 4], ["45", 1294, 3, 4], ["45b", 1294, 3, 4]]
+TEST OK     idempotence : relancer la livraison du même jour ne livre rien de plus (0 de plus)
+TEST OK     jour rejoué : seuls les nouveaux événements sont livrés (4 livraisons pour 2 nouveaux événements d'essai, 5 en tout, 2 abonnés de priorité 45)
+TEST OK     INV-12 vu de l'abonné : aucun événement reçu deux fois (0)
+TEST OK     cascade : profondeur livrée bornée à 3 (profondeurs [0, 1, 2, 3], 1 bloqués)
+TEST OK     cascade : file vide ensuite 
+TEST OK     INV-10 : une cause plus ancienne est acceptée 
+TEST OK     INV-10 : une cause future est signalée ["1 causes invalides publiées", "événement 1850 : cause 1855 pas plus ancienne"]
+TEST OK     × 8 : même règle de livraison (6 et 4 réceptions, 1952 images)
+TEST OK     invariants (dont INV-10 et INV-12) sur 10 jours []
+TEST OK     chargement : file d'attente et prochain identifiant repris tels qu'à la sauvegarde (format 11) (file 2/2, prochain identifiant 9077/9077)
+TEST OK     chargement : les abonnements des modules restent en place 
+TEST i0105 : 22 réussis, 0 échecs
+--- 40 dernières lignes ---
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1444 ms
+Décor : 2611 buissons (haies et lisières)
+TEST OK     bus présent, aucun abonné dans le jeu 
+TEST OK     post() : même ligne de journal qu'avant [date, type, texte] ["lundi 1 janvier, 08 h", "info", "Essai de compatibilité"]
+TEST OK     post() : enregistrement numéroté, src « ? » { "kind": "info", "src": "?", "ids": {  }, "vals": { "n": 1, "groupes": [] }, "cause": -1, "text": "Essai de compatibilité", "id": 3, "day": 0, "prio": 1000, "depth": 0 }
+TEST OK     post() : compteurs inchangés dans leur principe 
+TEST OK     post() sans texte : compté, pas de ligne de journal 
+TEST OK     emit_record : ligne de journal et identifiant 
+TEST OK     T-INT-10 : la priorité 45 reçoit le jour même [["45", 967, 1, 1], ["45", 968, 1, 1], ["45", 1131, 2, 2], ["45", 1132, 2, 2], ["45", 1280, 3, 3], ["45", 1281, 3, 3]]
+TEST OK     T-INT-10 : la priorité 20 reçoit le lendemain [["20", 967, 1, 2], ["20", 968, 1, 2], ["20", 1131, 2, 3], ["20", 1132, 2, 3]]
+TEST OK     même priorité : ordre d'abonnement, puis ordre de publication ["45:0", "45:1", "45b:0", "45b:1"]
+TEST OK     étape 40 : 6 événements publiés, avec la priorité 40 
+TEST OK     hors des étapes : reçu le lendemain par 20, 45 et 45b [["20", 1294, 3, 4], ["45", 1294, 3, 4], ["45b", 1294, 3, 4]]
+TEST OK     idempotence : relancer la livraison du même jour ne livre rien de plus (0 de plus)
+TEST OK     jour rejoué : seuls les nouveaux événements sont livrés (4 livraisons pour 2 nouveaux événements d'essai, 5 en tout, 2 abonnés de priorité 45)
+TEST OK     INV-12 vu de l'abonné : aucun événement reçu deux fois (0)
+TEST OK     cascade : profondeur livrée bornée à 3 (profondeurs [0, 1, 2, 3], 1 bloqués)
+TEST OK     cascade : file vide ensuite 
+TEST OK     INV-10 : une cause plus ancienne est acceptée 
+TEST OK     INV-10 : une cause future est signalée ["1 causes invalides publiées", "événement 1850 : cause 1855 pas plus ancienne"]
+TEST OK     × 8 : même règle de livraison (6 et 4 réceptions, 1952 images)
+TEST OK     invariants (dont INV-10 et INV-12) sur 10 jours []
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0105.gd:194)
+       [3] frames (res://outils/tests/test_i0105.gd:34)
+TEST OK     chargement : file d'attente et prochain identifiant repris tels qu'à la sauvegarde (format 11) (file 2/2, prochain identifiant 9077/9077)
+TEST OK     chargement : les abonnements des modules restent en place 
+TEST i0105 : 22 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

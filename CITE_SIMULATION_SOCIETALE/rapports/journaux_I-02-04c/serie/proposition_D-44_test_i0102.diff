@@ -1,0 +1,13 @@
+8c8,9
+< const ORDRE := ["économie", "ménages", "démographie", "flotte", "secours", "événements", "budget", "missions",
+---
+> const ORDRE := ["économie", "ménages", "démographie : relevé", "démographie 1/4", "démographie 2/4",
+> 	"démographie 3/4", "démographie 4/4", "flotte", "secours", "événements", "budget", "missions",
+71c72
+< 		attendu.insert(8, "fin de mois")
+---
+> 		attendu.insert(12, "fin de mois")
+92c93
+< 	att_m.insert(8, "fin de mois")
+---
+> 	att_m.insert(12, "fin de mois")

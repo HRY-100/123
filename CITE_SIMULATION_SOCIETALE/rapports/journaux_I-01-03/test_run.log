@@ -1,0 +1,88 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1775 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59382 touffes d'herbe, 4314 fleurs
+Terrain Terrain3D généré en 1399 ms
+Décor : 2689 buissons (haies et lisières)
+TEST nouvelle partie prête
+TEST zonage ok, zdens rural/ville/grande: 012
+TEST bâtiments rés. par densité: [7, 5, 8] étages max: [2, 5, 15] chantiers: 39 grues: 10 pop: 0
+TEST service sur zone: avant 39 après 38 id 40 kind 12
+TEST agrandissement: up=2 build=480.0 emprise 2x2
+TEST variantes (zone-densité-variante): { "2-1-1": 5, "4-0-1": 2, "1-1-0": 1, "1-0-1": 2, "1-2-1": 4, "4-0-2": 2, "2-1-0": 3, "1-1-1": 2, "1-0-0": 1, "1-1-2": 2, "1-2-2": 2, "4-0-0": 1, "1-2-0": 2, "2-1-2": 6, "1-0-2": 2 }
+TEST fiche service: Clinique  (2 × 2)   niveau 1 / 3 | bouton: Travaux en cours…
+TEST avis: « Ma voiture a encore été fracturée. Où est la police ? » — Zoé, serveuse
+« Mon travail est à 5 minutes, c'est le luxe. » — Mehdi, serveuse
+TEST niveau clinique après travaux: 1 nom Clinique
+TEST missions: 0 journal: 0
+TEST dilemme: Une start-up cherche ses bureaux vitesse=0.0
+TEST après choix vitesse=8.0 contrats=[] humeur=0.0
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:727)
+       [1] _save (res://bench/game_scene.gd:791)
+       [2] _process (res://outils/tests/test_run.gd:123)
+TEST sauvegarde/chargement: 39 -> 39 zdens ok=true
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 2x1
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 2x2
+TEST agrandissement niv3: up=0 emprise 3x2
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 2x2
+TEST agrandissement niv3: up=0 emprise 2x1
+TEST agrandissement niv3: up=0 emprise 2x2
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 2x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 2x1
+TEST agrandissement niv3: up=0 emprise 2x2
+TEST agrandissement niv3: up=0 emprise 2x3
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 2x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST agrandissement niv3: up=0 emprise 2x1
+TEST agrandissement niv3: up=0 emprise 1x1
+TEST clinique: niveau 2 Centre médical emprise 2x2
+TEST agrandissement niv3: up=3 emprise 3x2
+TEST agrandissement niv3: up=0 emprise 1x2
+TEST pop 61 jour 10 missions 0 journal 3
+   * La semaine en ville — Cette semaine : 3 ménages arrivés, 32 cambriolages (0 auteur interpellé).
+   * Vague de cambriolages — La criminalité atteint 91 % : les habitants demandent plus de police.
+   * Une start-up cherche ses bureaux : le maire tranche — Décision : baisser l'impôt des bureaux de 2 points.
+TEST reconstruction de tous les blocs ok
+TEST FIN
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 72 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

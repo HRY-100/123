@@ -1,0 +1,4 @@
+COMPARE depart l3_a/l3_b : identiques 
+COMPARE fin l3_a/l3_b : identiques 
+COMPARE argent final : 50740.90 / 50740.90
+COMPARE RÉSULTAT : IDENTIQUES

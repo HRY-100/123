@@ -1,0 +1,5 @@
+ancien_a code 0
+nouveau_a code 0
+ancien_b code 0
+nouveau_b code 0
+COMPARAISON_FINIE

@@ -1,0 +1,28 @@
+# Justification : I-08-01 (D-231) : les tranches (ex. centrale 8 000 ÷ 3) rendent le solde fractionnaire ;
+# le test rangeait le solde dans un entier. Comparaison au centime, montant contrôlé inchangé.
+--- /tmp/claude-0/s/701227041736/scratchpad/tp3b.orig	2026-12-19 02:16:46.504059180 +0000
++++ outils/tests/test_phase3b.gd	2026-12-19 02:16:52.980587435 +0000
+@@ -102,12 +102,12 @@
+ 	var b: Vector2i = run[run.size() - 1]
+ 	var mid: Vector2i = run[run.size() / 2]
+ 	var mi: int = mid.y * N + mid.x
+-	var money0: int = g._money
++	var money0: float = g._money   # I-08-01 : solde fractionnaire (tranches), comparaison à 0,01 près
+ 	var cost: int = g._apply_oneway(a, b)
+ 	var all_set := true
+ 	for p in run:
+ 		all_set = all_set and int(g._oneway[p.y * N + p.x]) == 1
+-	check("sens unique posé et payé (40 € par case)", all_set and cost == run.size() * 40 and g._money == money0 - cost,
++	check("sens unique posé et payé (40 € par case)", all_set and cost == run.size() * 40 and absf(g._money - (money0 - cost)) < 0.01,
+ 		"(%d cases, %d €)" % [run.size(), cost])
+ 	await settle()
+ 	check("simulation : le sens interdit n'existe plus, le sens permis oui",
+@@ -138,7 +138,7 @@
+ 	check("un carrefour de rues accepte un rond-point", rc >= 0)
+ 	money0 = g._money
+ 	g._toggle_roundabout(Vector2i(rc % N, rc / N))
+-	check("rond-point posé et payé (1 500 €)", int(g._rbt[rc]) == 1 and g._money == money0 - 1500)
++	check("rond-point posé et payé (1 500 €)", int(g._rbt[rc]) == 1 and absf(g._money - (money0 - 1500)) < 0.01)
+ 	await settle()
+ 	check("simulation : carrefour en rond-point (céder le passage à l'entrée)", int(sim._node_kind[rc]) == 4, "(type %d)" % sim._node_kind[rc])
+ 	g._toggle_roundabout(Vector2i(rc % N, rc / N))

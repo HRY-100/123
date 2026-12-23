@@ -1,0 +1,15 @@
+--- a/outils/tests/test_i0705.gd	2026-12-19 01:51:24.088590772 +0000
++++ b/outils/tests/test_i0705.gd	2026-12-19 01:51:24.098598813 +0000
+@@ -369,10 +369,10 @@
+ 	check("stress par logement, borné à [0, 1]", st.size() > 0 and borne, "moyenne %.3f, part > 0,6 : %.3f" % [g._satisf.stress_avg, g._satisf.stress_hi])
+ 	var sb := int(st.keys()[0])
+ 	g._institutions._bcache.clear()
+-	var f0: float = float(g._institutions._bfactors(sb)[0])
++	var f0: float = float(g._institutions._bfactors(sb)[4])   # I-07-06 : facteur de stress à part
+ 	st[sb] = 0.9
+ 	g._institutions._bcache.clear()
+-	var f1: float = float(g._institutions._bfactors(sb)[0])
++	var f1: float = float(g._institutions._bfactors(sb)[4])
+ 	check("stress > 0,6 → besoin de soins × 1,2", absf(f1 / f0 - 1.2) < 0.001, "%.3f → %.3f" % [f0, f1])
+ 	g._institutions._bcache.clear()
+ 

@@ -1,8 +1,21 @@
 # État de continuité — Age of Serenity
 
-À tenir à jour à chaque lot. Dernière mise à jour : 20 décembre 2026.
+À tenir à jour à chaque lot. Dernière mise à jour : 23 décembre 2026.
 
 ## Où on en est
+
+- **23 décembre 2026 : CITÉ mise à jour dans ce dépôt** (tag local de repli `avant-maj-cite`).
+  - Antoine a précisé le but : prendre CITÉ pour en faire le RTS interplanétaire, pas refaire
+    un jeu. Le dépôt contient désormais CITÉ telle que dans cit-s (main, a2ed919), le jeu démarre
+    sur CITÉ ; cit-s reste intact.
+  - Gardés en plus : référentiel civ-1 (R0) et prototype de cartes R1 (scène à part).
+  - Tests passés un par un (Godot 4.7.2 Linux, sans écran) : test_referentiel 10/10,
+    test_controle 24/24, test_monde 22/22, test_vue_monde 13/13 ; CITÉ : test_planete 22,
+    test_fonder 27, test_villes 25, test_echanges 43, test_systeme 54, test_solaire 59,
+    test_sol_reel 27, test_relief 21, test_descente 26, test_remontee 24, aucun échec.
+    Séries longues de CITÉ (lot 5+, performances) non relancées.
+  - La fusion du 20 décembre (ancienne CITÉ bdb32d2 + vue R1) est abandonnée : la planète de
+    CITÉ fait mieux.
 
 - **Lot R1 « Plusieurs cartes »** : livré sur la branche `claude/project-thread-vc7krh`
   (tag local `R1`, repli `avant-R1`), en attente de validation d'Antoine.

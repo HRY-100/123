@@ -1,0 +1,4 @@
+COMPARE depart i0109corr_a/i0109corr_b : identiques 
+COMPARE fin i0109corr_a/i0109corr_b : identiques 
+COMPARE argent final : 457501.19 / 457501.19
+COMPARE RÉSULTAT : IDENTIQUES

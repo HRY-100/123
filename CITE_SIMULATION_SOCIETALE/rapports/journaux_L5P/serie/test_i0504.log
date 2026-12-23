@@ -1,0 +1,54 @@
+TEST OK     un actif en emploi, ménage sans enfant, trouvé 
+TEST OK     T-SER-04 : perte d'emploi → revenu − salaire + 950 € (3000 → 2350 ; salaire 1600)
+TEST OK     AID_UNEMP limitée à 24 mois de jeu : droits épuisés → − 950 € (plancher du ménage gardé) (2350 → 1400)
+TEST OK     aides nationales : pensions = 1 350 € × retraités, chômage = 950 € × bénéficiaires (76 retraités, 148 au chômage indemnisé)
+TEST OK     allocation enfant : sous condition de ressources (ménages aidés ≤ ménages avec enfants) (45 ménages aidés, 134 avec enfants)
+TEST OK     T-SER-05 : aide d'urgence versée = débit du grand livre « aides_urgence » (× échelle) (versé 11176 € réels ; grand livre -22.353)
+TEST OK     aide d'urgence : dette réduite d'un mois de loyer, arriérés recalculés 
+TEST OK     aide d'urgence : au plus une fois par année de vie et par ménage 
+TEST OK     clé de budget 31 bornée à 50 % (Gestion, Budget) 
+TEST OK     T-SER-15 : plafond atteint → éligibles non couverts, versé ≤ plafond (338 éligibles ; 23 aidés, 315 non couverts ; 15267 € / plafond 15580 €)
+TEST OK     sauvegarde : aides d'urgence du mois et mémoire des ménages aidés relues (23 aidés, 315 non couverts, 23 ménages en mémoire)
+TEST OK     journée après rechargement sans erreur ; invariants 
+TEST I-05-04 : 12 réussis, 0 échecs
+--- 40 dernières lignes ---
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1798 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 60159 touffes d'herbe, 4716 fleurs
+Terrain Terrain3D généré en 1439 ms
+Décor : 2792 buissons (haies et lisières)
+TEST OK     un actif en emploi, ménage sans enfant, trouvé 
+TEST OK     T-SER-04 : perte d'emploi → revenu − salaire + 950 € (3000 → 2350 ; salaire 1600)
+TEST OK     AID_UNEMP limitée à 24 mois de jeu : droits épuisés → − 950 € (plancher du ménage gardé) (2350 → 1400)
+TEST OK     aides nationales : pensions = 1 350 € × retraités, chômage = 950 € × bénéficiaires (76 retraités, 148 au chômage indemnisé)
+TEST OK     allocation enfant : sous condition de ressources (ménages aidés ≤ ménages avec enfants) (45 ménages aidés, 134 avec enfants)
+TEST OK     T-SER-05 : aide d'urgence versée = débit du grand livre « aides_urgence » (× échelle) (versé 11176 € réels ; grand livre -22.353)
+TEST OK     aide d'urgence : dette réduite d'un mois de loyer, arriérés recalculés 
+TEST OK     aide d'urgence : au plus une fois par année de vie et par ménage 
+TEST OK     clé de budget 31 bornée à 50 % (Gestion, Budget) 
+TEST OK     T-SER-15 : plafond atteint → éligibles non couverts, versé ≤ plafond (338 éligibles ; 23 aidés, 315 non couverts ; 15267 € / plafond 15580 €)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0504.gd:173)
+       [3] day (res://outils/tests/test_i0504.gd:49)
+       [4] frames (res://outils/tests/test_i0504.gd:36)
+TEST OK     sauvegarde : aides d'urgence du mois et mémoire des ménages aidés relues (23 aidés, 315 non couverts, 23 ménages en mémoire)
+TEST OK     journée après rechargement sans erreur ; invariants 
+TEST I-05-04 : 12 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

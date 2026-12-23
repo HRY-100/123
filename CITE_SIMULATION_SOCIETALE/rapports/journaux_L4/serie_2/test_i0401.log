@@ -1,0 +1,111 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58288 touffes d'herbe, 3185 fleurs
+Terrain Terrain3D généré en 2305 ms
+Décor : 2574 buissons (haies et lisières)
+Démarrage complet en 3.3 s (objectif < 15 s)
+Terrain3D : 59072 touffes d'herbe, 4328 fleurs
+Terrain Terrain3D généré en 2574 ms
+Décor : 2615 buissons (haies et lisières)
+TEST OK     T-LOG-11 : capacité de la génération 1 à ± 10 % de l'ancienne (9010 personnes ; 9306 avant ; -3.2 %)
+TEST OK     T-LOG-11 : capacité de la génération 2 à ± 10 % de l'ancienne (8998 personnes ; 9306 avant ; -3.3 %)
+TEST OK     T-LOG-11 : capacité de la génération 3 à ± 10 % de l'ancienne (9008 personnes ; 9306 avant ; -3.2 %)
+TEST OK     T-LOG-11 : logements par type calculés pour chaque bâtiment 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#8450:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#8450:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+TEST OK     T-LOG-05 : chaque jour, chaque ménage occupe un logement ; comptes égaux aux poids ; aucun type débordé (0 écarts sur 35 jours [])
+TEST OK     T-LOG-06 : le loyer d'un bail ne change pas en dehors de la révision mensuelle (0 changements)
+TEST OK     T-LOG-06 : révision mensuelle de 3 %% au plus (1 %% en social) (1 fins de mois, 1764 baux révisés, 0 au-delà)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:758)
+       [1] _save (res://bench/game_scene.gd:900)
+       [2] _run (res://outils/tests/test_i0401.gd:193)
+       [3] frames (res://outils/tests/test_i0401.gd:42)
+TEST OK     T-LOG-12 : rechargement : mêmes logements, types, loyers et jours de bail (108469 / 108469 caractères)
+TEST OK     T-LOG-12 : rechargement : mêmes hp et états des bâtiments 
+TEST OK     T-LOG-12 : rechargement : mêmes comptes de logements occupés 
+TEST OK     T-LOG-12 : après rechargement, T-LOG-05 sans écart 
+TEST OK     T-LOG-13 : la migration annonce l'étape 7 (logements par type) (format 10 → 11 : logements par type (étape 7) : 1 ménages logés ; 0 copies (0 ménages) sans logement du bon type, relogées au premier jour s)
+Terrain3D : 59175 touffes d'herbe, 4323 fleurs
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1101)
+ERROR: Terrain3DAssets#0943:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1101)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1101)
+ERROR: Terrain3DAssets#0943:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1101)
+Terrain Terrain3D généré en 1426 ms
+Décor : 2781 buissons (haies et lisières)
+Chargement de l'emplacement 4 : format 10 → 11 : identifiants attribués (40 bâtiments, 1 personnes, 1 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 16 logements vacants
+Chargement de l'emplacement 4 : format 10 → 11 : dates de naissance tirées (0 enfants, 0 actifs, 1 seniors)
+Chargement de l'emplacement 4 : format 10 → 11 : population = somme des ménages (1 personnes, 1 attendues : aucun habitant à créer)
+Chargement de l'emplacement 4 : format 10 → 11 : 22 entreprises identifiées (étape 6) ; 0 emplois repris ; 0 personnes sans poste libre, mises au chômage
+Chargement de l'emplacement 4 : format 10 → 11 : logements par type (étape 7) : 1 ménages logés ; 0 copies (0 ménages) sans logement du bon type, relogées au premier jour si un logement convient
+TEST OK     T-LOG-13 : ville_3 se charge ; chaque ménage a un type, un loyer et un jour de bail (1 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : identifiants attribués (40 bâtiments, 1 personnes, 1 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 16 logements vacants
+Chargement de l'emplacement 4 : format 10 → 11 : dates de naissance tirées (0 enfants, 0 actifs, 1 seniors)
+Chargement de l'emplacement 4 : format 10 → 11 : population = somme des ménages (1 personnes, 1 attendues : aucun habitant à créer)
+Chargement de l'emplacement 4 : format 10 → 11 : 22 entreprises identifiées (étape 6) ; 0 emplois repris ; 0 personnes sans poste libre, mises au chômage
+Chargement de l'emplacement 4 : format 10 → 11 : logements par type (étape 7) : 1 ménages logés ; 0 copies (0 ménages) sans logement du bon type, relogées au premier jour si un logement convient
+TEST OK     T-LOG-13 : population inchangée d'un chargement à l'autre, et égale à la somme des ménages (1 ; 1)
+TEST I-04-01 : 14 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

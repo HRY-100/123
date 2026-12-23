@@ -1,0 +1,49 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1896 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.8 s (objectif < 15 s)
+Terrain3D : 60257 touffes d'herbe, 3944 fleurs
+Terrain Terrain3D généré en 1530 ms
+Décor : 2578 buissons (haies et lisières)
+TEST OK     catalogue : bibliothèque (28), salle des fêtes (29), maison des associations (32), boutons, 3 niveaux 
+TEST OK     coûts et entretiens du cahier : 3 500 / 120, 5 000 / 150, 2 500 / 80 
+TEST OK     bouton : choisir la salle des fêtes la sélectionne 
+TEST OK     T-SOC-01 : parc ajouté → sorties vers les lieux du voisinage en hausse (0 → 118 sur 1500 tirages, 15 agents)
+TEST OK     pose : les trois équipements sont construits près du quartier (1396, 1397, 1398)
+TEST OK     institutions : chaque équipement a son entrée et ses effectifs (règles de 5.4) 
+TEST OK     activité : bibliothèque et salle des fêtes sont des lieux de sortie 
+TEST OK     capacités : bibliothèque 150, salle des fêtes 300 (niveau 1) 
+TEST OK     T-SOC-10 : maison des associations → adhésion en hausse (adultes à portée seulement) (0 → 39 adhérents)
+TEST OK     participation : taux du quartier de la maison > 0 (15.9 %)
+TEST OK     T-SOC-10 : bénévoles = 10 % des adhérents ; soupe = bénévoles × 10 repas (3 de base) (4 bénévoles, 70 repas pour une soupe)
+TEST OK     INV-11 : adhérents rattachés à une maison existante, places respectées []
+TEST OK     bibliothèque à portée → plus de qualifiés à la majorité (1024 contre 1004 sur 3 000)
+TEST OK     fête de quartier : cohésion > 0,5 et salle des fêtes → fête, relations + 0,05 dans le quartier (0.300 → 0.350)
+TEST OK     fête : effet terminé après 3 jours 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1034)
+       [1] _save (res://bench/game_scene.gd:1211)
+       [2] _run (res://outils/tests/test_i0703.gd:227)
+       [3] day (res://outils/tests/test_i0703.gd:45)
+       [4] frames (res://outils/tests/test_i0703.gd:32)
+TEST OK     sauvegarde : adhésions et fêtes rechargées (39 adhérents)
+TEST OK     après chargement : INV-11 vrai, lieux retrouvés 
+TEST OK     maison démolie → plus aucun adhérent rattaché (0)
+TEST I-07-03 : 18 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

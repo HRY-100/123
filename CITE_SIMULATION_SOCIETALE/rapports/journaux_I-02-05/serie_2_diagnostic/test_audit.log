@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1782 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 60084 touffes d'herbe, 3956 fleurs
+Terrain Terrain3D généré en 1435 ms
+Décor : 2401 buissons (haies et lisières)
+AUDIT bâtiments 1374 logements 9132 emplois 7378 agents 9099 actifs 5588 employés 5588
+AUDIT citizens par image (1/8 des agents) 0.5065 ms
+AUDIT effets étape 0 2.373 ms
+AUDIT effets étape 1 2.62 ms
+AUDIT effets étape 2 1.864 ms
+AUDIT effets étape 3 3.936 ms
+AUDIT effets étape 4 4.152 ms
+AUDIT effets étape 5 2.536 ms
+AUDIT effets étape 6 3.1 ms
+AUDIT effets étape 7 1.787 ms
+AUDIT _compute_stats 2.343 ms
+AUDIT _end_of_day 19.914 ms
+AUDIT _end_of_month 3.373 ms
+AUDIT gestion _refresh 28.698 ms
+AUDIT véhicules sim 131 mémoire statique 205 Mo
+AUDIT nœuds 2743
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 82 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

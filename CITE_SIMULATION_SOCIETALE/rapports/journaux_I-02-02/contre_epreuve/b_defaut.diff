@@ -1,0 +1,4 @@
+70c70
+< 		_menages_ponderes(d, ctx, jour3, rep, "format 10 → 11" if from < FORMAT else "format 11 (avant I-02-02)")
+---
+> 		if false: _menages_ponderes(d, ctx, jour3, rep, "format 10 → 11" if from < FORMAT else "format 11 (avant I-02-02)")

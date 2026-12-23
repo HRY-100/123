@@ -1,0 +1,29 @@
+# Justification : I-08-01 (D-233, D-234) : les dilemmes passent par _change_tax et votent un taux ;
+# le test applique le vote (clôture du mois) avant de lire le taux. La borne contrôlée (0-20) est inchangée.
+--- /tmp/claude-0/s/701227041736/scratchpad/t0101.orig	2026-12-19 02:08:43.038007623 +0000
++++ outils/tests/test_i0101.gd	2026-12-19 02:08:43.049123608 +0000
+@@ -45,18 +45,24 @@
+ 	await VilleRef.build(g)
+ 	var z: int = g.Z_IND
+ 	g._tax[z] = 18
++	g._tax_vote[z] = 18   # I-08-01 : les dilemmes votent un taux (appliqué à la clôture du mois)
+ 	g._missions._dilemma = {"id": "essai", "title": "Essai d'impôt", "text": "",
+ 		"a": ["Hausse", {"tax": {z: 10}}], "b": ["Rien", {}]}
+ 	g._missions._choose(0)
++	g._apply_tax_votes()
+ 	check("dilemme : impôt plafonné à 20", int(g._tax[z]) == 20, "(%d)" % int(g._tax[z]))
+ 	g._missions._dilemma = {"id": "essai", "title": "Essai d'impôt", "text": "",
+ 		"a": ["Baisse", {"tax": {z: -30}}], "b": ["Rien", {}]}
+ 	g._missions._choose(0)
++	g._apply_tax_votes()
+ 	check("dilemme : impôt plancher à 0", int(g._tax[z]) == 0, "(%d)" % int(g._tax[z]))
+ 	g._tax[z] = 19
++	g._tax_vote[z] = 19
+ 	g._change_tax(z, 5)
++	g._apply_tax_votes()
+ 	check("interface : impôt plafonné à 20", int(g._tax[z]) == 20, "(%d)" % int(g._tax[z]))
+ 	g._tax[z] = 9
++	g._tax_vote[z] = 9
+ 	check("invariants actifs", Inv.check_all(g).is_empty(), str(Inv.check_all(g)))
+ 
+ 	# --- Texte du dilemme « canicule » sans organisme réel ---

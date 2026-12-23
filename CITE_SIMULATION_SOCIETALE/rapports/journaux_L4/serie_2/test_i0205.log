@@ -1,0 +1,70 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1775 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59273 touffes d'herbe, 4298 fleurs
+Terrain Terrain3D généré en 1408 ms
+Décor : 2619 buissons (haies et lisières)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:758)
+       [1] _save (res://bench/game_scene.gd:900)
+       [2] _run (res://outils/tests/test_i0205.gd:246)
+       [3] _ville (res://outils/tests/test_i0205.gd:97)
+       [4] frames (res://outils/tests/test_i0205.gd:69)
+TEST OK     ville de référence sauvée (1387 bâtiments, 4313 habitants, 9022 places, jour 5)
+TEST OK     D-46 : 4 étapes quotidiennes « arrivées » de priorité 45, dans l'ordre, entre la démographie et « flotte » (["arrivées 1/4", "arrivées 2/4", "arrivées 3/4", "arrivées 4/4"] ; démographie 4/4 6, arrivées [7, 8, 9, 10], flotte 11)
+TEST OK     plus de flux agrégé : jeu à × 4 pendant 20 images, la demande d'installation ne bouge pas seule (demande 4311 → 4311)
+TEST OK     D-45 : arrivées voulues = logements ÷ 2,24 × 0,04 × attractivité, au plus 120 (ici 120) (voulues 120, attendu 120 ; 9022 places, 4313 habitants)
+TEST OK     D-45 : chaque ménage arrivé est logé ; un « arrivee » par ménage (hid, bld, personnes, motif « attractivite ») (117 arrivés sur 120 voulus, 117 événements, 292 personnes ; population 4313 → 4605)
+TEST OK     D-49 : la demande d'installation suit les arrivées (+ personnes arrivées) (demande 4311 → 4603)
+TEST OK     comptes exacts et INV-02 après les arrivées 
+TEST OK     D-46 : étapes rejouées le même jour : rien n'est refait 
+TEST OK     D-46 : étape en avance refusée (aucune arrivée avant 1/4), étape répétée refusée (étape suivante 1)
+TEST OK     D-45 : pas plus de ménages que de logements libres (10 places libres → 5 ménages au plus) (voulues 5)
+TEST OK     D-45 : aucune place libre → aucune arrivée voulue (voulues 0)
+TEST OK     D-45 : attractivité au plancher (0,08) → environ 2 % du plafond de logements (voulues 13)
+TEST OK     D-50 : demande baissée de 1 000 sous la population : aucun départ, population inchangée (30 images) (population 4313 → 4313 ; 0 départs)
+TEST OK     préparation : 20 ménages au chômage de longue durée (plus d'une année de vie), 10 témoins avec un actif en emploi 
+TEST OK     T-OBL-03 : des ménages au chômage de longue durée partent en 3 années de vie (motif « chomage », src démographie) (7 partis sur 20, 12 encore là ; départs pour chômage par jour [0, 1, 0, 0, 4, 0, 1, 0, 1])
+TEST OK     T-OBL-03 : chaque « depart » des 9 jours a un motif connu (placement, decohabitation, separation, chomage, effort, expulsion) (24 départs ; motifs inconnus [])
+TEST OK     T-OBL-03 : cause −1 pour les départs pour chômage (licenciements : lot L3, I-03-02) 
+TEST OK     T-OBL-03 : un ménage dont un actif a un emploi ne part pas pour chômage (première année de vie) (0)
+TEST OK     §K : départs pour chômage ≤ plafond du jour (2 % des ménages ÷ 3), chacun des 9 jours (départs [0, 1, 0, 0, 4, 0, 1, 0, 1] ; plafonds [13, 13, 14, 14, 14, 15, 15, 16, 16])
+TEST OK     INV-01 et comptes exacts chacun des 9 jours ; INV-02 à la fin (0 jours faux ; population 4313 → 5466) 
+TEST OK     compteurs : personnes et ménages partis pour chômage = événements « depart » (motif « chomage ») (19 personnes, 8 ménages ; événements : 19 personnes, 8 ménages)
+TEST info : population 4313 → 5466 en 9 jours sans image (pas d'embauche : les ménages arrivés restent au chômage)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:758)
+       [1] _save (res://bench/game_scene.gd:900)
+       [2] _run (res://outils/tests/test_i0205.gd:481)
+       [3] frames (res://outils/tests/test_i0205.gd:69)
+TEST OK     sauvegarde : compteurs de départs pour chômage relus à l'identique ([1, 1, 0, 19, 8, 0] → [1, 1, 0, 19, 8, 0])
+TEST ÉCHEC  §K : ville entière au chômage de longue durée : départs pour chômage ≤ plafond chaque jour, plafond atteint, ménages retenus comptés (départs/plafond par jour ["13/13", "13/13", "6/13"] ; 62 retenus)
+TEST OK     §K : au plus 2 % des ménages par année de vie (somme des plafonds du jour, arrondis au-dessus) (32 ménages partis, 39 permis ; 1841 ménages au départ, 1972 à la fin : 1.74 %)
+TEST OK     comptes exacts et INV-02 après les départs plafonnés 
+TEST OK     D-50 : départ pour taux d'effort : un « depart » du ménage, motif « effort » (1 départs { "n": 1, "personnes": 4, "motif": "effort" })
+TEST ÉCHEC  D-50 : évacuation sans relogement : un « depart » par ménage, motif « expulsion », cause = l'événement « expulsion » (2 ménages dans l'immeuble, 0 départs, 0 personnes ; population 4309 → 4309)
+TEST OK     D-49 : la demande d'installation baisse des personnes parties (demande 4307 → 4307)
+TEST ÉCHEC  comptes exacts et INV-02 après départs pour taux d'effort et évacuation 0 personnes hors d'un ménage unique, 2 ménages sans logement, 0 logements au-delà de leur capacité
+TEST OK     D-46 : coût moyen d'une étape « arrivées » ≤ 6 ms (environ 30 ménages par étape) (moyenne 5646 µs, maximum 7668 µs)
+TEST note : droits au chômage en mois (P6-D1) : sans objet jusqu'à I-05-04 ; lien avec « licenciement » : I-03-02
+TEST I-02-05 : 27 réussis, 3 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

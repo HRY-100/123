@@ -1,0 +1,45 @@
+Contre-épreuve : appel _pl_reseau_import retiré de _fx_networks (électricité et eau des villes reliées non ajoutées)
+TEST OK     distance : entre 3,5 et 5 carrés entre (10,10) et (13,14) 4.13
+TEST OK     coût : carré entamé compté 
+TEST OK     refus : même ville 
+TEST OK     refus : carré sans ville 
+TEST OK     refus : trop loin 
+TEST OK     refus : trésorerie 
+TEST OK     route possible 
+TEST OK     route notée, coût en attente pour la ville de départ 
+TEST OK     refus : déjà reliées (dans les deux sens) 
+TEST OK     refus : route déjà commandée déduite de la trésorerie 
+TEST OK     voisines dans les deux sens 
+TEST OK     répartition : x d'abord, puis y 
+TEST OK     argent conservé : payé = crédité 278.25 / 278.25
+TEST OK     accueil : la ville aux emplois libres 
+TEST OK     deux carrés constructibles à moins de 8 carrés (4, 60, 49) (4, 60, 58)
+TEST OK     A et B fondées 
+TEST OK     panneau de A : « Relier à une autre ville » 
+TEST OK     proposition : coût affiché, bouton « Construire » Nouvelle route depuis Ville 4-60-49
+TEST OK     route construite 
+TEST OK     fiche : route A–B, coût en attente pour A { "4_60_49": { "argent": 0.0, "menages": 0.0, "routes": 40000.0 } }
+TEST OK     route dessinée sur la planète 
+TEST OK     panneau de A : « Reliée à » 
+TEST OK     refus d'une seconde route A–B 
+TEST OK     entrer dans A 
+TEST OK     A : coût de la route prélevé (grand livre, travaux) travaux -40000.0, caisse 10007 (avant 50000, route 40000)
+TEST OK     A : B reliée 
+TEST OK     fiche : attente de A vidée 
+TEST ÉCHEC  électricité et eau venues de B offre 0, utilisé 0 / 0, bâtiments alimentés 0
+TEST OK     contre-épreuve : sans B, aucun bâtiment alimenté 0
+TEST OK     achats à B (biens 400, nourriture 200) { "q_biens": 400.0, "q_nourr": 200.0, "q_elec": 0.0, "q_eau": 0.0, "cout": 440.0, "credits": { "4_60_58": 440.0 } }
+TEST OK     commerce entre villes = − achats -440.00 / -440.00
+TEST OK     crédit de B = achats du jour 
+TEST OK     caisse : mouvement du jour = bilan ÷ mois 
+TEST OK     grand livre : ligne « commerce_villes » 
+TEST OK     deux départs pour chômage → un ménage promis à B 2 départs, { "4_60_58": 1 }
+TEST OK     retour à la planète 
+TEST OK     attente de B : crédit et ménage { "argent": 14.1935483870968, "menages": 1.0, "routes": 0.0 } / 14.19
+TEST OK     résumé de A : ce qu'elle offre { "biens": 0.0, "eau": 0.0, "elec": 0.0, "emplois": 0.0, "nourriture": 0.0 }
+TEST OK     panneau de B : ce qui l'attend Ville 4-60-58
+TEST OK     entrer dans B 
+TEST OK     B : crédit encaissé (grand livre, commerce entre villes) 14.19 / 14.19
+TEST OK     fiche : attente de B vidée 
+TEST OK     B : A reliée 
+TEST ECHANGES : 42 réussis, 1 échecs

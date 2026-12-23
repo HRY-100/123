@@ -1,0 +1,954 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = non (procédural)
+BenchScene : textures réalistes sidewalk = non (couleur unie)
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 4×, synchro verticale oui, limite aucune img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 3299 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 4.3 s (objectif < 15 s)
+Terrain3D : 59328 touffes d'herbe, 4318 fleurs
+Terrain Terrain3D généré en 2573 ms
+Décor : 2737 buissons (haies et lisières)
+TEST OK     chaque actif employé a un employeur (816 / 816 actifs employés, 2478 adultes)
+TEST OK     des enfants ont une école (si la ville en a) (561 / 1187 enfants, 6 écoles)
+TEST OK     après 12 s : employeurs et écoles cohérents (1377 affectés, 0 mauvais types, 0 compteurs faux, 0 bâtiments trop pleins)
+TEST OK     durées de trajet calculées par logement (5 à 60 min) (1377 agents, 412 logements, 0 hors bornes)
+TEST OK     trajets comptés par motif (travail, courses ou loisirs, retours) (travail 37, école 22, courses 294, loisirs 151, retours 853)
+TEST OK     voitures de la simulation en mode trajets, arrivées et garées (13 en circulation, 99 arrivées, cible 16, file 198)
+TEST OK     carrefours : feux (avenues), stops (rue → avenue) et priorité à droite (rues) (feux 16, stops 52, priorité à droite 42, faux 0)
+TEST OK     carrefours : jamais deux axes engagés en même temps (213 relevés, 0 conflits)
+TEST OK     des voitures attendent aux carrefours, sans blocage général (4 % à l'arrêt à un carrefour en moyenne)
+TEST OK     bâtiment Parking construit près d'un commerce (150 places) (commerce 200, parking 1393, 1 parkings)
+TEST OK     stationnement : bâtiment, puis parking public, puis recherche d'une place (parking true, complet true, bâtiment true)
+TEST OK     aucun bâtiment n'a plus de voitures garées que de places (215 bâtiments, 0 trop pleins)
+TEST OK     piétons qui marchent vers une destination, par les rues (55 en marche, 5 arrivés, 24 attentes au feu, 0 pas faux)
+TEST OK     avant sauvegarde : employeurs et écoles cohérents (2554 affectés, 0 mauvais types, 0 compteurs faux, 0 bâtiments trop pleins)
+TEST OK     sauvegarde au format 8 ou plus avec les employeurs 
+TEST ÉCHEC  rechargement : mêmes employeurs et écoles (2530 / 2554 affectés, 543 / 543 bâtiments)
+TEST OK     après rechargement : employeurs et écoles cohérents (2530 affectés, 0 mauvais types, 0 compteurs faux, 0 bâtiments trop pleins)
+Chargement de l'emplacement 9 : format 9 → 10 : délai de grâce des réseaux jusqu'au jour 30
+Chargement de l'emplacement 9 : format 10 → 11 : identifiants attribués (1392 bâtiments, 4055 personnes, 1722 ménages)
+Chargement de l'emplacement 9 : format 10 → 11 : calendrier réel, mois 0 commencé au jour 0
+Chargement de l'emplacement 9 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 0 logements vacants
+TEST OK     sauvegarde 7 chargée, employeurs redonnés (au chargement 0, après 6 s 1626)
+TEST OK     après chargement de la version 7 : employeurs et écoles cohérents (1626 affectés, 0 mauvais types, 0 compteurs faux, 0 bâtiments trop pleins)
+TEST coût quotidien : habitants 21.75 ms, puis destinations et employeurs 7.03 ms (image suivante) ; itinéraires calculés 552
+TEST phase 3a : 18 réussis, 1 échecs
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+
+--- sortie d'erreurs (stderr) ---
+ERROR: Resource file not found: res:// (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+ERROR: Failed to instantiate an autoload, can't load from path: .
+   at: start (main/main.cpp:4533)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-7a79fe88566373703aa84c8345b03f07.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:361)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-7a79fe88566373703aa84c8345b03f07.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:361)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:361)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-0916186f45c7e0893e72d468bc7ff07c.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:362)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-0916186f45c7e0893e72d468bc7ff07c.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:362)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:362)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/rough.jpg-84ac830ca82c3f6a186effa6aa9f33df.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:363)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/rough.jpg-84ac830ca82c3f6a186effa6aa9f33df.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:363)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade/rough.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_materials (res://bench/bench_scene.gd:363)
+       [2] _ready (res://bench/bench_scene.gd:241)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-6280c5af1424c3df11600573e4185123.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_ground (res://bench/city_terrain.gd:36)
+       [2] _ready (res://bench/bench_scene.gd:242)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-6280c5af1424c3df11600573e4185123.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_ground (res://bench/city_terrain.gd:36)
+       [2] _ready (res://bench/bench_scene.gd:242)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/terrain/rock/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_ground (res://bench/city_terrain.gd:36)
+       [2] _ready (res://bench/bench_scene.gd:242)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-e3ed0183c372d33adc26de7ac3a3c581.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1013)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-e3ed0183c372d33adc26de7ac3a3c581.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1013)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade_brick/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1013)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-5a99b8280a084964b1d6ef8987e96963.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1014)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-5a99b8280a084964b1d6ef8987e96963.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1014)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade_brick/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1014)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-f6a4ec21b65e21f41d4f0d1d108ee128.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1013)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-f6a4ec21b65e21f41d4f0d1d108ee128.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1013)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade_plaster/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1013)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-dfa10b4c794ce6216c5cb12d5b584f29.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1014)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-dfa10b4c794ce6216c5cb12d5b584f29.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1014)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade_plaster/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1014)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-819d9f376df7e6c5b18fb4ffb1527a19.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-819d9f376df7e6c5b18fb4ffb1527a19.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/concrete/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-819d9f376df7e6c5b18fb4ffb1527a19.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-819d9f376df7e6c5b18fb4ffb1527a19.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/concrete/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-819d9f376df7e6c5b18fb4ffb1527a19.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-819d9f376df7e6c5b18fb4ffb1527a19.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/concrete/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-612194975853e4e30de50d1fd5c00bf0.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-612194975853e4e30de50d1fd5c00bf0.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/stone/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-869c479b570a6b2a7301c6a94f91e662.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-869c479b570a6b2a7301c6a94f91e662.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/paving/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-e028da6c08f504e2f28304b4c910d149.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-e028da6c08f504e2f28304b4c910d149.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/wood/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-e028da6c08f504e2f28304b4c910d149.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-e028da6c08f504e2f28304b4c910d149.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/wood/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-e3ed0183c372d33adc26de7ac3a3c581.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-e3ed0183c372d33adc26de7ac3a3c581.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/facade_brick/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _apply_triplanar (res://bench/city_build.gd:2410)
+       [2] _load_extra_textures (res://bench/city_build.gd:1029)
+       [3] _build_city (res://bench/city_build.gd:71)
+       [4] _ready (res://bench/bench_scene.gd:243)
+       [5] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-096d3b1bb3df0b5dfaae070cade8488a.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1031)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-096d3b1bb3df0b5dfaae070cade8488a.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1031)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/roof_slate/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1031)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-20678b46eba34e206f2853627405d0c8.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1047)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-20678b46eba34e206f2853627405d0c8.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1047)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/roof_tile/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _load_extra_textures (res://bench/city_build.gd:1047)
+       [2] _build_city (res://bench/city_build.gd:71)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-3f07d76df05c4a048a252e0198745400.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:88)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-3f07d76df05c4a048a252e0198745400.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:88)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/road/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:88)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-de20874308eccdcb4fc9e733639626b5.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:89)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-de20874308eccdcb4fc9e733639626b5.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:89)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/road/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:89)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/rough.jpg-264247921e948e79be3a741c389ad354.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:90)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/rough.jpg-264247921e948e79be3a741c389ad354.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:90)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/road/rough.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _build_city (res://bench/city_build.gd:90)
+       [2] _ready (res://bench/bench_scene.gd:243)
+       [3] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-80440588f2bd22808aab445e2318f559.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:477)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-80440588f2bd22808aab445e2318f559.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:477)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/sidewalk/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:477)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-c2a94f03ca5cbd7c6808b9e1d4b7d9bf.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:478)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-c2a94f03ca5cbd7c6808b9e1d4b7d9bf.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:478)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/sidewalk/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:478)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/rough.jpg-085f2ddbc014b4d3a14abf028a8b79a9.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:479)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://.godot/imported/rough.jpg-085f2ddbc014b4d3a14abf028a8b79a9.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:479)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Failed loading resource: res://textures/sidewalk/rough.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _pbr_material (res://bench/bench_scene.gd:479)
+       [2] _build_city (res://bench/city_build.gd:105)
+       [3] _ready (res://bench/bench_scene.gd:243)
+       [4] _ready (res://bench/game_scene.gd:20)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-e6b4e25f36bbae8479e65d5194f74646.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-e6b4e25f36bbae8479e65d5194f74646.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/grass/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-bf26f51b66ad9f0c0800a97e10e4fd7e.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-bf26f51b66ad9f0c0800a97e10e4fd7e.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/grass/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-6280c5af1424c3df11600573e4185123.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-6280c5af1424c3df11600573e4185123.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/rock/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-ebd3f24e0490eddbe776a00ca6347523.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-ebd3f24e0490eddbe776a00ca6347523.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/rock/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-b710ccaf2c51f92f7d7a1243dc0d42d2.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-b710ccaf2c51f92f7d7a1243dc0d42d2.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/sand/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-ab8ff51712bef469c705a29aa89e8344.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-ab8ff51712bef469c705a29aa89e8344.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/sand/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-282dacf1d1f978963745e864d00d349d.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-282dacf1d1f978963745e864d00d349d.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/snow/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-1ae63e2859cc23d9ffd375175b77eef9.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-1ae63e2859cc23d9ffd375175b77eef9.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/snow/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/albedo.jpg-5a683f1128e69c68a2cb2acb913fa93d.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/albedo.jpg-5a683f1128e69c68a2cb2acb913fa93d.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/dirt/albedo.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _ht_ground_texture (res://bench/city_terrain.gd:916)
+       [2] _t3d_build (res://bench/city_terrain.gd:623)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-6925293d393b9f09b7574db8ff0ff43d.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-6925293d393b9f09b7574db8ff0ff43d.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/dirt/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-bf26f51b66ad9f0c0800a97e10e4fd7e.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-bf26f51b66ad9f0c0800a97e10e4fd7e.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/grass/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-ebd3f24e0490eddbe776a00ca6347523.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-ebd3f24e0490eddbe776a00ca6347523.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/rock/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-ab8ff51712bef469c705a29aa89e8344.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-ab8ff51712bef469c705a29aa89e8344.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/sand/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-1ae63e2859cc23d9ffd375175b77eef9.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-1ae63e2859cc23d9ffd375175b77eef9.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/snow/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Unable to open file: res://.godot/imported/normal.jpg-6925293d393b9f09b7574db8ff0ff43d.ctex.
+   at: _load_data (scene/resources/compressed_texture.cpp:45)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://.godot/imported/normal.jpg-6925293d393b9f09b7574db8ff0ff43d.ctex.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Failed loading resource: res://textures/terrain/dirt/normal.jpg.
+   at: _load (core/io/resource_loader.cpp:317)
+   GDScript backtrace (most recent call first):
+       [0] _tex (res://bench/bench_scene.gd:469)
+       [1] _t3d_normal (res://bench/city_terrain.gd:701)
+       [2] _t3d_build (res://bench/city_terrain.gd:624)
+       [3] _slice (res://bench/city_data.gd:1098)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:899)
+       [2] _run (res://outils/tests/test_phase3.gd:278)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+

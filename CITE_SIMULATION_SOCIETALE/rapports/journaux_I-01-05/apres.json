@@ -1,0 +1,125 @@
+{
+	"argent": "457501.46",
+	"bandeaux": [
+		"Incendie ! (33, 50)",
+		"Incendie ! (18, 51)",
+		"Incendie ! (59, 53)"
+	],
+	"charge": true,
+	"entries": [
+		[
+			"jeudi 25 janvier, 08 h",
+			"incendie",
+			"Incendie ! (33, 50)"
+		],
+		[
+			"mardi 16 janvier, 08 h",
+			"incendie",
+			"Incendie ! (18, 51)"
+		],
+		[
+			"dimanche 14 janvier, 08 h",
+			"incendie",
+			"Incendie ! (59, 53)"
+		]
+	],
+	"jour": 30,
+	"lignes_par_jour": [
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		0,
+		1,
+		1,
+		2,
+		2,
+		2,
+		2,
+		2,
+		2,
+		2,
+		2,
+		2,
+		3,
+		3,
+		3,
+		3,
+		3,
+		3,
+		3
+	],
+	"mois": {
+		"demenagement": 1,
+		"incendie": 3
+	},
+	"quotidien": [
+		[
+			"lundi 29 janvier, 08 h",
+			"Les cabinets médicaux débordent",
+			"52 % d'habitants malades : il manque des cliniques."
+		],
+		[
+			"lundi 22 janvier, 08 h",
+			"Vague de cambriolages",
+			"La criminalité atteint 74 % : les habitants demandent plus de police."
+		],
+		[
+			"lundi 15 janvier, 08 h",
+			"Les cabinets médicaux débordent",
+			"52 % d'habitants malades : il manque des cliniques."
+		],
+		[
+			"lundi 8 janvier, 08 h",
+			"La semaine en ville",
+			"Cette semaine : 1 déménagement en ville."
+		],
+		[
+			"lundi 8 janvier, 08 h",
+			"Vague de cambriolages",
+			"La criminalité atteint 74 % : les habitants demandent plus de police."
+		],
+		[
+			"lundi 1 janvier, 08 h",
+			"Référence devient « Ville »",
+			"La barre des 3 000 habitants est franchie. L'État verse 25 000 € et de nouveaux équipements deviennent possibles."
+		],
+		[
+			"lundi 1 janvier, 08 h",
+			"La ville franchit un cap",
+			"Palier atteint : Ville ! +25 000 € — débloqué : Tour de l'horloge (monument), Autoroute, zones « Nouvelle génération », services niveau 3"
+		],
+		[
+			"lundi 1 janvier, 08 h",
+			"Référence devient « Bourg »",
+			"La barre des 1 000 habitants est franchie. L'État verse 12 000 € et de nouveaux équipements deviennent possibles."
+		],
+		[
+			"lundi 1 janvier, 08 h",
+			"La ville franchit un cap",
+			"Palier atteint : Bourg ! +12 000 € — débloqué : Bureaux, Grand parc, Incinérateur, Avenue, zones « Récent », services niveau 2"
+		],
+		[
+			"lundi 1 janvier, 08 h",
+			"Référence devient « Village »",
+			"La barre des 300 habitants est franchie. L'État verse 5 000 € et de nouveaux équipements deviennent possibles."
+		],
+		[
+			"lundi 1 janvier, 08 h",
+			"La ville franchit un cap",
+			"Palier atteint : Village ! +5 000 € — débloqué : Indus., Lignes, Clinique, École, Commissariat, Caserne de pompiers, Place à fontaine, Dépôt de bus, Foyer d'hébergement (150 places), Parking public (150 places), Sens unique, Rond-point"
+		]
+	],
+	"semaine": {},
+	"total": {
+		"demenagement": 1,
+		"incendie": 3
+	}
+}

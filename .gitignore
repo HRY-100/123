@@ -3,3 +3,10 @@
 *.tmp
 # Journaux des tests
 journaux_tests/
+
+# Repris de CITÉ
+*.zip
+assets_blender/
+__pycache__/
+# Photos de matériaux téléchargées (outils Blender), non versionnées
+textures_externes/

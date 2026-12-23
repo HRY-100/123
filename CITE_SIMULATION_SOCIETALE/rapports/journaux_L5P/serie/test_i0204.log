@@ -1,0 +1,79 @@
+TEST OK     départ du foyer : 0,15 à 18 ans, 0,25 à 21-22 ans, 0,35 de 25 à 30 ans, 0 hors de 18-30 ans (18 : 0.150 ; 21 : 0.236 ; 25 : 0.350 ; 30 : 0.350)
+TEST OK     niveau gardé : modeste, intermédiaire, aisé et étudiant gardés ; retraité et monoparental → modeste 
+TEST OK     D-27 A : revenu d'un jeune adulte : salaire du profil s'il a un emploi, sinon 950 € 
+TEST ville : 4022 habitants, 1743 ménages, 4022 agents, jour 1
+TEST OK     ville de départ : comptes exacts, INV-02 
+TEST ÉCHEC  T-OBL-02 : un jeune de 20 ans quitte le foyer : ménage d'une personne dans un autre logement, majeur, leave_fail à 0, événement « menage_forme » (décohabitation) (ménage 4 membre(s), logement 768 → 768, événement false ; logés chez les parents 6 → 6)
+TEST OK     comptes exacts et INV-02 après le départ du foyer 
+TEST OK     T-OBL-02 : mise en couple : un seul ménage dans le logement du premier (égalité de taille, place libre), l'autre ménage retiré et sa place libérée, population inchangée, « menage_forme » (couple) (ménage 14 : 2 membres ; logés 6 → 7 et 4 → 3 ; événement true)
+TEST OK     T-OBL-02 : le couple formé est reconnu par les naissances (deux adultes à 2 ans d'écart, femme de 28 ans) (probabilité 0.140)
+TEST OK     comptes exacts et INV-02 après la mise en couple 
+TEST OK     sans logement : le jeune reste chez ses parents, leave_fail augmente à chaque échec (1, puis 2) ; pas de départ de la ville avant le 2e échec (leave_fail après chaque essai [1, "parti"])
+TEST OK     après 2 échecs : départ de la ville (probabilité 0,3 par échec), demande − 1, « depart » (décohabitation), parents restés (parti au 2e essai ; population 4302 → 4301 ; demande 4301 → 4300)
+TEST OK     comptes exacts et INV-02 après les échecs 
+TEST OK     D-25 A : deux logements pleins et aucun logement trouvé : pas de couple cette année, rien ne change 
+TEST OK     T-DEM-11 : la mise en couple qui déborde déclenche une recherche : le couple s'installe dans un autre logement qui a la place ; les deux places sont libérées (logement 101 et 840 → 493 ; logés 6 → 4, 4 → 2 ; capacité 22 pour 13)
+TEST OK     T-DEM-11 : une naissance est refusée dans un logement plein (naissances 26 → 26)
+TEST OK     comptes exacts et INV-02 après T-DEM-11 
+TEST OK     séparation : un adulte part avec un ménage d'une personne (ou quitte la ville sans logement), les enfants restent, le ménage devient monoparental, « menage_separe » (adultes restés 1 ; parti dans le ménage 1849 ; profil 5 ; événements « menage_separe » 1)
+TEST OK     recomposition : l'adulte seul avec enfants et son partenaire forment un ménage (enfants compris), profil recalculé (plus monoparental), « menage_forme » (recomposition) (2 → 3 membres, profil 2)
+TEST OK     6 membres au plus : un ménage de 4 et un ménage de 3 ne s'unissent pas 
+TEST OK     partenaire venu de l'extérieur : une personne nouvelle (adulte de 26 à 36 ans, du sexe voulu, sans emploi, agent), population + 1, demande + 1 (âge 32, sexe 0, statut 4 ; population 4302 → 4303 ; demande 4301 → 4302)
+TEST OK     comptes exacts et INV-02 après séparation, recomposition et partenaire venu d'ailleurs 
+TEST OK     60 jours : INV-01, INV-02, aucun logement au-delà de sa capacité, comptes exacts, chaque jour (0 jours faux )
+TEST OK     séparations sur 60 jours ≈ 0,02 par couple et par année de vie (± 4 écarts-types) (575 observées, 587.8 attendues)
+TEST OK     couples formés : part de même sexe ≈ 3 % (au plus 8 %) (14 sur 296 couples)
+TEST OK     événements « menage_forme » (décohabitation, couple) et « menage_separe » publiés ; cités par le résumé de la semaine ({ "couple": 296, "recomposition": 136, "decohabitation": 399 } ; séparations 139 ; « Cette semaine : 2 naissances, 16 décès, 15 nouveaux ménages, 1 séparation, 10 ménages arrivés, 16 partis, 1 déménagement en ville. Les départs l'emportent : loyers trop chers ou manque d'emplois ? »)
+MESURE 60 jours : population 4303 → 5394 ; mises en couple 428 (dont 129 partenaires venus d'ailleurs), départs du foyer 399, séparations 575, jeunes partis 432, séparés partis 446, naissances 415, décès 890
+MESURE jour 64 : 2603 ménages, jeunes de 18 à 30 ans chez leurs parents 771, ménages d'un seul adulte 928, ménages de 3 adultes ou plus 509
+MESURE dernière année de vie : natalité 3.0 ‰, mortalité 10.7 ‰
+MESURE T-DEM-13 : 22.09 ms par jour pour 5394 personnes (moyenne de 60 jours), soit 40.95 ms à 10 000 (machine de travail)
+TEST OK     sauvegarde : compteurs des ménages formés et séparés, et leave_fail, relus à l'identique ([17, 18, 13, 22, 10, 5, 467, 403, 597, 433, 453, 138, 0, 0, 0, 0, 0, 0])
+TEST OK     deux chargements du même fichier : mêmes couples, départs du foyer, séparations, naissances, décès, population et ménages les 3 jours suivants ([[474, 410, 603, 446, 942, 5385, 2603], [480, 416, 612, 449, 953, 5356, 2603], [488, 423, 616, 453, 965, 5345, 2604]] / [[474, 410, 603, 446, 942, 5385, 2603], [480, 416, 612, 449, 953, 5356, 2603], [488, 423, 616, 453, 965, 5345, 2604]])
+TEST info : 15 ménages pondérés fabriqués par le test (option A)
+TEST pondérée : 1661 ménages dont 80 pondérés après fusion, 500 agents, population 4033
+TEST OK     D-26 A : transitions sur des ménages pondérés, copies détachées une à une (3 au plus ici), comptes exacts, INV-02 et population après chacune (58 copies détachées : ["séparation (poids 2 → 1, ménages 1661 → 1663)", "séparation (poids 2 → 1, ménages 1663 → 1666)", "mise en couple (poids 2 → 1, ménages 1666 → 1666)", "mise en couple (poids 2 → 1, ménages 1666 → 1666)", "séparation (poids 2 → 1, ménages 1666 → 1668)", "mise en couple (poids 2 → 1, ménages 1668 → 1668)", "séparation (poids 2 → 1, ménages 1668 → 1670)", "séparation (poids 2 → 1, ménages 1670 → 1672)", "séparation (poids 2 → 1, ménages 1672 → 1674)", "mise en couple (poids 3 → 1, ménages 1674 → 1674)", "séparation (poids 2 → 1, ménages 1674 → 1675)", "séparation (poids 2 → 1, ménages 1675 → 1677)", "mise en couple (poids 2 → 2, ménages 1677 → 1677)", "mise en couple (poids 2 → 0, ménages 1677 → 1676)", "séparation (poids 2 → 1, ménages 1676 → 1678)", "séparation (poids 2 → 1, ménages 1678 → 1681)", "mise en couple (poids 2 → 1, ménages 1681 → 1680)", "séparation (poids 2 → 1, ménages 1680 → 1682)", "séparation (poids 2 → 1, ménages 1682 → 1684)", "séparation (poids 2 → 1, ménages 1684 → 1687)", "séparation (poids 2 → 1, ménages 1687 → 1689)", "mise en couple (poids 2 → 1, ménages 1689 → 1688)", "mise en couple (poids 2 → 1, ménages 1688 → 1688)", "séparation (poids 2 → 1, ménages 1688 → 1690)", "séparation (poids 2 → 1, ménages 1690 → 1692)", "séparation (poids 2 → 1, ménages 1692 → 1694)", "mise en couple (poids 2 → 1, ménages 1694 → 1694)", "mise en couple (poids 2 → 0, ménages 1694 → 1693)", "départ du foyer (poids 2 → 1, ménages 1693 → 1695)", "mise en couple (poids 2 → 1, ménages 1695 → 1695)", "mise en couple (poids 2 → 1, ménages 1695 → 1695)", "séparation (poids 2 → 1, ménages 1695 → 1696)", "séparation (poids 2 → 1, ménages 1696 → 1697)", "séparation (poids 3 → 1, ménages 1697 → 1699)", "mise en couple (poids 2 → 2, ménages 1699 → 1699)", "séparation (poids 2 → 1, ménages 1699 → 1701)", "mise en couple (poids 2 → 1, ménages 1701 → 1700)", "séparation (poids 2 → 1, ménages 1700 → 1701)", "départ du foyer (poids 2 → 2, ménages 1701 → 1701)", "mise en couple (poids 2 → 0, ménages 1701 → 1700)", "mise en couple (poids 2 → 1, ménages 1700 → 1701)", "séparation (poids 2 → 1, ménages 1701 → 1702)", "séparation (poids 2 → 1, ménages 1702 → 1703)", "mise en couple (poids 2 → 1, ménages 1703 → 1703)", "séparation (poids 2 → 1, ménages 1703 → 1704)", "mise en couple (poids 2 → 1, ménages 1704 → 1705)", "mise en couple (poids 2 → 1, ménages 1705 → 1705)", "séparation (poids 2 → 1, ménages 1705 → 1706)", "mise en couple (poids 2 → 1, ménages 1706 → 1706)", "mise en couple (poids 3 → 1, ménages 1706 → 1707)", "séparation (poids 2 → 1, ménages 1707 → 1710)", "séparation (poids 2 → 1, ménages 1710 → 1713)", "séparation (poids 3 → 1, ménages 1713 → 1715)", "mise en couple (poids 2 → 1, ménages 1715 → 1714)"] )
+TEST OK     §E.2 : un ménage avec agents uni à un ménage sans agents devient un ménage sans agents ; population et comptes exacts 
+TEST ÉCHEC  ménages pondérés, 30 jours : INV-01, INV-02, capacité et comptes exacts chaque jour ; des transitions ont eu lieu (3 jours faux jour 17 : 0 personnes hors d'un ménage unique, 0 ménages sans logement, 1 logements au-delà de leur capacité immeuble 418 : 13 pour 12 ; couples 264, départs du foyer 143, séparations 341)
+TEST I-02-04 : 28 réussis, 2 échecs
+--- 40 dernières lignes ---
+Terrain3D : 59059 touffes d'herbe, 4767 fleurs
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#2111:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+ERROR: Terrain3DAssets#2111:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] _t3d_build (res://bench/city_terrain.gd:685)
+       [2] _slice (res://bench/city_data.gd:1154)
+Terrain Terrain3D généré en 1419 ms
+Décor : 2726 buissons (haies et lisières)
+TEST info : 15 ménages pondérés fabriqués par le test (option A)
+TEST pondérée : 1661 ménages dont 80 pondérés après fusion, 500 agents, population 4033
+TEST OK     D-26 A : transitions sur des ménages pondérés, copies détachées une à une (3 au plus ici), comptes exacts, INV-02 et population après chacune (58 copies détachées : ["séparation (poids 2 → 1, ménages 1661 → 1663)", "séparation (poids 2 → 1, ménages 1663 → 1666)", "mise en couple (poids 2 → 1, ménages 1666 → 1666)", "mise en couple (poids 2 → 1, ménages 1666 → 1666)", "séparation (poids 2 → 1, ménages 1666 → 1668)", "mise en couple (poids 2 → 1, ménages 1668 → 1668)", "séparation (poids 2 → 1, ménages 1668 → 1670)", "séparation (poids 2 → 1, ménages 1670 → 1672)", "séparation (poids 2 → 1, ménages 1672 → 1674)", "mise en couple (poids 3 → 1, ménages 1674 → 1674)", "séparation (poids 2 → 1, ménages 1674 → 1675)", "séparation (poids 2 → 1, ménages 1675 → 1677)", "mise en couple (poids 2 → 2, ménages 1677 → 1677)", "mise en couple (poids 2 → 0, ménages 1677 → 1676)", "séparation (poids 2 → 1, ménages 1676 → 1678)", "séparation (poids 2 → 1, ménages 1678 → 1681)", "mise en couple (poids 2 → 1, ménages 1681 → 1680)", "séparation (poids 2 → 1, ménages 1680 → 1682)", "séparation (poids 2 → 1, ménages 1682 → 1684)", "séparation (poids 2 → 1, ménages 1684 → 1687)", "séparation (poids 2 → 1, ménages 1687 → 1689)", "mise en couple (poids 2 → 1, ménages 1689 → 1688)", "mise en couple (poids 2 → 1, ménages 1688 → 1688)", "séparation (poids 2 → 1, ménages 1688 → 1690)", "séparation (poids 2 → 1, ménages 1690 → 1692)", "séparation (poids 2 → 1, ménages 1692 → 1694)", "mise en couple (poids 2 → 1, ménages 1694 → 1694)", "mise en couple (poids 2 → 0, ménages 1694 → 1693)", "départ du foyer (poids 2 → 1, ménages 1693 → 1695)", "mise en couple (poids 2 → 1, ménages 1695 → 1695)", "mise en couple (poids 2 → 1, ménages 1695 → 1695)", "séparation (poids 2 → 1, ménages 1695 → 1696)", "séparation (poids 2 → 1, ménages 1696 → 1697)", "séparation (poids 3 → 1, ménages 1697 → 1699)", "mise en couple (poids 2 → 2, ménages 1699 → 1699)", "séparation (poids 2 → 1, ménages 1699 → 1701)", "mise en couple (poids 2 → 1, ménages 1701 → 1700)", "séparation (poids 2 → 1, ménages 1700 → 1701)", "départ du foyer (poids 2 → 2, ménages 1701 → 1701)", "mise en couple (poids 2 → 0, ménages 1701 → 1700)", "mise en couple (poids 2 → 1, ménages 1700 → 1701)", "séparation (poids 2 → 1, ménages 1701 → 1702)", "séparation (poids 2 → 1, ménages 1702 → 1703)", "mise en couple (poids 2 → 1, ménages 1703 → 1703)", "séparation (poids 2 → 1, ménages 1703 → 1704)", "mise en couple (poids 2 → 1, ménages 1704 → 1705)", "mise en couple (poids 2 → 1, ménages 1705 → 1705)", "séparation (poids 2 → 1, ménages 1705 → 1706)", "mise en couple (poids 2 → 1, ménages 1706 → 1706)", "mise en couple (poids 3 → 1, ménages 1706 → 1707)", "séparation (poids 2 → 1, ménages 1707 → 1710)", "séparation (poids 2 → 1, ménages 1710 → 1713)", "séparation (poids 3 → 1, ménages 1713 → 1715)", "mise en couple (poids 2 → 1, ménages 1715 → 1714)"] )
+TEST OK     §E.2 : un ménage avec agents uni à un ménage sans agents devient un ménage sans agents ; population et comptes exacts 
+TEST ÉCHEC  ménages pondérés, 30 jours : INV-01, INV-02, capacité et comptes exacts chaque jour ; des transitions ont eu lieu (3 jours faux jour 17 : 0 personnes hors d'un ménage unique, 0 ménages sans logement, 1 logements au-delà de leur capacité immeuble 418 : 13 pour 12 ; couples 264, départs du foyer 143, séparations 341)
+TEST I-02-04 : 28 réussis, 2 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

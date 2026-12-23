@@ -1,0 +1,14 @@
+== e1 passe 1 / passe 2 (même processus)
+ jour +0 : 0 écarts, 0 chemins
+ jour +1 : 0 écarts, 0 chemins
+ jour +2 : 0 écarts, 0 chemins
+ jour +3 : 0 écarts, 0 chemins
+ jour +4 : 0 écarts, 0 chemins
+ jour +5 : 0 écarts, 0 chemins
+== passe 1 de e1 / passe 1 de e1b (processus neufs)
+ jour +0 : 0 écarts, 0 chemins
+ jour +1 : 0 écarts, 0 chemins
+ jour +2 : 0 écarts, 0 chemins
+ jour +3 : 0 écarts, 0 chemins
+ jour +4 : 0 écarts, 0 chemins
+ jour +5 : 0 écarts, 0 chemins

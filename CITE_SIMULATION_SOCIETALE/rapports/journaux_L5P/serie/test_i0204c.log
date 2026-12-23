@@ -1,0 +1,57 @@
+TEST OK     ville de référence sauvée (1384 bâtiments, 4968 habitants, jour 9)
+TEST OK     D-40 : 5 étapes quotidiennes de priorité 40, dans l'ordre (relevé, 1/4 à 4/4), entre « ménages » et « flotte » (["démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4"] ; ménages 3, démographie [10, 11, 12, 13, 14], flotte 22)
+TEST OK     D-40 : jour joué par l'horloge, chaque étape de démographie faite une fois, dans l'ordre, toutes les tranches faites (trace ["démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4"] ; tranche suivante 4)
+TEST OK     D-40 : cost_us est la durée du jour entier (relevé et 4 tranches), part_us celle de chaque étape (cost_us 12701 µs, étapes [1674, 2825, 3209, 2371, 2622])
+TEST OK     D-40 : jour rejoué (on_day, puis les 5 étapes) : rien n'est refait, état inchangé 
+TEST OK     D-40 : jour par les 5 étapes identique au jour par l'ancien traitement en un passage (chaque ménage du tiers traité une fois, dans le même ordre) 
+TEST OK     D-40 : on_day() en une fois identique aux 5 étapes de l'horloge 
+TEST OK     D-40 : relevé du jour : chaque ménage du tiers du jour une fois et une seule (tiers 1 : 717 ménages relevés, 717 attendus, 0 en double)
+TEST OK     D-40 : 4 tranches contiguës, coupées aux limites des ménages, à peu près le même nombre de personnes (personnes par tranche [401, 402, 399, 400])
+TEST OK     D-40 : étapes appelées dans le désordre ou en double : refusées, état identique au jour par l'horloge 
+TEST ÉCHEC  D-41 : départs du foyer forcés : chaque nouveau ménage est du même tiers que celui des parents (12 familles forcées, 0 départs : )
+TEST OK     D-41 : séparations forcées : chaque nouveau ménage est du même tiers que celui du couple (8 séparations : 1→1, 1→1, 1→1, 1→1, 2→2, 2→2, 0→0, 0→0)
+TEST ÉCHEC  D-41 : la personne partie est traitée de nouveau 3 jours après son départ, comme si elle était restée (départ le jour -1, décès forcé traité le jour -1)
+TEST OK     D-41 : ménages nés d'un autre pendant l'essai (départs du foyer et séparations) : tous du tiers d'origine (146 ménages nés, 0 d'un autre tiers)
+TEST ÉCHEC  D-42 : coût moyen de chaque étape de démographie ≤ 6 ms ramené à 10 000 habitants (5880 habitants ; moyennes ramenées à 10 000, en ms : 3.17, 6.41, 5.57, 5.36, 5.19 ; maxima : 3.49, 8.54, 7.26, 6.76, 6.09)
+TEST I-02-04c : 12 réussis, 3 échecs
+--- 40 dernières lignes ---
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1771 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.6 s (objectif < 15 s)
+Terrain3D : 59173 touffes d'herbe, 4458 fleurs
+Terrain Terrain3D généré en 1422 ms
+Décor : 2724 buissons (haies et lisières)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0204c.gd:281)
+       [3] _ville (res://outils/tests/test_i0204c.gd:103)
+       [4] frames (res://outils/tests/test_i0204c.gd:57)
+TEST OK     ville de référence sauvée (1384 bâtiments, 4968 habitants, jour 9)
+TEST OK     D-40 : 5 étapes quotidiennes de priorité 40, dans l'ordre (relevé, 1/4 à 4/4), entre « ménages » et « flotte » (["démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4"] ; ménages 3, démographie [10, 11, 12, 13, 14], flotte 22)
+TEST OK     D-40 : jour joué par l'horloge, chaque étape de démographie faite une fois, dans l'ordre, toutes les tranches faites (trace ["démographie : relevé", "démographie 1/4", "démographie 2/4", "démographie 3/4", "démographie 4/4"] ; tranche suivante 4)
+TEST OK     D-40 : cost_us est la durée du jour entier (relevé et 4 tranches), part_us celle de chaque étape (cost_us 12701 µs, étapes [1674, 2825, 3209, 2371, 2622])
+TEST OK     D-40 : jour rejoué (on_day, puis les 5 étapes) : rien n'est refait, état inchangé 
+TEST OK     D-40 : jour par les 5 étapes identique au jour par l'ancien traitement en un passage (chaque ménage du tiers traité une fois, dans le même ordre) 
+TEST OK     D-40 : on_day() en une fois identique aux 5 étapes de l'horloge 
+TEST OK     D-40 : relevé du jour : chaque ménage du tiers du jour une fois et une seule (tiers 1 : 717 ménages relevés, 717 attendus, 0 en double)
+TEST OK     D-40 : 4 tranches contiguës, coupées aux limites des ménages, à peu près le même nombre de personnes (personnes par tranche [401, 402, 399, 400])
+TEST OK     D-40 : étapes appelées dans le désordre ou en double : refusées, état identique au jour par l'horloge 
+TEST ÉCHEC  D-41 : départs du foyer forcés : chaque nouveau ménage est du même tiers que celui des parents (12 familles forcées, 0 départs : )
+TEST OK     D-41 : séparations forcées : chaque nouveau ménage est du même tiers que celui du couple (8 séparations : 1→1, 1→1, 1→1, 1→1, 2→2, 2→2, 0→0, 0→0)
+TEST ÉCHEC  D-41 : la personne partie est traitée de nouveau 3 jours après son départ, comme si elle était restée (départ le jour -1, décès forcé traité le jour -1)
+TEST OK     D-41 : ménages nés d'un autre pendant l'essai (départs du foyer et séparations) : tous du tiers d'origine (146 ménages nés, 0 d'un autre tiers)
+TEST ÉCHEC  D-42 : coût moyen de chaque étape de démographie ≤ 6 ms ramené à 10 000 habitants (5880 habitants ; moyennes ramenées à 10 000, en ms : 3.17, 6.41, 5.57, 5.36, 5.19 ; maxima : 3.49, 8.54, 7.26, 6.76, 6.09)
+TEST I-02-04c : 12 réussis, 3 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

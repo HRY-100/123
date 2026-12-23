@@ -1,0 +1,4 @@
+COMPARE depart i0105_a/i0105_b : identiques 
+COMPARE fin i0105_a/i0105_b : identiques 
+COMPARE argent final : 457500.38 / 457500.38
+COMPARE RÉSULTAT : IDENTIQUES

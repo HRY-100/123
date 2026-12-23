@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://drehgka5ti37x"
+
+[deps]
+
+source_file="res://CITE_SIMULATION_SOCIETALE/rapports/journaux_I-02-02/comportement/nouveau_b.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

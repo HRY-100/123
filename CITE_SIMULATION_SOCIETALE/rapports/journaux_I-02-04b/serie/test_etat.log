@@ -1,0 +1,61 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1838 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1454 ms
+Décor : 2611 buissons (haies et lisières)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:757)
+       [1] _save (res://bench/game_scene.gd:889)
+       [2] _run (res://outils/tests/test_etat.gd:45)
+       [3] _new_game (res://bench/game_scene.gd:125)
+       [4] finish (res://bench/loading.gd:232)
+Terrain3D : 59350 touffes d'herbe, 4655 fleurs
+Terrain Terrain3D généré en 1472 ms
+Décor : 2748 buissons (haies et lisières)
+TEST OK   nouvelle ville : flotte vide (0 véhicules restants)
+TEST OK   nouvelle ville : compteurs et lignes remis à zéro
+TEST OK   nouvelle ville : aucun incident
+Terrain3D : 59881 touffes d'herbe, 4214 fleurs
+Terrain Terrain3D généré en 1458 ms
+Décor : 2611 buissons (haies et lisières)
+TEST OK   chargement : 1208 bâtiments
+TEST OK   chargement : accident en cours rétabli
+TEST OK   chargement : épaves remises (2)
+TEST OK   chargement : pas de camion d'une autre ville
+TEST OK   chargement : points de vie et suie conservés
+WARNING: Sauvegarde 7 refusée : champ « time » absent ou invalide
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _load (res://bench/game_scene.gd:1197)
+         [1] _run (res://outils/tests/test_etat.gd:70)
+         [2] _load (res://bench/game_scene.gd:1409)
+         [3] _generate_terrain (res://bench/city_terrain.gd:437)
+TEST OK   sauvegarde endommagée refusée, ville intacte
+WARNING: Sauvegarde 7 refusée : bâtiment incomplet (h)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] _load (res://bench/game_scene.gd:1197)
+         [1] _run (res://outils/tests/test_etat.gd:78)
+         [2] _load (res://bench/game_scene.gd:1409)
+         [3] _generate_terrain (res://bench/city_terrain.gd:437)
+TEST OK   bâtiment incomplet refusé, ville intacte
+TEST ETAT RÉUSSI
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 70 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

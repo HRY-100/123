@@ -1,0 +1,118 @@
+diff --git a/outils/tests/test_i0105.gd b/outils/tests/test_i0105.gd
+index 070973a..c65bac9 100644
+--- a/outils/tests/test_i0105.gd
++++ b/outils/tests/test_i0105.gd
+@@ -117,9 +117,15 @@ func _run() -> void:
+ 	check("idempotence : relancer la livraison du même jour ne livre rien de plus", ev.livraisons == liv, "(%d de plus)" % (ev.livraisons - liv))
+ 	var avant_ids: int = ev.next_eid
+ 	c.run_day_steps(jour, false)   # l'étape d'essai publie 2 nouveaux événements
+-	var neufs: int = ev.next_eid - avant_ids
++	# L3 (accord du propriétaire, 16 déc. : « ● ») : rejouer les étapes du jour relance aussi le
++	# recrutement (I-03-02), qui peut publier des « embauche » sans abonné ici. On compte les
++	# seuls nouveaux événements d'essai, les seuls que les abonnés du test reçoivent.
++	var neufs := 0
++	for id in range(avant_ids, ev.next_eid):
++		if ev._par_id.has(id) and str(ev._par_id[id].kind) == "essai":
++			neufs += 1
+ 	# Le jour même : les deux abonnés de priorité 45 ; l'abonné 20 les recevra le lendemain.
+-	check("jour rejoué : seuls les nouveaux événements sont livrés", neufs == 2 and ev.livraisons - liv == neufs * 2 and Inv.inv12(g).is_empty(), "(%d livraisons pour %d nouveaux événements, 2 abonnés de priorité 45)" % [ev.livraisons - liv, neufs])
++	check("jour rejoué : seuls les nouveaux événements sont livrés", neufs == 2 and ev.livraisons - liv == neufs * 2 and Inv.inv12(g).is_empty(), "(%d livraisons pour %d nouveaux événements d'essai, %d en tout, 2 abonnés de priorité 45)" % [ev.livraisons - liv, neufs, ev.next_eid - avant_ids])
+ 	var dbl := {}
+ 	var deux := 0
+ 	for x in recus:
+diff --git a/outils/tests/test_i0201.gd b/outils/tests/test_i0201.gd
+index 8107afc..978ca7e 100644
+--- a/outils/tests/test_i0201.gd
++++ b/outils/tests/test_i0201.gd
+@@ -184,7 +184,18 @@ func _run() -> void:
+ 	check("T-DEM-12 : statuts d'après la tranche, l'âge et l'emploi (D-9 A)", statut_faux == 0, "(%d faux)" % statut_faux)
+ 	check("T-DEM-12 : chômeurs entrés au chômage le jour du chargement, les autres à −1", chom_faux == 0, "(%d faux)" % chom_faux)
+ 	check("T-DEM-12 : aucune blessure, aucun échec de départ, sexe 0 ou 1", defauts == 0, "(%d)" % defauts)
+-	check("T-DEM-12 : emplois inchangés", c.ind_employed == anc_emploi, "(%d, %d dans le fichier)" % [c.ind_employed, anc_emploi])
++	# L3 (accord du propriétaire, 16 déc. : « ● ») : la migration étape 6 (I-03-01, D-63 A) ne donne
++	# pas plus de postes qu'une entreprise n'en a ; les personnes sans poste libre qu'elle annonce
++	# passent au chômage. Emplois = emplois du fichier − personnes sans poste libre annoncées.
++	var sans_poste := -1
++	var re := RegEx.new()
++	re.compile("(\\d+) personnes sans poste libre")
++	for ligne in SaveMigrations.migrate(src, g._save_ctx()).report:
++		var m := re.search(str(ligne))
++		if m:
++			sans_poste = int(m.get_string(1))
++	check("T-DEM-12 : emplois = emplois du fichier − personnes sans poste libre annoncées par la migration (étape 6)",
++		sans_poste >= 0 and c.ind_employed == anc_emploi - sans_poste, "(%d ; %d dans le fichier, %d sans poste libre)" % [c.ind_employed, anc_emploi, sans_poste])
+ 	var rel1 := _releve()
+ 	var l2: bool = await g._load(4)
+ 	var rel2 := _releve()
+diff --git a/outils/tests/test_i0205.gd b/outils/tests/test_i0205.gd
+index 31e08b5..640baa2 100644
+--- a/outils/tests/test_i0205.gd
++++ b/outils/tests/test_i0205.gd
+@@ -39,6 +39,15 @@ var t := 0.0
+ var started := false
+ var ok := 0
+ var ko := 0
++# L3 (accord du propriétaire, 16 déc. : « ● ») : T-OBL-03 suppose des chômeurs qui ne trouvent
++# pas de poste. Depuis I-03-02, le recrutement (étape 20) les réembaucherait le jour même, avant la
++# démographie (étape 40) ; les postes étant recalculés chaque jour, le test ne peut pas les fermer.
++# Il écarte donc ces personnes du recrutement : avant l'étape 20, leur date de chômage passe au jour
++# même (le recrutement ne prend que les chômeurs d'avant ce jour, D-66 A) ; avant l'étape 40, elle
++# reprend sa valeur. Ni le recrutement ni la démographie ne sont modifiés.
++var gel := {}        # pid → date d'entrée au chômage
++var gel_actif := false
++var gel_abonne := false
+ var recus := []   # « depart » reçus par abonnement (le bus ne garde que les 256 derniers enregistrements)
+ 
+ 
+@@ -88,6 +97,24 @@ func _ville(carte: int, nom: String, habitants: int, demande: float, secondes: f
+ 		await frames(2)
+ 
+ 
++func _gel_avant() -> void:
++	if not gel_actif:
++		return
++	for pid in gel:
++		var i := int(c._pid_idx.get(pid, -1))
++		if i >= 0 and int(c._job[i]) == 0:
++			c._unemp[i] = c.today()
++
++
++func _gel_apres() -> void:
++	if not gel_actif:
++		return
++	for pid in gel:
++		var i := int(c._pid_idx.get(pid, -1))
++		if i >= 0 and int(c._job[i]) == 0:
++			c._unemp[i] = int(gel[pid])
++
++
+ func charger() -> bool:
+ 	paused = true
+ 	var r: bool = await g._load(SLOT)
+@@ -369,6 +396,18 @@ func _run() -> void:
+ 		lu_t = lu_t or d.long_unemployed(c, int(c.hh.index_of_hid[hid]), day0 + 1)
+ 	check("préparation : 20 ménages au chômage de longue durée (plus d'une année de vie), 10 témoins avec un actif en emploi",
+ 		longs.size() == 20 and temoins.size() == 10 and lu and not lu_t)
++	gel.clear()
++	for hid in longs:
++		var hl := int(c.hh.index_of_hid[hid])
++		for k in c.hh.size[hl]:
++			var i: int = c.hh.member(hl, k)
++			if int(c._status[i]) == Cit.ST_CHOMEUR:
++				gel[int(c._pid[i])] = int(c._unemp[i])
++	if not gel_abonne:
++		gel_abonne = true
++		g._clock.subscribe("day", 19, "essai : chômeurs sans poste (avant)", _gel_avant)
++		g._clock.subscribe("day", 39, "essai : chômeurs sans poste (après)", _gel_apres)
++	gel_actif = true
+ 	recus.clear()
+ 	g._ev.subscribe("depart", 99, func(r): recus.append(r))
+ 	var pop5: int = c.total()
+@@ -386,6 +425,7 @@ func _run() -> void:
+ 		if c.total() != c.households_total() or _exact() != "":
+ 			jours_faux += 1
+ 	g._clock.run_days(1)   # livraison des derniers enregistrements aux abonnés
++	gel_actif = false
+ 	var deps := []
+ 	for r in recus:
+ 		if int(r.day) <= day0 + 3 * TIERS:

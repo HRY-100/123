@@ -1,0 +1,6 @@
+passage 1 (code 0, 87 s) : observation du bus prolongée de 30 s ÉCHEC  des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 3 en attente, 0 montées, 0 à bord) phase 3b : 25 réussis, 1 échecs 
+passage 2 (code 0, 80 s) : observation du bus prolongée de 30 s ÉCHEC  des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 3 en attente, 0 montées, 0 à bord) phase 3b : 25 réussis, 1 échecs 
+passage 3 (code 0, 79 s) : observation du bus prolongée de 30 s ÉCHEC  des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 3 en attente, 0 montées, 0 à bord) phase 3b : 25 réussis, 1 échecs 
+passage 4 (code 0, 50 s) : observation du bus prolongée de 0 s OK     des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 2 en attente, 2 montées, 1 à bord) phase 3b : 26 réussis, 0 échecs 
+passage 5 (code 0, 50 s) : observation du bus prolongée de 0 s OK     des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 2 en attente, 1 montées, 0 à bord) phase 3b : 26 réussis, 0 échecs 
+passage 6 (code 0, 80 s) : observation du bus prolongée de 30 s ÉCHEC  des habitants attendent à l'arrêt puis montent dans le bus (jusqu'à 3 en attente, 0 montées, 0 à bord) phase 3b : 25 réussis, 1 échecs 

@@ -1,0 +1,51 @@
+TEST OK     T-LOG-10 : au-dessus du plafond, aucun logement social proposé (arrivant, ménage en place) (8 immeubles sociaux ; 0 et 0 propositions sociales)
+TEST OK     T-LOG-10 : sous le plafond, le logement social est proposé (essayé en premier) (300 sur 300)
+TEST OK     T-LOG-04 : population des quartiers d'origine (− taille) et d'arrivée (+ taille), le jour même (4 personnes ; origine 37 → 33 ; arrivée 82 → 86)
+TEST OK     T-LOG-04 : élèves du quartier d'arrivée en hausse (demande scolaire) (2 élèves ; 14 → 16)
+TEST OK     T-LOG-03 : logement insalubre : en 3 jours, ≥ 80 % des ménages qui ont un candidat ont déménagé (8 ménages ; 7 partis, 1 restés avec un candidat ; 88 %)
+TEST OK     T-LOG-09 : 30 jours : quartiers sans recherche, facteur de tension jamais en hausse (4 quartiers, 0 hausses)
+TEST OK     T-LOG-09 : valeur foncière ≤ valeur d'usage × 1,15, et ≤ valeur d'usage sans demande (0 cases)
+TEST OK     demande résidentielle = (en recherche + demande d'arrivée) ÷ max(20, vacants) − 1 (impôt et décisions ensuite) (1.0000 ; attendu 1.0000 ; 62 en recherche, 2 vacants)
+TEST OK     rechargement : facteurs de tension, recherches de la veille et ménages en recherche identiques (2244 / 2244 caractères)
+TEST I-04-03 : 9 réussis, 0 échecs
+--- 40 dernières lignes ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58509 touffes d'herbe, 3248 fleurs
+Terrain Terrain3D généré en 2386 ms
+Décor : 2785 buissons (haies et lisières)
+Démarrage complet en 3.4 s (objectif < 15 s)
+Terrain3D : 59880 touffes d'herbe, 4452 fleurs
+Terrain Terrain3D généré en 2654 ms
+Décor : 2882 buissons (haies et lisières)
+TEST OK     T-LOG-10 : au-dessus du plafond, aucun logement social proposé (arrivant, ménage en place) (8 immeubles sociaux ; 0 et 0 propositions sociales)
+TEST OK     T-LOG-10 : sous le plafond, le logement social est proposé (essayé en premier) (300 sur 300)
+TEST OK     T-LOG-04 : population des quartiers d'origine (− taille) et d'arrivée (+ taille), le jour même (4 personnes ; origine 37 → 33 ; arrivée 82 → 86)
+TEST OK     T-LOG-04 : élèves du quartier d'arrivée en hausse (demande scolaire) (2 élèves ; 14 → 16)
+TEST OK     T-LOG-03 : logement insalubre : en 3 jours, ≥ 80 % des ménages qui ont un candidat ont déménagé (8 ménages ; 7 partis, 1 restés avec un candidat ; 88 %)
+TEST OK     T-LOG-09 : 30 jours : quartiers sans recherche, facteur de tension jamais en hausse (4 quartiers, 0 hausses)
+TEST OK     T-LOG-09 : valeur foncière ≤ valeur d'usage × 1,15, et ≤ valeur d'usage sans demande (0 cases)
+TEST OK     demande résidentielle = (en recherche + demande d'arrivée) ÷ max(20, vacants) − 1 (impôt et décisions ensuite) (1.0000 ; attendu 1.0000 ; 62 en recherche, 2 vacants)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0403.gd:243)
+       [3] _jour (res://outils/tests/test_i0403.gd:80)
+       [4] frames (res://outils/tests/test_i0403.gd:43)
+TEST OK     rechargement : facteurs de tension, recherches de la veille et ménages en recherche identiques (2244 / 2244 caractères)
+TEST I-04-03 : 9 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

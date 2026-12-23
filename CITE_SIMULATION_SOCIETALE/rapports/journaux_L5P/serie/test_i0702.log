@@ -1,0 +1,62 @@
+TEST OK     nouvelle partie : amorçage des liens en cours (3 jours) 
+TEST OK     T-SOC-06 : préférences dans [0, 1], aucun poids modifié de plus de 30 % (sociabilité moyenne 0.53)
+TEST OK     préférences stables (même graine, même personne → mêmes valeurs) 
+TEST OK     T-SOC-03 : sur 10 jours (1 + 9, licenciements au jour 3), liens créés > 0 et liens distendus ou rompus > 0 (139 créés, 7 rompus, 0 distendus, 94 actifs)
+TEST OK     T-SOC-03 : aucun agent au-delà de 6 liens hors famille ; INV-11 (réciprocité, plafonds) (au plus 3 liens)
+TEST OK     T-SOC-12 : tranche de la passe sociale ≤ 4 ms pour 10 000 agents (extrapolé, machine de test) (795 µs pour 2466 agents, ≈ 3.2 ms pour 10 000 ; plaintes, étape à part : 3621 µs)
+TEST OK     amorçage terminé après 3 jours 
+TEST OK     collègue au-delà de 0,6 → ami (des deux côtés) (intensité 0.7)
+TEST OK     T-SOC-02 : lieu plus loin moins choisi ; sorties plus fréquentes le week-end (lieu à 5 min choisi 881 fois sur 1 000 contre un lieu à 25 min)
+TEST OK     sorties × 0,4 si le reste à vivre est négatif 
+TEST OK     T-SOC-07 : 75 ans et plus seuls, sans accès → risque > 30-45 ans en couple (règle et ville) (règle 1.00 contre 0.00 ; ville 0.88 contre 0.54)
+TEST OK     T-SOC-08 : bruit forcé → plainte en 3 jours au plus (jour 3)
+TEST OK     T-SOC-08 : bruit supprimé → résolution en 5 jours (jour 5)
+TEST OK     T-SOC-09 : 30 jours sans résolution → tension, relations du quartier en baisse (tension 1.00)
+TEST OK     T-SOC-11 : aucune écriture de _mood hors social.gd, de la nouvelle partie et du chargement []
+TEST OK     humeur bornée à ± 0,15 par add_mood 
+TEST OK     satisfaction : dimension relations = relations de l'immeuble (isolement, tension) 
+TEST OK     sauvegarde : liens et préférences rechargés, INV-11 (133 liens, 337 préférences)
+TEST OK     sauvegarde sans section : aucun lien, amorçage de 3 jours, relations neutres 
+TEST OK     pendant l'amorçage : relations à 0,5 ; liens créés plus vite (309 liens dès le premier jour)
+TEST I-07-02 : 20 réussis, 0 échecs
+--- 40 dernières lignes ---
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59517 touffes d'herbe, 4651 fleurs
+Terrain Terrain3D généré en 1422 ms
+Décor : 2873 buissons (haies et lisières)
+TEST OK     nouvelle partie : amorçage des liens en cours (3 jours) 
+TEST OK     T-SOC-06 : préférences dans [0, 1], aucun poids modifié de plus de 30 % (sociabilité moyenne 0.53)
+TEST OK     préférences stables (même graine, même personne → mêmes valeurs) 
+TEST OK     T-SOC-03 : sur 10 jours (1 + 9, licenciements au jour 3), liens créés > 0 et liens distendus ou rompus > 0 (139 créés, 7 rompus, 0 distendus, 94 actifs)
+TEST OK     T-SOC-03 : aucun agent au-delà de 6 liens hors famille ; INV-11 (réciprocité, plafonds) (au plus 3 liens)
+TEST OK     T-SOC-12 : tranche de la passe sociale ≤ 4 ms pour 10 000 agents (extrapolé, machine de test) (795 µs pour 2466 agents, ≈ 3.2 ms pour 10 000 ; plaintes, étape à part : 3621 µs)
+TEST OK     amorçage terminé après 3 jours 
+TEST OK     collègue au-delà de 0,6 → ami (des deux côtés) (intensité 0.7)
+TEST OK     T-SOC-02 : lieu plus loin moins choisi ; sorties plus fréquentes le week-end (lieu à 5 min choisi 881 fois sur 1 000 contre un lieu à 25 min)
+TEST OK     sorties × 0,4 si le reste à vivre est négatif 
+TEST OK     T-SOC-07 : 75 ans et plus seuls, sans accès → risque > 30-45 ans en couple (règle et ville) (règle 1.00 contre 0.00 ; ville 0.88 contre 0.54)
+TEST OK     T-SOC-08 : bruit forcé → plainte en 3 jours au plus (jour 3)
+TEST OK     T-SOC-08 : bruit supprimé → résolution en 5 jours (jour 5)
+TEST OK     T-SOC-09 : 30 jours sans résolution → tension, relations du quartier en baisse (tension 1.00)
+TEST OK     T-SOC-11 : aucune écriture de _mood hors social.gd, de la nouvelle partie et du chargement []
+TEST OK     humeur bornée à ± 0,15 par add_mood 
+TEST OK     satisfaction : dimension relations = relations de l'immeuble (isolement, tension) 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0702.gd:301)
+       [3] day (res://outils/tests/test_i0702.gd:47)
+       [4] frames (res://outils/tests/test_i0702.gd:34)
+TEST OK     sauvegarde : liens et préférences rechargés, INV-11 (133 liens, 337 préférences)
+TEST OK     sauvegarde sans section : aucun lien, amorçage de 3 jours, relations neutres 
+TEST OK     pendant l'amorçage : relations à 0,5 ; liens créés plus vite (309 liens dès le premier jour)
+TEST I-07-02 : 20 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

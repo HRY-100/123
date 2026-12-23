@@ -1,0 +1,63 @@
+--- outils/tests/test_phase2.gd	2026-12-05 00:29:49.182659971 +0000
++++ /tmp/claude-0/s/701227041736/scratchpad/prop/test_phase2.gd	2026-12-12 11:41:49.620729053 +0000
+@@ -92,7 +92,7 @@
+ 	var rev := 0.0
+ 	for b in g._bld.values():
+ 		var k := int(b.kind)
+-		if k >= 2 and k <= 5 and int(b.bad) < 3:
++		if k >= 2 and k <= 5 and not g.is_abandoned(b):   # Décision D-3 A du 12 déc. 2026 : « bad » retiré (I-01-09)
+ 			biz += 1
+ 			with_ent += int(b.has("et") and b.has("ec"))
+ 			act_ok = act_ok and float(b.ea) >= 0.4 and float(b.ea) <= 1.0
+@@ -103,19 +103,22 @@
+ 	var t_types := ", ".join(eco.by_type.keys().slice(0, 5))
+ 	print("TEST types d'entreprises : " + t_types)
+ 
+-	# 2. Faillite : trésorerie sous deux mois de charges → événement, dégradation, repreneur.
++	# 2. Faillite : trésorerie sous deux mois de charges → événement, repreneur ; le bâtiment
++	# n'est plus dégradé (décision D-3 A du 12 déc. 2026, I-01-09).
+ 	var fid := -1
+ 	for id in g._bld.keys():
+-		if int(g._bld[id].kind) == g.Z_COM and int(g._bld[id].bad) == 0:
++		if int(g._bld[id].kind) == g.Z_COM and not g.is_abandoned(g._bld[id]):   # Décision D-3 A du 12 déc. 2026 : « bad » retiré (I-01-09)
+ 			fid = id
+ 			break
+ 	var fb: Dictionary = g._bld[fid]
++	var hp_avant := float(fb.get("hp", 100.0))
+ 	fb.ec = -1e7
+ 	var f0: int = g._ev.count_month("faillite")
+ 	var j0: int = g._missions.journal.size()
+ 	eco.on_day()
+-	check("faillite : événement, article, bâtiment dégradé, repreneur", g._ev.count_month("faillite") == f0 + 1 and int(fb.bad) == 1
+-		and not fb.has("ec") and g._missions.journal.size() == j0 + 1, "(bad %d, journal %d → %d)" % [int(fb.bad), j0, g._missions.journal.size()])
++	check("faillite : événement, article, repreneur, bâtiment ni abîmé ni abandonné", g._ev.count_month("faillite") == f0 + 1
++		and not g.is_abandoned(fb) and float(fb.get("hp", 100.0)) == hp_avant
++		and not fb.has("ec") and g._missions.journal.size() == j0 + 1, "(hp %.1f → %.1f, journal %d → %d)" % [hp_avant, float(fb.get("hp", 100.0)), j0, g._missions.journal.size()])
+ 
+ 	# 3. Loyers : quartier, génération, taille ; taux d'effort.
+ 	var rb: Dictionary = {}
+@@ -203,13 +206,13 @@
+ 	var gid := -1
+ 	for id in g._bld.keys():
+ 		var b: Dictionary = g._bld[id]
+-		if int(b.kind) == g.Z_RES and int(b.get("dens", 1)) == 0 and int(b.bad) == 0:
++		if int(b.kind) == g.Z_RES and int(b.get("dens", 1)) == 0 and not g.is_abandoned(b):   # Décision D-3 A du 12 déc. 2026 : « bad » retiré (I-01-09)
+ 			gid = id
+ 			break
+ 	if gid < 0:
+ 		for id in g._bld.keys():
+ 			var b: Dictionary = g._bld[id]
+-			if int(b.kind) == g.Z_RES and int(b.bad) == 0:
++			if int(b.kind) == g.Z_RES and not g.is_abandoned(b):   # Décision D-3 A du 12 déc. 2026 : « bad » retiré (I-01-09)
+ 				b.dens = 0
+ 				gid = id
+ 				break
+@@ -249,7 +252,7 @@
+ 			ents["%d,%d" % [b.x, b.z]] = [int(b.et), snappedf(float(b.ea), 0.001), int(round(float(b.get("ec", 0.0)))) if b.has("ec") else null]
+ 	if not g._bld.has(sid) or not bool(g._bld[sid].get("soc", false)):
+ 		for id in g._bld.keys():   # l'immeuble social a pu disparaître pendant les fins de mois
+-			if int(g._bld[id].kind) == g.Z_RES and int(g._bld[id].bad) < 3:
++			if int(g._bld[id].kind) == g.Z_RES and not g.is_abandoned(g._bld[id]):   # Décision D-3 A du 12 déc. 2026 : « bad » retiré (I-01-09)
+ 				sid = id
+ 				g._toggle_social(sid)
+ 				break

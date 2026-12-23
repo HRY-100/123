@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1831 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.8 s (objectif < 15 s)
+Terrain3D : 60033 touffes d'herbe, 4387 fleurs
+Terrain Terrain3D généré en 1440 ms
+Décor : 2802 buissons (haies et lisières)
+SONDE 4024 personnes ; jour complet 6.57 ms en moyenne, soit 16.33 ms à 10 000
+SONDE relevé : 0.53 ms en moyenne, 0.56 ms au plus ; à 10 000 : 1.31 et 1.39 ms
+SONDE tranche 1 : 2.38 ms en moyenne, 2.72 ms au plus ; à 10 000 : 5.91 et 6.77 ms
+SONDE tranche 2 : 1.22 ms en moyenne, 1.43 ms au plus ; à 10 000 : 3.02 et 3.55 ms
+SONDE tranche 3 : 1.20 ms en moyenne, 1.44 ms au plus ; à 10 000 : 2.98 et 3.59 ms
+SONDE tranche 4 : 1.25 ms en moyenne, 1.62 ms au plus ; à 10 000 : 3.12 et 4.03 ms
+SONDE jeu × 8, 40 s : plus longue image d'horloge 41.04 ms ; plus longue étape de démographie 3.27 ms ; jour 18

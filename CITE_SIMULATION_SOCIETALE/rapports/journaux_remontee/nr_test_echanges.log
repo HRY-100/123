@@ -1,0 +1,128 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TEST OK     distance : entre 3,5 et 5 carrés entre (10,10) et (13,14) 4.13
+TEST OK     coût : carré entamé compté 
+TEST OK     refus : même ville 
+TEST OK     refus : carré sans ville 
+TEST OK     refus : trop loin 
+TEST OK     refus : trésorerie 
+TEST OK     route possible 
+TEST OK     route notée, coût en attente pour la ville de départ 
+TEST OK     refus : déjà reliées (dans les deux sens) 
+TEST OK     refus : route déjà commandée déduite de la trésorerie 
+TEST OK     voisines dans les deux sens 
+TEST OK     répartition : x d'abord, puis y 
+TEST OK     argent conservé : payé = crédité 278.25 / 278.25
+TEST OK     accueil : la ville aux emplois libres 
+TEST OK     deux carrés constructibles à moins de 8 carrés (4, 60, 49) (4, 60, 58)
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 39731 touffes d'herbe, 13218 fleurs
+Terrain Terrain3D généré en 3386 ms
+Décor : 8741 buissons (haies et lisières)
+Ville de la planète prête en 6.7 s
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1227)
+       [1] _save (res://bench/game_scene.gd:1404)
+       [2] planete_sauver (res://bench/game_scene.gd:331)
+       [3] retour_planete (res://bench/game_scene.gd:391)
+       [4] _suite (res://outils/tests/test_echanges.gd:138)
+       [5] attendre (res://outils/tests/test_echanges.gd:69)
+Descente terminée : plus longue image 144 ms
+Remontée terminée : plus longue image 22 ms
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 46644 touffes d'herbe, 15066 fleurs
+Terrain Terrain3D généré en 3014 ms
+Décor : 9539 buissons (haies et lisières)
+Ville de la planète prête en 6.1 s
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1227)
+       [1] _save (res://bench/game_scene.gd:1404)
+       [2] planete_sauver (res://bench/game_scene.gd:331)
+       [3] retour_planete (res://bench/game_scene.gd:391)
+       [4] _suite (res://outils/tests/test_echanges.gd:138)
+       [5] attendre (res://outils/tests/test_echanges.gd:69)
+Descente terminée : plus longue image 35 ms
+Remontée terminée : plus longue image 24 ms
+TEST OK     A et B fondées 
+TEST OK     panneau de A : « Relier à une autre ville » 
+TEST OK     proposition : coût affiché, bouton « Construire » Nouvelle route depuis Ville 4-60-49
+Vers Ville 4-60-58 : 7.7 carrés (12 km)
+Coût 40 000 €, payé par Ville 4-60-49 à sa prochaine ouverture (trésorerie 50 000 €).
+TEST OK     route construite 
+TEST OK     fiche : route A–B, coût en attente pour A { "4_60_49": { "argent": 0.0, "menages": 0.0, "routes": 40000.0 } }
+TEST OK     route dessinée sur la planète 
+TEST OK     panneau de A : « Reliée à » 
+TEST OK     refus d'une seconde route A–B 
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 39731 touffes d'herbe, 13218 fleurs
+Terrain Terrain3D généré en 3178 ms
+Décor : 8741 buissons (haies et lisières)
+Ville de la planète prête en 6.3 s
+TEST OK     entrer dans A 
+Descente terminée : plus longue image 38 ms
+TEST OK     A : coût de la route prélevé (grand livre, travaux) travaux -40000.0, caisse 10006 (avant 50000, route 40000)
+TEST OK     A : B reliée 
+TEST OK     fiche : attente de A vidée 
+TEST OK     électricité et eau venues de B offre 3000, utilisé 984 / 984, bâtiments alimentés 333
+TEST OK     contre-épreuve : sans B, aucun bâtiment alimenté 0
+TEST OK     achats à B (biens 400, nourriture 200) { "q_biens": 400.0, "q_nourr": 200.0, "q_elec": 984.0, "q_eau": 984.0, "cout": 1374.8, "credits": { "4_60_58": 1374.8 } }
+TEST OK     commerce entre villes = − achats -1374.80 / -1374.80
+TEST OK     crédit de B = achats du jour 
+TEST OK     caisse : mouvement du jour = bilan ÷ mois 
+TEST OK     grand livre : ligne « commerce_villes » 
+TEST OK     deux départs pour chômage → un ménage promis à B 2 départs, { "4_60_58": 1 }
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1227)
+       [1] _save (res://bench/game_scene.gd:1404)
+       [2] planete_sauver (res://bench/game_scene.gd:331)
+       [3] retour_planete (res://bench/game_scene.gd:391)
+       [4] _suite (res://outils/tests/test_echanges.gd:229)
+       [5] attendre (res://outils/tests/test_echanges.gd:71)
+Remontée terminée : plus longue image 144 ms
+TEST OK     retour à la planète 
+TEST OK     attente de B : crédit et ménage { "argent": 44.3483870967742, "menages": 1.0, "routes": 0.0 } / 44.35
+TEST OK     résumé de A : ce qu'elle offre { "biens": 0.0, "eau": 0.0, "elec": 0.0, "emplois": 0.0, "nourriture": 0.0 }
+TEST OK     panneau de B : ce qui l'attend Ville 4-60-58
+0 hab. · trésorerie 50 000 € · lundi 1 janvier, 08 h
+Quittée il y a 1 min : elle aura vécu 1 jour de plus.
+Reliée à : Ville 4-60-49
+À son ouverture : ventes 44 €, 1 ménage
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 46644 touffes d'herbe, 15066 fleurs
+Terrain Terrain3D généré en 3018 ms
+Décor : 9539 buissons (haies et lisières)
+Ville de la planète prête en 6.2 s
+TEST OK     entrer dans B 
+TEST OK     B : crédit encaissé (grand livre, commerce entre villes) 44.35 / 44.35
+TEST OK     fiche : attente de B vidée 
+TEST OK     B : A reliée 
+TEST ECHANGES : 43 réussis, 0 échecs
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 99 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 23 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 8 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

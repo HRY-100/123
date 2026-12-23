@@ -1,10 +1,21 @@
 # Age of Serenity
 
-RTS de civilisation en solo, sous **Godot 4.7.2**. Le joueur guide sa civilisation à travers
-12 âges, de la Préhistoire à l'ère interstellaire, sur des planètes fictives découpées en cartes
-qu'on parcourt en zoomant du sol jusqu'au système solaire. Vision complète : `docs/VISION.md`.
+RTS de civilisation interplanétaire bâti sur **CITÉ** (Godot 4.7.2) : le jeu est CITÉ, agrandi.
+La ville CITÉ est la vue de près ; on dézoome vers la planète, le système planétaire et le
+système solaire (travail fait dans cit-s jusqu'au commit a2ed919 du 23 décembre 2026).
 
-## État : lot R1 « Plusieurs cartes »
+## Version du 23 décembre 2026 : CITÉ a2ed919
+
+- Le dépôt contient CITÉ telle qu'elle est dans cit-s (branche main, commit a2ed919) :
+  planète, fondation de villes sur un carré, plusieurs villes et échanges, système planétaire,
+  système solaire, sol réel, constructions sur les reliefs, zoom sans chargement.
+  Historique et notes de CITÉ : `LISEZ-MOI_CITE.md` et `CITE_SIMULATION_SOCIETALE/`.
+- Le jeu démarre sur CITÉ (`bench/game_scene.tscn`). Tests de CITÉ : `MENU_TESTS.bat`.
+- En plus de CITÉ : le référentiel des 12 âges (lot R0, `donnees/civ1`, chargé au démarrage par
+  l'autoload `Donnees`), et le prototype de cartes du lot R1 (`scenes/monde.tscn`), gardé à part :
+  CITÉ a désormais sa propre planète, validée par Antoine. Tests : `LANCER_TESTS.bat`.
+
+## Lot R1 « Plusieurs cartes » (prototype, remplacé par la planète de CITÉ)
 
 Depuis l'accueil, le bouton **Explorer le monde** ouvre la planète :
 

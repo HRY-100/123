@@ -1,0 +1,58 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58004 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 2312 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 3.3 s (objectif < 15 s)
+Terrain3D : 59377 touffes d'herbe, 4349 fleurs
+Terrain Terrain3D généré en 1797 ms
+Décor : 2651 buissons (haies et lisières)
+TEST OK     module environment.gd créé ; vues « Bruit de nuit » et « Sols » 
+TEST OK     sans temps simulé, l'air est l'équilibre des sources (tampon d'avant) 1.0042 / 1.0042
+TEST OK     le champ vieillit avec le temps simulé 
+TEST OK     T-ENV-06 : air moyen à ± 10 % du tampon de la révision 17 air 0.9973, tampon 1.0042, rapport 0.993
+TEST OK     T-ENV-02 : vent d'ouest → air plus dégradé à l'est qu'à l'ouest est 0.0072, ouest 0.0014
+TEST OK     T-ENV-02 : l'air décroît avec la distance sous le vent 4 cases 0.0072, 8 cases 0.0005
+TEST OK     T-ENV-05 : source supprimée → l'air baisse peu à peu (pas en une passe) équilibre 0.0185, 1 h 0.0169, 48 h 0.0002
+TEST OK     pluie : lessivage, air plus propre 0.0067 / 0.0185
+TEST OK     centrale posée pour T-ENV-01 
+TEST OK     T-ENV-01 : émissions de la ville en hausse 10.87 → 11.34
+TEST OK     T-ENV-01 : air local en hausse, progressivement avant 0.918, aussitôt 0.918, 48 h 0.971
+TEST OK     parc posé près de la centrale 
+TEST OK     T-ENV-04 : verdure → air sous l'équilibre sans verdure dans le rayon du parc 48 cases vertes, air 0.538, sans verdure 0.595
+TEST OK     chauffage : émissions par grand froid, aucune au-dessus de 16 °C 13.75 / 0.00
+TEST OK     trafic : émissions par quartier depuis l'instantané 37.95
+TEST OK     bruit de nuit : plus faible que le bruit de jour en moyenne nuit 0.062, jour 0.186
+TEST OK     T-ENV-10 : bruit derrière un immeuble de 3 étages < bruit sans écran 0.189 < 0.270
+TEST OK     T-ENV-13 : passe air et bruit ≤ 2 ms (ici) 1606 µs au plus sur 10 passes
+TEST OK     sols : pollution persistante sous une industrie active 0.0016 → 0.0096
+TEST OK     sol > 0,5 : pas de logement neuf case libre 4, constructible avant : false
+TEST OK     T-ENV-11 : eaux usées non traitées → qualité du plan d'eau en baisse 12 cases d'eau, 17 immeubles voisins, 1.000 → 0.920
+TEST OK     T-ENV-11 : épuration → la qualité remonte 0.920 → 0.927
+TEST OK     stress par logement, borné à [0, 1] moyenne 0.206, part > 0,6 : 0.000
+TEST OK     stress > 0,6 → besoin de soins × 1,2 1.000 → 1.200
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1108)
+       [1] _save (res://bench/game_scene.gd:1285)
+       [2] _run (res://outils/tests/test_i0705.gd:383)
+       [3] day (res://outils/tests/test_i0705.gd:49)
+       [4] frames (res://outils/tests/test_i0705.gd:36)
+TEST OK     sauvegarde : champ d'air relu (écart max) 0.000000
+TEST OK     sauvegarde : sols et qualité de l'eau relus 
+TEST OK     sans section : air à l'équilibre des sources 
+TEST OK     sans section : sols estimés sous les industries (≤ 0,4) 0.011
+RÉSULTAT : 28 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 80 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 19 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

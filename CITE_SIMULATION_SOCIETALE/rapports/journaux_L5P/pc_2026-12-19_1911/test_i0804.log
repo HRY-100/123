@@ -1,0 +1,60 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 4×, synchro verticale oui, limite aucune img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 2990 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 4.4 s (objectif < 15 s)
+Terrain3D : 58671 touffes d'herbe, 4297 fleurs
+Terrain Terrain3D généré en 2470 ms
+Décor : 2710 buissons (haies et lisières)
+TEST OK     T-GOV-19 : 5 partis fictifs, aucun nom de parti réel (liste contrôlée de 31 partis) []
+TEST OK     directions sur les 7 axes municipaux uniquement 
+TEST ÉCHEC  début de partie : liste du joueur au pouvoir, objectifs = ses promesses, scrutin dans 18 jours (scrutin 27, début 0)
+TEST OK     T-GOV-16 : candidat créé, direction et promesses enregistrées 
+TEST OK     T-GOV-16 : promesses compatibles avec la direction → crédibilité 1 
+TEST OK     T-GOV-16 : une promesse contraire à la direction (aucune hausse avec fiscalité + 0,8) → crédibilité − 0,1 (0.90)
+TEST OK     refus : moins de 3 ou plus de 5 promesses 
+TEST OK     changer de direction (fiscalité + 0,8 → − 0,8) → crédibilité − 0,05 (0.95)
+TEST OK     retour à un parti prédéfini : candidat créé retiré 
+TEST OK     T-GOV-17 : critère atteint (médiateurs actifs) → promesse « tenue », événement (tenue)
+TEST OK     T-GOV-17 : crédibilité du sortant = part des promesses tenues (0.67)
+TEST OK     T-GOV-15 : quartier « logement trop cher » : la liste des logements sociaux y gagne au moins 10 points de plus (56 % contre 0 %)
+TEST OK     participation entre 40 et 75 % (60 %)
+TEST OK     T-GOV-18 : aucune liste au-dessus de 50 % → second tour une semaine plus tard, listes ≥ 10 % (tête 36 %, 5 listes)
+TEST OK     T-GOV-18 : second tour tenu au 7e jour entre ces listes, liste élue 
+TEST OK     conseil : 33 sièges, au moins la moitié à la liste élue 
+TEST OK     T-GOV-11 : approbation forcée à 0,3 → défaite de la liste du joueur (élue : Solidarité Urbaine ; 1er tour : prospere 2 %, durable 14 %, solidarite 42 %, quartiers 1 %, proximite 39 %)
+TEST OK     T-GOV-11 : la partie continue (ni fin de partie ni arrêt), objectifs = promesses de la liste élue 
+TEST OK     T-GOV-21 : décision contraire (hausse d'impôt, élu « moins d'impôts ») → électeurs − 0,02 (avec l'effet de l'impôt) et crédibilité − 0,03 (-0.020, 0.97)
+TEST OK     décision conforme (baisse d'impôt) → électeurs + 0,01 (-0.010)
+TEST OK     direction de l'élu : demandes des quartiers biaisées (emplois × 2,6 pour « attirer les entreprises ») 
+TEST OK     sauvegarde « politique » : listes, majorité, scrutin, résultats, objectifs 
+TEST ÉCHEC  ancienne sauvegarde : 5 partis créés, premier scrutin un mandat après le chargement 
+TEST ÉCHEC  T-SIM-07 : 3 mandats (54 jours) sans intervention : 3 scrutins tenus, majorités proclamées (2 scrutins, 2 proclamations, 2 tours, pop 5404)
+TEST OK     T-SIM-07 : la partie continue, aucune fin de partie sans faillite durable 
+TEST ÉCHEC  campagne ouverte avant chaque scrutin et sondages (2 campagnes, 3 sondages)
+TEST I-08-04 : 22 réussis, 4 échecs
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+
+--- sortie d'erreurs (stderr) ---
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0804.gd:218)
+       [3] day (res://outils/tests/test_i0804.gd:46)
+       [4] frames (res://outils/tests/test_i0804.gd:33)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+

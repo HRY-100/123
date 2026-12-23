@@ -1,0 +1,73 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+TEST OK     budget : épargne +reste après loisirs, déficit payé par l'épargne puis dette, mois dus = dette ÷ loyer, remboursement avant épargne (true true true true)
+TEST OK     budget : seuil de menace (2 mois de loyer) franchi une seule fois (1)
+TEST OK     stocks : jamais négatifs (manque importé), excédent au-delà de 2 mois de besoin exporté (0.0 ; [200.0, 700.0, 0.0])
+TEST OK     prix : au plus 1 % par jour, bornés entre 0,8 et 1,2 (1.200 ; 0.800)
+Terrain3D : 58425 touffes d'herbe, 3249 fleurs
+Terrain Terrain3D généré en 2352 ms
+Décor : 2527 buissons (haies et lisières)
+Démarrage complet en 3.3 s (objectif < 15 s)
+Terrain3D : 59979 touffes d'herbe, 4078 fleurs
+Terrain Terrain3D généré en 2602 ms
+Décor : 2677 buissons (haies et lisières)
+TEST OK     INV-09 chaque jour sur 30 jours (épargne, dette, revenus, loyers, stocks, prix, recettes captées) 
+TEST OK     recettes des commerces = part captée (§F.2) (2863557 / 2863557)
+TEST OK     captation : Σ captée ≤ Σ dépenses et égale aux dépenses des quartiers qui ont un commerce voisin (± 0,1 %) (captée 2860326 ; captable 2860326 ; dépenses 2907545)
+INFO chômage 0.9 % ; prix biens 1.067, alimentation 0.800 ; stocks 163 / 9020 ; ménages endettés 0.0 % ; reste à vivre médian 1087 €/UC ; aides 78120 €/mois
+TEST OK     T-ECO-03 : loisirs d'un quartier en baisse de X : recettes des commerces voisins en baisse de X (± 5 %) (X 31581 ; baisse 31581)
+TEST OK     T-ECO-03 : fermeture d'un employeur (64 licenciés) : recettes des commerces voisins en baisse du montant attendu (± 5 %) (baisse 28396 ; attendue 28396)
+TEST OK     T-ECO-04 (partie I-03-04) : aides en hausse, de l'ordre de l'aide chômage × licenciés (± 30 %) (+60800 € ; 64 × 950)
+TEST OK     budget_menace publié quand la dette dépasse 2 mois de loyer (ids hid, bld ; vals dette, mois) (1 événements)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:758)
+       [1] _save (res://bench/game_scene.gd:900)
+       [2] _run (res://outils/tests/test_i0304.gd:322)
+       [3] _jour (res://outils/tests/test_i0304.gd:75)
+       [4] frames (res://outils/tests/test_i0304.gd:54)
+TEST OK     rechargement : épargne, dette, mois dus, prix et stocks identiques ; dépenses de la veille relues (épargne 10149952 dette 1137 mois 2 pg 1.0469 pf 0.8000 sg 233.7 sf 9578.2 capt 2859879 cho / épargne 10149952 dette 1137 mois 2 pg 1.0469 pf 0.8000 sg 233.7 sf 9578.2 capt 2859879 cho)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#5134:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#5134:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+MESURE deux chargements dans le même processus, 4 jours : premier écart au caractère 199 : « pg 1.0269 pf 0.8000 sg 275.8 sf 9773.0 capt 2799221 chom 0.0085", "épargne 10444778 dette 1008 mois 2 pg 1.0169 pf 0.8000 sg 310.8 sf 10052.9 capt 2810348 chom  » / « pg 1.0269 pf 0.8000 sg 275.8 sf 9773.0 capt 2799221 chom 0.0124", "épargne 10444790 dette 1008 mois 2 pg 1.0169 pf 0.8000 sg 310.8 sf 10052.9 capt 2810348 chom  »
+TEST I-03-04 : 12 réussis, 0 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

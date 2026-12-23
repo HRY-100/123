@@ -1,0 +1,4 @@
+diff -r /home/user/CITE/bench/citizens.gd /tmp/claude-0/s/701227041736/scratchpad/d13/projet/bench/citizens.gd
+991,992d990
+< 		_home_n[old] = int(_home_n.get(old, 1)) - 1
+< 		_home_n[dest] = int(_home_n.get(dest, 0)) + 1

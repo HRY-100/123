@@ -1,0 +1,12 @@
+8c8
+< const ORDRE := ["économie", "ménages", "flotte", "secours", "événements", "budget", "missions",
+---
+> const ORDRE := ["économie", "ménages", "démographie", "flotte", "secours", "événements", "budget", "missions",
+71c71
+< 		attendu.insert(7, "fin de mois")
+---
+> 		attendu.insert(8, "fin de mois")
+92c92
+< 	att_m.insert(7, "fin de mois")
+---
+> 	att_m.insert(8, "fin de mois")

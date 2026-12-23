@@ -1,0 +1,3 @@
+428a429,430
+> 	var _residents := _settle_demand
+> 	_residents = _settle_demand   # contre-épreuve (c)

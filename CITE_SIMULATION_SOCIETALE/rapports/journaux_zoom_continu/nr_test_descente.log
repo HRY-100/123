@@ -1,0 +1,80 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+TEST OK     descente commencée, planète en place 
+TEST OK     une seule descente à la fois 
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+TEST OK     la partie se prépare derrière la planète 
+Terrain3D : 42444 touffes d'herbe, 8114 fleurs
+Terrain Terrain3D généré en 3936 ms
+Décor : 12635 buissons (haies et lisières)
+TEST OK     renoncer : planète rendue 
+TEST OK     renoncer : la planète est la scène en cours 
+TEST OK     renoncer : partie effacée, aucune ville créée 
+TEST OK     renoncer : panneau du carré revenu 
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 42444 touffes d'herbe, 8114 fleurs
+Terrain Terrain3D généré en 3871 ms
+Décor : 12635 buissons (haies et lisières)
+Ville de la planète prête en 6.1 s
+Descente terminée : plus longue image 73 ms
+  mesure fonder : 6.9 s ; plus longue image 77 ms ; au-dessus de 30 ms : 52 ms (Mise en route du trafic…), 31 ms (Montagnes de l'horizon…), 77 ms (Montagnes de l'horizon…)
+TEST OK     fonder : la ville est là 
+TEST OK     fonder : la caméra est descendue sans remonter 12000 → 1325 m
+TEST OK     fonder : aucun écran de chargement 
+TEST OK     fonder : ville enregistrée 
+TEST OK     fonder : tout est rendu à la partie 
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:1108)
+       [1] _save (res://bench/game_scene.gd:1285)
+       [2] planete_sauver (res://bench/game_scene.gd:232)
+       [3] retour_planete (res://bench/game_scene.gd:290)
+       [4] _suite (res://outils/tests/test_descente.gd:140)
+       [5] attendre (res://outils/tests/test_descente.gd:35)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+   GDScript backtrace (most recent call first):
+       [0] attendre (res://outils/tests/test_descente.gd:34)
+TEST OK     zoom : la ville se prépare d'elle-même 
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 42444 touffes d'herbe, 8114 fleurs
+Terrain Terrain3D généré en 4123 ms
+Décor : 12635 buissons (haies et lisières)
+TEST OK     zoom : ville prête, la planète reste tant qu'on ne descend pas 8000 m
+TEST OK     demi-tour : planète rendue 
+TEST OK     demi-tour : fichiers intacts 
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 42444 touffes d'herbe, 8114 fleurs
+Terrain Terrain3D généré en 4442 ms
+Décor : 12635 buissons (haies et lisières)
+Ville de la planète prête en 7.0 s
+Descente terminée : plus longue image 68 ms
+  mesure entrer au zoom : 8.2 s ; plus longue image 68 ms ; au-dessus de 30 ms : 39 ms (Mise en route du trafic…), 44 ms (Mise en route du trafic…), 32 ms (Modelage du terrain…), 41 ms (Herbe, roche, sable et neige…), 65 ms (Montagnes de l'horizon…), 32 ms (Montagnes de l'horizon…), 68 ms (Votre ville a vécu pendant votre absence (3 jours)…), 31 ms (Votre ville a vécu pendant votre absence (3 jours)…)
+TEST OK     zoom : arrivé dans la ville 
+TEST OK     zoom : aucun écran de chargement 
+TEST OK     zoom : absence rattrapée 3
+TEST DESCENTE : 19 réussis, 0 échecs
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 107 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 26 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 8 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://4mifrtvkrdqa"
+
+[deps]
+
+source_file="res://CITE_SIMULATION_SOCIETALE/rapports/journaux_I-01-02/comparaison_horloge_b.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

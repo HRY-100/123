@@ -1,0 +1,20 @@
+ancien 1 : TEST phase 3a : 19 réussis, 0 échecs 
+nouveau 1 : TEST phase 3a : 19 réussis, 0 échecs 
+ancien 2 : TEST phase 3a : 19 réussis, 0 échecs 
+nouveau 2 : TEST phase 3a : 19 réussis, 0 échecs 
+ancien 3 : TEST phase 3a : 19 réussis, 0 échecs 
+nouveau 3 : TEST phase 3a : 19 réussis, 0 échecs 
+ancien 4 : TEST phase 3a : 19 réussis, 0 échecs 
+nouveau 4 : TEST phase 3a : 19 réussis, 0 échecs 
+ancien 5 : TEST phase 3a : 19 réussis, 0 échecs 
+nouveau 5 : TEST phase 3a : 19 réussis, 0 échecs 
+ancien 6 : TEST phase 3a : 19 réussis, 0 échecs 
+nouveau 6 : TEST phase 3a : 19 réussis, 0 échecs 
+ALTERNE_FINI
+après test_phase2 (1) : TEST phase 2 : 18 réussis, 0 échecs ; phase 3 : TEST phase 3a : 19 réussis, 0 échecs 
+après test_phase45 (1) : TEST phases 4-5 : 29 réussis, 0 échecs ; phase 3 : TEST phase 3a : 19 réussis, 0 échecs 
+après test_phase2 (2) : TEST phase 2 : 18 réussis, 0 échecs ; phase 3 : TEST phase 3a : 19 réussis, 0 échecs 
+après test_phase45 (2) : TEST phases 4-5 : 29 réussis, 0 échecs ; phase 3 : TEST phase 3a : 19 réussis, 0 échecs 
+après test_phase2 (3) : TEST phase 2 : 18 réussis, 0 échecs ; phase 3 : TEST phase 3a : 19 réussis, 0 échecs 
+après test_phase45 (3) : TEST phases 4-5 : 29 réussis, 0 échecs ; phase 3 : TEST phase 3a : 19 réussis, 0 échecs 
+CHAINE_FINIE

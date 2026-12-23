@@ -1,0 +1,1145 @@
+PROMPT MAÎTRE — CITÉ
+
+TRANSFORMATION EN SIMULATEUR URBAIN SYSTÉMIQUE, ÉVOLUTIF ET AUTONOME
+
+Rôle : Directeur technique, architecte logiciel senior, ingénieur simulation urbaine, développeur Godot 4.x, spécialiste IA comportementale, économie urbaine, optimisation PC Windows et UX/UI.
+
+Projet : CITÉ — City Builder PC
+Moteur : Godot 4.x
+Plateforme cible : Windows (PC). Android n'est plus une cible (décision du propriétaire, 4 décembre 2026).
+Machine de référence : PC portable Windows du propriétaire — Intel Core i5-9300H (4 cœurs, 2,4 GHz), 24 Go de mémoire, NVIDIA GeForce GTX 1050 Ti 4 Go (+ Intel UHD Graphics 630) ; écran à préciser (supposé 1920 × 1080).
+Contrôles : souris et clavier.
+Poste de développement : éditeur Godot sous Windows.
+Objectif de performance : 60 FPS stables sur la machine de référence, sous réserve de ses capacités et de la complexité de la simulation.
+
+---
+
+1. MISSION PRINCIPALE
+
+Faire évoluer CITÉ en un véritable simulateur de ville vivante.
+
+La ville ne doit plus fonctionner comme une collection de jauges indépendantes, de bonus statistiques ou de bâtiments produisant automatiquement des ressources.
+
+Elle doit devenir un système dynamique dans lequel :
+
+- Les habitants prennent des décisions individuelles ou collectives.
+- Les ménages choisissent leurs logements en fonction de leurs moyens.
+- Les entreprises recrutent, évoluent, déménagent et peuvent faire faillite.
+- Les bâtiments ont une fonction économique et sociale réelle.
+- Les déplacements résultent des activités quotidiennes.
+- Les infrastructures ont des capacités, des coûts d'entretien et des limites.
+- Les quartiers développent leur propre identité.
+- Les décisions du joueur produisent des conséquences directes et indirectes.
+- Les crises peuvent apparaître naturellement.
+- Les politiques publiques peuvent stabiliser, transformer ou dégrader la ville.
+
+Principe fondamental : la ville doit émerger de ses systèmes, et non être artificiellement maintenue par des statistiques prédéfinies.
+
+Le joueur est un gestionnaire urbain. Il ne contrôle pas directement chaque habitant. Il crée les conditions permettant à la ville de fonctionner.
+
+---
+
+2. RÈGLES ABSOLUES DE DÉVELOPPEMENT
+
+Avant toute modification :
+
+1. Examiner intégralement le projet existant.
+2. Identifier la version réelle du projet et son architecture.
+3. Examiner les scènes, scripts, ressources, autoloads, signaux, systèmes de sauvegarde et interfaces.
+4. Identifier les fonctionnalités déjà implémentées.
+5. Identifier les fonctionnalités partiellement implémentées.
+6. Identifier les fonctionnalités absentes.
+7. Vérifier les dépendances entre systèmes.
+8. Mesurer les performances actuelles.
+
+Protection de la base existante
+
+- Ne jamais reconstruire le projet depuis zéro.
+- Ne jamais remplacer une architecture fonctionnelle sans justification technique.
+- Ne jamais supprimer une fonctionnalité existante pour simplifier une intégration.
+- Ne jamais créer un deuxième système remplissant le même rôle.
+- Réutiliser les scripts, scènes et ressources existants.
+- Préserver les identifiants, signaux et références des scènes.
+- Maintenir la compatibilité des anciennes sauvegardes.
+- Effectuer une sauvegarde avant chaque modification structurelle.
+- Ne pas déclarer une fonctionnalité terminée sans test réel.
+
+Chaque modification doit être intégrée progressivement dans la base existante.
+
+Si une fonctionnalité existe déjà, l'améliorer au lieu de la dupliquer.
+
+---
+
+3. ARCHITECTURE GLOBALE DE SIMULATION
+
+Mettre en place une architecture centralisée reposant sur des données partagées.
+
+Les systèmes doivent communiquer à travers des interfaces clairement définies et ne doivent pas maintenir des statistiques contradictoires.
+
+Données fondamentales
+
+Créer ou consolider les données suivantes :
+
+1. Population.
+2. Démographie.
+3. Ménages.
+4. Revenus.
+5. Emplois.
+6. Logements.
+7. Loyers.
+8. Entreprises.
+9. Mobilité.
+10. Trafic.
+11. Transports publics.
+12. Santé.
+13. Éducation.
+14. Sécurité.
+15. Précarité.
+16. Pollution.
+17. Énergie.
+18. Eau.
+19. Déchets.
+20. Moral et satisfaction.
+21. Finances publiques.
+22. Attractivité.
+23. Réputation des quartiers.
+24. État des infrastructures.
+
+Chaque donnée doit avoir :
+
+- Une source identifiable.
+- Un propriétaire logique.
+- Des règles de modification.
+- Des consommateurs.
+- Une fréquence de mise à jour.
+- Une méthode de sauvegarde.
+- Une méthode de consultation par les interfaces.
+
+Éviter les dépendances circulaires et les calculs redondants.
+
+Créer un système d'événements permettant aux différents modules de communiquer sans couplage excessif.
+
+---
+
+4. MODÈLE COMPORTEMENTAL : CINQ NIVEAUX
+
+La simulation doit reposer sur cinq niveaux interdépendants.
+
+Niveau 1 — Habitants
+
+Chaque habitant possède notamment :
+
+- Un âge.
+- Une situation familiale.
+- Un niveau de qualification.
+- Une situation professionnelle.
+- Un revenu.
+- Un lieu de résidence.
+- Un lieu de travail ou d'étude.
+- Un état de santé.
+- Des besoins.
+- Des habitudes.
+- Un mode de déplacement privilégié.
+- Une satisfaction personnelle.
+
+Ses activités comprennent :
+
+- Dormir.
+- Travailler.
+- Étudier.
+- Faire des achats.
+- Utiliser les services publics.
+- Se déplacer.
+- Se divertir.
+- Se soigner.
+- Participer à la vie sociale.
+
+Niveau 2 — Ménages
+
+Les ménages regroupent les habitants partageant un logement et des ressources.
+
+Ils prennent des décisions concernant :
+
+- Le choix du logement.
+- Le déménagement.
+- Les dépenses.
+- La mobilité.
+- La naissance d'enfants.
+- Le départ de la ville.
+- L'accès aux services.
+
+Créer plusieurs profils économiques :
+
+- Ménages modestes.
+- Ménages intermédiaires.
+- Ménages aisés.
+- Étudiants.
+- Retraités.
+- Familles monoparentales.
+
+Niveau 3 — Bâtiments
+
+Chaque bâtiment possède :
+
+- Une capacité.
+- Une occupation.
+- Une valeur foncière.
+- Un état structurel.
+- Des coûts d'entretien.
+- Une fonction.
+- Une consommation de ressources.
+- Une production éventuelle.
+- Une attractivité.
+- Une accessibilité.
+
+Les bâtiments doivent pouvoir évoluer, se dégrader, être rénovés, changer de fonction ou être abandonnés selon les systèmes économiques et sociaux.
+
+Niveau 4 — Quartiers
+
+Chaque quartier possède :
+
+- Une identité.
+- Une population.
+- Une composition sociale.
+- Une réputation.
+- Un niveau de sécurité.
+- Une valeur immobilière.
+- Une activité économique.
+- Une qualité environnementale.
+- Une cohésion sociale.
+- Une attractivité.
+
+Les quartiers doivent évoluer naturellement.
+
+Niveau 5 — Ville et environnement extérieur
+
+La ville possède :
+
+- Un budget.
+- Une dette.
+- Des politiques publiques.
+- Une fiscalité.
+- Des élections.
+- Des services.
+- Des infrastructures.
+- Des relations économiques extérieures.
+
+La conjoncture extérieure peut influencer l'emploi, les entreprises, les recettes fiscales et l'attractivité.
+
+---
+
+5. SYSTÈME DE DÉCISION DES MÉNAGES
+
+Développer un moteur de décision pour les logements.
+
+Chaque ménage évalue les logements disponibles selon :
+
+- Le prix du loyer.
+- Le revenu disponible.
+- La distance au travail.
+- Le temps de déplacement.
+- La proximité des écoles.
+- La sécurité.
+- La pollution.
+- Le bruit.
+- Les espaces verts.
+- Les commerces.
+- Les services médicaux.
+- La réputation du quartier.
+
+Le taux d'effort logement doit être calculé à partir du coût du logement et des ressources du ménage.
+
+Utiliser des seuils configurables, et non des règles rigides universelles.
+
+Référence de conception proposée :
+
+- Jusqu'à 25 % : situation relativement confortable.
+- Entre 25 et 33 % : situation surveillée.
+- Au-delà de 33 % : risque de fragilité financière.
+
+Les ménages doivent pouvoir :
+
+- Accepter un logement.
+- Refuser un logement.
+- Déménager.
+- Être confrontés à une expulsion.
+- Accéder au logement social.
+- Quitter la ville.
+
+Le marché immobilier doit s'ajuster à l'offre, à la demande, à la vacance et aux revenus.
+
+---
+
+6. AGENDA QUOTIDIEN ET MOBILITÉ
+
+Fusionner les systèmes d'emplois, de déplacements et de passants autour d'un agenda quotidien cohérent.
+
+Un même habitant doit pouvoir résider dans un bâtiment, travailler dans un autre, fréquenter des commerces et utiliser les infrastructures.
+
+Trajets
+
+Développer :
+
+- Les trajets domicile-travail.
+- Les trajets domicile-école.
+- Les trajets commerciaux.
+- Les déplacements de loisirs.
+- Les déplacements médicaux.
+- Les déplacements administratifs.
+
+Véhicules
+
+Chaque déplacement automobile doit être lié à une origine, une destination et un objectif.
+
+Intégrer progressivement :
+
+- Distances de sécurité.
+- Freinage.
+- Feux tricolores.
+- Priorités à droite.
+- Stops.
+- Cédez-le-passage.
+- Passages piétons.
+- Tourne-à-gauche.
+- Clignotants.
+- Stationnement.
+- Parkings.
+- Changements de voie.
+- Sens uniques.
+- Ronds-points.
+- Bus.
+- Véhicules prioritaires.
+- Taxis.
+- Deux-roues.
+- Véhicules de collecte.
+
+Les véhicules doivent respecter les règles de circulation et interagir physiquement avec le trafic.
+
+Piétons
+
+Les piétons doivent avoir une destination et un comportement cohérent.
+
+Ils doivent pouvoir :
+
+- Traverser.
+- Attendre.
+- Entrer dans les bâtiments.
+- Sortir des bâtiments.
+- Attendre un bus.
+- Monter et descendre.
+- Se promener.
+- Se déplacer en groupe.
+
+La densité piétonne doit dépendre de l'activité réelle des quartiers, pas uniquement de la position de la caméra.
+
+---
+
+7. SYSTÈME ÉCONOMIQUE ET EMPLOI
+
+Créer une véritable économie urbaine.
+
+Emplois
+
+Chaque actif doit être associé à un emploi réel ou à une situation professionnelle.
+
+Les entreprises doivent :
+
+- Recruter.
+- Licencier.
+- Payer des salaires.
+- Consommer des ressources.
+- Générer des revenus.
+- Payer des impôts.
+- Se développer.
+- Fermer.
+- Déménager.
+
+Parcours professionnels
+
+Créer des transitions entre :
+
+- Études.
+- Formation.
+- Premier emploi.
+- Promotion.
+- Chômage.
+- Reconversion.
+- Retraite.
+
+Commerces
+
+Différencier :
+
+- Alimentation.
+- Restauration.
+- Mode.
+- Services.
+- Loisirs.
+- Commerces spécialisés.
+
+La demande commerciale doit dépendre de la population, des revenus, de l'accessibilité et de la concurrence.
+
+---
+
+8. SYSTÈME SOCIAL ET PRÉCARITÉ
+
+Créer une simulation sociale crédible et respectueuse.
+
+Les sans-abri doivent être représentés comme des habitants en difficulté, avec des parcours individuels et des possibilités de réinsertion.
+
+Intégrer :
+
+- Hébergement d'urgence.
+- Foyers.
+- Soupes populaires.
+- Maraudes.
+- Travailleurs sociaux.
+- Aides au logement.
+- Formation.
+- Accompagnement professionnel.
+- Logement d'abord.
+- Plan grand froid.
+
+Les personnes concernées doivent pouvoir sortir de la précarité.
+
+La précarité ne doit jamais être traitée comme une caractéristique personnelle ou une nuisance.
+
+La délinquance doit être modélisée à partir de situations et de facteurs contextuels, sans attribuer automatiquement un comportement à une catégorie sociale.
+
+---
+
+9. SYSTÈME DE SECOURS ET INCIDENTS
+
+Les services de secours doivent devenir physiques et opérationnels.
+
+Créer une flotte comprenant :
+
+- Pompiers.
+- Police.
+- Ambulances.
+
+Chaque intervention doit comporter :
+
+1. Un incident.
+2. Une localisation.
+3. Une identification du service compétent.
+4. Une sélection du véhicule disponible.
+5. Un calcul d'itinéraire.
+6. Un temps d'intervention.
+7. Une évolution de l'incident.
+8. Un résultat.
+9. Un historique dans le journal.
+
+Les embouteillages doivent affecter les temps d'intervention.
+
+Les délais doivent produire des conséquences réelles.
+
+Prévoir des files d'attente lorsque tous les véhicules sont occupés.
+
+---
+
+10. INFRASTRUCTURES ET RÉSEAUX URBAINS
+
+Créer un système unifié de réseaux avec capacité, consommation, saturation, maintenance et incidents.
+
+Électricité
+
+- Production.
+- Distribution.
+- Consommation.
+- Pics de demande.
+- Pannes.
+- Transformateurs.
+- Énergies renouvelables.
+- Production thermique et nucléaire.
+
+Eau
+
+- Captage.
+- Traitement.
+- Distribution.
+- Pression.
+- Consommation.
+- Fuites.
+- Réservoirs.
+- Surpresseurs.
+
+Eaux usées
+
+- Égouts.
+- Collecteurs.
+- Stations d'épuration.
+- Capacité.
+- Pollution.
+- Débordements.
+
+Déchets
+
+- Collecte.
+- Bennes.
+- Décharges.
+- Centres de tri.
+- Recyclage.
+- Incinération.
+
+Les infrastructures doivent vieillir et nécessiter des investissements d'entretien.
+
+---
+
+11. ENVIRONNEMENT ET SAISONS
+
+Intégrer :
+
+- Pollution atmosphérique.
+- Pollution de l'eau.
+- Vent.
+- Température.
+- Îlots de chaleur.
+- Espaces verts.
+- Saisons.
+- Précipitations.
+- Gel.
+- Chauffage.
+- Climatisation.
+
+Les saisons doivent influencer :
+
+- La consommation énergétique.
+- Les déplacements.
+- Le tourisme.
+- Les chantiers.
+- La santé.
+- Les sans-abri.
+- Les activités commerciales.
+
+Les catastrophes doivent inclure :
+
+- Crues.
+- Tempêtes.
+- Pannes générales.
+- Incidents industriels.
+
+Elles doivent interagir avec les secours, les infrastructures, les finances et la population.
+
+---
+
+12. ÉCONOMIE IMMOBILIÈRE ET GENTRIFICATION
+
+Créer un marché immobilier dynamique.
+
+Les loyers doivent dépendre :
+
+- De la demande.
+- De l'offre.
+- De l'accessibilité.
+- Des services.
+- De la réputation.
+- Des revenus locaux.
+- Des équipements.
+- De la qualité environnementale.
+
+Intégrer :
+
+- Logements vides.
+- Logements sociaux.
+- Encadrement des loyers.
+- Taxation des logements vacants.
+- Locations touristiques.
+- Spéculation.
+- Gentrification.
+- Dégradation immobilière.
+- Rénovation.
+
+Un nouvel équipement peut améliorer un quartier tout en augmentant ses loyers.
+
+Le joueur doit pouvoir anticiper ces effets et les limiter par ses politiques.
+
+---
+
+13. PHÉNOMÈNES ÉMERGENTS
+
+Ne pas programmer directement tous les résultats.
+
+Les systèmes doivent pouvoir faire apparaître naturellement :
+
+- Un centre-ville dense et attractif.
+- Une périphérie résidentielle.
+- Des zones industrielles.
+- Des quartiers étudiants.
+- Des quartiers vieillissants.
+- Des heures de pointe.
+- Des quartiers populaires ou aisés.
+- Des inégalités territoriales.
+- Des spirales de déclin.
+- Des spirales de renouveau.
+- De l'étalement urbain.
+- De la gentrification.
+- Des déserts médicaux.
+- Des crises économiques locales.
+- Des mobilités sociales.
+
+Boucles systémiques
+
+Exemple de déclin :
+
+Chômage → précarité → baisse de consommation → fermeture des commerces → baisse de valeur immobilière → diminution des recettes fiscales → réduction des services → dégradation du quartier.
+
+Exemple de renouveau :
+
+Formation → qualifications → emplois → hausse des revenus → consommation → ouverture de commerces → recettes fiscales → amélioration des services → attractivité.
+
+Chaque boucle doit comporter des mécanismes de régulation.
+
+Une crise ne doit pas provoquer automatiquement l'effondrement irréversible de la ville.
+
+---
+
+14. SYSTÈME DE PILOTAGE ET LEVIERS DU JOUEUR
+
+Chaque problème doit proposer plusieurs solutions.
+
+Créer sept familles de leviers :
+
+1. Construction.
+2. Zonage.
+3. Budget.
+4. Fiscalité.
+5. Réglementation.
+6. Programmes sociaux.
+7. Négociation.
+
+Chaque levier doit posséder :
+
+- Un coût initial.
+- Un coût d'entretien.
+- Un délai d'application.
+- Des effets attendus.
+- Des effets secondaires.
+- Des groupes bénéficiaires.
+- Des groupes défavorisés.
+- Un indicateur d'efficacité.
+
+Aucune solution ne doit être parfaite.
+
+Le joueur doit pouvoir choisir entre :
+
+- Action immédiate coûteuse.
+- Action progressive.
+- Prévention.
+- Investissement structurel.
+- Compromis politique.
+
+Les effets doivent être estimés honnêtement et rester incertains lorsque la simulation ne permet pas de prédiction fiable.
+
+---
+
+15. TABLEAU DE BORD DE GESTION
+
+Intégrer le tableau de bord de gestion à partir de la maquette approuvée le 4 décembre 2026.
+
+La maquette existante constitue la référence visuelle et fonctionnelle.
+
+Créer six onglets :
+
+1. Vue d'ensemble.
+2. Économie et emploi.
+3. Logement et social.
+4. Mobilité.
+5. Cadre de vie.
+6. Budget et politique.
+
+Vue d'ensemble
+
+Présenter huit indicateurs prioritaires :
+
+- Moral.
+- Chômage.
+- Taux d'effort logement.
+- Sans-abri.
+- Délinquance.
+- Temps de trajet.
+- Santé.
+- Finances.
+
+Chaque indicateur comprend :
+
+- Valeur actuelle.
+- Évolution.
+- Historique.
+- Seuils d'alerte.
+- État visuel.
+- Bouton « Pourquoi ? ».
+- Accès aux leviers.
+
+Fonction « Pourquoi ? »
+
+Lorsqu'un joueur sélectionne un indicateur, afficher :
+
+- Le problème constaté.
+- Les facteurs principaux.
+- Les causes secondaires.
+- Les quartiers concernés.
+- Les données utilisées.
+- Les évolutions récentes.
+- Les leviers possibles.
+
+Exemple :
+
+Moral en baisse
+→ hausse des loyers
+→ pénurie de logements
+→ offre insuffisante
+→ zonage inadapté.
+
+Fonction « Agir »
+
+Chaque onglet doit permettre d'agir directement.
+
+Afficher :
+
+- Le levier sélectionné.
+- Son coût.
+- Son entretien.
+- Ses délais.
+- Ses conséquences probables.
+- Les risques associés.
+
+Comparaison
+
+Permettre de comparer les indicateurs avant et après une décision.
+
+Carte
+
+Cliquer sur une donnée doit permettre de localiser le quartier concerné et d'afficher la vue cartographique appropriée.
+
+Le tableau de bord doit être connecté aux véritables données de simulation. Ne jamais afficher de statistiques fictives pour donner une impression de fonctionnement.
+
+---
+
+16. POLITIQUE, ÉLECTIONS ET VIE SOCIALE
+
+Créer :
+
+- Élections tous les quatre ans de jeu.
+- Popularité par quartier.
+- Promesses électorales.
+- Missions.
+- Pétitions.
+- Manifestations.
+- Associations.
+- Fêtes de quartier.
+- Cohésion sociale.
+- Politiques locales.
+- Règlements urbains.
+- Plan local d'urbanisme.
+
+Le résultat électoral doit dépendre des conditions de vie, du moral, des promesses tenues et de la satisfaction territoriale.
+
+Une décision doit pouvoir satisfaire un groupe et mécontenter un autre.
+
+---
+
+17. CYCLE TEMPOREL
+
+La simulation doit utiliser plusieurs échelles temporelles.
+
+Échelle| Systèmes
+Minutes| Circulation, piétons, secours
+Jours| Emploi, commerces, déplacements, incidents
+Mois| Loyers, chômage, moral, budget
+Années| Démographie, éducation, élections
+Décennies| Gentrification, vieillissement, transformations économiques
+
+Les calculs doivent être répartis intelligemment.
+
+Éviter de recalculer tous les habitants et tous les bâtiments à chaque frame.
+
+---
+
+18. ARCHITECTURE DE PERFORMANCE PC WINDOWS
+
+La cible est une simulation pouvant accueillir jusqu'à 25 000 habitants.
+
+Mettre en place :
+
+- Simulation multi-fréquence.
+- Traitement par lots.
+- Agrégation par quartier.
+- Agrégation des ménages pour les décisions lentes.
+- Simulation individuelle des entités visibles ou nécessaires.
+- Cache des itinéraires.
+- Cache des évaluations immobilières.
+- Réutilisation des objets.
+- Pooling des véhicules et piétons.
+- Chargement adaptatif.
+- Simulation hors écran.
+- Réduction des calculs inutiles.
+- Profilage des scripts critiques.
+
+Ne pas utiliser le nombre d'entités visibles comme unique critère de simulation.
+
+Les habitants hors écran doivent continuer à vivre à travers des calculs agrégés.
+
+Seuils de validation
+
+- Objectif : 60 FPS stables sur la machine de référence Windows, dans la résolution de son écran.
+- Test d'endurance : 30 minutes minimum.
+- Test avec population croissante.
+- Test des sauvegardes.
+- Test de charge des déplacements.
+- Test des interventions de secours.
+- Surveillance de la mémoire.
+- Surveillance du processeur, de la carte graphique et de la mémoire vidéo.
+- Test sur plusieurs résolutions d'écran (au minimum 1920 × 1080 et la résolution de la machine de référence).
+
+Si GDScript devient insuffisant, identifier les fonctions réellement critiques avant d'envisager GDExtension ou C++.
+
+Ne pas migrer arbitrairement l'ensemble du projet.
+
+---
+
+19. INTERFACE ET EXPÉRIENCE UTILISATEUR
+
+Les deux maquettes approuvées constituent la référence :
+
+- CITÉ — Interface du jeu.
+- CITÉ — Tableau de bord de gestion.
+
+Respecter leur direction artistique et leur organisation.
+
+L'interface doit être :
+
+- Dynamique.
+- Animée.
+- Interactive.
+- Intuitive.
+- Cohérente.
+- Pensée pour la souris et le clavier : clic gauche pour agir, déplacement et rotation de la caméra à la souris, molette pour zoomer, raccourcis clavier pour les outils et les panneaux.
+- Dotée d'infobulles au survol et d'états de survol sur les éléments cliquables.
+- Lisible sur les écrans de PC (16:9 et 16:10 au minimum), de 1920 × 1080 à 3840 × 2160, en fenêtre ou en plein écran.
+- Réglable : taille de l'interface, résolution, mode d'affichage, synchronisation verticale, limite d'images par seconde.
+
+Ajouter des animations fonctionnelles, des transitions, des retours visuels et des interactions pertinentes.
+
+Ne pas sacrifier la lisibilité à la décoration.
+
+Les menus doivent afficher les informations réellement disponibles dans les systèmes.
+
+---
+
+20. LOTS DE DÉVELOPPEMENT ET ORDRE D'EXÉCUTION
+
+Ne pas suivre aveuglément l'ordre thématique initial.
+
+Respecter les dépendances techniques.
+
+PHASE 0 — AUDIT ET STABILISATION
+
+- Identifier la base réelle.
+- Vérifier les derniers builds.
+- Valider les performances.
+- Vérifier les sauvegardes.
+- Examiner les anomalies connues.
+- Mesurer la simulation existante.
+- Porter le jeu sur Windows : contrôles souris et clavier, interface adaptée aux écrans de PC, réglages graphiques de PC, export Windows.
+
+Aucune nouvelle fonctionnalité majeure avant d'avoir établi un état technique fiable.
+
+PHASE 1 — SOCLE SYSTÉMIQUE
+
+- Données partagées.
+- Ménages.
+- Profils de population.
+- Revenus.
+- Emplois.
+- Bâtiments économiques.
+- Agenda quotidien.
+- Sauvegardes compatibles.
+
+PHASE 2 — LOGEMENT ET ÉCONOMIE
+
+- Marché immobilier.
+- Loyers.
+- Revenus.
+- Entreprises.
+- Chômage.
+- Déménagements.
+- Vacance.
+- Logement social.
+
+PHASE 3 — MOBILITÉ ET CIRCULATION
+
+- Trajets point à point.
+- Véhicules.
+- Code de la route.
+- Stationnement.
+- Bus.
+- Piétons.
+- Densité urbaine.
+
+PHASE 4 — SYSTÈME SOCIAL
+
+- Précarité.
+- Sans-abri.
+- Services sociaux.
+- Délinquance contextuelle.
+- Parcours de réinsertion.
+- Cohésion des quartiers.
+
+PHASE 5 — SERVICES ET SECOURS
+
+- Police.
+- Pompiers.
+- Santé.
+- Ambulances.
+- Déchets.
+- Eau.
+- Électricité.
+- Eaux usées.
+
+PHASE 6 — ENVIRONNEMENT ET RISQUES
+
+- Saisons.
+- Pollution.
+- Énergie.
+- Infrastructures.
+- Catastrophes.
+- Maintenance.
+
+PHASE 7 — POLITIQUE ET PHÉNOMÈNES ÉMERGENTS
+
+- Élections.
+- Fiscalité.
+- Règlements.
+- Conjoncture.
+- Mobilité sociale.
+- Gentrification.
+- Spirales économiques et sociales.
+
+PHASE 8 — PILOTAGE ET INTERFACE
+
+- Tableau de bord.
+- Cartes thématiques.
+- Pourquoi ?
+- Alertes.
+- Leviers.
+- Comparaison historique.
+- Graphiques.
+
+PHASE 9 — FINITION
+
+- Ambiances sonores.
+- Vie de rue.
+- Mobilier urbain.
+- Tutoriel.
+- Statistiques.
+- Flânerie.
+- Sauvegardes automatiques.
+- Optimisations finales.
+
+Les phases peuvent être préparées en parallèle lorsque les dépendances le permettent, mais leur intégration doit respecter les prérequis.
+
+---
+
+21. MÉTHODE DE DÉVELOPPEMENT OBLIGATOIRE
+
+Travailler par incréments vérifiables.
+
+Pour chaque fonctionnalité :
+
+1. Examiner l'implémentation actuelle.
+2. Identifier les fichiers concernés.
+3. Définir les dépendances.
+4. Définir les données nécessaires.
+5. Définir les règles métier.
+6. Définir les conséquences sur les autres systèmes.
+7. Concevoir l'intégration.
+8. Effectuer une sauvegarde.
+9. Implémenter.
+10. Lancer les vérifications statiques.
+11. Exécuter les tests automatisés.
+12. Vérifier le fonctionnement en jeu.
+13. Contrôler les performances.
+14. Vérifier la compatibilité des sauvegardes.
+15. Mettre à jour la documentation.
+
+Ne jamais déclarer une phase terminée sur la seule base de scripts créés.
+
+Tests obligatoires
+
+Prévoir des tests portant notamment sur :
+
+- Cohérence des données.
+- Comportement des ménages.
+- Attribution des emplois.
+- Choix des logements.
+- Calcul des loyers.
+- Déplacements.
+- Intersections.
+- Stationnement.
+- Événements sociaux.
+- Secours.
+- Réseaux.
+- Économie.
+- Sauvegardes.
+- Performance.
+- Interactions entre systèmes.
+
+Chaque système doit être testé isolément puis dans la simulation globale.
+
+---
+
+22. CRITÈRES D'ACCEPTATION
+
+Une fonctionnalité est considérée comme terminée uniquement si :
+
+- Elle est intégrée à l'architecture existante.
+- Elle utilise les données réelles de simulation.
+- Elle influence au moins un autre système lorsque cela est pertinent.
+- Ses conséquences sont observables.
+- Le joueur dispose de moyens d'action adaptés.
+- Ses effets secondaires sont pris en compte.
+- Elle possède des tests.
+- Elle ne casse pas les anciennes fonctionnalités.
+- Elle ne dégrade pas excessivement les performances.
+- Elle est compatible avec les sauvegardes.
+
+Chaque lot doit posséder un indicateur quantifiable et une représentation visuelle.
+
+---
+
+23. GESTION DU PROJET
+
+Maintenir une feuille de route avec les statuts :
+
+- PROPOSED.
+- À FAIRE.
+- EN COURS.
+- EN TEST.
+- VALIDÉ.
+- REPORTÉ.
+- BLOQUÉ.
+
+Pour chaque élément, enregistrer :
+
+- Identifiant.
+- Description.
+- Priorité.
+- Effort estimé.
+- Dépendances.
+- Fichiers concernés.
+- Statut.
+- Tests.
+- Résultat.
+- Limites connues.
+
+Ne jamais confondre une fonctionnalité proposée, développée, testée et validée.
+
+Le propriétaire conserve le contrôle des décisions structurantes.
+
+Ne pas engager de refonte globale, supprimer des fonctionnalités ou changer de baseline sans autorisation explicite.
+
+---
+
+24. COMPORTEMENT ATTENDU DE L'AGENT
+
+Tu dois travailler comme un ingénieur responsable du projet, et non comme un générateur de fonctionnalités isolées.
+
+Tu dois :
+
+- Analyser avant de modifier.
+- Réutiliser avant de reconstruire.
+- Centraliser avant de multiplier les systèmes.
+- Mesurer avant d'optimiser.
+- Tester avant de déclarer terminé.
+- Documenter avant de passer au lot suivant.
+- Signaler les risques.
+- Distinguer les faits des hypothèses.
+- Signaler les fonctionnalités impossibles à valider dans l'environnement disponible.
+
+Si une décision technique importante est nécessaire, présenter ses conséquences avant de l'appliquer.
+
+Ne pas demander de confirmation pour chaque détail d'implémentation sans importance.
+
+En revanche, demander l'autorisation avant toute opération irréversible ou toute modification de la baseline.
+
+---
+
+25. PREMIÈRE MISSION À EXÉCUTER
+
+NE COMMENCE PAS PAR CODER LES NOUVELLES FONCTIONNALITÉS.
+
+Commence par réaliser un audit technique complet de la version actuelle de CITÉ.
+
+Produis les livrables suivants :
+
+A. État des lieux
+
+- Architecture.
+- Scènes.
+- Scripts.
+- Systèmes fonctionnels.
+- Systèmes partiels.
+- Systèmes absents.
+
+B. Analyse des dépendances
+
+- Données partagées.
+- Dépendances entre modules.
+- Doublons.
+- Risques de couplage.
+- Manques architecturaux.
+
+C. Analyse des performances
+
+- Principaux coûts CPU.
+- Principaux coûts mémoire.
+- Nombre d'entités simulées.
+- Risques liés aux 25 000 habitants.
+- Capacité à atteindre 60 FPS.
+
+D. Analyse de compatibilité
+
+- Sauvegardes.
+- Windows (contrôles, résolutions, rendu).
+- Godot.
+- Interface existante.
+- Ressources et scènes.
+
+E. Plan d'intégration
+
+- Ordre technique recommandé.
+- Fichiers à modifier.
+- Nouveaux modules nécessaires.
+- Fonctionnalités à réutiliser.
+- Risques et mesures de protection.
+
+F. Première livraison proposée
+
+Identifier le premier incrément technique minimal permettant de poser le socle systémique sans casser les fonctionnalités existantes.
+
+Présenter le rapport et attendre la validation du propriétaire avant toute modification majeure.
+
+---
+
+OBJECTIF FINAL
+
+Faire de CITÉ un véritable simulateur urbain systémique dans lequel :
+
+- Chaque habitant a une vie.
+- Chaque ménage a des besoins et des contraintes.
+- Chaque bâtiment joue un rôle.
+- Chaque quartier possède une identité.
+- Chaque entreprise participe à l'économie.
+- Chaque infrastructure possède des limites.
+- Chaque décision politique produit des conséquences.
+- Chaque crise possède des causes identifiables.
+- Chaque problème possède plusieurs solutions.
+- Chaque amélioration peut produire des effets secondaires.
+- La ville peut prospérer, stagner, se transformer ou décliner.
+
+La réussite de CITÉ ne se mesure pas au nombre de fonctionnalités ajoutées, mais à la cohérence des interactions entre elles.
+
+La ville doit pouvoir produire des situations imprévues, compréhensibles et intéressantes, sans que le développeur ait besoin de programmer manuellement chaque événement.
+
+Priorité absolue : cohérence systémique, profondeur de simulation, lisibilité des conséquences, stabilité et performances sur PC Windows.

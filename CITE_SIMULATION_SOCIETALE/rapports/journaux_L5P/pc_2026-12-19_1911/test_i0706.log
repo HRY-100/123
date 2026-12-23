@@ -1,0 +1,55 @@
+﻿Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 4×, synchro verticale oui, limite aucune img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 3081 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 4.5 s (objectif < 15 s)
+Terrain3D : 58826 touffes d'herbe, 4763 fleurs
+Terrain Terrain3D généré en 2494 ms
+Décor : 3045 buissons (haies et lisières)
+TEST ÉCHEC  réglage « Épisodes climatiques » : « Réduits » par défaut 
+TEST OK     vues « Chaleur » et « Risque d'inondation » 
+TEST OK     T-ENV-12 : « Désactivés » : aucun épisode en 360 jours [0, 0, 0, 0]
+TEST OK     « Normaux » : canicules (≈ 15 % des étés), sécheresses et inondations sur 20 ans canicules, sécheresses, inondations : [4, 5, 178, 187]
+TEST OK     « Réduits » : environ deux fois moins d'épisodes 95 contre 187
+TEST OK     grâce : aucun épisode les 30 premiers jours ni sous 500 habitants [0, 0, 0, 0] / [0, 0, 0, 0]
+TEST OK     T-OBL-11 : rattrapage d'absence : aucun épisode démarré [0, 0, 0, 0]
+TEST OK     canicule forcée : épisode en cours, T max > 33 °C T moy 32.2
+TEST OK     bandeau : « CANICULE » 36 °C · clair · CANICULE · vent du sud-est modéré
+TEST OK     T-ENV-08 : demande d'électricité + 15 % 3677 → 4228 (× 1.150)
+TEST OK     T-ENV-08 : besoins de soins attendus des 75 ans et plus en hausse 0.90 → 2.70 sur 3 jours
+TEST OK     T-OBL-11 : fin de la canicule, électricité revenue à la normale 
+TEST OK     exposition : la chaleur excessive pèse pendant la canicule 203.2 → 89.2
+TEST OK     exposition par logement dans [0, 1] ; risque sanitaire simulé par quartier risque max 0.476 (quartier 5)
+TEST OK     sécheresse : capacité d'eau − 30 % et risque d'incendie × 1,5 16200 → 11340
+TEST OK     inondation forcée : forte pluie et inondation du jour 7 °C · forte pluie · INONDATION · vent du sud modéré
+TEST OK     T-ENV-09 : seules des cases basses, imperméables et proches de l'eau sont inondées 10 cases, 9 bâtiments abîmés (lac de 10 cases)
+TEST OK     T-ENV-09 : dégâts en PV des bâtiments touchés 9 bâtiments ; PV de l'immeuble voisin 98.1 → 88.0
+TEST OK     T-ENV-09 : bassin de rétention → risque réduit de moitié, aucune case inondée risque max 0.750 → 0.375
+TEST OK     le lendemain : plus d'inondation 
+TEST OK     sauvegarde : canicule en cours relue (début, fin, compteur) [17, 21, true, 3]
+RÉSULTAT : 20 réussis, 1 échecs
+ERROR: 20 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+
+--- sortie d'erreurs (stderr) ---
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _save_thumb (res://bench/game_scene.gd:811)
+       [1] _save (res://bench/game_scene.gd:976)
+       [2] _run (res://outils/tests/test_i0706.gd:250)
+       [3] day (res://outils/tests/test_i0706.gd:46)
+       [4] frames (res://outils/tests/test_i0706.gd:33)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 84 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+

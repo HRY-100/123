@@ -1,0 +1,64 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58545 touffes d'herbe, 3317 fleurs
+Terrain Terrain3D généré en 2367 ms
+Décor : 2528 buissons (haies et lisières)
+Démarrage complet en 3.4 s (objectif < 15 s)
+Terrain3D : 61336 touffes d'herbe, 4523 fleurs
+Terrain Terrain3D généré en 2653 ms
+Décor : 2685 buissons (haies et lisières)
+SONDE après démolition de 277 locaux : 4045 postes ouverts, 3745 actifs
+SONDE jour 10 : chômage 2.0 % ; postes 4352 ; actifs 4086 ; habitants 6286 ; entreprises 254 ; fermetures 277
+SONDE jour 20 : chômage 6.2 % ; postes 4328 ; actifs 4563 ; habitants 6927 ; entreprises 254 ; fermetures 277
+SONDE jour 30 : chômage 10.6 % ; postes 4283 ; actifs 4744 ; habitants 7200 ; entreprises 254 ; fermetures 278
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#9163:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:692)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+ERROR: Terrain3DAssets#9163:create_mesh_thumbnails:651: _viewport_texture is null. Couldn't create thumbnail picture
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _set_grass_visible (res://bench/city_terrain.gd:694)
+       [1] apply_quality (res://bench/diagnostics.gd:204)
+       [2] _auto_quality (res://bench/diagnostics.gd:228)
+       [3] _process (res://bench/diagnostics.gd:134)
+SONDE jour 40 : chômage 14.4 % ; postes 4213 ; actifs 4881 ; habitants 7268 ; entreprises 254 ; fermetures 278
+SONDE jour 50 : chômage 14.2 % ; postes 4206 ; actifs 4867 ; habitants 7294 ; entreprises 254 ; fermetures 278
+SONDE jour 60 : chômage 13.2 % ; postes 4152 ; actifs 4714 ; habitants 7296 ; entreprises 253 ; fermetures 279
+SONDE jour 70 : chômage 13.5 % ; postes 4098 ; actifs 4644 ; habitants 7310 ; entreprises 243 ; fermetures 292
+SONDE jour 80 : chômage 10.8 % ; postes 4151 ; actifs 4426 ; habitants 7234 ; entreprises 229 ; fermetures 335
+SONDE jour 90 : chômage 7.6 % ; postes 4200 ; actifs 4396 ; habitants 7258 ; entreprises 245 ; fermetures 336
+SONDE jour 100 : chômage 9.0 % ; postes 4175 ; actifs 4376 ; habitants 7298 ; entreprises 243 ; fermetures 355
+SONDE jour 110 : chômage 8.6 % ; postes 4141 ; actifs 4308 ; habitants 7266 ; entreprises 239 ; fermetures 369
+SONDE jour 120 : chômage 8.8 % ; postes 4065 ; actifs 4173 ; habitants 7184 ; entreprises 246 ; fermetures 370
+SONDE jours 20 à 120 hors de [3 ; 20] % : 0
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

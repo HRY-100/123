@@ -1,0 +1,31 @@
+# Justification : I-08-01 (D-232) : l'impôt foncier entre dans les recettes fiscales et a sa propre catégorie
+# (impot_foncier) ; les contrôles de la recette des entreprises (flux du grand livre, T-ECO-04) l'excluent donc.
+--- /tmp/claude-0/s/701227041736/scratchpad/t0305.orig	2026-12-19 02:16:46.502650104 +0000
++++ outils/tests/test_i0305.gd	2026-12-19 02:18:50.664329787 +0000
+@@ -133,7 +133,7 @@
+ 		avant = float(g._ledger.month.get("impots_entreprises", 0.0))
+ 		await _jour()
+ 	var inscrit: float = float(g._ledger.month.get("impots_entreprises", 0.0)) - avant
+-	var flux: float = (g._flow_income - g._flow_income_res) / g._month_len()
++	var flux: float = (g._flow_income - g._flow_income_res - g._flow_fonc) / g._month_len()   # I-08-01 : hors impôt foncier
+ 	check("grand livre : la journée inscrit 1/longueur du mois de la recette des entreprises (impots_entreprises)",
+ 		flux > 0.0 and absf(inscrit - flux) <= 1e-3 * maxf(1e-3, flux), "(%.4f / %.4f)" % [inscrit, flux])
+ 
+@@ -146,7 +146,7 @@
+ 		var b: Dictionary = g._bld[int(f.bld)]
+ 		ids.append(int(f.fid))
+ 		impot_fermees += g._business_tax(b)
+-	var rec0: float = g._flow_income - g._flow_income_res
++	var rec0: float = g._flow_income - g._flow_income_res - g._flow_fonc   # I-08-01 : hors impôt foncier
+ 	c.hh.compute(c)
+ 	var aides0: float = c.hh.aids_m
+ 	var restantes := []
+@@ -162,7 +162,7 @@
+ 	c.hh.compute(c)
+ 	var aides1: float = c.hh.aids_m
+ 	await _jour()
+-	var rec1: float = g._flow_income - g._flow_income_res
++	var rec1: float = g._flow_income - g._flow_income_res - g._flow_fonc
+ 	var autres1 := 0.0
+ 	for id in restantes:
+ 		if g._bld.has(id):

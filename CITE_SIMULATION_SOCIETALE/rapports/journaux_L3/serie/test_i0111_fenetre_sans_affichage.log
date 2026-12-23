@@ -1,0 +1,70 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+BenchScene : textures réalistes façade = OUI
+BenchScene : textures réalistes sidewalk = OUI
+BenchScene : 0 bâtiments générés.
+Carte graphique :  (, autre)
+Rendu : forward_plus, vulkan 
+Fenêtre 0 × 0, écran 0 × 0 à ? Hz, résolution 3D 100 %, anticrénelage 2×, synchro verticale oui, limite 60 img/s
+Terrain3D : 58114 touffes d'herbe, 3188 fleurs
+Terrain Terrain3D généré en 1766 ms
+Décor : 1957 buissons (haies et lisières)
+Démarrage complet en 2.7 s (objectif < 15 s)
+Terrain3D : 59631 touffes d'herbe, 4448 fleurs
+Terrain Terrain3D généré en 1423 ms
+Décor : 2846 buissons (haies et lisières)
+Chargement de l'emplacement 4 : format 10 → 11 : identifiants attribués (1391 bâtiments, 4217 personnes, 1837 ménages)
+Chargement de l'emplacement 4 : format 10 → 11 : état des bâtiments, 0 anciens abandonnés (bad ≥ 3) → 0 abandonnés, 0 condamnés, 0 occupés délabrés ; 282 logements vacants
+Chargement de l'emplacement 4 : format 10 → 11 : dates de naissance tirées (1195 enfants, 2580 actifs, 442 seniors)
+Chargement de l'emplacement 4 : format 10 → 11 : population = somme des ménages (4217 personnes, 4217 attendues : aucun habitant à créer)
+Chargement de l'emplacement 4 : format 10 → 11 : 528 entreprises identifiées (étape 6) ; 2382 emplois repris ; 196 personnes sans poste libre, mises au chômage
+TEST OK     chargement de ville_8 (emplacement 4) 
+Vitesse de jeu × 40.0
+Mise en route (15 s)
+Mode sans affichage : périodes d'une journée de jeu
+MESURE A premier plan : 3.0 s réelles, processeur 102.2 % d'un cœur, 55.2 img/s, temps de jeu × 39.979, à l'arrêt 4.78 %, vitesse moyenne 9.55, voitures sur la route 22 (7 relevés)
+MESURE A premier plan : trafic 10.26 calculs par seconde, pas moyen 3.8710 s, 0 calculs en retard
+Fenêtre réduite : 20 images par seconde au plus
+TEST OK     réduite : 20 images par seconde au plus, rendu coupé, 3D désactivée (minimized=true, max_fps=20, rendu=false, 3D désactivée=true)
+TEST OK     réduite : voitures et piétons non dessinés, mesures suspendues 
+MESURE B réduite : 3.0 s réelles, processeur 56.6 % d'un cœur, 20.2 img/s, temps de jeu × 39.691, à l'arrêt 6.75 %, vitesse moyenne 10.41, voitures sur la route 24 (7 relevés)
+MESURE B réduite : trafic 9.92 calculs par seconde, pas moyen 4.0000 s, 0 calculs en retard
+TEST OK     réduite : qualité automatique non touchée (0 → 0)
+Fenêtre rétablie : 60 images par seconde au plus
+TEST OK     rétablie : 60 images par seconde, rendu, 3D, voitures, piétons, mesures (max_fps=60)
+MESURE C premier plan (témoin) : 3.0 s réelles, processeur 100.7 % d'un cœur, 55.2 img/s, temps de jeu × 40.073, à l'arrêt 5.04 %, vitesse moyenne 10.41, voitures sur la route 20 (7 relevés)
+MESURE C premier plan (témoin) : trafic 9.97 calculs par seconde, pas moyen 4.0000 s, 0 calculs en retard
+TEST OK     réduite : au plus 20 images par seconde mesurées (20.2 ; premier plan 55.2 / 55.2)
+MESURE charge du processeur sans rendu (réduite 56.6 %, premier plan 102.2 % / 100.7 % d'un cœur : -44 %)
+TEST OK     même vitesse de jeu réduite (± 3 %) (× 39.691 réduite, × 39.979 / × 40.073 premier plan)
+MESURE une seule journée réduite : à l'arrêt 6.75 % contre 4.78 % et 5.04 % au premier plan (écart +37.6 % ; écart naturel A → C +5.4 %)
+Fenêtre réduite : 20 images par seconde au plus
+MESURE B2 réduite : 3.1 s réelles, processeur 54.9 % d'un cœur, 20.1 img/s, temps de jeu × 39.624, à l'arrêt 4.14 %, vitesse moyenne 11.15, voitures sur la route 44 (7 relevés)
+MESURE B2 réduite : trafic 10.07 calculs par seconde, pas moyen 3.8710 s, 0 calculs en retard
+Fenêtre rétablie : 60 images par seconde au plus
+MESURE A2 premier plan : 3.0 s réelles, processeur 101.4 % d'un cœur, 53.4 img/s, temps de jeu × 40.018, à l'arrêt 6.14 %, vitesse moyenne 11.08, voitures sur la route 39 (7 relevés)
+MESURE A2 premier plan : trafic 9.94 calculs par seconde, pas moyen 4.0000 s, 0 calculs en retard
+Fenêtre réduite : 20 images par seconde au plus
+MESURE B3 réduite : 3.0 s réelles, processeur 52.3 % d'un cœur, 20.2 img/s, temps de jeu × 39.690, à l'arrêt 6.58 %, vitesse moyenne 11.05, voitures sur la route 30 (7 relevés)
+MESURE B3 réduite : trafic 9.92 calculs par seconde, pas moyen 4.0000 s, 0 calculs en retard
+Fenêtre rétablie : 60 images par seconde au plus
+MESURE A3 premier plan : 3.0 s réelles, processeur 103.8 % d'un cœur, 55.4 img/s, temps de jeu × 40.087, à l'arrêt 6.00 %, vitesse moyenne 10.58, voitures sur la route 46 (6 relevés)
+MESURE A3 premier plan : trafic 10.01 calculs par seconde, pas moyen 4.0000 s, 0 calculs en retard
+Fenêtre réduite : 20 images par seconde au plus
+MESURE B4 réduite : 400.0 s réelles, processeur 6.2 % d'un cœur, 20.0 img/s, temps de jeu × 0.230, à l'arrêt 14.22 %, vitesse moyenne 8.61, voitures sur la route 7 (801 relevés)
+MESURE B4 réduite : trafic 10.00 calculs par seconde, pas moyen 0.0230 s, 0 calculs en retard
+Fenêtre rétablie : 60 images par seconde au plus
+MESURE A4 premier plan : 400.0 s réelles, processeur 8.8 % d'un cœur, 60.0 img/s, temps de jeu × 0.000, à l'arrêt 14.29 %, vitesse moyenne 8.60, voitures sur la route 7 (801 relevés)
+MESURE A4 premier plan : trafic 10.00 calculs par seconde, pas moyen 0.0000 s, 0 calculs en retard
+TEST OK     T-PERF-07 même cadence du trafic réduite (± 1 %, moyenne de 4 journées réduites contre 5 au premier plan) (réduite 9.978, premier plan 10.037 calculs par seconde : écart -0.58 %)
+TEST ÉCHEC  T-PERF-07 même pas du trafic réduite (± 1 %) (réduite 2.9735 s, premier plan 3.1742 s : écart -6.32 %)
+MESURE congestion du jour, sans verdict (décision D-7 A ; part des voitures à l'arrêt, moyenne de 4 journées réduites contre 5 au premier plan) (réduite 7.92 % [4.14 à 14.22], premier plan 7.25 % [4.78 à 14.29] : écart +9.3 %)
+MESURE vitesse moyenne des voitures (moyennes) : réduite 10.30, premier plan 10.04 (écart +2.6 %)
+TEST I-01-11 fenêtre réduite : 8 réussis, 1 échecs
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 74 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 17 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.

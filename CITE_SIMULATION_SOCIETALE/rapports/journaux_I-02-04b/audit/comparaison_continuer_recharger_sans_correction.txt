@@ -1,0 +1,80 @@
+== k1 passe 1 / passe 2 (même processus)
+ jour +0 : 0 écarts, 0 chemins
+ jour +1 : 1436 écarts, 40 chemins
+    225 /buildings[]/ea   ex: VAL /buildings[108]/ea 0.856 | 0.855
+    331 /buildings[]/ec   ex: VAL /buildings[140]/ec 2448.0 | 2449.0
+    829 /buildings[]/hp   ex: VAL /buildings[95]/hp 99.16 | 99.2
+      2 /buildings[]/oc   ex: VAL /buildings[500]/oc 0.0 | 1.0
+      2 /buildings[]/vs   ex: CLE /buildings[500]/vs
+      1 /bus/next_eid   ex: VAL /bus/next_eid 1167.0 | 1161.0
+     10 /demo/menages[]   ex: VAL /demo/menages[0] 13.0 | 11.0
+      4 /gestion/hist[][]   ex: VAL /gestion/hist[3][11] 0.712774233001262 | 0.629479016049208
+      1 /ledger/month/commerce   ex: VAL /ledger/month/commerce -369.677419354838 | -368.709677419355
+      1 /ledger/month/impots_entreprises   ex: VAL /ledger/month/impots_entreprises 276.490441716354 | 277.202647696665
+      1 /ledger/month/impots_menages   ex: VAL /ledger/month/impots_menages 1076.64706234893 | 1078.81233750436
+      1 /money   ex: VAL /money 472806.660084711 | 472810.505307782
+      1 /people/age   ex: VAL /people/age AQEBAQEBAQEBAQABAQAAAQEAAAEBAAEBAQECAAEBAgICAQEBAg | AQEBAQEBAQEBAQABAQAAAQEAAAEBAAEBAQECAAEBAgICAQEBAg
+      1 /people/agents   ex: VAL /people/agents 4053.0 | 4052.0
+      1 /people/birth   ex: VAL /people/birth xv///8P///9l////z////9H///98////bP///67///+K////Vf | xv///8P///9l////z////9H///98////bP///67///+K////Vf
+      1 /people/hh   ex: VAL /people/hh AAAAAAAAAAABAAAAAgAAAAIAAAACAAAAAgAAAEgBAAAEAAAABQ | AAAAAAAAAAABAAAAAgAAAAIAAAACAAAAAgAAAEgBAAAEAAAABQ
+      1 /people/hh_formed   ex: VAL /people/hh_formed AAAAAAAAAAAAAAAACQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA | AAAAAAAAAAAAAAAACQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      1 /people/hh_hid   ex: VAL /people/hh_hid AQAAAAIAAAADAAAAWgcAAOoGAAAGAAAABwAAAAgAAAAJAAAACg | AQAAAAIAAAADAAAAWgcAAOoGAAAGAAAABwAAAAgAAAAJAAAACg
+      1 /people/hh_home   ex: VAL /people/hh_home mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg | mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg
+      1 /people/hh_n   ex: VAL /people/hh_n 1819.0 | 1816.0
+      1 /people/hh_prof   ex: VAL /people/hh_prof AQABAAAAAAAAAAEAAAQEAAECAQAAAwAFAAABAAUEAwAFAwUBAA | AQABAAAAAAAAAAEAAAQEAAECAQAAAwAFAAABAAUEAwAFAwUBAA
+      1 /people/hh_weight   ex: VAL /people/hh_weight AQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQ | AQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQ
+      1 /people/home   ex: VAL /people/home mgEAAJoBAADRAwAAcgIAAHICAAByAgAAcgIAAL8DAAB6AwAA+Q | mgEAAJoBAADRAwAAcgIAAHICAAByAgAAcgIAAL8DAAB6AwAA+Q
+      1 /people/hurt   ex: VAL /people/hurt ////////////////////////////////////////////////// | //////////////////////////////////////////////////
+      1 /people/job   ex: VAL /people/job AQEBAQABAQEBAQABAQAAAQEAAAEBAAEBAQEAAAEBAAAAAQABAA | AQEBAQABAQEBAQABAQAAAQEAAAEBAAEBAQEAAAEBAAAAAQABAA
+ jour +2 : 1871 écarts, 45 chemins
+    403 /buildings[]/ea   ex: VAL /buildings[103]/ea 0.89 | 0.891
+    387 /buildings[]/ec   ex: VAL /buildings[108]/ec 1278.0 | 1277.0
+   1015 /buildings[]/hp   ex: VAL /buildings[94]/hp 98.82 | 98.83
+      5 /buildings[]/oc   ex: VAL /buildings[97]/oc 0.0 | 1.0
+      5 /buildings[]/vs   ex: CLE /buildings[97]/vs
+      1 /bus/next_eid   ex: VAL /bus/next_eid 1252.0 | 1254.0
+      1 /demo/births   ex: VAL /demo/births 17.0 | 18.0
+      1 /demo/deaths   ex: VAL /demo/deaths 13.0 | 12.0
+     10 /demo/menages[]   ex: VAL /demo/menages[0] 22.0 | 23.0
+      1 /demo/tb   ex: VAL /demo/tb 83.0 | 84.0
+      1 /demo/td   ex: VAL /demo/td 93.0 | 92.0
+      8 /gestion/hist[][]   ex: VAL /gestion/hist[3][11] 0.712774233001262 | 0.629479016049208
+      1 /ledger/month/commerce   ex: VAL /ledger/month/commerce -399.032258064516 | -397.096774193548
+      1 /ledger/month/impots_entreprises   ex: VAL /ledger/month/impots_entreprises 297.514521363111 | 298.851492227742
+      1 /ledger/month/impots_menages   ex: VAL /ledger/month/impots_menages 1164.70894426651 | 1169.15041917574
+      1 /money   ex: VAL /money 471954.991207565 | 471962.70513721
+      1 /people/age   ex: VAL /people/age AQEBAQEBAQEBAQABAQAAAQEAAAEBAAEBAQECAAEBAgICAQEBAg | AQEBAQEBAQEBAQABAQAAAQEAAAEBAAEBAQECAAEBAgICAQEBAg
+      1 /people/agents   ex: VAL /people/agents 4056.0 | 4061.0
+      1 /people/birth   ex: VAL /people/birth xv///8P///9l////z////9H///98////bP///67///+K////Vf | xv///8P///9l////z////9H///98////bP///67///+K////Vf
+      1 /people/hh   ex: VAL /people/hh AAAAAAAAAAABAAAAAgAAAAIAAAACAAAAAgAAAEgBAAAEAAAABQ | AAAAAAAAAAABAAAAAgAAAAIAAAACAAAAAgAAAEgBAAAEAAAABQ
+      1 /people/hh_formed   ex: VAL /people/hh_formed AAAAAAAAAAAAAAAACQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA | AAAAAAAAAAAAAAAACQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      1 /people/hh_hid   ex: VAL /people/hh_hid AQAAAAIAAAADAAAAWgcAAOoGAAAGAAAABwAAAAgAAAAJAAAACg | AQAAAAIAAAADAAAAWgcAAOoGAAAGAAAABwAAAAgAAAAJAAAACg
+      1 /people/hh_home   ex: VAL /people/hh_home mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg | mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg
+      1 /people/hh_n   ex: VAL /people/hh_n 1827.0 | 1831.0
+      1 /people/hh_prof   ex: VAL /people/hh_prof AQABAAAAAAAAAAEAAAQEAAECAQAAAwAFAAABAAUEAwAFAwUBAA | AQABAAAAAAAAAAEAAAQEAAECAQAAAwAFAAABAAUEAwAFAwUBAA
+ jour +3 : 1808 écarts, 45 chemins
+    335 /buildings[]/ea   ex: VAL /buildings[103]/ea 0.897 | 0.898
+    363 /buildings[]/ec   ex: VAL /buildings[108]/ec 1283.0 | 1282.0
+   1033 /buildings[]/hp   ex: VAL /buildings[95]/hp 98.95 | 99.08
+      8 /buildings[]/oc   ex: VAL /buildings[97]/oc 0.0 | 1.0
+      8 /buildings[]/vs   ex: CLE /buildings[97]/vs
+      1 /bus/next_eid   ex: VAL /bus/next_eid 1355.0 | 1361.0
+      1 /demo/births   ex: VAL /demo/births 27.0 | 25.0
+      1 /demo/deaths   ex: VAL /demo/deaths 22.0 | 18.0
+     10 /demo/menages[]   ex: VAL /demo/menages[0] 33.0 | 34.0
+      1 /demo/tb   ex: VAL /demo/tb 93.0 | 91.0
+      1 /demo/td   ex: VAL /demo/td 102.0 | 98.0
+     12 /gestion/hist[][]   ex: VAL /gestion/hist[3][11] 0.712774233001262 | 0.629479016049208
+      1 /ledger/month/commerce   ex: VAL /ledger/month/commerce -428.387096774193 | -425.483870967742
+      1 /ledger/month/impots_entreprises   ex: VAL /ledger/month/impots_entreprises 318.710624451676 | 320.58482665139
+      1 /ledger/month/impots_menages   ex: VAL /ledger/month/impots_menages 1252.70213606341 | 1259.35095420798
+      2 /missions/journal[][]   ex: VAL /missions/journal[0][2] Cette semaine : 39 naissances, 35 décès, 99 nouvea | Cette semaine : 25 naissances, 18 décès, 72 nouvea
+      1 /money   ex: VAL /money 471103.425663741 | 471114.851909892
+      1 /people/age   ex: VAL /people/age AQEBAQEBAQEBAQABAQAAAQEAAAEBAAEBAQECAAEBAgICAQEBAg | AQEBAQEBAQEBAQABAQAAAQEAAAEBAAEBAQECAAEBAgICAQEBAg
+      1 /people/agents   ex: VAL /people/agents 4056.0 | 4062.0
+      1 /people/birth   ex: VAL /people/birth xv///8P///9l////z////9H///98////bP///67///+K////Vf | xv///8P///9l////z////9H///98////bP///67///+K////Vf
+      1 /people/hh   ex: VAL /people/hh AAAAAAAAAAABAAAAAgAAAAIAAAACAAAAAgAAAEgBAAAEAAAABQ | AAAAAAAAAAABAAAAAgAAAAIAAAACAAAAAgAAAF0BAAAEAAAABQ
+      1 /people/hh_formed   ex: VAL /people/hh_formed AAAAAAAAAAAAAAAACQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA | AAAAAAAAAAAAAAAACQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      1 /people/hh_hid   ex: VAL /people/hh_hid AQAAAAIAAAADAAAAWgcAAOoGAAAGAAAABwAAAAgAAAAJAAAACg | AQAAAAIAAAADAAAAWgcAAOoGAAAGAAAABwAAAAgAAAAJAAAACg
+      1 /people/hh_home   ex: VAL /people/hh_home mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg | mgEAANEDAAByAgAAXQIAAHoDAAD5AgAAPwQAAFgCAAB4AAAAbg
+      1 /people/hh_n   ex: VAL /people/hh_n 1829.0 | 1846.0

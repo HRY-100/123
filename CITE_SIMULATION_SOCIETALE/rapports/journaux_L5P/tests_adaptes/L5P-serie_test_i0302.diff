@@ -1,0 +1,17 @@
+--- a/outils/tests/test_i0302.gd
++++ b/outils/tests/test_i0302.gd
+@@ -299,9 +299,13 @@
+ 		if int(c.hh.weight[hh_i]) != 1:
+ 			continue
+ 		var actifs := 0
++		var enfants := 0
+ 		for m in c.hh.size[hh_i]:
+ 			actifs += int(int(c._age[c.hh.member(hh_i, m)]) == 1)
+-		if actifs != 1:
++			enfants += int(int(c._age[c.hh.member(hh_i, m)]) == 0)
++		# Lot 5+ (D-158 A) : l'allocation enfant dépend du revenu ; un licenciement peut l'ouvrir le
++		# jour même. Le scénario de T-ECO-02 (ancien − salaire + aide chômage) se fait sans enfant.
++		if actifs != 1 or enfants > 0:
+ 			continue
+ 		var avant_r: float = float(c.hh.income[hh_i])
+ 		var sal: float = c.post_wage(i)
