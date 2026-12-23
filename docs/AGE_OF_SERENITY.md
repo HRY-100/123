@@ -46,3 +46,7 @@ Onze installations de l'Âge I et le même logement aux douze âges, fabriqués 
 cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
 **Pas encore là** : ces modèles ne sont pas dans le jeu. Rien ne change à l'écran tant qu'ils ne sont pas branchés.
+
+## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
+
+Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. **Pas encore là** : rien n'est programmé.
