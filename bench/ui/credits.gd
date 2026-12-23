@@ -39,7 +39,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	titrer("Crédits", "CITÉ")
+	titrer("Crédits", "Age Of Serenity")
 	pied.add_child(Kit.bouton("Retour", fermer, 220.0, 66.0))
 	corps.add_theme_constant_override("separation", 10)
 	for s in SECTIONS:

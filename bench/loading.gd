@@ -160,9 +160,9 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 10)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(col)
-	var title := _lbl(84, Kit.TEXTE)
+	var title := _lbl(64, Kit.TEXTE)
 	title.add_theme_font_override("font", Kit.police("titre"))
-	title.text = "CITÉ"
+	title.text = "Age Of Serenity"
 	col.add_child(title)
 	_step = _lbl(30, Color(1, 1, 1, 0.85))
 	col.add_child(_step)

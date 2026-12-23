@@ -16,7 +16,7 @@ extends SceneTree
 ## Non mesurés ici : T-PERF-07 (test_i0111_fenetre, avec fenêtre) et T-PERF-10
 ## (test_v11_endurance parties=10 jours=360).
 ##
-## Résumé ajouté à user://mesures/perf_v11.txt (Windows : %APPDATA%\Godot\app_userdata\CITE\mesures).
+## Résumé ajouté à user://mesures/perf_v11.txt (Windows : %APPDATA%\Godot\app_userdata\Age Of Serenity\mesures).
 ##     godot --headless --path . -s res://outils/tests/test_perf.gd -- jours=6
 
 var g

@@ -1,0 +1,35 @@
+# Age Of Serenity — ce qui change par rapport à CITÉ
+
+Age Of Serenity est la version stratégie en temps réel de CITÉ. Elle part de CITÉ (écran « Cadran », Gestion
+« Cockpit ») et garde sa ville : même zonage, mêmes habitants, mêmes services. [PI] = valeur proposée, à régler.
+
+## 1. Catégorie « Défense » (23 décembre 2026, à valider)
+
+Demande du propriétaire : garder le zonage, ajouter une seule catégorie de bâtiments, la défense. Douzième outil du
+Cadran, touche **B**. Un bâtiment militaire se pose au bord d'une route, comme un service.
+
+| Bâtiment | Type | Terrain | Prix [PI] | Entretien par mois [PI] | Personnel sans diplôme / qualifié / très qualifié [PI] | Disponible dès [PI] |
+|---|---|---|---|---|---|---|
+| Tour de guet | 34 | 1 × 1 | 1 500 € | 60 € | 3 / 0 / 0 | Hameau |
+| Caserne | 33 | 2 × 2 | 6 000 € | 300 € | 20 / 4 / 1 | Village |
+| Terrain d'exercice | 35 | 3 × 2 | 2 500 € | 100 € | 2 / 3 / 0 | Village |
+| Arsenal | 36 | 2 × 2 | 8 000 € | 250 € | 4 / 6 / 1 | Bourg |
+| Fort | 37 | 3 × 3 | 20 000 € | 500 € | 16 / 4 / 1 | Bourg |
+| Poste radar | 38 | 1 × 1 | 5 000 € | 200 € | 0 / 3 / 1 | Ville |
+| Base aérienne | 39 | 4 × 3 | 45 000 € | 1 200 € | 8 / 12 / 5 | Grande ville |
+
+- Chantier, tranches de paiement, entretien, fiche, démolition et sauvegarde : les règles des services, inchangées.
+- Le personnel est recruté parmi les habitants. Un seul budget, « Défense », règle les sept types (Gestion › Budget).
+- Recherche de Gestion : « Construire : Caserne », et ainsi de suite pour les bâtiments disponibles.
+- Les noms viennent des fiches civ-1. Ces fiches ne donnent ni prix, ni durée, ni points de vie.
+- Données : `bench/city_data.gd` (`SVC`, `DEFENSE`, `POSES`, `SVC_UNLOCK`, `B_DEF`), `bench/institutions.gd` (`NEED`).
+  Dessin : `bench/defense.gd`. Essai : `outils/tests/test_defense.gd`.
+
+**Pas encore là** : unités, combat, points de vie, adversaires, portée des tours. Un bâtiment militaire occupe du
+terrain, coûte de l'argent et emploie des habitants ; il ne protège de rien.
+
+## 2. Nom du projet et sauvegardes
+
+Le projet s'appelle « Age Of Serenity » : ses parties sont dans leur propre dossier
+(`%APPDATA%\Godot\app_userdata\Age Of Serenity`). Les villes de CITÉ n'y apparaissent pas et ne risquent rien : CITÉ ne
+connaît pas les types 33 à 39, une ville qui en contient ne doit donc pas lui être donnée.

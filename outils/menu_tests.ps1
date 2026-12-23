@@ -14,7 +14,7 @@ param(
 $ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $Projet = Split-Path -Parent $PSScriptRoot
-$Donnees = Join-Path $env:APPDATA "Godot\app_userdata\CITE"
+$Donnees = Join-Path $env:APPDATA "Godot\app_userdata\Age Of Serenity"
 
 # --- Godot -------------------------------------------------------------------------------
 if ($Godot -eq "") {
@@ -188,7 +188,7 @@ while ($true) {
         "I" { foreach ($t in $Interface) { Lancer $t | Out-Null } }
         "P" {
             # I-09-03 (D-274) : verdict des performances sur le PC. Résumés dans
-            # %APPDATA%\Godot\app_userdata\CITE\mesures (perf_v11.txt, resume.txt).
+            # %APPDATA%\Godot\app_userdata\Age Of Serenity\mesures (perf_v11.txt, resume.txt).
             Lancer "test_perf" @("jours=6") $false 1800 "test_perf" | Out-Null
             Lancer "mesure_pc" @("--profil", "10000", "--duree", "180", "--qualite", "0") $true 1800 "mesure_pc_10000" | Out-Null
             Lancer "test_v11_simulation" @("graines=5", "jours=360") $false 5400 "test_v11_simulation_5x360" | Out-Null

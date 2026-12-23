@@ -1,3 +1,13 @@
+# Age Of Serenity
+
+Version stratégie en temps réel de CITÉ. Première nouveauté : la catégorie « Défense » (touche B), sept bâtiments
+militaires posés comme des services ; le zonage ne change pas. Ni unités ni combat pour l'instant.
+Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
+
+Tout ce qui suit vient de CITÉ et reste valable.
+
+---
+
 # CITÉ — Projet, audit et portage Windows
 
 **Interface refaite, 23 décembre 2026 (à valider).**
@@ -87,7 +97,7 @@ Les phases 3a et 3b (révisions 7 et 8) restent en place : trajets réels, carre
 | Dossier / fichier | Contenu |
 | --- | --- |
 | `project.godot` | **Nouveau** : réglages du projet recréés (scène principale, rendu Forward+, fenêtre, entrées) |
-| `export_presets.cfg` | **Nouveau** : préréglage d'export « Windows Desktop » (exécutable unique `export/CITE.exe`) |
+| `export_presets.cfg` | **Nouveau** : préréglage d'export « Windows Desktop » (exécutable unique `export/AgeOfSerenity.exe`) |
 | `addons/terrain_3d/` | **Nouveau** : module Terrain3D 1.1.0 (licence MIT), Windows et Linux 64 bits |
 | `textures/` | **Nouveau** : textures procédurales PBR (couleur, relief, rugosité), refaites par `python3 outils/gen_textures.py` |
 | `bench/` | Le jeu : 30 scripts et 4 scènes. **`dispatch.gd`** (secours : incidents, envoi des véhicules, résultat) ; `routes.gd` (itinéraires sur les routes, orientés pour les sens uniques) ; `economy.gd` (entreprises), `events.gd` (événements), `households.gd` (ménages, revenus, loyers) |
@@ -140,7 +150,7 @@ Les raccourcis peuvent être changés dans Projet > Paramètres du projet > Cont
 ## Exporter l'exécutable Windows
 
 1. Dans Godot : Éditeur > Gérer les modèles d'export > Télécharger et installer (une seule fois).
-2. Projet > Exporter > « Windows Desktop » > Exporter le projet. L'exécutable va dans `export\CITE.exe`.
+2. Projet > Exporter > « Windows Desktop » > Exporter le projet. L'exécutable va dans `export\AgeOfSerenity.exe`.
 
 ## Menu des tests (le plus simple)
 

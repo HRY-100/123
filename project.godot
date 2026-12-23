@@ -34,7 +34,7 @@ Shortcuts/density_decrement=Object(Shortcut,"resource_local_to_scene":false,"res
 
 [application]
 
-config/name="CITE"
+config/name="Age Of Serenity"
 config/version="cite-baseline_v1.0-optimisation"
 config/description="City builder systémique — PC Windows"
 run/main_scene="res://bench/accueil/accueil.tscn"

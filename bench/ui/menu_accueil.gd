@@ -16,6 +16,7 @@ const Fx := preload("res://bench/ui_fx.gd")
 const Orbite := preload("res://bench/ui/orbite.gd")
 const Satellite := preload("res://bench/ui/satellite.gd")
 const VERSION := "cite-baseline_v1.0-optimisation"   # le même nom dans project.godot
+const CORPS_TITRE := 84          # px à 1080 : « Age Of Serenity » tient dans la colonne
 const ACCUEIL := "res://bench/accueil/accueil.tscn"
 const JEU := "res://bench/game_scene.tscn"
 
@@ -80,7 +81,7 @@ func _ready() -> void:
 	_colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_colonne)
 	var tete := Kit.pile(2)
-	_titre = Kit.titre(110, "CITÉ")
+	_titre = Kit.titre(CORPS_TITRE, "Age Of Serenity")
 	tete.add_child(_titre)
 	_devise = Kit.texte(27, "Bâtissez, gérez, flânez dans votre ville.", Kit.DOUX)
 	tete.add_child(_devise)
@@ -246,7 +247,7 @@ func _adapter() -> void:
 	var marge := clampf(vu.x * 0.06, 48.0, 150.0)
 	_colonne.offset_left = marge
 	_colonne.offset_right = marge + minf(780.0 * maxf(k, 0.85), vu.x - 2.0 * marge)
-	_titre.add_theme_font_size_override("font_size", int(110 * k))
+	_titre.add_theme_font_size_override("font_size", int(CORPS_TITRE * k))
 	_fleche = 74.0 * k
 	_devise.add_theme_font_size_override("font_size", int(27 * maxf(k, 0.8)))
 	_colonne.add_theme_constant_override("separation", int(34 * k))

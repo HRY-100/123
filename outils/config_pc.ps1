@@ -4,7 +4,7 @@
 # Ce que fait le script :
 #   1. Affiche la carte graphique et la version du pilote (lecture seule).
 #   2. Demande à Windows d'utiliser la carte « hautes performances » (NVIDIA) pour Godot
-#      (les deux versions, normale et console) et pour export\CITE.exe.
+#      (les deux versions, normale et console) et pour export\AgeOfSerenity.exe.
 #   3. Active le mode d'alimentation « Performances élevées ».
 #   L'état d'avant est noté dans outils\config_pc_avant.txt, pour pouvoir revenir en arrière.
 #
@@ -81,7 +81,7 @@ foreach ($g in @($progs)) {
     if ((Test-Path $autre -PathType Leaf) -and -not $progs.Contains($autre)) { $progs.Add($autre) }
 }
 if ($progs.Count -eq 0) { Write-Host "Godot introuvable : relancez avec -Godot ""chemin\vers\Godot_v4.7.2-stable_win64_console.exe""." }
-$progs.Add((Join-Path $Projet "export\CITE.exe"))   # même s'il n'est pas encore exporté
+$progs.Add((Join-Path $Projet "export\AgeOfSerenity.exe"))   # même s'il n'est pas encore exporté
 
 $premier = -not (Test-Path $Memo)
 $notes = New-Object System.Collections.Generic.List[string]

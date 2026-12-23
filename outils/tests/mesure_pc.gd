@@ -5,7 +5,7 @@ extends SceneTree
 ##
 ## Utilisation (PowerShell, depuis le dossier du projet) :
 ##   godot_console.exe --path . -s res://outils/tests/mesure_pc.gd -- --profil 10000 --duree 180 --qualite 0
-## Résultats dans user://mesures (Windows : %APPDATA%\Godot\app_userdata\CITE\mesures) :
+## Résultats dans user://mesures (Windows : %APPDATA%\Godot\app_userdata\Age Of Serenity\mesures) :
 ##   profil_<N>_q<Q>.csv  : une ligne par image (temps, image ms, rendu CPU ms, rendu GPU ms, jour)
 ##   resume.txt      : une ligne de résumé par lancement (ajoutée à la fin du fichier)
 
