@@ -119,7 +119,7 @@ func _ligne(image: Control, nom: String, sous: String, detail: String, action: S
 	boite.add_child(f)
 	if image != null:
 		var cadre_ := PanelContainer.new()
-		cadre_.add_theme_stylebox_override("panel", Kit.cadre(Color(0.016, 0.024, 0.043), 16, Kit.RIEN, 0))
+		cadre_.add_theme_stylebox_override("panel", Kit.cadre(Kit.CREUX, 16, Kit.RIEN, 0))
 		cadre_.custom_minimum_size = Vector2(200, 112)
 		cadre_.clip_contents = true
 		cadre_.add_child(image)

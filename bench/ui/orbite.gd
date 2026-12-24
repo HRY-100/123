@@ -70,13 +70,14 @@ shader_type canvas_item;
 uniform vec2 taille = vec2(1000.0, 600.0);
 uniform float bosse = 100.0;
 uniform vec4 teinte : source_color = vec4(0.663, 0.847, 1.0, 1.0);
+uniform vec4 nuit : source_color = vec4(0.012, 0.018, 0.032, 1.0);
 varying vec2 p;
 void vertex() { p = VERTEX; }
 void fragment() {
 	float r = taille.x * 0.9;
 	float d = distance(p, vec2(taille.x * 0.5, taille.y - bosse + r)) - r;
 	float l = d > 0.0 ? 0.55 * exp(-d / 5.0) + 0.45 * exp(-d / 16.0) : exp(d / 11.0);
-	vec3 c = mix(COLOR.rgb, vec3(0.012, 0.018, 0.032), smoothstep(0.0, -24.0, d));
+	vec3 c = mix(COLOR.rgb, nuit.rgb, smoothstep(0.0, -24.0, d));
 	COLOR.rgb = mix(c, teinte.rgb, clamp(l, 0.0, 1.0) * 0.95);
 }
 "

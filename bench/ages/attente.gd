@@ -16,7 +16,7 @@ var _barre: ProgressBar
 func _ready() -> void:
 	layer = 127
 	_fond = ColorRect.new()
-	_fond.color = Color(0.028, 0.026, 0.032)
+	_fond.color = Kit.FOND.darkened(0.5)
 	_fond.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fond.theme = Kit.theme()
 	add_child(_fond)
@@ -25,14 +25,14 @@ func _ready() -> void:
 	_fond.add_child(c)
 	var v := Kit.pile(26)
 	c.add_child(v)
-	for l in [Kit.titre(66, "Âge I"), Kit.texte(32, "Préhistoire", Color(0.93, 0.66, 0.46))]:
+	for l in [Kit.titre(66, "Âge I"), Kit.texte(32, "Préhistoire", Kit.LIMBE)]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 	_barre = ProgressBar.new()
 	_barre.show_percentage = false
 	_barre.custom_minimum_size = Vector2(760, 10)
-	_barre.add_theme_stylebox_override("fill", Kit.cadre(Color(0.86, 0.42, 0.24), 5, Kit.RIEN, 0))
-	_barre.add_theme_stylebox_override("background", Kit.cadre(Color(1, 1, 1, 0.1), 5, Kit.RIEN, 0))
+	_barre.add_theme_stylebox_override("fill", Kit.cadre(Kit.LIMBE, 5, Kit.RIEN, 0))
+	_barre.add_theme_stylebox_override("background", Kit.cadre(Color(Kit.TEXTE, 0.1), 5, Kit.RIEN, 0))
 	v.add_child(_barre)
 	_etape = Kit.texte(24, "", Kit.DOUX)
 	var p := Kit.texte(24, PHRASES[randi() % PHRASES.size()], Kit.DISCRET)

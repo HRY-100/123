@@ -330,12 +330,12 @@ func _build_pause() -> void:
 		var b := _btn(pair[0], pair[1], 300.0)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 20)
-		game._ghost_button(b, Color(0.77, 0.8, 0.86))
+		game._ghost_button(b, Kit.DOUX)
 		tests.add_child(b)
 	box.add_child(tests)
 	var quit := _btn("Quitter vers le menu principal", func(): confirm("Revenir au menu principal ?", _quit_text(), "Quitter la partie", _to_main_menu), 620.0)
 	quit.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	game._ghost_button(quit, Color(0.97, 0.65, 0.65))
+	game._ghost_button(quit, Kit.MAUVAIS)
 	box.add_child(quit)
 	var sum := PanelContainer.new()
 	sum.custom_minimum_size = Vector2(570, 0)

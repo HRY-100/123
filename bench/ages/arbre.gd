@@ -5,7 +5,6 @@ extends "res://bench/ui/fenetre.gd"
 
 const Age := preload("res://bench/ages/age1.gd")
 const Ordres := preload("res://bench/ages/ordres.gd")
-const OCRE := Color(0.93, 0.52, 0.33)
 
 var camp
 
@@ -60,7 +59,7 @@ func _carte(icone: String, nom: String, effet: String, bas: String, etat: String
 	p.set_meta("nom", nom)
 	var r := Kit.rangee(12)
 	p.add_child(r)
-	var im := _image(icone, 38, OCRE if etat != "verrou" else Kit.DISCRET)
+	var im := _image(icone, 38, Kit.LIMBE if etat != "verrou" else Kit.DISCRET)
 	im.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	r.add_child(im)
 	var v := Kit.pile(3)

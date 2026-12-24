@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cnupybyfxm5ye"
-path="res://.godot/imported/Unbounded.ttf-f6739f8354fa73d98fdf5e24bfb5e5d7.fontdata"
+uid="uid://buwgi571kvdih"
+path="res://.godot/imported/Cinzel.ttf-c9210f80174e07f297d2196ff9227d71.fontdata"
 
 [deps]
 
-source_file="res://bench/ui/polices/Unbounded.ttf"
-dest_files=["res://.godot/imported/Unbounded.ttf-f6739f8354fa73d98fdf5e24bfb5e5d7.fontdata"]
+source_file="res://bench/ui/polices/Cinzel.ttf"
+dest_files=["res://.godot/imported/Cinzel.ttf-c9210f80174e07f297d2196ff9227d71.fontdata"]
 
 [params]
 

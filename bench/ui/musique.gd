@@ -16,7 +16,6 @@ const AGES := {
 	7: ["age_07_1"], 8: ["age_08_1"], 9: ["age_09_1"], 10: ["age_10_1"], 11: ["age_11_1", "age_11_2"], 12: ["age_12_1", "age_12_2"],
 }
 
-const AGE_VILLE := 9                 # la ville de CITÉ est celle d'aujourd'hui (1991-2026) [PI]
 
 static var _seul: Node
 

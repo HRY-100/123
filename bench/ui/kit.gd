@@ -1,37 +1,105 @@
 extends RefCounted
-## Style commun de l'interface, « Orbite » : encre presque noire, textes ivoire, lumière bleue
-## d'atmosphère. Couleurs, cadres, textes, boutons, thème. Sans lien avec une partie : l'écran
-## d'accueil, la planète et la ville s'en servent (la ville par city_data.gd).
+## Style commun de l'interface : couleurs et polices de l'âge en cours, puis cadres, textes, boutons,
+## thème. Sans lien avec une partie : l'écran d'accueil, le camp, la planète et la ville s'en
+## servent (la ville par city_data.gd). Chaque écran appelle prendre(âge) avant de créer ses nœuds.
+## Un âge clair (terre cuite, marbre, papier…) écrit en sombre : ne jamais supposer un texte blanc.
 
-const FOND := Color(0.035, 0.047, 0.078)            # panneaux (#090c14)
-const UI_BG := Color(0.035, 0.047, 0.078, 0.92)     # panneaux de la ville
-const CARTE := Color(0.063, 0.086, 0.141, 1.0)      # cartes (#101624)
-const LISERE := Color(0.804, 0.886, 1.0, 0.2)       # liserés : lumière très faible
-const BOUTON := Color(0.051, 0.071, 0.125)          # boutons (#0d1220)
-const CHOISI := Color(0.09, 0.125, 0.227)           # fond de ce qui est choisi (#17203a)
-const ACCENT := Color(0.22, 0.455, 0.71)            # aplats bleus, sous un texte blanc (#3874b5)
-const LIMBE := Color(0.663, 0.847, 1.0)             # lumière d'atmosphère (#a9d8ff) : traits, lueurs
-const IVOIRE := Color(0.961, 0.945, 0.918)          # action principale (#f5f1ea)
-const ENCRE := Color(0.039, 0.051, 0.082)           # texte sur ivoire (#0a0d15)
-const TEXTE := Color(0.961, 0.945, 0.918)
-const DOUX := Color(0.835, 0.847, 0.878)
-const DISCRET := Color(0.659, 0.694, 0.757)         # texte secondaire (#a8b1c1)
-const BON := Color(0.29, 0.87, 0.5)
-const MAUVAIS := Color(0.97, 0.44, 0.44)
+## Âge → [police du texte, forte, des titres, fond, texte, texte secondaire, couleur vive, lumière],
+## d'après les maquettes « Douze interfaces » ; les fonds II et III y sont plus sombres, éclaircis ici
+## pour que tout texte se lise (outils/tests/test_themes.gd). Les polices de graisse variable servent deux fois.
+const AGES := {
+	1: ["AlegreyaSans-Medium", "AlegreyaSans-Bold", "AlegreyaSans-Bold", "1a1411", "f3e8d8", "cdbba3", "a8431a", "ee9a5c"],
+	2: ["SourceSans3", "SourceSans3", "Marcellus", "c79d76", "25130a", "432919", "7c2a15", "6b1f0f"],
+	3: ["SourceSans3", "SourceSans3", "Cinzel", "cfb282", "21150b", "452f1c", "8c2a17", "7d2312"],
+	4: ["SourceSans3", "SourceSans3", "Grenze", "241a11", "efe6d4", "cdbd9f", "c79a4a", "e2bb74"],
+	5: ["IMFellEnglish", "IMFellEnglish", "IMFellEnglish", "e4d9bd", "1e140c", "4a3827", "7e1a12", "7e1a12"],
+	6: ["Besley", "Besley", "Besley", "232527", "f1e8d5", "cbbfa8", "d9a34a", "e3b25c"],
+	7: ["CourierPrime", "CourierPrime-Bold", "Jost", "d9cdae", "1c1610", "4b3e2f", "b3261a", "8a1c12"],
+	8: ["Saira", "Saira", "Saira", "0b1a12", "cbffde", "8fdcab", "7df0a4", "7df0a4"],
+	9: ["Inter", "Inter", "Inter", "0c0e11", "f4f6f8", "b1b7bf", "ff5a3a", "ff7a5e"],
+	10: ["B612", "B612-Bold", "B612-Bold", "cfd3d6", "12161a", "3a434b", "cb4407", "8a2f06"],
+	11: ["BarlowSemiCondensed", "BarlowSemiCondensed-SemiBold", "BarlowSemiCondensed-SemiBold", "24140d", "f7ecdf", "d9c3ad", "ffb46b", "ffb46b"],
+	12: ["Spectral", "Spectral-SemiBold", "Spectral-SemiBold", "070b14", "eef3fb", "b4c1d6", "a9c8ff", "a9c8ff"],
+}
+const NOMS := ["", "Préhistoire", "Néolithique", "Antiquité", "Moyen Âge", "Renaissance", "Révolution industrielle", "Ère moderne", "Ère atomique",
+	"Ère numérique", "Ère orbitale", "Ère martienne", "Ère interstellaire"]
+const ROMAINS := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+const AGE_VILLE := 9                 # la ville de CITÉ est celle d'aujourd'hui (1991-2026) [PI]
+
+static var age := 0
+static var CLAIR := false            # fond clair, écriture sombre
+static var FOND: Color               # panneaux
+static var UI_BG: Color              # panneaux de la ville
+static var CARTE: Color              # cartes
+static var LISERE: Color             # liserés
+static var BOUTON: Color             # boutons
+static var CREUX: Color              # fond d'un réglage, ombre au bas des fenêtres
+static var CHOISI: Color             # fond de ce qui est choisi
+static var ACCENT: Color             # aplats vifs, sous un texte clair ou sombre : voir sur_fond()
+static var LIMBE: Color              # lumière de l'âge : traits, lueurs, titres mis en avant
+static var IVOIRE: Color             # action principale
+static var ENCRE: Color              # texte sur l'action principale
+static var TEXTE: Color
+static var DOUX: Color
+static var DISCRET: Color            # texte secondaire
+static var BON: Color
+static var MAUVAIS: Color
 const RIEN := Color(0, 0, 0, 0)
 const ROND := 60                                    # rayon des boutons : la pilule
 
 static var _polices := {}
 
 
-## Police du jeu : « texte » (Figtree), « fort » (la même, demi-grasse), « titre » (Unbounded).
-## Un signe absent est pris dans la police de Godot.
+static func _static_init() -> void:
+	prendre(AGE_VILLE)
+
+
+## Prend les couleurs et les polices d'un âge. Les nœuds déjà créés gardent les leurs.
+static func prendre(n: int) -> void:
+	if n == age:
+		return
+	age = n
+	var a: Array = AGES[n]
+	FOND = Color(a[3])
+	TEXTE = Color(a[4])
+	DISCRET = Color(a[5])
+	ACCENT = Color(a[6])
+	LIMBE = Color(a[7])
+	CLAIR = FOND.get_luminance() > 0.2
+	UI_BG = Color(FOND, 0.92)
+	CARTE = FOND.lerp(Color.WHITE if CLAIR else TEXTE, 0.3 if CLAIR else 0.06)
+	BOUTON = FOND.lerp(Color.WHITE if CLAIR else TEXTE, 0.18 if CLAIR else 0.035)
+	CREUX = FOND.lerp(Color.BLACK, 0.08 if CLAIR else 0.4)
+	CHOISI = FOND.lerp(ACCENT, 0.13 if CLAIR else 0.2)
+	LISERE = Color(TEXTE, 0.34 if CLAIR else 0.2)
+	IVOIRE = TEXTE
+	ENCRE = FOND.lerp(Color.WHITE, 0.6) if CLAIR else FOND
+	DOUX = TEXTE.lerp(DISCRET, 0.45)
+	BON = Color(0.03, 0.24, 0.09) if CLAIR else Color(0.29, 0.87, 0.5)
+	MAUVAIS = Color(0.43, 0.03, 0.02) if CLAIR else Color(0.97, 0.44, 0.44)
+	_polices = {}
+
+
+## Couleur d'écriture qui se lit sur cet aplat.
+static func sur_fond(c: Color) -> Color:
+	if c.is_equal_approx(IVOIRE):
+		return ENCRE
+	var l := c.srgb_to_linear()
+	return Color(0.05, 0.045, 0.04) if 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b > 0.185 else Color.WHITE
+
+
+## Couleur d'un état dans Gestion : 0 bon, 1 à surveiller, 2 mauvais.
+static func statut(i: int) -> Color:
+	return [BON, Color("6b4300") if CLAIR else Color("f5bd4a"), MAUVAIS if CLAIR else Color("ff8f73")][i]
+
+
+## Police de l'âge : « texte », « fort » (demi-grasse), « titre ». Un signe absent est pris dans Figtree.
 static func police(nom := "texte") -> Font:
 	if not _polices.has(nom):
 		var f := FontVariation.new()
-		f.base_font = load("res://bench/ui/polices/%s.ttf" % ("Unbounded" if nom == "titre" else "Figtree"))
+		f.base_font = load("res://bench/ui/polices/%s.ttf" % AGES[age][{"texte": 0, "fort": 1, "titre": 2}[nom]])
 		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): {"texte": 400, "fort": 600, "titre": 600}[nom]}
-		f.fallbacks = [ThemeDB.fallback_font]
+		f.fallbacks = [load("res://bench/ui/polices/Figtree.ttf"), ThemeDB.fallback_font]
 		_polices[nom] = f
 	return _polices[nom]
 
@@ -94,14 +162,15 @@ static func bouton(t: String, action := Callable(), largeur := 0.0, hauteur := 7
 ## Bouton d'action principal : ivoire, texte sombre ; ou la couleur donnée.
 static func principal(b: Button, c := IVOIRE) -> Button:
 	var clair := c.get_luminance() > 0.5
+	var ecrit := sur_fond(c)
 	b.add_theme_stylebox_override("normal", pilule(c))
 	b.add_theme_stylebox_override("hover", pilule(c if clair else c.lightened(0.1)))
 	b.add_theme_stylebox_override("pressed", pilule(c.darkened(0.12)))
 	b.add_theme_stylebox_override("disabled", pilule(Color(c, 0.35)))
 	for e in ["", "_hover", "_pressed", "_focus"]:
-		b.add_theme_color_override("font%s_color" % e, ENCRE if clair else Color.WHITE)
+		b.add_theme_color_override("font%s_color" % e, ecrit)
 	for e in ["normal", "hover", "pressed", "focus"]:   # les icônes sont claires : teintées
-		b.add_theme_color_override("icon_%s_color" % e, ENCRE if clair else Color.WHITE)
+		b.add_theme_color_override("icon_%s_color" % e, ecrit)
 	return b
 
 
@@ -118,7 +187,7 @@ static func ordinaire(b: Button) -> Button:
 ## Bouton discret (contour seul).
 static func discret(b: Button, c := TEXTE) -> Button:
 	b.add_theme_stylebox_override("normal", pilule(RIEN, ROND, LISERE))
-	b.add_theme_stylebox_override("hover", pilule(Color(1, 1, 1, 0.05), ROND, LISERE))
+	b.add_theme_stylebox_override("hover", pilule(Color(TEXTE, 0.05), ROND, LISERE))
 	b.add_theme_color_override("font_color", c)
 	return b
 
@@ -234,15 +303,15 @@ static func theme(rayon := ROND) -> Theme:
 	th.set_stylebox("hover", "Button", pilule(BOUTON.lightened(0.06), rayon, Color(LIMBE, 0.6)))
 	th.set_stylebox("pressed", "Button", pilule(CHOISI, rayon, LIMBE))
 	th.set_stylebox("hover_pressed", "Button", pilule(CHOISI.lightened(0.05), rayon, LIMBE))
-	th.set_stylebox("disabled", "Button", pilule(Color(0.05, 0.063, 0.095, 0.8), rayon, Color(LIMBE, 0.08)))
+	th.set_stylebox("disabled", "Button", pilule(Color(FOND, 0.8), rayon, Color(LIMBE, 0.08)))
 	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())   # l'anneau de focus : effets_boutons.gd
 	th.set_color("font_color", "Button", TEXTE)
 	for e in ["pressed", "hover", "hover_pressed", "focus"]:
-		th.set_color("font_%s_color" % e, "Button", Color.WHITE)
-	th.set_color("font_disabled_color", "Button", Color(0.5, 0.54, 0.61))
+		th.set_color("font_%s_color" % e, "Button", TEXTE)
+	th.set_color("font_disabled_color", "Button", Color(DISCRET, 0.6))
 	th.set_color("font_color", "Label", TEXTE)
 	th.set_stylebox("panel", "PanelContainer", cadre_panneau(UI_BG, 24))
-	th.set_stylebox("background", "ProgressBar", cadre(Color(1, 1, 1, 0.08), 4, RIEN, 0))
+	th.set_stylebox("background", "ProgressBar", cadre(Color(TEXTE, 0.1), 4, RIEN, 0))
 	th.set_stylebox("normal", "LineEdit", cadre(CARTE, 14, LISERE, 10))
 	th.set_stylebox("focus", "LineEdit", cadre(CARTE, 14, LIMBE, 10))
 	th.set_color("font_color", "LineEdit", TEXTE)

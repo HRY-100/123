@@ -5,6 +5,10 @@ extends "res://bench/city_life.gd"
 const Musique := preload("res://bench/ui/musique.gd")
 
 
+func _init() -> void:
+	Charte.prendre(Charte.AGE_VILLE)
+
+
 func _ready() -> void:
 	var boot_us := Time.get_ticks_usec()
 	var herbe_ext := get_node_or_null("/root/SimpleGrass")
@@ -17,7 +21,7 @@ func _ready() -> void:
 	_fond = bool(PlaneteLien.demande.get("fond", false))
 	_vitrine = bool(PlaneteLien.demande.get("vitrine", false))
 	if not _fond:   # derrière la planète, elle joue déjà
-		Musique.jouer_age(get_tree().root, Musique.AGE_VILLE)
+		Musique.jouer_age(get_tree().root, Charte.AGE_VILLE)
 	if _fond:
 		_loading.commencer_en_fond()
 		process_mode = Node.PROCESS_MODE_DISABLED   # rien ne tourne tant que tout n'est pas créé

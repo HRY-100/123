@@ -8,8 +8,6 @@ const Ici := preload("res://bench/gestion/briques.gd")   # les classes internes 
 const Chiffres := preload("res://bench/gestion/chiffres.gd")
 
 const SERIES := [Color("#338ced"), Color("#e76624"), Color("#00a888")]   # sur Kit.CARTE, distinctes aussi pour un daltonien
-const FOND_BARRE := Color(0.663, 0.847, 1.0, 0.13)
-const COUL_STATUT := [Kit.BON, Color("#f5bd4a"), Color("#ff8f73")]
 const PLEIN_STATUT := [Color("#2f9e6e"), Color("#c98a1b"), Color("#e2593f")]
 
 static var e := 1.4625      # unité de la maquette (1600 × 900) en unités d'interface
@@ -78,15 +76,15 @@ class Grand extends HFlowContainer:
 			Kit.vider(_st)
 			_st.visible = int(d.get("st", -1)) >= 0
 			if _st.visible:
-				_st.add_child(Ici.icone(Chiffres.STATUT_IC[d.st], 16, COUL_STATUT[d.st]))
-				_st.add_child(Ici.etiquette(14.5, Chiffres.STATUTS[d.st], COUL_STATUT[d.st], true))
+				_st.add_child(Ici.icone(Chiffres.STATUT_IC[d.st], 16, Kit.statut(d.st)))
+				_st.add_child(Ici.etiquette(14.5, Chiffres.STATUTS[d.st], Kit.statut(d.st), true))
 		if d.get("ec", []) != _d.get("ec", [null]):
 			Kit.vider(_ec)
 			var ec: Array = d.get("ec", [])
 			_ec.visible = not ec.is_empty()
 			if _ec.visible:
 				if ec.size() > 2 and ec[2] != 0.0:
-					_ec.add_child(Ici.icone("arrow_up" if ec[2] > 0.0 else "arrow_down", 14, [Kit.DISCRET, COUL_STATUT[0], COUL_STATUT[2]][int(ec[1])]))
+					_ec.add_child(Ici.icone("arrow_up" if ec[2] > 0.0 else "arrow_down", 14, [Kit.DISCRET, Kit.statut(0), Kit.statut(2)][int(ec[1])]))
 				_ec.add_child(Ici.etiquette(14, ec[0], Kit.DISCRET))
 		_d = d
 
@@ -220,7 +218,7 @@ class Ligne extends Button:
 
 	func _barre(x: float, y: float, l: float, c: Color) -> void:
 		var h := float(Ici.t(6))
-		draw_style_box(_boite(FOND_BARRE), Rect2(x, y, l, h))
+		draw_style_box(_boite(Color(Kit.LIMBE, 0.13)), Rect2(x, y, l, h))
 		if _p > 0.0:
 			draw_style_box(_boite(c), Rect2(x, y, maxf(l * _p, h), h))
 
@@ -247,14 +245,14 @@ class Ligne extends Button:
 		var fin := w - (Ici.t(28) if genre == "aller" else (Ici.t(10) if d.has("choisie") else 0))
 		if genre != "fait" and d.has("st") and int(d.st) >= 0:
 			fin -= Ici.t(20)
-			_img(Chiffres.STATUT_IC[d.st], fin, haut, 17, COUL_STATUT[d.st])
+			_img(Chiffres.STATUT_IC[d.st], fin, haut, 17, Kit.statut(d.st))
 			fin -= Ici.t(8)
 		if d.has("bout"):
 			var lb := Ici.t(150) if genre == "fait" else 0
 			var g := _droite(d.bout, w, base, 13.5, Kit.DISCRET, false)
 			if lb > 0:
 				if d.has("st") and int(d.st) >= 0:
-					_img(Chiffres.STATUT_IC[d.st], w - lb - Ici.t(20), haut, 17, COUL_STATUT[d.st])
+					_img(Chiffres.STATUT_IC[d.st], w - lb - Ici.t(20), haut, 17, Kit.statut(d.st))
 				fin = w - lb - Ici.t(28)
 			else:
 				fin = g - Ici.t(10)

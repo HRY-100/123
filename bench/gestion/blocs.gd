@@ -200,7 +200,7 @@ static func parts(id: String, t: String, c) -> Array:
 		"priorites":
 			var l := []
 			for p in ch.problemes().slice(0, 3 if petit else (6 if t == "m" else 20)):
-				l.append({"k": p.id, "nom": p.court, "ic": p.ic, "ic_c": Briques.COUL_STATUT[p.sev], "val": "+%s" % ch.nb(p.gain) if p.gain >= 1.0 else "—", "bulle": p.titre, "a": c.aller_pb.bind(p.id)})
+				l.append({"k": p.id, "nom": p.court, "ic": p.ic, "ic_c": Kit.statut(p.sev), "val": "+%s" % ch.nb(p.gain) if p.gain >= 1.0 else "—", "bulle": p.titre, "a": c.aller_pb.bind(p.id)})
 			if l.is_empty():
 				return [_vide("Rien d'urgent. Zonez des logements pour accueillir vos premiers habitants." if ch.passe.n == 0 else "Rien d'urgent : la ville tourne bien.")]
 			return [{"t": "lignes", "genre": "prio", "h": 38 if petit else 42, "l": l}] + ([] if petit else [_note("À droite, les points de moral à gagner.")])
@@ -218,7 +218,7 @@ static func parts(id: String, t: String, c) -> Array:
 			for i in range(f.size() - 1, maxi(-1, f.size() - 1 - (3 if petit else (7 if t == "m" else 30))), -1):
 				var x: Array = f[i]
 				var x_pb: String = x[4]
-				var li := {"k": "%d%s" % [x[0], x[3]], "nom": x[3], "ic": x[2] if x[1] != "bon" else "check", "ic_c": Briques.COUL_STATUT[2] if x[1] == "mal" else (Briques.COUL_STATUT[0] if x[1] == "bon" else Kit.LIMBE), "bout": ch.jour_court(x[0]), "bulle": x[3]}
+				var li := {"k": "%d%s" % [x[0], x[3]], "nom": x[3], "ic": x[2] if x[1] != "bon" else "check", "ic_c": Kit.statut(2) if x[1] == "mal" else (Kit.statut(0) if x[1] == "bon" else Kit.LIMBE), "bout": ch.jour_court(x[0]), "bulle": x[3]}
 				if x_pb != "" and not ch.probleme(x_pb).is_empty():
 					li["a"] = c.aller_pb.bind(x_pb)
 				l.append(li)
@@ -228,7 +228,7 @@ static func parts(id: String, t: String, c) -> Array:
 			for x in ch.decisions().slice(0, 2 if petit else (5 if t == "m" else 9)):
 				var nom: String = g.SVC[x[0]].name
 				var plus: String = ch.nb(x[2]) + (" " if ch.SANS.has(x[1]) else "\u00a0% ")
-				l.append({"k": x[0], "ic": ch.ICONES[x[0]], "ic_c": Briques.COUL_STATUT[0], "nom": "+" + plus + x[3], "note": "%d × %s, depuis le %s" % [x[4], nom, ch.jour_court(x[5])] if x[4] > 1 else "%s, le %s" % [nom, ch.jour_court(x[5])], "a": c.aller_fait.bind(x[1])})
+				l.append({"k": x[0], "ic": ch.ICONES[x[0]], "ic_c": Kit.statut(0), "nom": "+" + plus + x[3], "note": "%d × %s, depuis le %s" % [x[4], nom, ch.jour_court(x[5])] if x[4] > 1 else "%s, le %s" % [nom, ch.jour_court(x[5])], "a": c.aller_fait.bind(x[1])})
 			return [_vide("Construisez quelque chose : son effet mesuré s'affichera ici le lendemain.")] if l.is_empty() else [{"t": "lignes", "genre": "effet", "l": l}]
 		"mairie":
 			var l := []

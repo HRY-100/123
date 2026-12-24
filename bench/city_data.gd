@@ -1365,17 +1365,25 @@ func _count_kind(k: int) -> int:
 	return n
 
 
-# --- Charte de l'interface : celle de ui/kit.gd (« Orbite ») ----------------------------
+# --- Charte de l'interface : celle de ui/kit.gd, à l'âge de la ville ----------------------------
 const Charte := preload("res://bench/ui/kit.gd")
 const Cadran := preload("res://bench/ui/cadran.gd")
-const UI_BG := Charte.UI_BG                  # panneaux
-const UI_CARD := Charte.CARTE                # cartes
-const UI_CARD2 := Color(0.075, 0.102, 0.165) # cartes du tableau de bord
-const UI_LINE := Charte.LISERE               # liserés
-const UI_BTN := Charte.BOUTON                # boutons
-const UI_ACCENT := Charte.LIMBE              # lumière : traits, textes mis en avant, jauges
-const UI_TEXT := Charte.TEXTE
-const UI_MUTED := Charte.DISCRET             # texte secondaire
+var UI_BG: Color:  # panneaux
+	get: return Charte.UI_BG
+var UI_CARD: Color:  # cartes
+	get: return Charte.CARTE
+var UI_CARD2: Color:  # cartes du tableau de bord
+	get: return Charte.CARTE.lerp(Charte.TEXTE, 0.03)
+var UI_LINE: Color:  # liserés
+	get: return Charte.LISERE
+var UI_BTN: Color:  # boutons
+	get: return Charte.BOUTON
+var UI_ACCENT: Color:  # lumière : traits, textes mis en avant, jauges
+	get: return Charte.LIMBE
+var UI_TEXT: Color:
+	get: return Charte.TEXTE
+var UI_MUTED: Color:  # texte secondaire
+	get: return Charte.DISCRET
 const UI_GOOD := Color(0.29, 0.87, 0.5)
 const UI_WARN := Color(0.98, 0.75, 0.14)
 const UI_BAD := Color(0.97, 0.44, 0.44)

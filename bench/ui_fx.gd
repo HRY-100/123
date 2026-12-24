@@ -6,6 +6,7 @@ extends Node
 ## et le réglage « Animations : réduites » coupe tout mouvement.
 
 const Effets := preload("res://bench/ui/effets_boutons.gd")
+const Kit := preload("res://bench/ui/kit.gd")
 
 var game
 var _appui := Vector2.ZERO         # dernier point touché, et quand (ms)
@@ -331,7 +332,7 @@ const ICON_PATHS := {
 
 
 ## Icône au trait, mise en cache (taille en px, couleur du trait).
-func icon(name: String, size := 36, col := Color(0.91, 0.93, 0.96)) -> Texture2D:
+func icon(name: String, size := 36, col := Kit.TEXTE) -> Texture2D:
 	var key := "%s_%d_%s" % [name, size, col.to_html(false)]
 	if _icons.has(key):
 		return _icons[key]

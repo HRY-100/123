@@ -4,6 +4,8 @@ extends Control
 ## déplacer la caméra. Les étapes « action » avancent toutes seules quand le joueur a fait
 ## ce qui est demandé ; les étapes « explication » ont un bouton Suivant.
 
+const Kit := preload("res://bench/ui/kit.gd")
+
 var game
 var ui
 var _steps: Array = []
@@ -28,7 +30,7 @@ var _zone_cells: Array[Vector2i] = []
 class Arrow extends Control:
 	var dir := Vector2.DOWN
 	func _draw() -> void:
-		var c := Color(0.663, 0.847, 1.0)
+		var c := Kit.LIMBE
 		var s := size * 0.5
 		var pts: PackedVector2Array
 		if dir == Vector2.DOWN:

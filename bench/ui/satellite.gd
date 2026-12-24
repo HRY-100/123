@@ -4,15 +4,13 @@ extends Control
 ## même fenêtre : il suit sa cible même si elle défile ou change de taille.
 
 const Kit := preload("res://bench/ui/kit.gd")
-enum {HAUT, GAUCHE, ARC}
+enum {HAUT, GAUCHE}
 
 var fx                          # ui_fx.gd : animations réduites
 var lumiere := Kit.LIMBE        # couleur de la traînée
 var rayon := 13.0
 var cote := HAUT                # où il se pose
 var retrait := 0.0              # GAUCHE : distance au bord
-var courbe := Callable()        # ARC : ordonnée dans la liste → abscisse
-var liste: Control              # ARC : la liste
 var zone: Control               # il ne se montre que devant cette zone (liste qui défile)
 var cible: Control
 var en_route := false
@@ -52,9 +50,6 @@ func _but() -> Vector2:
 	match cote:
 		GAUCHE:
 			p = Vector2(r.position.x + retrait, r.position.y + r.size.y * 0.5)
-		ARC:
-			var l := liste.get_global_rect().position
-			p = Vector2(l.x + courbe.call(r.position.y + r.size.y * 0.5 - l.y), r.position.y + r.size.y * 0.5)
 	return get_global_transform().affine_inverse() * p
 
 
@@ -72,10 +67,6 @@ func _place(t: float) -> Vector2:
 			p.y -= creux
 		GAUCHE:
 			p.x -= creux * 0.4
-		ARC:
-			var l := liste.get_global_rect().position
-			var g := get_global_transform() * p
-			p.x = (get_global_transform().affine_inverse() * Vector2(l.x + courbe.call(g.y - l.y), g.y)).x
 	return p
 
 
@@ -109,6 +100,6 @@ func _draw() -> void:
 	var p := _place(_t)
 	var r := rayon * (1.0 + 0.45 * sin(PI * clampf(_t, 0.0, 1.0)))
 	draw_circle(p, r * 1.62, Color(lumiere, 0.18), true, -1.0, true)
-	draw_circle(p, r, Color(0.42, 0.45, 0.5), true, -1.0, true)
-	draw_circle(p + Vector2(-0.12, -0.12) * r, r * 0.84, Color(0.8, 0.83, 0.87), true, -1.0, true)
+	draw_circle(p, r, lumiere.lerp(Color(0.42, 0.45, 0.5), 0.6).darkened(0.2), true, -1.0, true)
+	draw_circle(p + Vector2(-0.12, -0.12) * r, r * 0.84, lumiere.lerp(Color(0.8, 0.83, 0.87), 0.7), true, -1.0, true)
 	draw_circle(p + Vector2(-0.24, -0.26) * r, r * 0.5, Color.WHITE, true, -1.0, true)

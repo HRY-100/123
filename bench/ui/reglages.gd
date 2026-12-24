@@ -89,7 +89,7 @@ func _ready() -> void:
 			var c := Kit.cadre(Color(Kit.LIMBE, 0.07) if st == "hover" else Kit.RIEN, Kit.ROND, Kit.RIEN, 12)
 			c.content_margin_left = 52.0
 			o.add_theme_stylebox_override(st, c)
-		o.add_theme_color_override("font_color", Color(0.765, 0.792, 0.839))
+		o.add_theme_color_override("font_color", Kit.DOUX)
 		if fx:
 			fx.set_icon(o, ICONES[nom], 26)
 		_barre.add_child(o)

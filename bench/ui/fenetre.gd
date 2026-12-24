@@ -8,7 +8,6 @@ extends Control
 const Kit := preload("res://bench/ui/kit.gd")
 const Orbite := preload("res://bench/ui/orbite.gd")
 const MARGE := 36.0
-const VOILE := Color(0.012, 0.016, 0.031, 0.62)
 
 signal fermee
 
@@ -22,6 +21,7 @@ var corps: VBoxContainer
 var pied: HBoxContainer
 var defil: ScrollContainer
 var fx                       # ui_fx.gd : effets et réglage « Animations », ou null
+var sur_pierre := false      # portée par le décor de l'accueil : ni voile, ni fond plein
 var sur_echap := Callable()  # Échap ; sinon la fenêtre se ferme
 var _titre: Label
 var _sous: Label
@@ -37,7 +37,7 @@ func _init(l := 1100.0, h := 0.0) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP   # rien ne passe à ce qui est dessous
 	visible = false
 	voile = ColorRect.new()
-	voile.color = VOILE
+	voile.color = Color(Kit.FOND.darkened(0.55), 0.62)
 	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(voile)
@@ -80,6 +80,12 @@ func _init(l := 1100.0, h := 0.0) -> void:
 	cadre.resized.connect(_eclairer)
 
 
+func poser_sur_pierre() -> void:
+	sur_pierre = true
+	voile.color.a = 0.0
+	(cadre.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a = 0.5
+
+
 func titrer(titre: String, sous := "") -> void:
 	_titre.text = titre
 	_sous.text = sous
@@ -91,6 +97,7 @@ func _eclairer() -> void:
 	_limbe.set_shader_parameter("taille", cadre.size)
 	_limbe.set_shader_parameter("bosse", 104.0 if pied.visible else 12.0)
 	_limbe.set_shader_parameter("teinte", teinte)
+	_limbe.set_shader_parameter("nuit", Kit.CREUX)
 
 
 ## La place manque-t-elle en largeur ? (les contenus passent alors sur une colonne)

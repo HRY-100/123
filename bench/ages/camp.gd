@@ -59,6 +59,10 @@ class Options extends RefCounted:
 			camp.cfg.save(Preferences.chemin)
 
 
+func _init() -> void:
+	Charte.prendre(1)
+
+
 func _ready() -> void:
 	var herbe_ext := get_node_or_null("/root/SimpleGrass")
 	if herbe_ext:   # extension de l'éditeur, inutile en jeu

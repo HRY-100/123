@@ -165,6 +165,10 @@ func _souffler() -> void:
 		_tranche_us = Time.get_ticks_usec()
 
 
+func _init() -> void:
+	Kit.prendre(Kit.AGE_VILLE)
+
+
 func _ready() -> void:
 	_tranches = bool(Lien.demande.get("fond", false))
 	if _tranches:
@@ -183,7 +187,7 @@ func _ready() -> void:
 		elif args[i] == "--niveau":
 			niv = int(args[i + 1])
 	Preferences.appliquer(Preferences.charger(), get_tree().root)
-	Musique.jouer_age(get_tree().root, Musique.AGE_VILLE)
+	Musique.jouer_age(get_tree().root, Kit.AGE_VILLE)
 	get_tree().root.size_changed.connect(_fenetre_changee)
 	var cfg := ConfigFile.new()
 	if cfg.load(REGLAGES) == OK:

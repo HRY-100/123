@@ -1,7 +1,8 @@
 extends Control
-## Écran d'accueil : le titre, les boutons posés sur une orbite et leurs fenêtres. Un satellite
-## suit le bouton visé. Le décor derrière est à part (accueil/accueil.gd) ; ce menu marche aussi
-## seul, devant n'importe quelle scène.
+## Écran d'accueil : le titre, les boutons, ce que « Continuer » reprend, et leurs fenêtres. Couleurs,
+## polices et mise en place sont celles de l'âge en cours (ui/kit.gd). Le décor derrière est à part
+## (accueil/accueil.gd) : il peut graver lui-même le menu dans la pierre (peindre()) et montre le
+## bouton visé à sa façon. Ce menu marche aussi seul, devant n'importe quelle scène.
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
@@ -16,14 +17,17 @@ const Ouverture := preload("res://bench/ages/fenetres.gd").Ouverture
 const Lien := preload("res://bench/planete/planete_lien.gd")
 const Fx := preload("res://bench/ui_fx.gd")
 const Orbite := preload("res://bench/ui/orbite.gd")
-const Satellite := preload("res://bench/ui/satellite.gd")
 const VERSION := "cite-baseline_v1.0-optimisation"   # le même nom dans project.godot
-const CORPS_TITRE := 84          # px à 1080 : « Age Of Serenity » tient dans la colonne
 const ACCUEIL := "res://bench/accueil/accueil.tscn"
 const JEU := "res://bench/game_scene.tscn"
 const CAMP := "res://bench/ages/camp.tscn"
+## Mise en place par âge, en px à 1080 : [titre, bouton, pas des boutons, marge, haut du titre,
+## haut de la liste en part de la hauteur (0 : la liste est posée sur la ligne du bas)].
+const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 9: [54, 40, 68, 56, 36, 0.0]}
 
 signal depart                        # une partie s'ouvre : l'accueil va disparaître
+signal vise_change(i: int)           # le bouton visé
+signal pose                          # places ou textes ont changé : à regraver
 
 var cfg: ConfigFile                  # réglages ; ceux de la partie si elle en a déjà
 var apres_reglage := Callable()      # appelée après chaque changement de réglage
@@ -35,13 +39,13 @@ var credits: Credits
 var confirmation: Confirmation
 var ouverture: Ouverture             # Âge I : reprendre le camp enregistré, ou recommencer
 var boutons := {}                    # nom → Button
-var satellite := Satellite.new(Satellite.ARC)
-var _vise: Button                    # bouton visé, agrandi
-var _arc: Control                    # l'orbite, derrière les boutons
-var _fleche := 60.0                  # avancée de l'arc vers la droite
-var _colonne: VBoxContainer
+var peint := false                   # le décor grave lui-même le titre et les boutons
+var _vise: Button                    # bouton visé
+var _voile: TextureRect
+var _colonne: Control
 var _titre: Label
 var _devise: Label
+var _info: Label                     # ce que « Continuer » reprend
 var _liste: VBoxContainer
 var _version: Label
 var _noir: ColorRect
@@ -62,51 +66,40 @@ func _ready() -> void:
 	add_child(fx)
 	fx.setup(self)
 	fx.reduce = not bool(Preferences.lire(cfg, "animations", true))
-	# Voile sombre à gauche : le décor reste visible à droite.
-	var voile := TextureRect.new()
+	# Voile à gauche : le décor reste visible à droite.
+	_voile = TextureRect.new()
 	var g := Gradient.new()
-	g.set_color(0, Color(0.014, 0.018, 0.037, 0.88))
-	g.set_color(1, Color(0.014, 0.018, 0.037, 0.0))
+	g.set_color(0, Color(Kit.FOND, 0.88))
+	g.set_color(1, Color(Kit.FOND, 0.0))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.width = 1024
 	gt.height = 1
 	gt.fill_to = Vector2(1.0, 0.0)
-	voile.texture = gt
-	voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	voile.stretch_mode = TextureRect.STRETCH_SCALE
-	voile.anchor_right = 0.62
-	voile.anchor_bottom = 1.0
-	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(voile)
-	_colonne = Kit.pile(30)
-	_colonne.anchor_bottom = 1.0
-	_colonne.alignment = BoxContainer.ALIGNMENT_CENTER
+	_voile.texture = gt
+	_voile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_voile.stretch_mode = TextureRect.STRETCH_SCALE
+	_voile.anchor_right = 0.55
+	_voile.anchor_bottom = 1.0
+	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_voile)
+	_colonne = Control.new()
+	_colonne.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_colonne)
-	var tete := Kit.pile(2)
-	_titre = Kit.titre(CORPS_TITRE, "Age Of Serenity")
-	tete.add_child(_titre)
-	_devise = Kit.texte(27, "Bâtissez, gérez, flânez dans votre ville.", Kit.DOUX)
-	tete.add_child(_devise)
-	_colonne.add_child(tete)
+	_titre = Kit.titre(66, "Age Of Serenity")
+	_devise = Kit.texte(26, Kit.NOMS[Kit.age], Kit.DOUX)
+	_info = Kit.texte(24, "", Kit.DOUX)
+	_info.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_liste = Kit.pile(0)
-	_colonne.add_child(_liste)
-	_arc = Control.new()
-	_arc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_arc.draw.connect(_dessiner_arc)
-	add_child(_arc)
-	satellite.fx = fx
-	satellite.liste = _liste
-	satellite.courbe = courbe
-	satellite.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(satellite)
-	_liste.sort_children.connect(_poser_sur_arc)
-	for b in [["Continuer", "play", continuer], ["Âge I : le camp", "tente", ouvrir_camp], ["Nouvelle partie", "planete", func(): nouvelle.ouvrir()], ["Charger une partie", "folder", func(): charger.ouvrir()],
-			["Paramètres", "gear", func(): reglages.ouvrir()], ["Crédits", "groupe", func(): credits.ouvrir()], ["Quitter", "quitter", quitter]]:
-		_liste.add_child(_bouton(b[0], b[1], b[2]))
-	_version = Kit.texte(18, VERSION + " · Godot 4.7", Color(1, 1, 1, 0.6))
-	_version.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	for c in [_titre, _devise, _liste, _info]:
+		_colonne.add_child(c)
+	for b in [["Continuer", continuer], ["Âge I : le camp", ouvrir_camp], ["Nouvelle partie", func(): nouvelle.ouvrir()], ["Charger une partie", func(): charger.ouvrir()],
+			["Paramètres", func(): reglages.ouvrir()], ["Crédits", func(): credits.ouvrir()], ["Quitter", quitter]]:
+		_liste.add_child(_bouton(b[0], b[1]))
+	_liste.sort_children.connect(func(): pose.emit())
+	_version = Kit.texte(18, VERSION + " · Godot 4.7", Color(Kit.TEXTE, 0.7))
+	_version.add_theme_color_override("font_shadow_color", Color(Kit.FOND, 0.8))
 	_version.add_theme_constant_override("shadow_outline_size", 6)
 	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -142,24 +135,17 @@ func _ready() -> void:
 	_adapter()
 	rafraichir()
 	if not fx.reduce:   # l'entrée en scène : le titre se lève, puis les boutons un par un
-		Orbite.lever_contenu([_titre, _devise] + _liste.get_children(), 0.35)
-		for c in [_arc, satellite]:
-			c.modulate.a = 0.0
-			c.create_tween().tween_property(c, "modulate:a", 1.0, 0.9).set_delay(0.7)
+		Orbite.lever_contenu([_titre, _devise] + _liste.get_children() + [_info], 0.35)
 	_viser.call_deferred(_premier())
 
 
-func _bouton(nom: String, icone: String, action: Callable) -> Button:
+func _bouton(nom: String, action: Callable) -> Button:
 	var b := Kit.bouton(nom, action)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = Control.FOCUS_ALL
 	for st in ["normal", "hover", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, Kit.ROND, Kit.RIEN, 8))
-	b.add_theme_font_override("font", Kit.police())
-	b.add_theme_color_override("font_color", Color(0.835, 0.847, 0.878))
-	fx.set_icon(b, icone, 28)
-	b.add_theme_constant_override("h_separation", 16)
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, 10, Kit.RIEN, 6))
+	b.add_theme_font_override("font", Kit.police("titre" if Kit.age == 1 else "texte"))
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.offset_transform_pivot_ratio = Vector2(0.0, 0.5)
 	b.mouse_entered.connect(_viser.bind(b))
@@ -173,7 +159,7 @@ func _premier() -> Button:
 	return boutons["Nouvelle partie" if boutons["Continuer"].disabled else "Continuer"]
 
 
-## Le satellite passe à ce bouton ; son texte s'avance et grandit, l'ancien reprend sa taille.
+## Le bouton visé s'éclaire et s'avance un peu ; l'ancien reprend sa place.
 func _viser(b: Button) -> void:
 	if b.disabled:
 		return
@@ -181,59 +167,89 @@ func _viser(b: Button) -> void:
 		b.grab_focus(true)   # les flèches partent de là ; l'anneau attend la première touche
 	if b == _vise:
 		return
-	for x in [_vise, b]:
-		if x:
-			var ici: bool = x == b
-			x.add_theme_color_override("font_color", Color.WHITE if ici else Color(0.835, 0.847, 0.878))
-			var tw: Tween = Orbite.elan(x, false)
-			var d := 0.01 if fx.reduce else 0.35
-			tw.tween_property(x, "offset_transform_scale", Vector2.ONE * (1.1 if ici else 1.0), d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tw.tween_property(x, "offset_transform_position", Vector2(14.0 if ici else 0.0, 0.0), d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-			tw.tween_property(x, "modulate:a", 1.0, d)
+	var avant := _vise
 	_vise = b
-	satellite.viser(b)
+	_colorer()
+	for x in [avant, b]:
+		if x:
+			var tw: Tween = Orbite.elan(x, false)
+			tw.tween_property(x, "offset_transform_position", Vector2(5.0 if x == b and not peint else 0.0, 0.0), 0.01 if fx.reduce else 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			tw.tween_property(x, "modulate:a", 1.0, 0.25)
+	vise_change.emit(vise())
 
 
-# --- L'orbite ----------------------------------------------------------------------------
-
-## Abscisse de l'orbite à la hauteur y, dans le repère de la liste : un arc de cercle.
-func courbe(y: float) -> float:
-	var h := maxf(1.0, _liste.size.y * 0.5 + 60.0)
-	var r := (h * h + _fleche * _fleche) / (2.0 * _fleche)
-	var d := clampf(y - _liste.size.y * 0.5, -h, h)
-	return _fleche - (r - sqrt(maxf(0.0, r * r - d * d))) - 22.0
-
-
-## Chaque bouton commence juste à droite de l'arc.
-func _poser_sur_arc() -> void:
+func _colorer() -> void:
 	for n in boutons:
 		var b: Button = boutons[n]
-		var x := courbe(b.position.y + b.size.y * 0.5) + 34.0
-		if absf(b.get_theme_stylebox("normal").content_margin_left - x) > 0.5:
-			for st in ["normal", "hover", "pressed", "disabled"]:
-				b.get_theme_stylebox(st).content_margin_left = maxf(6.0, x)
-				b.get_theme_stylebox(st).content_margin_right = 26.0
-			b.set_meta("gauche", maxf(0.0, x - 18.0))
-	_arc.position = _liste.get_global_rect().position - get_global_rect().position
-	_arc.queue_redraw()
+		var c := Color(Kit.TEXTE, 0.0) if peint else (Kit.TEXTE if b == _vise else Kit.DISCRET)
+		for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(e, c)
+		b.add_theme_color_override("font_disabled_color", Color(Kit.DISCRET, 0.0 if peint else 0.5))
+	_titre.self_modulate.a = 0.0 if peint else 1.0
 
 
-func _dessiner_arc() -> void:
-	var pts := PackedVector2Array()
-	var cs := PackedColorArray()
-	var h := _liste.size.y + 120.0
-	for i in 61:
-		var y := -60.0 + h * i / 60.0
-		pts.append(Vector2(courbe(y), y))
-		cs.append(Color(0.84, 0.91, 1.0, 0.42 * smoothstep(0.0, 0.16, i / 60.0) * smoothstep(1.0, 0.84, i / 60.0)))
-	_arc.draw_polyline_colors(pts, cs, 2.0, true)
+# --- Ce que le décor en lit ---------------------------------------------------------------
+
+func combien() -> int:
+	return _liste.get_child_count()
+
+
+func vise() -> int:
+	return maxi(0, _liste.get_children().find(_vise))
+
+
+## Place du bouton i à l'écran, sans l'avance du bouton visé.
+func place(i: int) -> Rect2:
+	var b: Button = _liste.get_child(i)
+	return Rect2(_colonne.position + _liste.position + b.position, b.size)
+
+
+## Place de la fenêtre ouverte, ou rien.
+func dalle() -> Rect2:
+	for f in _fenetres():
+		if f.visible:
+			return f.cadre.get_global_rect()
+	return Rect2()
+
+
+## Le décor grave le titre et les mots : les siens se cachent, les fenêtres laissent voir sa pierre.
+func peindre() -> void:
+	peint = true
+	_voile.visible = false
+	_colorer()
+	for f in _fenetres():
+		f.poser_sur_pierre()
+	pose.emit()
+
+
+## Titre d'une couleur, boutons de l'autre ; chaque bouton est numéroté par des encoches.
+func graver(c: CanvasItem, titre: Color, mots: Color) -> void:
+	_ecrire(c, _titre.get_theme_font("font"), _titre.get_theme_font_size("font_size"), _titre.text, Rect2(_titre.position, _titre.size), titre)
+	for i in combien():
+		var b: Button = _liste.get_child(i)
+		var r := place(i)
+		var marge := b.get_theme_stylebox("normal").content_margin_left
+		var col := Color(mots, 0.4 if b.disabled else 1.0)
+		r.position.x += marge
+		var corps := b.get_theme_font_size("font_size")
+		var x := r.position.x + _ecrire(c, b.get_theme_font("font"), corps, b.text, r, col) + corps * 0.62
+		for j in i + 1:
+			c.draw_set_transform(Vector2(x + j * corps * 0.27, r.get_center().y + (1.0 if j % 2 else -1.0)), (j % 3 - 1) * 0.1, Vector2(0.2, 1.0))
+			c.draw_circle(Vector2.ZERO, corps * 0.28, col, true, -1.0, true)
+		c.draw_set_transform(Vector2.ZERO)
+
+
+func _ecrire(c: CanvasItem, f: Font, corps: int, t: String, r: Rect2, col: Color) -> float:
+	c.draw_string(f, Vector2(r.position.x, r.get_center().y + (f.get_ascent(corps) - f.get_descent(corps)) * 0.5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, col)
+	return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+
+
+func _fenetres() -> Array:
+	return [nouvelle, charger, reglages, credits, confirmation, ouverture].filter(func(f): return f != null)
 
 
 func fenetre_ouverte() -> bool:
-	for f in [nouvelle, charger, reglages, credits, confirmation, ouverture]:
-		if f and f.visible:
-			return true
-	return false
+	return _fenetres().any(func(f): return f.visible)
 
 
 ## Une fenêtre est ouverte : le menu reste derrière le voile, sans clavier ; il le reprend après.
@@ -244,54 +260,70 @@ func _fenetre_changee() -> void:
 		_vise.grab_focus(true)
 
 
-## Tailles selon la place : la colonne tient toujours entière à l'écran.
+## Tailles selon la place : titre, boutons et ligne du bas tiennent toujours entiers à l'écran.
 func _adapter() -> void:
 	var vu := size
 	if vu.y <= 0.0:
 		return
-	var k := clampf(vu.y / 1080.0, 0.70, 1.15)
-	var marge := clampf(vu.x * 0.06, 48.0, 150.0)
-	_colonne.offset_left = marge
-	_colonne.offset_right = marge + minf(780.0 * maxf(k, 0.85), vu.x - 2.0 * marge)
-	_titre.add_theme_font_size_override("font_size", int(CORPS_TITRE * k))
-	_fleche = 74.0 * k
-	_devise.add_theme_font_size_override("font_size", int(27 * maxf(k, 0.8)))
-	_colonne.add_theme_constant_override("separation", int(34 * k))
+	var p: Array = PLACES.get(Kit.age, PLACES[9])
+	var k := clampf(vu.y / 1080.0, 0.5, 1.3)
+	var x: float = p[3] * minf(k, vu.x / 1300.0)
+	_titre.add_theme_font_size_override("font_size", int(p[0] * k))
+	_devise.add_theme_font_size_override("font_size", int(26 * maxf(k, 0.7)))
+	_info.add_theme_font_size_override("font_size", int(24 * maxf(k, 0.75)))
 	for n in boutons:
 		var b: Button = boutons[n]
-		b.custom_minimum_size.y = 74.0 * k
-		b.add_theme_font_size_override("font_size", int(30 * maxf(k, 0.85)))
-	_borner()
+		b.custom_minimum_size.y = p[2] * k
+		b.add_theme_font_size_override("font_size", int(p[1] * maxf(k, 0.7)))
+	_titre.reset_size()
+	_devise.reset_size()
+	_titre.position = Vector2(x, p[4] * k)
+	_devise.position = Vector2(x, _titre.position.y + _titre.size.y - 4.0 * k)
+	var info_y := vu.y - 34.0 * k - _info.get_combined_minimum_size().y
+	_info.position = Vector2(x, info_y)
+	_info.size.x = vu.x * 0.5 - x
+	var h: float = p[2] * k * boutons.size()
+	var bas := info_y - 14.0 * k
+	_liste.position = Vector2(x - 6.0, minf(vu.y * p[5], bas - h) if p[5] > 0.0 else bas - h)
+	_liste.size = Vector2(vu.x * 0.42, h)
+	pose.emit()
 
 
-## « Continuer » dit ce qu'il reprend ; sans partie enregistrée, il est grisé.
+## La partie la plus récente : ville, planète ou camp de l'Âge I ; {} sans partie.
+static func reprise() -> Dictionary:
+	var d := Parties.derniere()
+	var t := int(d.partie.maj) if d.has("partie") else (int(d.sauvegarde.maj) if d.has("sauvegarde") else -1)
+	if FileAccess.file_exists(Camp.chemin) and int(FileAccess.get_modified_time(Camp.chemin)) >= t:
+		var c := Camp.lire()
+		if not c.is_empty():
+			return {"camp": true, "texte": "le camp, jour %d, %d personnes" % [int(c.get("jour", 1)), (c.gens as Array).size()]}
+	return d
+
+
+## Âge de l'accueil : celui de la dernière partie ; sans partie, le jeu commence à l'Âge I.
+static func age_en_cours() -> int:
+	var d := reprise()
+	return 1 if d.is_empty() or d.has("camp") else Kit.AGE_VILLE
+
+
+## La ligne du bas dit ce que « Continuer » reprend ; sans partie enregistrée, il est grisé.
 func rafraichir() -> void:
-	_derniere = Parties.derniere()
+	_derniere = reprise()
 	var b: Button = boutons["Continuer"]
 	b.disabled = _derniere.is_empty()
 	b.focus_mode = Control.FOCUS_NONE if b.disabled else Control.FOCUS_ALL
-	b.text = "Continuer"
-	b.tooltip_text = ""
-	if not _derniere.is_empty():
-		b.text = "Continuer  ·  %s" % _derniere.texte
-		b.tooltip_text = str(_derniere.texte)
-	_borner()
+	_info.text = "" if _derniere.is_empty() else "Reprendre : %s" % _derniere.texte
+	b.tooltip_text = _info.text
 	if _vise and _vise.disabled:
 		_viser(_premier())
-
-
-## Un nom de partie trop long est coupé au bord de la colonne.
-func _borner() -> void:
-	var b: Button = boutons["Continuer"]
-	b.clip_text = false
-	var trop := b.get_combined_minimum_size().x > _colonne.offset_right - _colonne.offset_left
-	b.clip_text = trop
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if trop else TextServer.OVERRUN_NO_TRIMMING
-	b.size_flags_horizontal = Control.SIZE_FILL if trop else Control.SIZE_SHRINK_BEGIN
+	_colorer()
+	pose.emit()
 
 
 func continuer() -> void:
-	if _derniere.has("partie"):
+	if _derniere.has("camp"):
+		_partir_au_camp(true)
+	elif _derniere.has("partie"):
 		reprendre(_derniere.partie)
 	elif _derniere.has("sauvegarde"):
 		_charger_ville(int(_derniere.sauvegarde.slot))
@@ -340,7 +372,7 @@ func partir(preparer: Callable) -> void:
 		tw.tween_method(func(t: float): m.set_shader_parameter("t", t), 0.0, 1.0, Orbite.DEPART)
 	await tw.finished
 	_noir.material = null
-	_noir.color = Color(0.004, 0.006, 0.012)
+	_noir.color = Color.BLACK
 	_attente.visible = true
 	depart.emit()
 	await get_tree().process_frame

@@ -33,6 +33,10 @@ uniform vec2 centre;
 uniform float rayon = 1000.0;
 uniform float soleil = 0.0;
 uniform float jour = 1.0;
+uniform vec3 fond : source_color = vec3(0.05);
+uniform vec3 lumiere : source_color = vec3(1.0);
+uniform sampler2D matiere : source_color, repeat_enable, filter_linear_mipmap;
+uniform float grain = 0.0;
 varying vec2 p;
 void vertex() { p = VERTEX; }
 void fragment() {
@@ -42,12 +46,12 @@ void fragment() {
 	float a = atan(q.x, -q.y);
 	float t = d / rayon;
 	float dedans = smoothstep(w, -w, d - rayon);
-	vec3 c = mix(vec3(0.024, 0.035, 0.063), vec3(0.047, 0.078, 0.149), smoothstep(0.86, 0.95, t));
+	vec3 c = fond * mix(0.7, 1.05, smoothstep(0.86, 0.95, t));
+	c *= mix(vec3(1.0), texture(matiere, q / 760.0).rgb * 7.0, grain);
 	float l = mix(0.5, 0.62 + 0.38 * exp(-pow((a - soleil) / 0.2, 2.0)), jour);
-	c = mix(c, vec3(0.082, 0.145, 0.267) * (0.55 + 0.75 * l), smoothstep(0.945, 1.0, t));
+	c = mix(c, c * 1.35 + lumiere * 0.16 * (0.55 + 0.75 * l), smoothstep(0.945, 1.0, t));
 	float bord = smoothstep(1.3 + w, 1.3 - w, abs(d - rayon));
 	float lueur = (1.0 - dedans) * 0.46 * l * exp(-max(d - rayon, 0.0) / 26.0);
-	vec3 lumiere = vec3(0.663, 0.847, 1.0);
 	vec3 f = mix(lumiere, c, dedans);
 	f = mix(f, mix(lumiere, vec3(1.0), l * 0.6), bord);
 	COLOR = vec4(f, max(max(dedans * 0.97, bord * (0.35 + 0.65 * l)), lueur));
@@ -140,6 +144,8 @@ func _init(f) -> void:
 	_m.shader = Shader.new()
 	_m.shader.code = SHADER
 	disque.material = _m
+	_m.set_shader_parameter("fond", Kit.FOND)
+	_m.set_shader_parameter("lumiere", Kit.LIMBE)
 	bas.add_child(disque)
 	_trace = Trace.new()
 	_trace.set_anchors_preset(Control.PRESET_FULL_RECT)

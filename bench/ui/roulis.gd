@@ -4,7 +4,6 @@ extends PanelContainer
 
 const Kit := preload("res://bench/ui/kit.gd")
 const DUREE := 0.44        # s [PI]
-const CLAIR := Color(0.8, 0.827, 0.875)
 
 signal choisi(i: int)
 
@@ -20,7 +19,7 @@ var _de := 0
 func _init(choix: Array, i: int, largeur: float, fx_ = null) -> void:
 	fx = fx_
 	rang = i
-	add_theme_stylebox_override("panel", Kit.cadre(Color(0.078, 0.106, 0.173), Kit.ROND, Kit.RIEN, 4))
+	add_theme_stylebox_override("panel", Kit.cadre(Kit.CREUX, Kit.ROND, Kit.RIEN, 4))
 	_pouce = Control.new()
 	_pouce.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pouce.draw.connect(_dessiner)
@@ -80,11 +79,11 @@ func _teinter() -> void:
 	var p := _place()
 	for k in boutons.size():
 		var b := boutons[k]
-		var c := CLAIR.lerp(Kit.ENCRE, 1.0 if k == rang else 0.0)
+		var c := Kit.DOUX.lerp(Kit.ENCRE, 1.0 if k == rang else 0.0)
 		if _t < 1.0:
 			var r := b.get_rect()
 			var commun := minf(p.end.x, r.end.x) - maxf(p.position.x, r.position.x)
-			c = CLAIR.lerp(Kit.ENCRE, smoothstep(0.35, 0.8, commun / maxf(1.0, minf(p.size.x, r.size.x))))
+			c = Kit.DOUX.lerp(Kit.ENCRE, smoothstep(0.35, 0.8, commun / maxf(1.0, minf(p.size.x, r.size.x))))
 		for e in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
 			b.add_theme_color_override(e, c)
 

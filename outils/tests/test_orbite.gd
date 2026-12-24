@@ -153,22 +153,24 @@ func _accueil() -> void:
 
 func _menu() -> void:
 	check("polices du thème", Kit.police().base_font != null and Kit.police("titre").base_font != null and Kit.police() != Kit.police("titre"))
-	var s = m.satellite
-	check("menu : le satellite est sur le premier bouton utilisable", s.visible and s.cible == m._premier(), str(m._vise))
-	var x := []
-	for b in m.boutons.values():
-		x.append(b.get_theme_stylebox("normal").content_margin_left)
-	check("menu : les boutons suivent un arc", x[2] > x[0] + 8.0 and x[-3] > x[-1] + 8.0 and absf(x[0] - x[-1]) < 2.0, str(x))
+	check("menu : le choix est sur le premier bouton utilisable", m._vise == m._premier() and m.vise() == m.boutons.values().find(m._premier()), str(m._vise))
+	var bas := 0.0
+	var ordre := true
+	for i in m.combien():
+		var r: Rect2 = m.place(i)
+		ordre = ordre and r.position.y >= bas - 0.5
+		bas = r.end.y
+	check("menu : titre, boutons et ligne du bas, dans l'ordre et à l'écran", ordre and m._devise.position.y + m._devise.size.y <= m.place(0).position.y
+		and bas <= m._info.position.y and m._info.position.y + m._info.size.y <= m.size.y, "%.0f / %.0f" % [bas, m._info.position.y])
 	await image("01_menu")
-	var y0: float = s._place(1.0).y
+	var vus := []
+	m.vise_change.connect(func(i): vus.append(i))
 	m.boutons["Crédits"].mouse_entered.emit()
-	await attendre(0.2)
-	var mi: Vector2 = s._place(s._t)
-	check("sélection « Satellite » : il voyage, il ne saute pas", s.en_route and mi.y > y0 + 5.0 and mi.y < s._but().y - 5.0, "%s entre %.0f et %.0f" % [mi, y0, s._but().y])
-	await image("02_menu_satellite")
+	await image("02_menu_choix")
 	await attendre(0.9)
-	check("menu : le bouton visé grandit, les autres non", m.boutons["Crédits"].offset_transform_scale.x > 1.05
-		and m.boutons.values().filter(func(b): return b.offset_transform_scale.x > 1.01).size() == 1)
+	var c: Color = m.boutons["Crédits"].get_theme_color("font_color")
+	check("menu : le bouton visé s'éclaire et s'avance, les autres non ; le décor est prévenu", vus == [5] and m.boutons["Crédits"].offset_transform_position.x > 3.0 and c == Kit.TEXTE
+		and m.boutons.values().filter(func(b): return b.offset_transform_position.x > 0.5).size() == 1, str(vus))
 	await touche(KEY_UP)
 	check("menu au clavier : flèche haut", root.gui_get_focus_owner() == m.boutons["Paramètres"] and m._vise == m.boutons["Paramètres"], str(root.gui_get_focus_owner()))
 	await attendre(0.7)

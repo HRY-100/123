@@ -1,10 +1,14 @@
 extends SceneTree
 ## Écran d'accueil et parcours d'une partie : boutons, nouvelle partie (système, difficulté),
-## retour à l'accueil, continuer, charger, supprimer ; puis le décor, de la Lune au quartier.
+## retour à l'accueil, continuer, charger, supprimer ; âge de l'accueil. « decor » : le survol de la
+## Lune au quartier, qui servait de fond avant les décors des âges et reste dans le projet.
 ## godot --headless --path . -s res://outils/tests/test_accueil.gd [-- parties|decor]
 ## Doit finir par « TEST accueil : N réussis, 0 échecs ». N'écrit pas dans les parties du joueur.
 
 const Accueil := preload("res://bench/accueil/accueil.gd")
+const Menu := preload("res://bench/ui/menu_accueil.gd")
+const Kit := preload("res://bench/ui/kit.gd")
+const Camp := preload("res://bench/ages/sauvegarde.gd")
 const Decor := preload("res://bench/accueil/decor.gd")
 const Parties := preload("res://bench/parties.gd")
 const Registre := preload("res://bench/planete/planete_registre.gd")
@@ -43,11 +47,14 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	Parties.dossier = DOSSIER
 	Preferences.chemin = "user://test_accueil.cfg"
+	Camp.chemin = "user://test_accueil_camp.json"
+	_oublier_camp()
 	Parties._effacer(DOSSIER)
 	if a.is_empty() or "parties" in a:
 		await _parties()
 	if a.is_empty() or "decor" in a:
 		await _decor()
+	_oublier_camp()
 	Parties._effacer(DOSSIER)
 	DirAccess.remove_absolute(Preferences.chemin)
 	print("TEST accueil : %d réussis, %d échecs" % [ok, ko])
@@ -77,13 +84,35 @@ func _scene(nom: String) -> Node:
 	return s
 
 
+func _oublier_camp() -> void:
+	if FileAccess.file_exists(Camp.chemin):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Camp.chemin))
+
+
+## L'accueil prend l'âge de la partie la plus récente, et « Continuer » la rouvre.
+func _ages(m) -> void:
+	check("sans partie, l'accueil est à l'Âge I", Kit.age == 1 or not Parties.derniere().is_empty(), "âge %d" % Kit.age)
+	Camp.ecrire({"graine": 1, "temps": 0.0, "gens": [1, 2, 3], "stock": {}, "ressources": [], "animaux": [], "jour": 4})
+	m.rafraichir()
+	check("camp récent : Âge I, « Continuer » le nomme", Menu.age_en_cours() == 1 and not m.boutons["Continuer"].disabled and "le camp, jour 4, 3 personnes" in m._info.text, m._info.text)
+	await create_timer(1.2).timeout   # les dates sont à la seconde
+	Parties.creer("solaire", 1, 0)
+	Parties.fermer()
+	m.rafraichir()
+	check("ville plus récente que le camp : Âge IX", Menu.age_en_cours() == Kit.AGE_VILLE and "Système solaire" in m._info.text, m._info.text)
+	Parties._effacer(DOSSIER)
+	_oublier_camp()
+	m.rafraichir()
+
+
 func _parties() -> void:
 	Accueil.decor_actif = false
 	check("le jeu démarre sur l'écran d'accueil", ProjectSettings.get_setting("application/run/main_scene") == "res://bench/accueil/accueil.tscn")
 	change_scene_to_file("res://bench/accueil/accueil.tscn")
 	var m = await _menu()
 	check("les sept boutons, dans l'ordre", m.boutons.keys() == ["Continuer", "Âge I : le camp", "Nouvelle partie", "Charger une partie", "Paramètres", "Crédits", "Quitter"], str(m.boutons.keys()))
-	check("« Continuer » est grisé sans partie", m.boutons["Continuer"].disabled == Parties.derniere().is_empty())
+	check("« Continuer » est grisé sans partie, la ligne du bas est vide", m.boutons["Continuer"].disabled == Menu.reprise().is_empty() and (m._info.text == "") == Menu.reprise().is_empty())
+	await _ages(m)
 
 	# Fenêtres : chacune s'ouvre seule et se ferme avec Échap.
 	for e in [["Charger une partie", m.charger], ["Paramètres", m.reglages], ["Crédits", m.credits], ["Nouvelle partie", m.nouvelle]]:
@@ -150,7 +179,7 @@ func _parties() -> void:
 	var l: Array = Parties.liste().filter(func(e): return not e.get("avant", false))
 	check("quitter enregistre la ville dans sa partie", l.size() == 1 and l[0].villes.size() == 1 and str(l[0].villes[0].nom) == "Ville d'essai", str(l))
 	check("aucune partie ouverte à l'accueil", Parties.courante.is_empty() and Registre.racine == Parties.AVANT)
-	check("« Continuer » nomme la ville", not m.boutons["Continuer"].disabled and "Ville d'essai" in m.boutons["Continuer"].text, m.boutons["Continuer"].text)
+	check("« Continuer » nomme la ville", not m.boutons["Continuer"].disabled and "Ville d'essai" in m._info.text, m._info.text)
 	m.boutons["Continuer"].pressed.emit()
 	g = await _scene("GameScene")
 	check("« Continuer » rouvre la ville", g._city_name == "Ville d'essai" and g.N == 64 and is_equal_approx(g._money, 25000.0) and Parties.id_courant() == str(l[0].id),
@@ -192,14 +221,14 @@ func _carre(sys: Array) -> Vector3i:
 
 
 func _decor() -> void:
-	Accueil.decor_actif = true
+	Accueil.decor_actif = false
 	var json := Decor.RACINE + "p%d_n%d/" % [Decor.GRAINE, Decor.NIVEAU]
 	var avant := [FileAccess.get_md5(json + "planete.json"), FileAccess.get_md5(json + "ville_4_152_249.json")]
 	change_scene_to_file("res://bench/accueil/accueil.tscn")
 	var m = await _menu()
 	var a := current_scene
-	var d = a.decor
-	check("le menu répond avant le décor", m.boutons["Nouvelle partie"].is_visible_in_tree() and d.etat <= d.OUVERTURE)
+	var d := Decor.new()
+	a.add_child(d)
 	while d.etat < d.LUNE:
 		await process_frame
 	check("départ de la Lune, sans texte ni touches de la planète", d.planete.vitrine
@@ -253,6 +282,7 @@ func _decor() -> void:
 		fin = fin and d._plan_n == n + 1
 	check("les plans s'enchaînent", fin and d.etat == d.VILLE)
 	# Quitter le décor pour une partie.
+	m.depart.connect(d.fermer)
 	m.nouvelle.lancee.emit("solaire", 0, Gen.SOL)
 	var p = await _scene("Planete")
 	await frames(3)

@@ -288,8 +288,8 @@ func _pb() -> void:
 		_phrase("Ce problème est réglé pour l'instant. Vous pouvez renforcer ce service avant que la ville ne grandisse.")
 	else:
 		var r := Kit.rangee(Briques.t(8))
-		r.add_child(Briques.icone(ch.STATUT_IC[p.sev], 18, Briques.COUL_STATUT[p.sev]))
-		r.add_child(Briques.etiquette(15, ch.STATUTS[p.sev], Briques.COUL_STATUT[p.sev], true))
+		r.add_child(Briques.icone(ch.STATUT_IC[p.sev], 18, Kit.statut(p.sev)))
+		r.add_child(Briques.etiquette(15, ch.STATUTS[p.sev], Kit.statut(p.sev), true))
 		corps.add_child(r)
 		_phrase(p.pourquoi)
 		_phrase(p.effet + (" Tout régler rendrait jusqu'à %s de moral." % ch.ecrire("pts", p.gain) if p.gain >= 1.0 else ""), Kit.TEXTE)

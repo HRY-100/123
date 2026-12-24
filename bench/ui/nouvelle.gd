@@ -263,7 +263,8 @@ func _process(dt: float) -> void:
 	if absf(_d - but) > 0.001 or teinte != Ambiance.melange(Ambiance.ACCENTS, but):
 		_d = but if absf(_d - but) < 0.004 else lerpf(_d, but, k)
 		teinte = Ambiance.melange(Ambiance.ACCENTS, _d)
-		voile.color = Ambiance.melange(Ambiance.VOILES, _d)
+		if not sur_pierre:
+			voile.color = Ambiance.melange(Ambiance.VOILES, _d)
 		satellite.lumiere = teinte
 		_eclairer()
 		for l in _sommes:
@@ -287,7 +288,7 @@ func _dessiner_anneaux() -> void:
 	var y := _anneaux.size.y * 0.5 + 6.0
 	var a := Vector2(14.0, y)
 	var b := Vector2(_anneaux.size.x - 14.0, y)
-	var gris := Color(0.48, 0.53, 0.61)
+	var gris := Color(Kit.DISCRET, 0.7)
 	var pts := PackedVector2Array()
 	for i in 17:
 		var t := i / 16.0
