@@ -41,7 +41,7 @@ const ONGLETS := {
 		["Décès liés aux incidents", "deces_incidents", ["Désactivés", "Réduits", "Réalistes"], 1, "Quand les secours arrivent trop tard.", ""],
 		["Élections municipales", "elections", ["Aucune", "3 ans", "6 ans", "9 ans"], 2, "Durée du mandat. 6 ans : 18 jours de jeu.", ""],
 		["Fin de partie par faillite", "fin_faillite", ["Désactivée", "Activée"], 1, "Après 12 mois de tutelle.", ""]]],
-	"Son": ["Le son arrivera dans une prochaine version ; vos choix sont déjà enregistrés.", [
+	"Son": ["La musique change avec l'âge. Les bruits de la ville et de l'interface arriveront plus tard.", [
 		["Volume général", "son_general", POURCENTS, 4, "", ""],
 		["Musique", "son_musique", POURCENTS, 2, "", ""],
 		["Ambiance de la ville", "son_ambiance", POURCENTS, 3, "Circulation, pluie.", ""],

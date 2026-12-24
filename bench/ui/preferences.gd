@@ -3,6 +3,7 @@ extends RefCounted
 ## fenêtre, cadence, volumes, taille de l'interface. Le reste est appliqué par game_ui.gd.
 
 const Echelle := preload("res://bench/ui/echelle.gd")
+const Musique := preload("res://bench/ui/musique.gd")
 static var chemin := "user://parametres.cfg"   # les tests écrivent ailleurs
 const VOLUMES := [["Master", "son_general", 4], ["Musique", "son_musique", 2], ["Ambiance", "son_ambiance", 3], ["Interface", "son_interface", 2]]
 
@@ -26,7 +27,8 @@ static func lire(c: ConfigFile, cle: String, defaut):
 
 static func appliquer(c: ConfigFile, racine: Window) -> void:
 	_fenetre(c)
-	# Volumes (0 à 4 = 0 à 100 %) : bus audio s'ils existent (le son arrive plus tard).
+	# Volumes (0 à 4 = 0 à 100 %) : bus audio qui existent. Ambiance et Interface arriveront avec leurs sons.
+	Musique.preparer_bus()
 	for p in VOLUMES:
 		var bus := AudioServer.get_bus_index(p[0])
 		if bus >= 0:

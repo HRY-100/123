@@ -22,6 +22,7 @@ const Cadence := preload("res://bench/cadence.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 const Fx := preload("res://bench/ui_fx.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
+const Musique := preload("res://bench/ui/musique.gd")
 const Parties := preload("res://bench/parties.gd")
 const PausePlanete := preload("res://bench/planete/pause_planete.gd")
 const LIM := 4.0e6                # m : au-delà, homothétie logarithmique autour de la caméra
@@ -182,6 +183,7 @@ func _ready() -> void:
 		elif args[i] == "--niveau":
 			niv = int(args[i + 1])
 	Preferences.appliquer(Preferences.charger(), get_tree().root)
+	Musique.jouer_age(get_tree().root, Musique.AGE_VILLE)
 	get_tree().root.size_changed.connect(_fenetre_changee)
 	var cfg := ConfigFile.new()
 	if cfg.load(REGLAGES) == OK:

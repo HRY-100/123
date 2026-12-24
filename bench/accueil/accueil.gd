@@ -6,6 +6,7 @@ extends Node
 const Preferences := preload("res://bench/ui/preferences.gd")
 const Parties := preload("res://bench/parties.gd")
 const Menu := preload("res://bench/ui/menu_accueil.gd")
+const Musique := preload("res://bench/ui/musique.gd")
 const Decor := preload("res://bench/accueil/decor.gd")
 
 static var decor_actif := DisplayServer.get_name() != "headless"   # les tests sans écran s'en passent
@@ -22,6 +23,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_fenetre_changee)
 	menu = Menu.new()
 	Preferences.appliquer(menu.cfg, get_tree().root)
+	Musique.jouer(get_tree().root, Musique.ACCUEIL)
 	menu.depart.connect(_depart)
 	var cl := CanvasLayer.new()
 	cl.layer = 210   # au-dessus de l'image de la planète pendant la descente (200)
