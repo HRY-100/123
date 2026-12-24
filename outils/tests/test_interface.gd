@@ -293,20 +293,24 @@ func _anime(g) -> void:
 	g._missions._mis_panel.visible = false
 
 
-## La planète, devant le quartier de l'écran d'accueil (une ville fondée, donc le plus de textes).
+## La Terre, devant une ville fondée en Corse : c'est là qu'il y a le plus de textes.
 func _planete() -> void:
-	const Decor := preload("res://bench/accueil/decor.gd")
 	const Registre := preload("res://bench/planete/planete_registre.gd")
-	var c := Decor.CARRE
-	Registre.racine = Decor.RACINE
-	preload("res://bench/planete/planete_lien.gd").demande = {"action": "planete", "graine": Decor.GRAINE, "niveau": Decor.NIVEAU,
-		"face": c.x, "x": c.y, "y": c.z, "systeme": [Decor.GRAINE, Decor.NIVEAU]}
+	var sol := [2000000, 8]
+	var c := Vector3i(4, 152, 249)
+	Registre.racine = "user://test_interface_planetes/"
+	Registre.noter_ville(sol[0], sol[1], c.x, c.y, c.z, {"nom": "Baie-Claire", "pop": 4432, "argent": 8771955, "jour": 14, "taille": 64, "date_jeu": "lundi 15 janvier, 08 h",
+		"saved_unix": 1798005159, "commerce_villes": 0, "echanges": {"biens": 0, "eau": 0, "elec": 0, "emplois": 5379.0, "nourriture": 0.0}}, {}, {}, {"systeme": sol, "genre": ""})
+	FileAccess.open(Registre.chemin_ville(sol[0], sol[1], c.x, c.y, c.z), FileAccess.WRITE).store_string("{}")   # la fiche suffit ici
+	preload("res://bench/planete/planete_lien.gd").demande = {"action": "planete", "graine": sol[0], "niveau": sol[1],
+		"face": c.x, "x": c.y, "y": c.z, "systeme": sol}
 	var p = load("res://bench/planete/planete.tscn").instantiate()
 	root.add_child(p)
 	while not p.is_processing():
 		await process_frame
 	for k in 20:
 		await process_frame
+	check("la fiche de la ville est ouverte", p._panneau.visible and p._p_ville.get("nom", "") == "Baie-Claire", str(p._p_ville.get("nom", "")))
 	await tailles("planète : textes, liste et fiche de la ville", p._hud)
 	_sans_croisement("liste des astres et fiche du carré", p._liste_boite, p._panneau)
 	_sans_croisement("liste des astres et aide du bas", p._liste_boite, p._aide)

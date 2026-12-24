@@ -37,14 +37,9 @@ La difficulté fixe l'argent de départ de **chaque ville fondée** : 100 000 �
 
 Le type de carte et la case « tutoriel » ne sont plus demandés à la nouvelle partie : la carte vient de la planète, le tutoriel est dans le menu pause. Le nom de la ville se choisit en la fondant.
 
-## 4. Décor cinématique
+## 4. Décor de l'accueil
 
-`bench/accueil/decor.gd` enchaîne, sans chargement visible : lever de Terre au-dessus de la Lune (9 s), trajet vers la Terre (11 s), descente jusqu'au quartier, arrivée (13 s), puis cinq plans qui tournent en boucle avec un fondu. Durées [PI]. Tout se passe dans le vrai jeu : ce sont la planète et la ville du jeu, sans interface et sans sauvegarde (`vitrine`).
-
-- Le quartier est une vraie ville de 759 bâtiments au bord de la mer, en Corse. Il est bâti par `outils/gen_quartier_accueil.gd` et livré dans `bench/accueil/quartier/`. Le jeu refuse d'y écrire.
-- Le menu répond dès l'ouverture : le décor se charge derrière.
-- « Animations : Réduites » remplace le voyage par une image calme de la Lune et de la Terre.
-- Le décor est supprimé dès qu'une partie s'ouvre.
+Le décor est celui de l'âge en cours (`docs/AGE_OF_SERENITY.md`, § 11). Le film de la Lune au quartier, qui servait de fond auparavant, a été retiré du projet le 24 décembre 2026 avec l'accord du propriétaire. Le réglage `vitrine` de la ville et de la planète, fait pour lui, reste dans le code et n'est plus utilisé.
 
 ## 5. Paramètres
 

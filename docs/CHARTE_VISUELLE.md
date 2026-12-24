@@ -62,7 +62,7 @@ pas versionné. Fichiers : `matieres.py` (matières et palettes), `pieces.py` (t
   les regrouper dans une seule grande image par âge avant de poser des centaines de bâtiments, puis mesurer sur le PC du
   propriétaire. Le coût réel n'a pas été mesuré.
 - **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; l'Âge I est le seul complet. Âge II : maison communautaire, champ et
-  enclos d'élevage faits (brique crue, chaume, lin, terre labourée) ; douze restent.
+  enclos d'élevage faits (brique crue, chaume, lin, terre labourée) ; neuf restent.
 - **Les unités, les animaux et le décor** (arbres, rochers) de chaque âge ; ceux de l'Âge I existent, dessinés par `bench/ages/corps.gd`. Les personnages et les arbres de l'image du haut
   viennent des anciens modèles de CITÉ, habillés pour la photo.
 

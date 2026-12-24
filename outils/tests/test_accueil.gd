@@ -1,15 +1,13 @@
 extends SceneTree
 ## Écran d'accueil et parcours d'une partie : boutons, nouvelle partie (système, difficulté),
-## retour à l'accueil, continuer, charger, supprimer ; âge de l'accueil. « decor » : le survol de la
-## Lune au quartier, qui servait de fond avant les décors des âges et reste dans le projet.
-## godot --headless --path . -s res://outils/tests/test_accueil.gd [-- parties|decor]
+## retour à l'accueil, continuer, charger, supprimer ; âge de l'accueil.
+## godot --headless --path . -s res://outils/tests/test_accueil.gd
 ## Doit finir par « TEST accueil : N réussis, 0 échecs ». N'écrit pas dans les parties du joueur.
 
 const Accueil := preload("res://bench/accueil/accueil.gd")
 const Menu := preload("res://bench/ui/menu_accueil.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 const Camp := preload("res://bench/ages/sauvegarde.gd")
-const Decor := preload("res://bench/accueil/decor.gd")
 const Parties := preload("res://bench/parties.gd")
 const Registre := preload("res://bench/planete/planete_registre.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
@@ -44,16 +42,12 @@ func frames(n: int) -> void:
 
 
 func _initialize() -> void:
-	var a := OS.get_cmdline_user_args()
 	Parties.dossier = DOSSIER
 	Preferences.chemin = "user://test_accueil.cfg"
 	Camp.chemin = "user://test_accueil_camp.json"
 	_oublier_camp()
 	Parties._effacer(DOSSIER)
-	if a.is_empty() or "parties" in a:
-		await _parties()
-	if a.is_empty() or "decor" in a:
-		await _decor()
+	await _parties()
 	_oublier_camp()
 	Parties._effacer(DOSSIER)
 	DirAccess.remove_absolute(Preferences.chemin)
@@ -200,6 +194,13 @@ func _parties() -> void:
 	check("la partie est supprimée", not DirAccess.dir_exists_absolute(DOSSIER + str(l[0].id)))
 	m.charger.fermer()
 
+	# Le système solaire : la partie s'ouvre et l'accueil disparaît.
+	var a := current_scene
+	m.nouvelle.lancee.emit("solaire", 0, Gen.SOL)
+	p = await _scene("Planete")
+	await frames(3)
+	check("le système solaire s'ouvre dans son dossier, l'accueil disparaît", not is_instance_valid(a) and Registre.racine.begins_with(DOSSIER) and Parties.courante.systeme == "solaire")
+
 
 func _texte(n: Node) -> String:
 	var s := ""
@@ -218,82 +219,3 @@ func _carre(sys: Array) -> Vector3i:
 		if gen.resume_carre(c.x, c.y, c.z).terre > 55.0:
 			return c
 	return Vector3i(-1, 0, 0)
-
-
-func _decor() -> void:
-	Accueil.decor_actif = false
-	var json := Decor.RACINE + "p%d_n%d/" % [Decor.GRAINE, Decor.NIVEAU]
-	var avant := [FileAccess.get_md5(json + "planete.json"), FileAccess.get_md5(json + "ville_4_152_249.json")]
-	change_scene_to_file("res://bench/accueil/accueil.tscn")
-	var m = await _menu()
-	var a := current_scene
-	var d := Decor.new()
-	a.add_child(d)
-	while d.etat < d.LUNE:
-		await process_frame
-	check("départ de la Lune, sans texte ni touches de la planète", d.planete.vitrine
-		and d.planete._hud.get_children().all(func(e): return not (e is Control) or not e.visible), str(d.planete._hud.get_children().filter(func(e): return e is Control and e.visible)))
-	# Hauteur de la Terre au-dessus de l'horizon de la Lune (degrés), au début et à la fin.
-	var lever := []
-	for u in [0.0, 1.0]:
-		var pos: Vector3 = d._pos_lune(d.T_LUNE * u)
-		var v: Vector3 = pos - d._v3(d.planete._rel[d._lune])
-		var horizon := -acos(d.planete.sys.corps[d._lune].rayon / v.length())
-		lever.append(snappedf(rad_to_deg(asin((-pos.normalized()).dot(v.normalized())) - horizon), 0.1))
-	check("la Terre se lève au-dessus de la Lune", absf(lever[0]) < 4.0 and lever[1] > lever[0] + 8.0, str(lever))
-	d._t = d.T_LUNE - 0.1
-	var h := INF
-	var sauts := 0
-	var monte := 0
-	while d.etat < d.DESCENTE:
-		await process_frame
-		if d.etat == d.TRAJET:
-			if d._log_h > h + 0.0001:
-				monte += 1
-			if h < INF and h - d._log_h > 0.12:
-				sauts += 1
-			h = d._log_h
-			d._t += 0.03   # quatre fois plus vite environ
-	check("trajet régulier vers la Terre", monte == 0 and sauts == 0, "%d remontées, %d sauts" % [monte, sauts])
-	while d.etat < d.VILLE:
-		await process_frame
-		if d.descente and d.descente.jeu and d.etat < d.VILLE:
-			d.descente.jeu.presse = true
-	var g = d.jeu
-	check("le quartier est là : %d bâtiments, %d habitants" % [g._bld.size(), g._pop], g._bld.size() > 500 and g._pop > 1000 and g._vitrine)
-	await frames(5)
-	check("ni interface, ni menu de la ville", not g._ui_layer.visible and not g._ui.visible and (g._ui._menu == null or not g._ui._menu.visible))
-	check("rien ne s'enregistre", not g.autosave_enabled() and not g.planete_sauver() and g.absence_days() == 0)
-	check("une journée du décor dure longtemps", is_equal_approx(g.day_cycle_s, d.JOURNEE) and g._hour > 6.0 and g._hour < 12.0, "%.1f h" % g._hour)
-	# Chaque plan : la caméra bouge doucement, au-dessus du sol, hors des immeubles.
-	var fautes := []
-	for n in d.PLANS.size():
-		for u in [0.0, 0.25, 0.5, 0.75, 1.0]:
-			var q: Vector3 = (d.PLANS[n][1] as Vector3).lerp(d.PLANS[n][2], u)
-			var dans := _dans_immeuble(g, q)
-			if q.y < g._ground_h(q.x, q.z) + 3.0 or dans != "":
-				fautes.append("plan %d à %d %% : %s" % [n, int(u * 100), dans])
-	check("aucun plan ne traverse un immeuble", fautes.is_empty(), str(fautes))
-	var fin := true
-	for n in 3:   # les plans s'enchaînent
-		d._plan_n = n
-		d._t = float(d.PLANS[n][0]) - 0.02
-		await frames(4)
-		fin = fin and d._plan_n == n + 1
-	check("les plans s'enchaînent", fin and d.etat == d.VILLE)
-	# Quitter le décor pour une partie.
-	m.depart.connect(d.fermer)
-	m.nouvelle.lancee.emit("solaire", 0, Gen.SOL)
-	var p = await _scene("Planete")
-	await frames(3)
-	check("le décor disparaît quand une partie s'ouvre", not is_instance_valid(a) and not is_instance_valid(d) and not is_instance_valid(g))
-	check("la partie est dans son dossier", Registre.racine.begins_with(DOSSIER) and Parties.courante.systeme == "solaire" and not p.vitrine)
-	check("le quartier du décor n'est pas modifié", avant == [FileAccess.get_md5(json + "planete.json"), FileAccess.get_md5(json + "ville_4_152_249.json")])
-
-
-func _dans_immeuble(g, q: Vector3) -> String:
-	for b in g._bld.values():
-		var c: Vector3 = g._cell_pos(b.x + (b.w - 1) * 0.5, b.z + (b.d - 1) * 0.5)
-		if absf(q.x - c.x) < b.w * 6.0 + 1.0 and absf(q.z - c.z) < b.d * 6.0 + 1.0 and q.y < float(b.get("h", 0.0)) + 3.0:
-			return "immeuble de %d m en %s" % [int(b.get("h", 0.0)), Vector2i(b.x, b.z)]
-	return ""

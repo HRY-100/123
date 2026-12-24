@@ -190,7 +190,8 @@ Demande du propriétaire : le menu principal prend le visuel de l'âge, l'écran
   l'Âge IX [PI].
 - Décors faits : I (grotte, mains peintes, mammouths sous la neige), II (mur de brique crue, menu écrit sur une tablette d'argile, ville au bord
   du fleuve) et IX (ville de nuit). Les neuf autres se feront avec leur âge.
-- L'ancien film Lune, Terre, quartier n'est plus montré ; ses fichiers restent (`bench/accueil/decor.gd`, `bench/accueil/quartier/`).
+- L'ancien film Lune, Terre, quartier a été retiré du projet le 24 décembre 2026, avec l'accord du propriétaire (point de restauration local
+  `avant-retrait-film`).
 
 ## 12. Le Cadran dans le camp (24 décembre 2026, à valider)
 
@@ -266,6 +267,6 @@ Le camp devient un village du Néolithique. C'est l'entrée dans l'âge, pas enc
   `modeles/age_02/` faits par `outils/blender/ages/camp_jeu.py -- --age 2`. Essai : `outils/tests/test_age2.gd`, en cinq parties (texte,
   recherche, voies, ecran, garder).
 
-**Pas encore là** : les douze autres évolutions et les douze autres bâtiments de l'Âge II, le passage à l'Âge III. Le village reste à 60 personnes au plus.
+**Pas encore là** : les douze autres évolutions et les neuf autres bâtiments de l'Âge II, le passage à l'Âge III. Le village reste à 60 personnes au plus.
 La voie de l'Âge I qui n'a pas été suivie reste ouverte à la recherche ; son évolution de l'Âge II viendra avec les autres. La fluidité n'a pas été
 mesurée sur le PC du propriétaire.
