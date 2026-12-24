@@ -100,7 +100,7 @@ AGES = [
    ("Camp militaire", [], "Forme les soldats", "CAMP_MILITAIRE")],
   evos=[
    ("A1", "Administration territoriale", "Centre administratif", [], "M", S, "Zone constructible × 2", ["C1"], "ADMINISTRATION_TERRITORIALE"),
-   ("A2", "Architecture en pierre", "Centre administratif", [], "M", C, "Bâtiments × 2 en points de vie ; ouvre le rempart et le temple", ["D2"], "ARCHITECTURE_PIERRE"),
+   ("A2", "Architecture en pierre", "Centre administratif", [], "M", C, "Bâtiments × 2 en points de vie ; ouvre le rempart, le temple et la zone résidentielle", ["D2"], "ARCHITECTURE_PIERRE"),
    ("A3", "Travail du fer", "Forge", [], "M", M, "Bois, pierre et métaux récoltés + 50 %", ["D4"], ""),
    ("A4", "Monnaie", "Centre administratif", [], "P", E, "Ouvre le marché : toute ressource peut s'acheter ou se vendre", ["B2", "B3"], "MONNAIE"),
    ("B1", "Écriture", "Centre administratif", [], "M", S, "Recherches 33 % plus rapides ; ouvre le bâtiment civique", ["B2"], "ECRITURE"),
@@ -124,11 +124,11 @@ AGES = [
   depart="Le grand commerce a reculé. Le pouvoir est local, la terre compte plus que l'or.",
   bats=[
    ("Bâtiment administratif", [], "Bâtiment principal", "BATIMENT_ADMINISTRATIF"),
-   ("Marché", [], "Achat et vente", "MARCHE"),
+   ("Marché", [], "Hérité de l'Âge III, il se transforme en Grande Halle", "MARCHE"),
    ("Forge", [], "Outils et armes", "FORGE"),
    ("Domaine seigneurial", [], "Champs, granges et paysans", "DOMAINE_SEIGNEURIAL"),
    ("Atelier", ["A1"], "Transforme les matières en biens à vendre", "ATELIER"),
-   ("Halle", ["A2"], "Grand marché couvert", "HALLE"),
+   ("Grande Halle", ["Marché", "A2"], "Monument du commerce, un seul par ville : foires et zone commerciale", "HALLE"),
    ("Moulin", ["B2"], "Eau ou vent à la place des bras", "MOULIN"),
    ("Atelier d'imprimerie", ["B3"], "Produit des livres", ""),
    ("Chantier naval", ["A4"], "Navires de mer et de fleuve", "CHANTIER_NAVAL"),
@@ -137,7 +137,7 @@ AGES = [
    ("Château fort", ["A3", "A4"], "Tient une région et abrite ses habitants", "CHATEAU_FORT")],
   evos=[
    ("A1", "Artisanat urbain", "Bâtiment administratif", [], "M", M, "Ouvre l'atelier : une ressource transformée se vend 3 fois plus cher", ["A2"], "ARTISANAT_URBAIN"),
-   ("A2", "Réseaux marchands", "Marché", [], "M", E, "Ouvre la halle : profit de chaque vente + 50 %", ["A1"], "RESEAUX_MARCHANDS"),
+   ("A2", "Réseaux marchands", "Marché", [], "M", E, "Ouvre la Grande Halle et la zone commerciale ; profit de chaque vente + 50 %", ["A1"], "RESEAUX_MARCHANDS"),
    ("A3", "Métallurgie", "Forge", [], "M", M, "Mines + 50 % ; ouvre l'arsenal", ["E2"], "METALLURGIE"),
    ("A4", "Techniques de construction", "Bâtiment administratif", [], "M", C, "Maisons à étages : 2 fois plus d'habitants sur la même place", ["B1"], "TECHNIQUES_CONSTRUCTION"),
    ("B1", "Charrue lourde", "Domaine seigneurial", [], "M", N, "Récolte des champs + 50 %", ["B2", "D1"], "AMELIORATION_OUTILS_AGRICOLES"),
@@ -149,8 +149,8 @@ AGES = [
    ("D2", "Études et traductions", "Université", [], "M", S, "2 recherches en même temps au bâtiment administratif", ["B3"], ""),
    ("E1", "Arbalète", "Château fort", [], "M", K, "Ouvre l'arbalétrier : 2 fois plus de dégâts aux soldats en armure", ["E2"], "ARBALETE"),
    ("E2", "Protections défensives", "Forge", ["A3"], "M", K, "Soldats + 50 % de points de vie ; ouvre le chevalier", ["A3"], "PROTECTIONS_DEFENSIVES")],
-  oblig=["A1", "A2", "A3", "Halle", "Marché"],
-  regles=["Artisanat urbain, réseaux marchands et métallurgie connus.", "Halle, marché et bâtiment administratif.", "Commerce bénéficiaire."],
+  oblig=["A1", "A2", "A3", "Grande Halle"],
+  regles=["Artisanat urbain, réseaux marchands et métallurgie connus.", "Grande Halle et bâtiment administratif.", "Commerce bénéficiaire."],
   choix=2, voies=[("Imprimerie", ["Atelier d'imprimerie"]), ("Navigation et chantier naval", ["C1"]),
    ("Poudre et artillerie", ["C2"]), ("Trois moulins en service", ["Moulin"])]),
 
@@ -170,7 +170,7 @@ AGES = [
   evos=[
    ("A1", "Sciences", "Hôtel de ville", [], "M", S, "Gisements de fer et de charbon marqués sur la carte ; ouvre la fonderie", ["A5"], "SCIENCES"),
    ("A2", "Mécanismes", "Hôtel de ville", [], "M", M, "Production des ateliers + 50 %", ["A3"], "MECANISMES"),
-   ("A3", "Production manufacturière", "Hôtel de ville", [], "G", M, "Ouvre la manufacture : 10 ouvriers produisent comme 20 artisans", ["A2"], "PRODUCTION_MANUFACTURIERE"),
+   ("A3", "Production manufacturière", "Hôtel de ville", [], "G", M, "Ouvre la manufacture et la zone industrielle : 10 ouvriers produisent comme 20 artisans", ["A2"], "PRODUCTION_MANUFACTURIERE"),
    ("A4", "Rotation des cultures", "Hôtel de ville", [], "M", N, "Récolte + 50 % : un tiers des paysans peut changer de métier", ["A3"], ""),
    ("A5", "Métallurgie", "Fonderie royale", [], "M", M, "Production de fer × 2", ["E2"], "METALLURGIE"),
    ("B1", "Cartographie", "Hôtel de ville", [], "M", E, "Ouvre l'explorateur : il révèle des régions entières et leurs ports", ["B2"], "CARTOGRAPHIE"),
@@ -212,12 +212,12 @@ AGES = [
    ("A4", "Standardisation", "Usine mécanique", ["A3"], "M", M, "Usines, trains et armes 30 % moins chers", ["A3"], "STANDARDISATION"),
    ("A5", "Moteur thermique", "Usine mécanique", ["A3"], "G", T, "Ouvre le camion : 4 fois la charge d'un chariot, sans rails ; ouvre le puits", ["B1"], "MOTEUR_THERMIQUE"),
    ("B1", "Rails et locomotives", "Gare", [], "M", T, "Ouvre le train : 1 train transporte comme 20 chariots", ["A2"], "LOCOMOTIVES"),
-   ("B2", "Télégraphe", "Centre de transmissions", [], "M", E, "Prix de toutes les villes visibles, ventes + 25 %", ["B1"], "TELEGRAPHE"),
+   ("B2", "Télégraphe", "Centre de transmissions", [], "M", E, "Ouvre la zone de bureaux ; prix de toutes les villes visibles, ventes + 25 %", ["B1"], "TELEGRAPHE"),
    ("C1", "Antisepsie", "Hôpital", [], "M", H, "Malades et blessés guéris 2 fois plus vite", ["C2"], "ANTISEPSIE"),
    ("C2", "Fortifications et réserve", "Fort moderne", [], "M", K, "Ouvre la mobilisation : 1 habitant sur 20 prend les armes en cas d'alerte", ["E1"], "FORTIFICATIONS"),
    ("D1", "Engrais", "Usine mécanique", [], "M", N, "Récolte des champs + 50 %", ["A5"], ""),
    ("D2", "Enseignement public", "École publique", [], "M", S, "Production des travailleurs formés + 25 %, recherches 25 % plus rapides", ["A3"], ""),
-   ("D3", "Logement ouvrier", "Préfecture", [], "M", C, "Ouvre le quartier ouvrier : 200 habitants sur un seul lot", ["A2"], ""),
+   ("D3", "Logement ouvrier", "Préfecture", [], "M", C, "Ouvre le quartier ouvrier : 200 habitants sur un seul lot, densité moyenne dans les zones", ["A2"], ""),
    ("E1", "Armes à répétition", "Manufacture d'armes", [], "M", K, "Cadence de tir × 2", ["C2"], "ARMES_REPETITION"),
    ("E2", "Artillerie rayée", "Manufacture d'armes", [], "M", K, "Portée des canons + 50 %", ["E1"], "ARTILLERIE_RAYEE")],
   oblig=["A3", "A4", "A5", "Usine sidérurgique", "Usine mécanique", "Gare", "Puits de pétrole"],
@@ -252,7 +252,7 @@ AGES = [
    ("C1", "Transmissions", "Centre radio", [], "M", S, "Renforts, secours et pompiers 2 fois plus rapides", ["A1"], "TRANSMISSIONS"),
    ("C2", "Diplomatie d'alliance", "Ambassade", [], "M", E, "Ouvre l'alliance militaire : l'allié envoie troupes et ressources", ["C1"], ""),
    ("D1", "Tracteur", "Usine de moteurs", [], "M", N, "1 agriculteur fait le travail de 4", ["A4"], ""),
-   ("D2", "Béton armé", "Centre de contrôle", [], "M", C, "Immeubles de 8 étages : habitants par lot × 2", ["B1"], ""),
+   ("D2", "Béton armé", "Centre de contrôle", [], "M", C, "Ouvre la haute densité : immeubles de 8 étages, habitants par lot × 2", ["B1"], ""),
    ("D3", "Antibiotiques", "Hôpital", [], "M", H, "Une épidémie touche 3 fois moins de monde", ["C1"], ""),
    ("E1", "Blindage et chenilles", "Usine de chars", [], "G", K, "Ouvre le char : il traverse les tranchées et protège l'infanterie", ["B1"], "BLINDAGE"),
    ("E2", "Sous-marins", "Port militaire", [], "M", K, "Ouvre le sous-marin, invisible sans radar", ["A2"], "SOUS_MARINS")],
@@ -422,6 +422,28 @@ AGES = [
    ("F2", "Trous de ver artificiels (fiction)", "Observatoire interstellaire", ["F1"], "G", T, "Ouvre le passage immédiat entre deux systèmes reliés", ["D1"], "TROUS_VER_ARTIFICIELS")],
   oblig=[], regles=[], choix=0, voies=[]),
 ]
+
+# Zones, dans l'ordre d'ouverture : (nom, âge, moment, habitants, demande, pourquoi, pouvoir, effet du pouvoir)
+ZONES = [
+ ("Agricole", "III", "Début de l'Âge III", 300, ["Grenier"], "Trop de champs à poser un par un", "Grande moisson", "Tous les champs sont récoltés tout de suite"),
+ ("Résidentielle", "III", "Milieu de l'Âge III", 600, ["Centre administratif", "A2"], "Des dizaines de maisons à placer", "Appel aux familles", "Arrivées × 2 pendant 5 jours"),
+ ("Commerciale", "IV", "Âge IV", 1000, ["Grande Halle"], "Les villes marchandes et leurs foires", "Foire", "Ventes × 2 pendant 5 jours ; les caravanes de toutes les villes connues arrivent"),
+ ("Industrielle", "V", "Âge V", 2000, ["Manufacture royale"], "Les manufactures remplacent les ateliers", "Grande commande", "Production × 2 pendant 5 jours, mais 2 fois plus de matières utilisées"),
+ ("Bureaux", "VI", "Âge VI", 3500, ["Centre de transmissions", "B2"], "Le télégraphe permet de diriger loin de l'usine", "Grand projet", "La prochaine recherche prend 2 fois moins de temps")]
+
+# Formes du monument de chaque zone, d'âge en âge ; « * » = nouvelle forme, absente des bâtiments de l'âge.
+MONUMENTS = {
+ "III": ["Grenier", "Centre administratif"],
+ "IV": ["*Grand moulin", "Bâtiment administratif", "Grande Halle"],
+ "V": ["*Ferme royale", "Hôtel de ville", "*Bourse", "Manufacture royale"],
+ "VI": ["*Halle aux grains", "Préfecture", "*Grand magasin", "Usine sidérurgique", "Centre de transmissions"],
+ "VII": ["*Ferme mécanisée", "Centre de contrôle", "*Palais des expositions", "Usine de moteurs", "Centre radio"],
+ "VIII": ["Coopérative agricole", "Centre de gouvernement", "*Centre commercial", "Usine de semi-conducteurs", "Centre de recherche informatique"],
+ "IX": ["*Tour-ferme", "Centre de gestion urbaine", "*Marché numérique", "Usine robotisée", "Centre de données"],
+ "X": ["Serre", "Centre spatial", "Port orbital", "Usine de composants", "*Contrôle de mission"],
+ "XI": ["Ferme verticale", "Centre administratif planétaire", "*Marché colonial", "Complexe industriel", "Laboratoire de propulsion"],
+ "XII": ["*Arche des semences", "Commandement de système", "Station orbitale interstellaire", "Usine de structures", "Observatoire interstellaire"]}
+ATTENTE = 15   # jours entre deux pouvoirs d'un même monument
 
 VICTOIRES = [
  ("Expansion", "Une ville permanente dans 3 systèmes"), ("Science", "5 systèmes étudiés et un avant-poste dans chacun"),

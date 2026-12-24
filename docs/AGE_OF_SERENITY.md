@@ -50,3 +50,9 @@ cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
 Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). **Pas encore là** : rien n'est programmé.
+
+## 6. Zonage par âge (validé par le propriétaire le 24 décembre 2026)
+
+Les zones s'ouvrent une par une : agricole et résidentielle (Âge III), commerciale (IV), industrielle (V), bureaux (VI). Chacune a un
+monument unique qui se transforme à chaque âge et donne un pouvoir au joueur. Détail : `docs/ARBRE_DES_AGES.md`, partie 3.
+Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le zonage actuel du jeu est inchangé.

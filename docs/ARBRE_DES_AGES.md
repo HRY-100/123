@@ -15,6 +15,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 4. **Certains bâtiments en demandent un autre**, ou demandent une évolution.
 5. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
 6. **Rien ne disparaît.** Les bâtiments restent et se transforment. On ne revient pas à l'âge précédent.
+7. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 3).
 
 **Coûts.** Chaque âge a une unité de coût.
 
@@ -177,7 +178,7 @@ Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
 | Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
 |---|---|---|---|---|---|---|
 | A1 | Administration territoriale | Centre administratif | rien | moyenne | Zone constructible × 2 | C1 |
-| A2 | Architecture en pierre | Centre administratif | rien | moyenne | Bâtiments × 2 en points de vie ; ouvre le rempart et le temple | D2 |
+| A2 | Architecture en pierre | Centre administratif | rien | moyenne | Bâtiments × 2 en points de vie ; ouvre le rempart, le temple et la zone résidentielle | D2 |
 | A3 | Travail du fer ★ | Forge | rien | moyenne | Bois, pierre et métaux récoltés + 50 % | D4 |
 | A4 | Monnaie | Centre administratif | rien | petite | Ouvre le marché : toute ressource peut s'acheter ou se vendre | B2, B3 |
 | B1 | Écriture | Centre administratif | rien | moyenne | Recherches 33 % plus rapides ; ouvre le bâtiment civique | B2 |
@@ -209,6 +210,11 @@ Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
 | Aqueduc | D2 | Amène l'eau de loin |
 | Camp militaire | rien | Forme les soldats |
 
+### Zones et monuments
+
+- **Agricole :** Grenier. **Cette zone s'ouvre ici**, à 300 habitants. Demande : Grenier.
+- **Résidentielle :** Centre administratif. **Cette zone s'ouvre ici**, à 600 habitants. Demande : Centre administratif + A2.
+
 ### Passage à l'Âge IV
 
 **Obligatoire**
@@ -236,7 +242,7 @@ Le grand commerce a reculé. Le pouvoir est local, la terre compte plus que l'or
 | Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |
 |---|---|---|---|---|---|---|
 | A1 | Artisanat urbain | Bâtiment administratif | rien | moyenne | Ouvre l'atelier : une ressource transformée se vend 3 fois plus cher | A2 |
-| A2 | Réseaux marchands | Marché | rien | moyenne | Ouvre la halle : profit de chaque vente + 50 % | A1 |
+| A2 | Réseaux marchands | Marché | rien | moyenne | Ouvre la Grande Halle et la zone commerciale ; profit de chaque vente + 50 % | A1 |
 | A3 | Métallurgie | Forge | rien | moyenne | Mines + 50 % ; ouvre l'arsenal | E2 |
 | A4 | Techniques de construction | Bâtiment administratif | rien | moyenne | Maisons à étages : 2 fois plus d'habitants sur la même place | B1 |
 | B1 | Charrue lourde | Domaine seigneurial | rien | moyenne | Récolte des champs + 50 % | B2, D1 |
@@ -254,11 +260,11 @@ Le grand commerce a reculé. Le pouvoir est local, la terre compte plus que l'or
 | Bâtiment | Demande | À quoi il sert |
 |---|---|---|
 | Bâtiment administratif | rien | Bâtiment principal |
-| Marché | rien | Achat et vente |
+| Marché | rien | Hérité de l'Âge III, il se transforme en Grande Halle |
 | Forge | rien | Outils et armes |
 | Domaine seigneurial | rien | Champs, granges et paysans |
 | Atelier | A1 | Transforme les matières en biens à vendre |
-| Halle | A2 | Grand marché couvert |
+| Grande Halle | Marché + A2 | Monument du commerce, un seul par ville : foires et zone commerciale |
 | Moulin | B2 | Eau ou vent à la place des bras |
 | Atelier d'imprimerie ★ | B3 | Produit des livres |
 | Chantier naval | A4 | Navires de mer et de fleuve |
@@ -266,11 +272,17 @@ Le grand commerce a reculé. Le pouvoir est local, la terre compte plus que l'or
 | Université ★ | A4 | Seconde file de recherches |
 | Château fort | A3 + A4 | Tient une région et abrite ses habitants |
 
+### Zones et monuments
+
+- **Agricole :** Grand moulin ★.
+- **Résidentielle :** Bâtiment administratif.
+- **Commerciale :** Grande Halle. **Cette zone s'ouvre ici**, à 1 000 habitants. Demande : Grande Halle.
+
 ### Passage à l'Âge V
 
 **Obligatoire**
 - Artisanat urbain, réseaux marchands et métallurgie connus.
-- Halle, marché et bâtiment administratif.
+- Grande Halle et bâtiment administratif.
 - Commerce bénéficiaire.
 - 2 000 habitants.
 
@@ -294,7 +306,7 @@ Les villes sont riches, les livres circulent, les navires partent au loin.
 |---|---|---|---|---|---|---|
 | A1 | Sciences | Hôtel de ville | rien | moyenne | Gisements de fer et de charbon marqués sur la carte ; ouvre la fonderie | A5 |
 | A2 | Mécanismes | Hôtel de ville | rien | moyenne | Production des ateliers + 50 % | A3 |
-| A3 | Production manufacturière | Hôtel de ville | rien | grande | Ouvre la manufacture : 10 ouvriers produisent comme 20 artisans | A2 |
+| A3 | Production manufacturière | Hôtel de ville | rien | grande | Ouvre la manufacture et la zone industrielle : 10 ouvriers produisent comme 20 artisans | A2 |
 | A4 | Rotation des cultures ★ | Hôtel de ville | rien | moyenne | Récolte + 50 % : un tiers des paysans peut changer de métier | A3 |
 | A5 | Métallurgie | Fonderie royale | rien | moyenne | Production de fer × 2 | E2 |
 | B1 | Cartographie | Hôtel de ville | rien | moyenne | Ouvre l'explorateur : il révèle des régions entières et leurs ports | B2 |
@@ -323,6 +335,13 @@ Les villes sont riches, les livres circulent, les navires partent au loin.
 | Manufacture d'armes | A3 | Armes à feu |
 | Fonderie d'artillerie | A5 | Canons et mortiers |
 | Forteresse bastionnée | E3 | Résiste au canon |
+
+### Zones et monuments
+
+- **Agricole :** Ferme royale ★.
+- **Résidentielle :** Hôtel de ville.
+- **Commerciale :** Bourse ★.
+- **Industrielle :** Manufacture royale. **Cette zone s'ouvre ici**, à 2 000 habitants. Demande : Manufacture royale.
 
 ### Passage à l'Âge VI
 
@@ -356,12 +375,12 @@ Le charbon est là, les manufactures aussi. Il manque la force pour les faire to
 | A4 | Standardisation | Usine mécanique | A3 | moyenne | Usines, trains et armes 30 % moins chers | A3 |
 | A5 | Moteur thermique | Usine mécanique | A3 | grande | Ouvre le camion : 4 fois la charge d'un chariot, sans rails ; ouvre le puits | B1 |
 | B1 | Rails et locomotives | Gare | rien | moyenne | Ouvre le train : 1 train transporte comme 20 chariots | A2 |
-| B2 | Télégraphe | Centre de transmissions | rien | moyenne | Prix de toutes les villes visibles, ventes + 25 % | B1 |
+| B2 | Télégraphe | Centre de transmissions | rien | moyenne | Ouvre la zone de bureaux ; prix de toutes les villes visibles, ventes + 25 % | B1 |
 | C1 | Antisepsie | Hôpital | rien | moyenne | Malades et blessés guéris 2 fois plus vite | C2 |
 | C2 | Fortifications et réserve | Fort moderne | rien | moyenne | Ouvre la mobilisation : 1 habitant sur 20 prend les armes en cas d'alerte | E1 |
 | D1 | Engrais ★ | Usine mécanique | rien | moyenne | Récolte des champs + 50 % | A5 |
 | D2 | Enseignement public ★ | École publique | rien | moyenne | Production des travailleurs formés + 25 %, recherches 25 % plus rapides | A3 |
-| D3 | Logement ouvrier ★ | Préfecture | rien | moyenne | Ouvre le quartier ouvrier : 200 habitants sur un seul lot | A2 |
+| D3 | Logement ouvrier ★ | Préfecture | rien | moyenne | Ouvre le quartier ouvrier : 200 habitants sur un seul lot, densité moyenne dans les zones | A2 |
 | E1 | Armes à répétition | Manufacture d'armes | rien | moyenne | Cadence de tir × 2 | C2 |
 | E2 | Artillerie rayée | Manufacture d'armes | rien | moyenne | Portée des canons + 50 % | E1 |
 
@@ -382,6 +401,14 @@ Le charbon est là, les manufactures aussi. Il manque la force pour les faire to
 | Quartier ouvrier | D3 | Loge 200 personnes |
 | Fort moderne | A2 | Défend la région |
 | Manufacture d'armes | A2 | Fusils et canons |
+
+### Zones et monuments
+
+- **Agricole :** Halle aux grains ★.
+- **Résidentielle :** Préfecture.
+- **Commerciale :** Grand magasin ★.
+- **Industrielle :** Usine sidérurgique.
+- **Bureaux :** Centre de transmissions. **Cette zone s'ouvre ici**, à 3 500 habitants. Demande : Centre de transmissions + B2.
 
 ### Passage à l'Âge VII
 
@@ -419,7 +446,7 @@ Moteurs, acier et pétrole ont changé la ville. Les voisins ont les mêmes arme
 | C1 | Transmissions | Centre radio | rien | moyenne | Renforts, secours et pompiers 2 fois plus rapides | A1 |
 | C2 | Diplomatie d'alliance ★ | Ambassade | rien | moyenne | Ouvre l'alliance militaire : l'allié envoie troupes et ressources | C1 |
 | D1 | Tracteur ★ | Usine de moteurs | rien | moyenne | 1 agriculteur fait le travail de 4 | A4 |
-| D2 | Béton armé ★ | Centre de contrôle | rien | moyenne | Immeubles de 8 étages : habitants par lot × 2 | B1 |
+| D2 | Béton armé ★ | Centre de contrôle | rien | moyenne | Ouvre la haute densité : immeubles de 8 étages, habitants par lot × 2 | B1 |
 | D3 | Antibiotiques ★ | Hôpital | rien | moyenne | Une épidémie touche 3 fois moins de monde | C1 |
 | E1 | Blindage et chenilles | Usine de chars | rien | grande | Ouvre le char : il traverse les tranchées et protège l'infanterie | B1 |
 | E2 | Sous-marins | Port militaire | rien | moyenne | Ouvre le sous-marin, invisible sans radar | A2 |
@@ -441,6 +468,14 @@ Moteurs, acier et pétrole ont changé la ville. Les voisins ont les mêmes arme
 | Ambassade ★ | rien | Traités et alliances |
 | Usine de chars | Usine de moteurs | Blindés |
 | Port militaire | rien | Navires et sous-marins |
+
+### Zones et monuments
+
+- **Agricole :** Ferme mécanisée ★.
+- **Résidentielle :** Centre de contrôle.
+- **Commerciale :** Palais des expositions ★.
+- **Industrielle :** Usine de moteurs.
+- **Bureaux :** Centre radio.
 
 ### Passage à l'Âge VIII
 
@@ -499,6 +534,14 @@ La guerre est finie. Deux courses commencent : l'atome et l'espace.
 | Centre radar | rien | Surveille tout le territoire |
 | Base aérienne | rien | Avions à réaction et missiles |
 
+### Zones et monuments
+
+- **Agricole :** Coopérative agricole.
+- **Résidentielle :** Centre de gouvernement.
+- **Commerciale :** Centre commercial ★.
+- **Industrielle :** Usine de semi-conducteurs.
+- **Bureaux :** Centre de recherche informatique.
+
 ### Passage à l'Âge IX
 
 **Obligatoire**
@@ -556,6 +599,14 @@ Tout est relié. La ville produit des données autant que des objets.
 | Agence spatiale commune ★ | C2 | Programme partagé avec un allié |
 | Centre de cyberdéfense | rien | Opérations militaires |
 
+### Zones et monuments
+
+- **Agricole :** Tour-ferme ★.
+- **Résidentielle :** Centre de gestion urbaine.
+- **Commerciale :** Marché numérique ★.
+- **Industrielle :** Usine robotisée.
+- **Bureaux :** Centre de données.
+
 ### Passage à l'Âge X
 
 **Obligatoire**
@@ -611,6 +662,14 @@ Aller dans l'espace ne coûte plus une fortune. Il faut maintenant y travailler.
 | Serre | Habitat orbital | Nourriture hors Terre |
 | Module médical | Habitat orbital | Soigne en orbite |
 | Raffinerie | A2 | Transforme la glace en carburant |
+
+### Zones et monuments
+
+- **Agricole :** Serre.
+- **Résidentielle :** Centre spatial.
+- **Commerciale :** Port orbital.
+- **Industrielle :** Usine de composants.
+- **Bureaux :** Contrôle de mission ★.
 
 ### Passage à l'Âge XI
 
@@ -670,6 +729,14 @@ Des gens ne viennent plus travailler hors de la Terre : ils viennent y vivre. Te
 | Terminal de passagers | rien | Relie les mondes |
 | Centre de sécurité | rien | Protège la colonie |
 
+### Zones et monuments
+
+- **Agricole :** Ferme verticale.
+- **Résidentielle :** Centre administratif planétaire.
+- **Commerciale :** Marché colonial ★.
+- **Industrielle :** Complexe industriel.
+- **Bureaux :** Laboratoire de propulsion.
+
 ### Passage à l'Âge XII
 
 **Obligatoire**
@@ -724,6 +791,14 @@ La sonde a trouvé d'autres mondes. Il faut maintenant y envoyer des gens. Techn
 | Base de colonisation | Base de débarquement | Le camp devient une ville |
 | Avant-poste scientifique | B1 | Recherche dans un autre système |
 
+### Zones et monuments
+
+- **Agricole :** Arche des semences ★.
+- **Résidentielle :** Commandement de système.
+- **Commerciale :** Station orbitale interstellaire.
+- **Industrielle :** Usine de structures.
+- **Bureaux :** Observatoire interstellaire.
+
 ### Fin de partie
 
 L'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils proposés ★).
@@ -739,7 +814,65 @@ L'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils pr
 | Technologie | Toutes les évolutions des branches A à D recherchées |
 | Conquête | Tous les centres principaux adverses pris |
 
-## 3. Les lignées, d'âge en âge
+## 3. Du contrôle individuel au zonage
+
+Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs. Les nombres restent à essayer.
+
+**Quand chaque zone s'ouvre**
+
+| Zone | Moment | Habitants | Demande | Pourquoi |
+|---|---|---|---|---|
+| Agricole | Début de l'Âge III | 300 | Grenier | Trop de champs à poser un par un |
+| Résidentielle | Milieu de l'Âge III | 600 | Centre administratif + A2 | Des dizaines de maisons à placer |
+| Commerciale | Âge IV | 1 000 | Grande Halle | Les villes marchandes et leurs foires |
+| Industrielle | Âge V | 2 000 | Manufacture royale | Les manufactures remplacent les ateliers |
+| Bureaux | Âge VI | 3 500 | Centre de transmissions + B2 | Le télégraphe permet de diriger loin de l'usine |
+
+**Le monument de chaque zone, d'âge en âge** (★ = nouvelle forme, absente des bâtiments de l'âge)
+
+| Âge | Agricole | Résidentielle | Commerciale | Industrielle | Bureaux |
+|---|---|---|---|---|---|
+| III | Grenier | Centre administratif |   |   |   |
+| IV | Grand moulin ★ | Bâtiment administratif | Grande Halle |   |   |
+| V | Ferme royale ★ | Hôtel de ville | Bourse ★ | Manufacture royale |   |
+| VI | Halle aux grains ★ | Préfecture | Grand magasin ★ | Usine sidérurgique | Centre de transmissions |
+| VII | Ferme mécanisée ★ | Centre de contrôle | Palais des expositions ★ | Usine de moteurs | Centre radio |
+| VIII | Coopérative agricole | Centre de gouvernement | Centre commercial ★ | Usine de semi-conducteurs | Centre de recherche informatique |
+| IX | Tour-ferme ★ | Centre de gestion urbaine | Marché numérique ★ | Usine robotisée | Centre de données |
+| X | Serre | Centre spatial | Port orbital | Usine de composants | Contrôle de mission ★ |
+| XI | Ferme verticale | Centre administratif planétaire | Marché colonial ★ | Complexe industriel | Laboratoire de propulsion |
+| XII | Arche des semences ★ | Commandement de système | Station orbitale interstellaire | Usine de structures | Observatoire interstellaire |
+
+- Un seul monument par zone et par ville. Il se transforme sur place : le joueur n'a pas de nouvel emplacement à trouver.
+- Une forme ★ arrive avec le passage d'âge. Les autres arrivent quand le bâtiment de ce nom est permis dans son âge.
+
+**Le pouvoir de chaque monument** (lancé par le joueur, puis 15 jours d'attente)
+
+| Zone | Pouvoir | Effet |
+|---|---|---|
+| Agricole | Grande moisson | Tous les champs sont récoltés tout de suite |
+| Résidentielle | Appel aux familles | Arrivées × 2 pendant 5 jours |
+| Commerciale | Foire | Ventes × 2 pendant 5 jours ; les caravanes de toutes les villes connues arrivent |
+| Industrielle | Grande commande | Production × 2 pendant 5 jours, mais 2 fois plus de matières utilisées |
+| Bureaux | Grand projet | La prochaine recherche prend 2 fois moins de temps |
+
+**Comment une zone vit**
+1. Le joueur trace la zone. Il ne pose plus ces bâtiments un par un.
+2. Des habitants sans travail viennent y bâtir et y travailler seuls. Ils quittent alors le contrôle direct.
+3. Les bâtiments d'une zone ont l'aspect de l'âge et changent avec lui.
+4. Ce qui a été posé à la main reste.
+
+**Qui le joueur dirige**
+- Âges I et II : tout le monde, un par un, comme dans Age of Empires.
+- Âges III à V : ceux dont la zone n'est pas encore ouverte.
+- À partir de l'Âge VI et des bureaux : les civils sont autonomes.
+- À tous les âges : les soldats.
+
+**Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
+
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les cinq zones s'y ouvrent à nouveau dans le même ordre, avec 10 fois moins d'habitants ★ : 30, 60, 100, 200 puis 350.
+
+## 4. Les lignées, d'âge en âge
 
 L'arbre s'allonge au lieu d'exploser : chaque lignée continue celle de l'âge précédent.
 

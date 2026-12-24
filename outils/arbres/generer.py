@@ -3,7 +3,7 @@ Usage : python3 outils/arbres/generer.py [dossier des fiches civ-1]"""
 import itertools, os, re, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from donnees import AGES, VICTOIRES
+from donnees import AGES, ATTENTE, MONUMENTS, VICTOIRES, ZONES
 ROM = "I II III IV V VI VII VIII IX X XI XII".split()
 UN = {"P": 1, "M": 2, "G": 4}; DUR = {"P": .5, "M": 1, "G": 2}; TN = {"P": "petite", "M": "moyenne", "G": "grande"}
 PRINC = ["Matières", "Nourriture", "Transport", "Construction", "Savoir", "Combat"]
@@ -59,9 +59,25 @@ for a in AGES:
             if set(w[1]) <= socle: fautes.append(f"{a['n']} : voie gratuite « {w[0]} »")
             for w2 in a["voies"]:
                 if w2 is not w and set(w2[1]) <= tout(a, w[1], set()) | socle: fautes.append(f"{a['n']} : « {w[0]} » donne aussi « {w2[0]} »")
+# Zones : ouvertes une par une, dans l'ordre, au bon nombre d'habitants, avec un monument à chaque âge ensuite
+PAR = {a["n"]: a for a in AGES}
+entree = {ROM[k + 1]: int(re.sub(r"\D", "", a["pop"].split(",")[0]) or 0) for k, a in enumerate(AGES[:-1])}
+rangs = [(ROM.index(z[1]), z[3]) for z in ZONES]
+if rangs != sorted(set(rangs)): fautes.append("zones : ordre")
+for i, z in enumerate(ZONES):
+    a = PAR[z[1]]; k = ROM.index(z[1]); tout(a, z[4], set())
+    if not entree[z[1]] <= z[3] < entree[ROM[k + 1]]: fautes.append(f"zone {z[0]} : {z[3]} habitants hors de l'âge {z[1]}")
+    if MONUMENTS[z[1]][i] != z[4][0]: fautes.append(f"zone {z[0]} : le monument n'ouvre pas la zone")
+    if not re.search(r"\d|tout de suite", z[7]): fautes.append(f"zone {z[0]} : pouvoir sans effet visible")
+for n in ROM[2:]:
+    if len(MONUMENTS[n]) != sum(r[0] <= ROM.index(n) for r in rangs): fautes.append(f"{n} : nombre de monuments")
+    noms = [b[0] for b in PAR[n]["bats"]]
+    for m in MONUMENTS[n]:
+        if (m[0] == "*") == (m.lstrip("*") in noms): fautes.append(f"{n} : monument « {m} »")
 if fautes:
     print("\n".join(fautes)); sys.exit(1)
 
+mil = lambda x: f"{x:,}".replace(",", " ")
 nb = lambda x: ("%g" % x).replace(".", ",")
 E = sum(len(a["evos"]) for a in AGES); B = sum(len(a["bats"]) for a in AGES)
 o = [f"""# Age Of Serenity : l'arbre des douze âges
@@ -81,6 +97,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 4. **Certains bâtiments en demandent un autre**, ou demandent une évolution.
 5. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
 6. **Rien ne disparaît.** Les bâtiments restent et se transforment. On ne revient pas à l'âge précédent.
+7. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 3).
 
 **Coûts.** Chaque âge a une unité de coût.
 
@@ -110,6 +127,12 @@ for k, a in enumerate(AGES):
     o.append("\n### Bâtiments\n\n| Bâtiment | Demande | À quoi il sert |\n|---|---|---|")
     for nom, dem, role, f in a["bats"]:
         o.append(f"| {nom}{'' if f else ' ★'} | {' + '.join(dem) or 'rien'} | {role} |")
+    if a["n"] in MONUMENTS:
+        o.append("\n### Zones et monuments\n")
+        for i, m in enumerate(MONUMENTS[a["n"]]):
+            z = ZONES[i]; t = f"- **{z[0]} :** {m.lstrip('*')}{' ★' if m[0] == '*' else ''}"
+            if z[1] == a["n"]: t += f". **Cette zone s'ouvre ici**, à {mil(z[3])} habitants. Demande : {' + '.join(z[4])}"
+            o.append(t + ".")
     if a["choix"]:
         o.append(f"\n### Passage à l'Âge {ROM[k+1]}\n\n**Obligatoire**\n" + "\n".join("- " + r for r in a["regles"]))
         if a["n"] != "I": o.append(f"- {a['pop']} habitants.")
@@ -117,7 +140,44 @@ for k, a in enumerate(AGES):
         o.append(f"\n**Recherche de passage :** 8 unités, {a['jours']} jours, à : {a['base']}.")
 o.append("\n### Fin de partie\n\nL'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils proposés ★).\n\n| Victoire | Condition |\n|---|---|")
 o += [f"| {x} | {y} |" for x, y in VICTOIRES]
-o.append("\n## 3. Les lignées, d'âge en âge\n\nL'arbre s'allonge au lieu d'exploser : chaque lignée continue celle de l'âge précédent.\n")
+o.append(f"""
+## 3. Du contrôle individuel au zonage
+
+Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs. Les nombres restent à essayer.
+
+**Quand chaque zone s'ouvre**
+
+| Zone | Moment | Habitants | Demande | Pourquoi |
+|---|---|---|---|---|""")
+o += [f"| {z[0]} | {z[2]} | {mil(z[3])} | {' + '.join(z[4])} | {z[5]} |" for z in ZONES]
+o.append("\n**Le monument de chaque zone, d'âge en âge** (★ = nouvelle forme, absente des bâtiments de l'âge)\n\n| Âge | " + " | ".join(z[0] for z in ZONES) + " |\n|---|" + "---|" * len(ZONES))
+o += [f"| {n} | " + " | ".join((m.lstrip("*") + (" ★" if m[0] == "*" else "")) for m in MONUMENTS[n] + [" "] * (len(ZONES) - len(MONUMENTS[n]))) + " |" for n in ROM[2:]]
+o.append(f"""
+- Un seul monument par zone et par ville. Il se transforme sur place : le joueur n'a pas de nouvel emplacement à trouver.
+- Une forme ★ arrive avec le passage d'âge. Les autres arrivent quand le bâtiment de ce nom est permis dans son âge.
+
+**Le pouvoir de chaque monument** (lancé par le joueur, puis {ATTENTE} jours d'attente)
+
+| Zone | Pouvoir | Effet |
+|---|---|---|""")
+o += [f"| {z[0]} | {z[6]} | {z[7]} |" for z in ZONES]
+o.append("""
+**Comment une zone vit**
+1. Le joueur trace la zone. Il ne pose plus ces bâtiments un par un.
+2. Des habitants sans travail viennent y bâtir et y travailler seuls. Ils quittent alors le contrôle direct.
+3. Les bâtiments d'une zone ont l'aspect de l'âge et changent avec lui.
+4. Ce qui a été posé à la main reste.
+
+**Qui le joueur dirige**
+- Âges I et II : tout le monde, un par un, comme dans Age of Empires.
+- Âges III à V : ceux dont la zone n'est pas encore ouverte.
+- À partir de l'Âge VI et des bureaux : les civils sont autonomes.
+- À tous les âges : les soldats.
+
+**Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
+
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les cinq zones s'y ouvrent à nouveau dans le même ordre, avec 10 fois moins d'habitants ★ : """ + ", ".join(mil(z[3] // 10) for z in ZONES[:-1]) + f" puis {mil(ZONES[-1][3] // 10)}.")
+o.append("\n## 4. Les lignées, d'âge en âge\n\nL'arbre s'allonge au lieu d'exploser : chaque lignée continue celle de l'âge précédent.\n")
 for l in PRINC:
     o.append(f"**{l}**\n" + "\n".join(f"- {a['n']} : " + ", ".join(e[1] for e in a["evos"] if e[5] == l) for a in AGES) + "\n")
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../docs/ARBRE_DES_AGES.md")
