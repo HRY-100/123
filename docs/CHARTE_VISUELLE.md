@@ -64,3 +64,32 @@ pas versionné. Fichiers : `matieres.py` (matières et palettes), `pieces.py` (t
 - **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; l'Âge I est le seul complet.
 - **Les unités, les animaux et le décor** (arbres, rochers) de chaque âge ; ceux de l'Âge I existent, dessinés par `bench/ages/corps.gd`. Les personnages et les arbres de l'image du haut
   viennent des anciens modèles de CITÉ, habillés pour la photo.
+
+## 6. L'interface de chaque âge (24 décembre 2026, à valider)
+
+D'après les maquettes « Douze interfaces » choisies par le propriétaire. Tout l'écran suit : accueil, Cadran, Gestion, fenêtres.
+
+![Le Cadran aux douze âges](ages/themes_cadran.jpg)
+![La Gestion aux douze âges](ages/themes_gestion.jpg)
+
+Ces deux planches montrent le même camp, habillé exprès aux couleurs des douze âges. Aujourd'hui, le jeu ne se joue qu'aux Âges I et IX.
+
+| Âge | Fond | Écriture | Lumière | Police du texte | Police des titres |
+|---|---|---|---|---|---|
+| I — Préhistoire | #1a1411 | #f3e8d8 | #ee9a5c | Alegreya Sans | Alegreya Sans |
+| II — Néolithique | #c79d76 | #25130a | #6b1f0f | Source Sans 3 | Marcellus |
+| III — Antiquité | #cfb282 | #21150b | #7d2312 | Source Sans 3 | Cinzel |
+| IV — Moyen Âge | #241a11 | #efe6d4 | #e2bb74 | Source Sans 3 | Grenze |
+| V — Renaissance | #e4d9bd | #1e140c | #7e1a12 | IM Fell English | IM Fell English |
+| VI — Révolution industrielle | #232527 | #f1e8d5 | #e3b25c | Besley | Besley |
+| VII — Ère moderne | #d9cdae | #1c1610 | #8a1c12 | Courier Prime | Jost |
+| VIII — Ère atomique | #0b1a12 | #cbffde | #7df0a4 | Saira | Saira |
+| IX — Ère numérique | #0c0e11 | #f4f6f8 | #ff7a5e | Inter | Inter |
+| X — Ère orbitale | #cfd3d6 | #12161a | #8a2f06 | B612 | B612 |
+| XI — Ère martienne | #24140d | #f7ecdf | #ffb46b | Barlow Semi Condensed | Barlow Semi Condensed |
+| XII — Ère interstellaire | #070b14 | #eef3fb | #a9c8ff | Spectral | Spectral |
+
+- Le contraste de tout texte est d'au moins 4,5, celui des icônes de boutons d'au moins 3, vérifié aux douze âges par `outils/tests/test_themes.gd`.
+- Les fonds des Âges II et III sont plus clairs que sur les maquettes, sinon le texte secondaire ne se lisait pas.
+- Âges à fond clair (II, III, V, VII, X) : sur le plan, le plus proche est le plus foncé ; c'est l'inverse sur fond sombre.
+- Quinze polices libres (SIL Open Font License), licences dans `bench/ui/polices/`. Couleurs : `bench/ui/kit.gd`.

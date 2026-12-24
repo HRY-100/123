@@ -1,6 +1,6 @@
 # 11 — Interface et écran d'accueil
 
-Demande du propriétaire, 23 décembre 2026 : interface qui s'adapte à l'écran et à la taille d'interface choisie, paramètres en onglets, écran d'accueil vivant (de la Lune à la Terre, puis un quartier bâti pour lui), nouvelle partie en deux étapes. Branche `interface`, posée sur `zoom-joueur` 1ca27d5, point de restauration `avant-interface`. Style « Orbite » (§6) : branche `orbite`, posée sur `interface` fdf91b1, point de restauration `avant-orbite`. Écran de jeu « Cadran » (§7) et Gestion « Cockpit » (§8) : branche `cadran-cockpit`, posée sur `orbite` aabea6b, point de restauration `avant-cadran-cockpit`. **À valider.** Les valeurs marquées [PI] sont des choix d'interface à régler à l'usage.
+Demande du propriétaire, 23 décembre 2026 : interface qui s'adapte à l'écran et à la taille d'interface choisie, paramètres en onglets, écran d'accueil vivant (de la Lune à la Terre, puis un quartier bâti pour lui), nouvelle partie en deux étapes. Branche `interface`, posée sur `zoom-joueur` 1ca27d5, point de restauration `avant-interface`. Style « Orbite » (§6) : branche `orbite`, posée sur `interface` fdf91b1, point de restauration `avant-orbite`. Écran de jeu « Cadran » (§7) : branche `cadran-cockpit`, posée sur `orbite` aabea6b, point de restauration `avant-cadran-cockpit`. **Dans Age Of Serenity**, depuis le 24 décembre 2026 : couleurs, polices et accueil propres à chaque âge (`docs/CHARTE_VISUELLE.md` §6 ; ils remplacent les couleurs du §6 et le film d'accueil, pas les mouvements) et Gestion « Carte vivante » (§8). **À valider.** Les valeurs marquées [PI] sont des choix d'interface à régler à l'usage.
 
 ## 1. Adaptation à l'écran
 
@@ -98,52 +98,40 @@ Choix du propriétaire, 23 décembre 2026 (« Je choisi Cadran et cockpit »). F
 | Fermer | L'orbite s'enfonce derrière la planète |
 | Ouvrir un panneau de côté | Il se redresse autour de son coin |
 
-## 8. Gestion « Cockpit »
+## 8. Gestion « Carte vivante »
 
-Fichiers : `bench/gestion/` et `bench/gestion.gd` (ouverture, fermeture, dossiers détaillés). Aucune règle de la simulation n'est changée : Gestion lit, et les réglages passent par les mêmes fonctions qu'avant.
+Choix du propriétaire, 24 décembre 2026, pour Age Of Serenity ; elle remplace le « Cockpit », qui reste la Gestion de CITÉ. Fichiers : `bench/gestion/` et `bench/gestion.gd` (ouverture, fermeture, dossiers détaillés). Aucune règle de la simulation n'est changée : Gestion lit, et les réglages passent par les mêmes fonctions qu'avant.
 
-**Le tableau.** Des blocs que le joueur choisit. Trois tableaux prêts : Essentiel, Argent, Habitants. « Organiser » permet de glisser un bloc, de changer sa taille, de le retirer ou d'en ajouter un parmi 23 ; le résultat devient « Le mien » et les tableaux prêts restent intacts. Des flèches font la même chose sans glisser. La disposition est gardée d'une partie à l'autre, dans un fichier de réglages à part.
+**L'écran.** À gauche, dix-neuf lignes : seize informations que le plan sait montrer, trois sans lieu (À régler, Argent et réglages, Opinion et moral). Au milieu, la ville en relief, colorée par l'information choisie. À droite, le chiffre, ce qui l'explique, sa courbe, les cinq quartiers les plus touchés et le bouton qui agit. Les blocs à déplacer du Cockpit et ses tableaux prêts ont disparu.
 
-**Trouver une information.**
+**Du général au particulier.** Un clic sur un quartier, puis sur un bâtiment ; la flèche ou Échap remonte d'un cran. Molette : approcher ; glisser : déplacer.
 
-- Un clic sur un titre agrandit le bloc : la réponse en une phrase à une question simple (« Y a-t-il du travail pour tous ? »), puis tous les chiffres du sujet. Un clic sur un chiffre dit ce qu'il mesure, son objectif et ses causes.
-- « À régler en premier » classe les problèmes. Chacun donne sa raison, l'effet attendu et un bouton qui ferme Gestion avec le bon outil en main.
-- « Chercher » (touche / ou Ctrl+F) trouve un chiffre, un problème, un quartier, un bâtiment à construire ou une commande, avec ou sans accents.
-- La carte en relief montre un sujet à la fois ; « Voir dans la ville » ouvre la même vue dans la ville.
-- Toutes les courbes montrent le même jour sous la souris. Un losange marque chaque mise en service.
+**Revoir un jour.** Tirer la frise du bas recolore le plan et réécrit les chiffres au jour choisi. 120 jours gardés [PI], à la précision du quartier. Un bâtiment démoli depuis n'est plus montré.
+
+**Trouver et agir.** « Chercher » (touche / ou Ctrl+F) trouve un chiffre, un problème, un quartier, un bâtiment à construire ou une commande, avec ou sans accents. « À régler » classe les problèmes ; chacun donne sa raison et un bouton qui ferme Gestion avec le bon outil en main.
 
 **Impôts et budgets.** Les réglages sont d'abord un essai : l'effet direct sur le solde du mois est affiché, rien ne change dans la ville avant « Appliquer ». Cet effet ne compte pas les conséquences indirectes (départs, moral).
 
-**Épingles.** Trois blocs au plus restent sur l'écran de jeu, à droite. Ils s'effacent quand un panneau, une fiche ou le tutoriel a besoin de la place, et sur une fenêtre étroite.
+**Épingles.** Trois chiffres au plus restent sur l'écran de jeu, à droite. Ils s'effacent quand un panneau, une fiche ou le tutoriel a besoin de la place, et sur une fenêtre étroite.
 
-**Les dossiers.** Les six anciennes pages (Économie et emploi, Logement et social, Mobilité, Cadre de vie, Budget et politique, Bâtiments) sont gardées ; on y arrive par la recherche ou par « Dossier complet ».
+**Les dossiers.** Les six anciennes pages (Économie et emploi, Logement et social, Mobilité, Cadre de vie, Budget et politique, Bâtiments) sont gardées ; on y arrive par la recherche ou depuis le volet.
 
-**L'argent réel.** L'ancien écran donnait le solde prévu au budget, sans les vols, les sinistres ni les travaux. « Où va l'argent » suit l'argent réellement encaissé et dépensé sur les 7 derniers jours, ramené au mois. Les emprunts sont comptés à part.
+**L'argent réel.** « Où va l'argent » suit l'argent réellement encaissé et dépensé sur les 7 derniers jours, ramené au mois. Les emprunts sont comptés à part.
 
-| Action | Mouvement | Durée [PI] |
-|---|---|---|
-| Ouvrir Gestion | Lever, puis les blocs se posent un à un | 0,55 s par bloc |
-| Changer l'ordre ou une taille | Les blocs glissent vers leur nouvelle place | 0,5 s |
-| Agrandir un bloc | La fenêtre grandit depuis la place du bloc | 0,5 s |
-| Épingler | L'épingle tombe et se plante, avec un rebond | 0,74 s |
-| Changer de sujet sur la carte | Les couleurs changent en onde | — |
-| Un chiffre change | Le nombre roule, la barre s'étire, la ligne glisse à son nouveau rang | — |
-| Aller agir sur la ville | **Plongée** : le tableau grandit et s'efface | 0,36 s |
+**Coût mesuré** sur la machine de travail : relevé du jour environ 10 ms pour 762 bâtiments, réparti sur l'horloge ; mises à jour par parts de 5 ms par image. La ville couverte par Gestion n'est plus dessinée après une seconde.
 
-**Coût.** La ville couverte par Gestion n'est plus dessinée après une seconde. Pendant que la ville tourne, les blocs se mettent à jour par petites parts de 5 ms par image. Le relevé du jour est réparti en quatre étapes de l'horloge (« gestion 1/4 » à « gestion 4/4 »).
-
-**Sauvegardes.** Une valeur par jour et par chiffre, 360 jours au plus, compressée dans la clé `gestion.suivi`. Une sauvegarde d'avant se charge et le suivi commence au jour du chargement. Un suivi abîmé est ignoré sans perdre le reste.
+**Sauvegardes.** Une valeur par jour et par chiffre, 360 jours au plus ; les quartiers, 120 jours sur deux octets par valeur. Une sauvegarde d'avant se charge et le suivi commence au jour du chargement. Un suivi abîmé est ignoré sans perdre le reste.
 
 ## 9. Tests
 
-`test_interface` : fenêtres de l'accueil, panneaux de la ville, Gestion et planète, à neuf tailles d'écran au plus et quatre tailles d'interface ; rien ne sort de l'écran, les panneaux ne se recouvrent pas, y compris avec les animations. Peut se lancer par parties : `accueil`, `ville`, `gestion`, `planete`. `test_accueil` : le parcours complet d'une partie, puis le décor. `test_orbite` : chaque mouvement, son sens, ses interruptions (rouvrir pendant la fermeture, cliquer deux fois), le clavier, les animations réduites et la pause en ville ; parties `accueil`, `ville`, et `vues` pour enregistrer les images. Choix **I** du menu des tests.
+`test_interface` : fenêtres de l'accueil, panneaux de la ville, Gestion et planète, à neuf tailles d'écran au plus et quatre tailles d'interface ; rien ne sort de l'écran, les panneaux ne se recouvrent pas, y compris avec les animations. Peut se lancer par parties : `accueil`, `ville`, `gestion`, `planete`, `camp`, `gestion_camp`. `test_accueil` : le parcours complet d'une partie, puis le décor. `test_orbite` : chaque mouvement, son sens, ses interruptions (rouvrir pendant la fermeture, cliquer deux fois), le clavier, les animations réduites et la pause en ville ; parties `accueil`, `ville`, et `vues` pour enregistrer les images. Choix **I** du menu des tests.
 
-`test_cadran` : outils, options, coins, panneaux et fiche, par de vrais clics. `test_cockpit` : blocs, fenêtres, recherche, solutions, réglages, épingles, sauvegardes et mouvements, par de vrais clics ; les chiffres affichés sont comparés à ceux du jeu. Se lance aussi par parties : `chiffres`, `organiser`, `recherche`, `solutions`, `reglages`, `dossiers`, `epingles`, `sauvegarde`, `mouvements`. Ces deux tests ne sont pas encore dans le menu Windows.
+`test_cadran` : outils, options, coins, panneaux et fiche, par de vrais clics. `test_vivante` : plan, quartiers, bâtiments, jours revus, recherche, solutions, réglages, épingles, sauvegardes et mouvements, par de vrais clics ; les chiffres affichés sont comparés à ceux du jeu. Se lance aussi par parties : `chiffres`, `plan`, `jours`, `recherche`, `solutions`, `reglages`, `dossiers`, `epingles`, `sauvegarde`, `mouvements`. `test_gestion_camp` : le même écran au camp (`ecran`, `lieux`, `agir`, `jours`). `test_themes` : contrastes, polices, icônes et noms des outils aux douze âges. Ces tests ne sont pas encore dans le menu Windows.
 
 ## 10. Limites connues
 
 - Rendu vérifié seulement avec un rendu logiciel, sans carte graphique : la fluidité du décor et des mouvements, et la mémoire vidéo, restent à mesurer sur le PC.
-- Le son n'existe pas encore ; ses réglages sont enregistrés d'avance.
+- Il y a une musique, mais aucun bruit : ni ville, ni camp, ni interface.
 - Noms de l'équipe à compléter dans `bench/ui/credits.gd`.
 - Gestion : les dossiers « Budget et politique » et « Logement et social » demandent plus d'une image pour se remettre à jour (T-PERF-08) ; ils ne le font que toutes les 2 secondes, ouverts.
 - Après le chargement d'une partie, quelques chiffres des anciens dossiers (entreprises, trajets d'hier) restent vides jusqu'au jour suivant, comme avant ; le tableau montre à la place le dernier jour connu.

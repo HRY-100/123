@@ -2488,7 +2488,7 @@ func _build_temps() -> void:
 	for spd in SPEEDS:
 		var b := _make_button("" if spd <= 0.0 else "x%d" % int(spd), 0.0, true)
 		if spd <= 0.0:
-			b.icon = _fx.icon("pause", 24)
+			b.icon = _fx.icon("pause", 24, Color.WHITE)
 			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		for st in ["normal", "hover", "pressed", "hover_pressed"]:
 			b.add_theme_stylebox_override(st, Charte.cadre({"normal": Charte.RIEN, "hover": Color(Charte.LIMBE, 0.1)}.get(st, Charte.CHOISI), 22, Charte.RIEN, 0))
@@ -2603,7 +2603,7 @@ func _update_ui(dt: float) -> void:
 	_hud_net.add_theme_color_override("font_color", UI_GOOD if _last_net >= 0.0 else UI_BAD)
 	_fx.count(_hud_pop, float(_hud_shown.get("p", _pop)), float(_pop), func(v: float) -> String: return "%s hab." % _fmt(int(v)))
 	_hud_shown["p"] = _pop
-	_hud_sat.text = "Moral %d %%" % int(_avg_sat * 100.0)
+	_hud_sat.text = "Moral %d %%" % roundi(_avg_sat * 100.0)
 	if _satisf and Engine.get_process_frames() % 30 == 0:   # I-07-01 : les sept dimensions en infobulle
 		var tip := "Moral : moyenne des logements habités.\n"
 		for k in 7:

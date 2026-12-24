@@ -916,7 +916,7 @@ func _weekly_headline() -> void:
 	elif growth < -30:
 		cands.append(["exode", 2.0, "La ville perd des habitants", "%s départs cette semaine. Emplois et services en cause." % g._fmt(-growth)])
 	if g._avg_sat > 0.72 and g._pop > 200:
-		cands.append(["moral", 1.2, "Il fait bon vivre à " + str(g._city_name), "Le moral des habitants atteint %d %%." % int(g._avg_sat * 100.0)])
+		cands.append(["moral", 1.2, "Il fait bon vivre à " + str(g._city_name), "Le moral des habitants atteint %d %%." % roundi(g._avg_sat * 100.0)])
 	if g._sick_avg > 0.25:
 		cands.append(["sante", g._sick_avg * 6.0, "Les cabinets médicaux débordent", "%d %% d'habitants malades : il manque des cliniques." % int(g._sick_avg * 100.0)])
 	if not g._events.is_empty():

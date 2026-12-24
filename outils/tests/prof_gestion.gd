@@ -86,7 +86,12 @@ func _run() -> void:
 	ge._pick_kpi(0)
 	await process_frame
 	var expect: String = ge._kpi_view(0)[0]
-	var bloc: String = ge.carte._volet.get_children().filter(func(b): return b is Briques.Grand)[0].nombre.text
+	var lire := func() -> String: return ge.carte._volet.get_children().filter(func(b): return b is Briques.Grand)[0].nombre.text
+	var t0 := Time.get_ticks_msec()
+	while lire.call().to_int() != expect.to_int() and Time.get_ticks_msec() - t0 < 2000:   # le nombre roule jusqu'à sa valeur
+		await process_frame
+	print("PROF le volet a rejoint la valeur en %d ms" % (Time.get_ticks_msec() - t0))
+	var bloc: String = lire.call()
 	print("PROF à jour après 3 s de jeu : Pourquoi « %s », volet « %s », attendu « %s » -> %s" % [ge._wn.title.text, bloc, expect,
 		"OK" if ge._wn.title.text.ends_with(expect) and bloc.to_int() == expect.to_int() else "ÉCHEC"])
 	quit()

@@ -15,7 +15,7 @@ const F := {
 	"nourriture": ["", "Nourriture en réserve", "n", [], true, "", "Elle sert à faire venir des personnes et à rechercher des évolutions.", ""],
 	"bois": ["", "Bois en réserve", "n", [], true, "", "Il sert à bâtir et à rechercher des évolutions.", ""],
 	"pierre": ["", "Pierre en réserve", "n", [], true, "", "Elle sert à bâtir l'atelier, la hutte, le garde-manger, la ferme et le grenier.", ""],
-	"distance": ["", "Chemin moyen jusqu'au dépôt", "d", [30, 45], false, "objectif 30 m", "Plus le dépôt est près, plus une personne rapporte. À 30 m, elle fait environ 20 unités par minute.", ""],
+	"distance": ["", "Chemin moyen jusqu'au dépôt", "d", [30, 45], false, "objectif 30 m", "Plus le dépôt est près, plus une personne rapporte. À 30 m, elle fait environ 20 unités par minute.", ""],
 	"betes": ["", "Bêtes au camp", "n", [], true, "", "Capturées dans un enclos, elles y deviennent apprivoisées ; une ferme leur fait donner du lait et des petits.", ""],
 	"champs": ["", "Champs en service", "n", [], true, "", "Deux personnes préparent un champ, attendent qu'il pousse, puis rapportent son grain.", ""],
 	"evolutions": ["", "Évolutions acquises", "n", [], true, "", "Chaque évolution change une règle du camp ou ouvre un bâtiment.", ""],

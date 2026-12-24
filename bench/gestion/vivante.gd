@@ -312,6 +312,13 @@ func _entete() -> Control:
 	return tete
 
 
+## Écrit sur le plan : un halo de la couleur du fond l'isole des arbres et des bâtiments.
+func _sur_plan(l: Label) -> Label:
+	l.add_theme_color_override("font_outline_color", Kit.FOND)
+	l.add_theme_constant_override("outline_size", Briques.t(9))
+	return l
+
+
 ## Titre et légende en haut du plan, boutons de vue en bas.
 func _sur_le_plan() -> void:
 	var v := Kit.pile(Briques.t(6))
@@ -321,7 +328,7 @@ func _sur_le_plan() -> void:
 	v.offset_top = Briques.t(14)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone.add_child(v)
-	_titre_plan = Kit.titre(Briques.t(19), "")
+	_titre_plan = _sur_plan(Kit.titre(Briques.t(19), ""))
 	v.add_child(_titre_plan)
 	_legende = HFlowContainer.new()
 	_legende.add_theme_constant_override("h_separation", Briques.t(16))
@@ -507,9 +514,9 @@ func montrer_plan() -> void:
 			c.custom_minimum_size = Vector2.ONE * Briques.t(11)
 			c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.add_theme_stylebox_override("panel", Kit.cadre(x[1], Briques.t(3), Kit.RIEN, 0))
+			c.add_theme_stylebox_override("panel", Kit.cadre(Briques.vue(x[1]), Briques.t(3), Kit.RIEN, 0))
 			r.add_child(c)
-			r.add_child(Briques.etiquette(14, x[0], Kit.DOUX))
+			r.add_child(_sur_plan(Briques.etiquette(14, x[0], Kit.DOUX)))
 			_legende.add_child(r)
 
 

@@ -128,7 +128,7 @@ func _icone(nom: String, taille: int, col := Kit.TEXTE) -> TextureRect:
 
 func _bouton(icone: String, aide_: String, action: Callable, cote := 60.0) -> Button:
 	var b := Kit.bouton("", action, cote, cote)
-	b.icon = fx.icon(icone, int(cote * 0.5))
+	b.icon = fx.icon(icone, int(cote * 0.5), Color.WHITE)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.tooltip_text = aide_
 	b.focus_mode = Control.FOCUS_NONE
@@ -292,7 +292,7 @@ func _disposer() -> void:
 		b.custom_minimum_size = Vector2(47.0, 44.0) * e
 		b.add_theme_font_size_override("font_size", roundi(16.0 * e))
 		if v == 0.0:
-			b.icon = fx.icon("pause", roundi(18.0 * e))
+			b.icon = fx.icon("pause", roundi(18.0 * e), Color.WHITE)
 	cadran.taille_ronde(_menu)
 	cadran.taille_ronde(_b_gestion)
 	var marge := 14.0 * e

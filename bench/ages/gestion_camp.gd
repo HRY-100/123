@@ -415,8 +415,8 @@ func _explication() -> String:
 	match calque:
 		"nourriture", "bois", "pierre":
 			var n: int = camp.gens.a_la_tache()[RES[calque]]
-			l.append("%s. Rapporté aujourd'hui : %d%s." % ["Personne n'y travaille" if n == 0 else _n(n, "personne") + (" y travaille" if n == 1 else " y travaillent"),
-				ch.rapporte[RES[calque]], " ; hier : %d" % ch.hier[RES[calque]] if ch.hier.has(RES[calque]) else ""])
+			l.append("%s. Rapporté aujourd'hui : %d%s." % ["Personne n'y travaille" if n == 0 else _n(n, "personne") + (" y travaille" if n == 1 else " y travaillent"),
+				ch.rapporte[RES[calque]], " ; hier : %d" % ch.hier[RES[calque]] if ch.hier.has(RES[calque]) else ""])
 			if calque == "nourriture":
 				l.append("Le camp sait en garder %d%s." % [v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
 		"logement":

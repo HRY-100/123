@@ -421,28 +421,28 @@ func _kpi_view(k: int) -> Array:
 	var span := "%d jours" % h.size() if h.size() < 330 else "12 mois"
 	match k:
 		0:
-			return ["%d %%" % int(x * 100.0), 0 if x >= 0.55 else (1 if x >= 0.35 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
+			return ["%d %%" % roundi(x * 100.0), 0 if x >= 0.55 else (1 if x >= 0.35 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
 		1:
-			return ["%d %%" % int(x * 100.0), 0 if x <= 0.07 else (1 if x <= 0.12 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
+			return ["%d %%" % roundi(x * 100.0), 0 if x <= 0.07 else (1 if x <= 0.12 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
 		2:
 			return [g._fmt(int(x)), 0 if x <= 5.0 else (1 if x <= 30.0 else 2), "dont %d à la rue · %+d sur %s" % [int(g._street), int(x - old), span]]
 		3:
-			return ["%d %%" % int(x * 100.0), 0 if x <= 0.25 else (1 if x <= 0.4 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
+			return ["%d %%" % roundi(x * 100.0), 0 if x <= 0.25 else (1 if x <= 0.4 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
 		4:
 			return ["%d min" % int(x), 0 if x <= 25.0 else (1 if x <= 40.0 else 2), "%+d min sur %s" % [int(round(x - old)), span]]
 		5:
-			return ["%d %%" % int(x * 100.0), 0 if x >= 0.8 else (1 if x >= 0.65 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
+			return ["%d %%" % roundi(x * 100.0), 0 if x >= 0.8 else (1 if x >= 0.65 else 2), "%+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
 		6:
-			return ["%d %%" % int(x * 100.0), 0 if x <= 0.85 else (1 if x <= 1.0 else 2), "de la capacité utilisée"]
+			return ["%d %%" % roundi(x * 100.0), 0 if x <= 0.85 else (1 if x <= 1.0 else 2), "de la capacité utilisée"]
 		8:
 			if g._citizens == null or g._citizens.hh.n == 0 or g._citizens.hh.median_rent <= 0.0:
 				return ["—", 0, "calculé à la fin du premier jour"]
-			return ["%d %%" % int(x * 100.0), 0 if x <= 0.25 else (1 if x <= 0.33 else 2), "médiane · %+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
+			return ["%d %%" % roundi(x * 100.0), 0 if x <= 0.25 else (1 if x <= 0.33 else 2), "médiane · %+d pts sur %s" % [int(round((x - old) * 100.0)), span]]
 		9:
 			var eco = g._economy
 			if eco == null or int(eco.count) == 0:
 				return ["—", 0, "calculé à la fin du premier jour"]
-			return ["%d %%" % int(x * 100.0), 0 if x <= 0.1 else (1 if x <= 0.25 else 2), "en difficulté sur %d · %d fermeture%s ce mois" % [
+			return ["%d %%" % roundi(x * 100.0), 0 if x <= 0.1 else (1 if x <= 0.25 else 2), "en difficulté sur %d · %d fermeture%s ce mois" % [
 				int(eco.count) if eco else 0, (g._ev.count_month("faillite") + g._ev.count_month("entreprise_fermee")) if g._ev else 0, "s" if g._ev and (g._ev.count_month("faillite") + g._ev.count_month("entreprise_fermee")) > 1 else ""]]
 		_:
 			return ["%s%s €/mois" % ["+" if x >= 0.0 else "", g._fmt(int(x))], 0 if x >= 0.0 else (1 if g._money > -x * 24.0 else 2), "Trésorerie %s\u00a0€" % g._fmt(int(g._money)).replace(" ", "\u00a0")]
@@ -712,7 +712,7 @@ func _why(k: int) -> Dictionary:
 				"pollution": "Pollution", "noise": "Bruit", "crime": "Délinquance", "sick": "Maladies", "misery": "Campements de sans-abri", "services": "Services publics trop loin"}
 			var keys: Array = f.keys()
 			keys.sort_custom(func(a, b): return float(f[a]) > float(f[b]))
-			var chain: Array = [["Moral %d %%" % int(g._avg_sat * 100.0), "Moyenne de %d logements habités" % int(mf.n)]]
+			var chain: Array = [["Moral %d %%" % roundi(g._avg_sat * 100.0), "Moyenne de %d logements habités" % int(mf.n)]]
 			if g._satisf:   # I-07-01 : dimension la plus basse
 				var lo: Array = g._satisf.lowest()
 				chain.append(["Dimension la plus basse", "%s : %d %%" % [g._satisf.NAMES[int(lo[0])], int(round(100.0 * float(lo[1])))]])
@@ -968,7 +968,7 @@ func _page_housing() -> void:
 			soups += 1
 	_left.add_child(_two(_table("Logement", [["Capacité des logements", g._fmt(int(g._housing))], ["Habitants logés", g._fmt(g._pop)],
 			["Taux d'occupation", "%d %%" % int(100.0 * g._pop / maxf(1.0, float(g._housing)))],
-			["Moral moyen", "%d %%" % int(g._avg_sat * 100.0)]]),
+			["Moral moyen", "%d %%" % roundi(g._avg_sat * 100.0)]]),
 		_table("Précarité", [["Sans-abri", g._fmt(int(g._homeless))], ["Dont à la rue", g._fmt(int(g._street)), g.UI_BAD if int(g._street) > 20 else g.UI_TEXT],
 			["Places en foyer", g._fmt(places)], ["Soupes populaires", str(soups)], ["Campements", str(g._camps.size())]])))
 	if g._satisf:   # I-07-01 (05_06 §C.7) : satisfaction par dimension, moyenne des logements

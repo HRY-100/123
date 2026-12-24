@@ -107,6 +107,13 @@ func descendre(p, c: Vector3i) -> Array:
 	return [_ville(), pret]
 
 
+## Une vue quittée part à la fin de son fondu, dont la durée ne dépend pas du nombre d'images : 3 s au plus.
+func rendu(n) -> void:
+	var fin := Time.get_ticks_msec() + 3000
+	while is_instance_valid(n) and Time.get_ticks_msec() < fin:
+		await process_frame
+
+
 func chemin(c: Vector3i) -> String:
 	return Registre.chemin_ville(GRAINE, NIV, c.x, c.y, c.z)
 
@@ -297,7 +304,9 @@ func _deux_villes(g) -> void:
 	# Trop de mémoire prise : rien n'est gardé.
 	Raccord.garder = false
 	d = await descendre(p, B)
+	await rendu(p)
 	check("mémoire comptée : la planète est rendue", d[0] != null and d[0].planete_gardee == null and not is_instance_valid(p))
 	m = await monter(d[0])
+	await rendu(d[0])
 	check("mémoire comptée : la ville est rendue", m[0].ville_gardee == null and not is_instance_valid(d[0]))
 	Raccord.garder = true

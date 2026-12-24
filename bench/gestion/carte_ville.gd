@@ -195,7 +195,7 @@ func _information() -> Array:
 	var c: Array = Plan.CALQUES[calque]
 	var f: Array = ch.F[c[2]]
 	var p: Dictionary = {} if vu >= 0 else _probleme(c[2])
-	var o := [{"t": "tete", "ic": c[6], "nom": c[0], "sous": f[1]}, _grand(c[2]), _phrase(p.pourquoi if not p.is_empty() else f[6].replace(" %", "\u00a0%")),
+	var o := [{"t": "tete", "ic": c[6], "nom": c[0], "sous": f[1] if f[1] != c[0] else ""}, _grand(c[2]), _phrase(p.pourquoi if not p.is_empty() else f[6].replace(" %", "\u00a0%")),
 		Blocs._courbe(self, [[f[1], c[2]]], 130.0, {"cible": f[3][0], "ciblet": f[5]} if not (f[3] as Array).is_empty() and float(f[3][0]) != 0.0 else {}),
 		_titre("Quartiers les moins bien lotis" if c[7] == "bas" else "Quartiers les plus touchés"), _pires()]
 	if not p.is_empty():

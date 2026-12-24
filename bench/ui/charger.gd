@@ -143,7 +143,8 @@ func _ligne(image: Control, nom: String, sous: String, detail: String, action: S
 		var x := Kit.bouton("", suppr, 68.0, 68.0)
 		x.tooltip_text = "Supprimer"
 		if fx:
-			x.icon = fx.icon("trash", 28, Kit.MAUVAIS)
+			x.icon = fx.icon("trash", 28, Color.WHITE)
+			Kit.teinter_icone(x, Kit.MAUVAIS)
 			x.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		else:
 			x.text = "×"

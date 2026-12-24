@@ -361,7 +361,7 @@ func _fill_summary() -> void:
 	grid.add_theme_constant_override("h_separation", 15)
 	grid.add_theme_constant_override("v_separation", 15)
 	var net: float = g._last_net
-	for e in [["Habitants", g._fmt(g._pop), g.UI_TEXT], ["Moral", "%d %%" % int(g._avg_sat * 100.0), _status_col(g._avg_sat, 0.55, 0.35)],
+	for e in [["Habitants", g._fmt(g._pop), g.UI_TEXT], ["Moral", "%d %%" % roundi(g._avg_sat * 100.0), _status_col(g._avg_sat, 0.55, 0.35)],
 			["Trésorerie", "%s €" % g._fmt(int(g._money)), g.UI_BAD if g._money < 0.0 else g.UI_TEXT],
 			["Solde mensuel", "%s%s €" % ["+" if net >= 0.0 else "", g._fmt(int(net))], g.UI_GOOD if net >= 0.0 else g.UI_BAD]]:
 		var c := PanelContainer.new()

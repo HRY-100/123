@@ -171,9 +171,16 @@ static func principal(b: Button, c := IVOIRE) -> Button:
 	b.add_theme_stylebox_override("disabled", pilule(Color(c, 0.35)))
 	for e in ["", "_hover", "_pressed", "_focus"]:
 		b.add_theme_color_override("font%s_color" % e, ecrit)
-	for e in ["normal", "hover", "pressed", "focus"]:   # les icônes sont claires : teintées
-		b.add_theme_color_override("icon_%s_color" % e, ecrit)
+	teinter_icone(b, ecrit)
 	return b
+
+
+## Les icônes des boutons sont dessinées en blanc ; c'est le bouton qui leur donne leur couleur.
+static func teinter_icone(b: Button, c: Color, presse := c) -> void:
+	for e in ["normal", "hover", "focus"]:
+		b.add_theme_color_override("icon_%s_color" % e, c)
+	for e in ["pressed", "hover_pressed"]:
+		b.add_theme_color_override("icon_%s_color" % e, presse)
 
 
 ## Annule principal() ou discret().
@@ -181,7 +188,7 @@ static func ordinaire(b: Button) -> Button:
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		b.remove_theme_stylebox_override(st)
 	for e in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color",
-			"icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color"]:
+			"icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_focus_color", "icon_hover_pressed_color"]:
 		b.remove_theme_color_override(e)
 	return b
 
@@ -311,6 +318,9 @@ static func theme(rayon := ROND) -> Theme:
 	for e in ["pressed", "hover", "hover_pressed", "focus"]:
 		th.set_color("font_%s_color" % e, "Button", TEXTE)
 	th.set_color("font_disabled_color", "Button", Color(DISCRET, 0.6))
+	for e in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		th.set_color("icon_%s_color" % e, "Button", TEXTE)
+	th.set_color("icon_disabled_color", "Button", Color(TEXTE, 0.4))
 	th.set_color("font_color", "Label", TEXTE)
 	th.set_stylebox("panel", "PanelContainer", cadre_panneau(UI_BG, 24))
 	th.set_stylebox("background", "ProgressBar", cadre(Color(TEXTE, 0.1), 4, RIEN, 0))

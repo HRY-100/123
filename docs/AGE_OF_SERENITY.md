@@ -1,7 +1,6 @@
 # Age Of Serenity — ce qui change par rapport à CITÉ
 
-Age Of Serenity est la version stratégie en temps réel de CITÉ. Elle part de CITÉ (écran « Cadran », Gestion
-« Cockpit ») et garde sa ville : même zonage, mêmes habitants, mêmes services. [PI] = valeur proposée, à régler.
+Age Of Serenity est la version stratégie en temps réel de CITÉ. Elle part de CITÉ (écran « Cadran ») et garde sa ville : même zonage, mêmes habitants, mêmes services. [PI] = valeur proposée, à régler.
 
 ## 1. Catégorie « Défense » (23 décembre 2026, à valider)
 
@@ -75,6 +74,8 @@ Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp de l'Âge I a déjà
 Écran d'accueil › « Âge I : le camp ». Quatre hommes, quatre femmes, une grande tente, une carte sauvage avec une rivière ; ni champ,
 ni bétail, ni maison. Chaque personne se dirige comme dans Age of Empires.
 
+Les images de cette partie et de la suivante datent d'avant le Cadran (voir § 12).
+
 ![Le camp](ages/camp_jour.jpg)
 ![Trois personnes abattent un arbre](ages/camp_hache.jpg)
 ![La nuit](ages/camp_nuit.jpg)
@@ -122,12 +123,12 @@ lieux, les demandes, les tailles et les effets de `docs/ARBRE_DES_AGES.md` : le 
 
 | Geste | Effet |
 |---|---|
-| Des personnes choisies, puis B et une lettre, ou une case en bas à gauche | Choisir un bâtiment à poser |
+| « Bâtir » sur le Cadran, ou B et une lettre | Choisir un bâtiment à poser |
 | Clic gauche ; Maj + clic | Poser et y envoyer les personnes ; en poser plusieurs à la suite |
 | Clic droit ou Échap | Renoncer. Fantôme rouge : la raison est écrite |
 | Clic droit sur un chantier, un champ ou la ferme | Bâtir, cultiver, élever |
 | Clic droit sur une chèvre ; Ctrl + clic droit | La capturer vivante ; la chasser |
-| Un bâtiment choisi, puis une case | Lancer une recherche ou faire venir une personne ; cliquer dans l'attente l'annule et rend tout |
+| Un bâtiment choisi, puis « Rechercher » | Lancer une recherche ou faire venir une personne ; cliquer dans l'attente l'annule et rend tout |
 | La tente choisie, clic droit | Lieu où vont les nouvelles personnes (sur un arbre : elles coupent du bois) |
 | Suppr | Démolir ; un chantier rend ce qui n'est pas bâti |
 | T | Arbre de l'Âge I et conditions vers l'Âge II |
@@ -154,9 +155,75 @@ des deux voies suffit pour l'Âge II.
   agricole (12,5 et 12,7 min) ou pastorale (14,7 et 14,9 min).
 - Un camp enregistré avec la version précédente se rouvre à l'identique ; il reçoit les chèvres et les terres fertiles.
 - Entre des bâtiments serrés peuvent rester des coins fermés : personne n'y est envoyé, et qui s'y trouve en sort.
-- Fichiers : `bench/ages/age1.gd` (données), `village.gd` (règles), `ordres.gd` (cases d'ordres), `arbre.gd` (fenêtre). Essai :
+- Fichiers : `bench/ages/age1.gd` (données), `village.gd` (règles), `ordres.gd` (ordres du Cadran), `arbre.gd` (fenêtre). Essai :
   `outils/tests/test_age1.gd`, en cinq parties (donnees, gestes, regles, elevage, sauver).
 
 **Pas encore là** : le passage à l'Âge II (la fenêtre montre les conditions, rien ne se déclenche), l'archer et le combat (« Arc » ne sert qu'à la
 chasse), naissances de personnes, dangers, sons. Les modèles sont ceux du lot d'essai, pas encore les versions ultra réalistes. La fluidité
 n'a pas été mesurée sur le PC du propriétaire.
+
+## 10. Musiques (24 décembre 2026, à valider)
+
+Dix-neuf morceaux fournis par le propriétaire, 48 minutes, 39 Mo dans `musiques/`. Tous sont ramenés au même volume (−18 LUFS) et leurs
+silences de début et de fin sont coupés.
+
+| Écran | Morceaux |
+|---|---|
+| Accueil | 2, l'un après l'autre |
+| Âge I | les 2 morceaux « tout âge » : les fichiers reçus n'en ont pas pour la Préhistoire |
+| Âges II à XII | 1 ou 2 par âge, puis un morceau « tout âge » entre eux |
+
+- Un fondu de 3 secondes entre deux morceaux et d'un écran à l'autre ; la musique continue pendant la pause et les chargements.
+- Volume : Paramètres › Son. Fichier : `bench/ui/musique.gd`. Essai : `outils/tests/test_musique.gd`.
+- **À fournir avant toute diffusion** : l'auteur et la licence de chaque morceau. Les fichiers reçus ne les indiquent pas ; les Crédits du jeu ne les
+  citent donc pas encore.
+
+## 11. Un thème par âge, et l'accueil (24 décembre 2026, à valider)
+
+Demande du propriétaire : le menu principal prend le visuel de l'âge, l'écran de jeu la disposition « Cadran », la Gestion la disposition
+« Carte vivante », chaque fois avec le thème de l'âge en cours. Couleurs et polices : `docs/CHARTE_VISUELLE.md`, § 6.
+
+![Accueil de l'Âge I](ages/accueil_01.jpg)
+![Accueil de l'Âge IX](ages/accueil_09.jpg)
+
+- L'accueil montre l'âge de la partie que « Continuer » reprend ; sans partie, la Préhistoire. Le camp est à l'Âge I, la ville de CITÉ à
+  l'Âge IX [PI].
+- Décors faits : I (grotte, mains peintes, mammouths sous la neige) et IX (ville de nuit). Les dix autres se feront avec leur âge.
+- L'ancien film Lune, Terre, quartier n'est plus montré ; ses fichiers restent (`bench/accueil/decor.gd`, `bench/accueil/quartier/`).
+
+## 12. Le Cadran dans le camp (24 décembre 2026, à valider)
+
+![Le camp et le Cadran](ages/cadran_camp.jpg)
+
+- Disque de pierre en bas : Choisir, Bâtir, Rechercher, Rapporter, S'arrêter, Démolir. « Bâtir » et « Rechercher » ouvrent leurs options sur une
+  orbite, avec leur prix ; ce qui est impossible est estompé et dit pourquoi.
+- Réserves et personnes en haut, fiche de ce qui est choisi à gauche, petite carte à droite.
+- Les gestes et les touches des § 8 et 9 ne changent pas. Une nouvelle touche : **G**, Gestion.
+
+## 13. Gestion « Carte vivante » (24 décembre 2026, à valider)
+
+Le même écran pour le camp et pour la ville. À gauche les informations ; au milieu le plan, qu'elles colorent ; à droite l'explication et les boutons
+pour agir ; en bas une frise à tirer pour revoir un autre jour. Détail de la ville : `CITE_SIMULATION_SOCIETALE/11_INTERFACE.md`, § 8.
+
+![Gestion du camp](ages/gestion_camp.jpg)
+![Gestion de la ville](ages/gestion_ville.jpg)
+
+| Au camp | |
+|---|---|
+| Sur le plan | sans ouvrage, places pour dormir, nourriture, bois, pierre, chemin du dépôt, bêtes, champs |
+| Sans lieu | évolutions (sur 19), conditions de l'Âge II (sur 4) |
+| Clic sur un lieu, puis sur un bâtiment ou une personne | ses chiffres, son état, ses recherches |
+| Boutons | choisir les personnes sans ouvrage, bâtir, rechercher, faire venir une personne |
+
+| Valeur [PI] | |
+|---|---|
+| Lieu | carré de 60 m, nommé par sa direction : « Nord, 60 m » |
+| Sans ouvrage | à surveiller dès 1 personne, mauvais au-delà de 2 |
+| Chemin du dépôt | bon jusqu'à 30 m, mauvais au-delà de 45 m |
+| Jours à revoir | 120, au camp comme en ville |
+
+- Au camp, le temps continue pendant que Gestion est ouverte ; la pause et les vitesses y sont.
+- Un jour revu montre les bâtiments encore debout aujourd'hui ; ceux qui ont été démolis n'y sont pas.
+- Un camp enregistré avant cette version se rouvre ; son suivi commence ce jour-là.
+- Fichiers : `bench/gestion/vivante.gd` (écran commun), `carte_ville.gd` et `bench/ages/gestion_camp.gd` (ce que chacun montre). Essais :
+  `outils/tests/test_vivante.gd`, `outils/tests/test_gestion_camp.gd`.

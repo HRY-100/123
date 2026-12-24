@@ -349,7 +349,7 @@ func icon(name: String, size := 36, col := Kit.TEXTE) -> Texture2D:
 
 ## Pose une icône sur un bouton (à gauche, ou au-dessus du texte).
 func set_icon(b: Button, name: String, size := 36, top := false) -> void:
-	b.icon = icon(name, size)
+	b.icon = icon(name, size, Color.WHITE)
 	b.expand_icon = false
 	if top:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER

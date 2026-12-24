@@ -2,7 +2,8 @@
 
 Version stratégie en temps réel de CITÉ. Première nouveauté : la catégorie « Défense » (touche B), sept bâtiments
 militaires posés comme des services ; le zonage ne change pas. Deuxième : « Âge I : le camp », sur l'écran d'accueil, huit personnes
-dirigées comme dans Age of Empires, dix-neuf évolutions et douze bâtiments. Pas de combat ni de passage à l'Âge II pour l'instant.
+dirigées comme dans Age of Empires, dix-neuf évolutions et douze bâtiments. Troisième, à valider :
+musiques, accueil, écran de jeu et Gestion aux couleurs de l'âge en cours. Pas de combat ni de passage à l'Âge II pour l'instant.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.
@@ -12,8 +13,8 @@ Tout ce qui suit vient de CITÉ et reste valable.
 # CITÉ — Projet, audit et portage Windows
 
 **Interface refaite, 23 décembre 2026 (à valider).**
-- Nouvel écran d'accueil : Continuer, Nouvelle partie, Charger une partie, Paramètres, Crédits, Quitter, devant un
-  voyage de la Lune à la Terre puis à un quartier au bord de la mer.
+- Nouvel écran d'accueil : Continuer, Nouvelle partie, Charger une partie, Paramètres, Crédits, Quitter. Dans Age Of Serenity, le
+  décor est celui de l'âge en cours.
 - Nouvelle partie en deux étapes : le système, puis la difficulté.
 - Paramètres en six onglets, les mêmes à l'accueil, en ville et sur la planète.
 - Tout s'adapte à la taille de la fenêtre et à la taille d'interface choisie (Paramètres › Interface).

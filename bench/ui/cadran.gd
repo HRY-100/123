@@ -186,10 +186,9 @@ func ajouter_outil(b: Button, icone: String, couleur := Kit.TEXTE) -> void:
 		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, 22, Kit.RIEN, 2))
 	b.add_theme_color_override("font_pressed_color", Kit.LIMBE)
 	b.add_theme_color_override("font_hover_pressed_color", Kit.LIMBE)
-	for et in ["pressed", "hover_pressed"]:
-		b.add_theme_color_override("icon_%s_color" % et, Kit.LIMBE if couleur == Kit.TEXTE else Color.WHITE)
-	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.35))
-	b.set_meta("icone", [icone, couleur])
+	Kit.teinter_icone(b, couleur, Kit.LIMBE if couleur == Kit.TEXTE else couleur)
+	b.add_theme_color_override("icon_disabled_color", Color(couleur, 0.35))
+	b.set_meta("icone", icone)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	b.clip_text = true
@@ -256,7 +255,7 @@ static func cadre_pilule(marge := 7) -> StyleBoxFlat:
 func rond(b: Button, icone: String, nom: String, touche := "", a_gauche := false) -> Button:
 	b.text = ""
 	b.tooltip_text = ""
-	b.set_meta("icone", [icone, Kit.TEXTE])
+	b.set_meta("icone", icone)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for st in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, Kit.cadre({"normal": Kit.RIEN, "disabled": Kit.RIEN, "hover": Color(Kit.LIMBE, 0.1)}.get(st, Kit.CHOISI), 60, Kit.RIEN, 0))
@@ -326,7 +325,7 @@ func panneau(titre: String, droite: bool, largeur := 430.0) -> Dictionary:
 ## Croix ronde d'une fiche ou d'un panneau.
 func fermer(action: Callable) -> Button:
 	var b := Kit.bouton("", action, 48, 48)
-	b.icon = fx.icon("close", 24)
+	fx.set_icon(b, "close", 24)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for st in ["normal", "hover", "pressed"]:
 		b.add_theme_stylebox_override(st, Kit.cadre(Color(Kit.LIMBE, 0.0 if st == "normal" else 0.12), 60, Kit.RIEN, 0))
@@ -383,6 +382,15 @@ func sur(rayon: float, a: float) -> Vector2:
 
 func pas_outil() -> float:
 	return minf(minf(PAS, ETENDUE / maxi(outils.size() - 1, 1)) * e, (size.x - 2.0 * (COIN - 4.0) * e) / maxi(outils.size(), 1))
+
+
+## Une seule taille pour tous les noms d'outils : les polices larges se réduisent jusqu'à tenir.
+func _taille_noms() -> int:
+	var t := roundi(15.5 * e)
+	var large := 0.0
+	for b in outils:
+		large = maxf(large, b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x)
+	return mini(t, floori(t * (pas_outil() - 12.0) / maxf(large, 1.0)))
 
 
 func angle_outil(i: int) -> float:
@@ -454,10 +462,11 @@ func ranger() -> void:
 	disque.rayon = R * e
 	_m.set_shader_parameter("centre", disque.centre)
 	_m.set_shader_parameter("rayon", R * e)
+	var ecrit := _taille_noms()
 	for i in outils.size():
 		var b := outils[i]
 		_icone(b, 27.0)
-		b.add_theme_font_size_override("font_size", roundi(15.5 * e))
+		b.add_theme_font_size_override("font_size", ecrit)
 		b.add_theme_constant_override("icon_max_width", 0)
 		var s := Vector2(pas_outil() - 2.0, 72.0 * e)
 		b.custom_minimum_size = Vector2.ZERO
@@ -499,8 +508,7 @@ func taille_ronde(b: Button) -> void:
 
 
 func _icone(b: Button, cote: float) -> void:
-	var i: Array = b.get_meta("icone")
-	b.icon = fx.icon(i[0], roundi(cote * e), i[1])
+	b.icon = fx.icon(b.get_meta("icone"), roundi(cote * e), Color.WHITE)
 
 
 ## Options d'un outil : à la suite sur une orbite ; sur deux si elles n'y tiennent pas.

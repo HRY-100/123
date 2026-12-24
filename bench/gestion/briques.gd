@@ -648,10 +648,19 @@ class Bulle extends PanelContainer:
 
 const CHAUD := [Color("#2f3b52"), Color("#8a5a3c"), Color("#f08a4b"), Color("#ffd3a0")]     # d'autant plus clair que c'est fort
 const PORTEE := [Color("#39435a"), Color("#2f6cb0"), Color("#7dbcff")]
+const PORTEE_CLAIR := [Color("#a3a7ad"), Color("#4f86bd"), Color("#0b4c93")]   # fond clair : le plus proche est le plus foncé
 const DEUX_POLES := [Color("#e5533d"), Color("#8b909c"), Color("#4a9df0")]
 
 
+## La même teinte sur le fond de l'âge en cours ; les légendes sont écrites pour un fond sombre.
+static func vue(c: Color) -> Color:
+	var i := PORTEE.find(c)
+	return PORTEE_CLAIR[i] if Kit.CLAIR and i >= 0 else c
+
+
 static func rampe(r: Array, v: float) -> Color:
+	if Kit.CLAIR and r == PORTEE:
+		r = PORTEE_CLAIR
 	v = clampf(v, 0.0, 1.0) * (r.size() - 1)
 	var i := mini(int(v), r.size() - 2)
 	return (r[i] as Color).lerp(r[i + 1], v - i)
