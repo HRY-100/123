@@ -1,0 +1,450 @@
+extends Control
+## Souris et clavier du camp, avec les gestes d'Age of Empires. Clic gauche : choisir. Clic droit :
+## donner un ordre. Dessine aussi le rectangle de sélection, les jauges et la file d'ordres.
+
+const Monde := preload("res://bench/ages/monde.gd")
+const Gens := preload("res://bench/ages/gens.gd")
+const Dessin := preload("res://bench/ages/dessin.gd")
+const Kit := preload("res://bench/ui/kit.gd")
+
+const SEUIL := 7.0               # px : au-delà, le clic devient un rectangle
+const DOUBLE_MS := 350
+const BORD := 10.0               # px du bord de l'image où la vue glisse
+const GLISSE := 0.95             # part de l'image par seconde [PI]
+
+var camp
+var choix: Array = []            # personnes choisies
+var objet := {}                  # chose choisie : {genre, n} (arbre, tente, cerf…)
+var survol := {}                 # sous la souris : {personne} ou {genre, n}
+var groupes := {}                # chiffre → personnes
+var _debut := Vector2.INF        # bouton gauche enfoncé ici
+var _rectangle := false
+var _dernier_clic := -10000
+var _dernier_choix = null
+var _dernier_groupe := [-1, -10000]
+var _oisif := 0
+var _glisse_molette := false
+var _souris := Vector2.ZERO
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _actif() -> bool:
+	return camp._booted and not camp.hud.fenetre_ouverte()
+
+
+# --- Ce qu'il y a sous la souris -------------------------------------------------------------
+
+## Rectangle à l'écran d'une personne, un peu élargi.
+func _boite(p: Vector2, haut := 1.8, large := 0.45, marge := 5.0) -> Rect2:
+	var y: float = camp.hauteur(p)
+	var a := Vector3(p.x, y, p.y)
+	if camp._cam.is_position_behind(a):
+		return Rect2(-9999, -9999, 0, 0)
+	var bas: Vector2 = camp._cam.unproject_position(a)
+	var tete: Vector2 = camp._cam.unproject_position(a + Vector3.UP * haut)
+	var l := maxf(bas.distance_to(tete) * large / haut, 4.0)
+	return Rect2(minf(bas.x, tete.x) - l, minf(bas.y, tete.y), absf(bas.x - tete.x) + l * 2.0, absf(bas.y - tete.y)).grow(marge)
+
+
+func personne_sous(e: Vector2) -> Gens.Personne:
+	var mieux: Gens.Personne = null
+	var dmin := INF
+	for p in camp.gens.gens:
+		var b := _boite(p.pos)
+		if b.has_point(e) and b.get_center().distance_to(e) < dmin:
+			dmin = b.get_center().distance_to(e)
+			mieux = p
+	return mieux
+
+
+## Personne, cerf, ressource ou tente sous ce point de l'écran ; vide sinon.
+func sous(e: Vector2) -> Dictionary:
+	var p := personne_sous(e)
+	if p:
+		return {"personne": p}
+	for a in camp.monde.animaux:
+		if not a.mort and a.pos.distance_to(camp.vise) < camp.dist * 3.0 and _boite(a.pos, 1.5, 0.75).has_point(e):
+			return {"genre": "cerf", "n": a.n}
+	var sol: Vector2 = camp.sol_vise(e)
+	if sol == Vector2.INF:
+		return {}
+	var de: Vector3 = camp._cam.project_ray_origin(e)
+	var dir: Vector3 = camp._cam.project_ray_normal(e)
+	var mieux := {}
+	var tmin := INF
+	# La vue plonge : ce que l'on vise est entre le point du sol et la caméra.
+	for g in camp.monde.pres(sol, 16.0):
+		var r: Array = {"arbre": [6.6 * float(g.get("ech", 1.0)), 1.7], "baies": [1.5, 1.5], "pierre": [1.2, 1.6], "poisson": [0.8, 2.1], "viande": [0.7, 1.2]}[g.genre]
+		var y: float = maxf(camp.hauteur(g.pos), camp.WATER_Y)
+		if g.genre == "arbre" and g.reste <= g.max - Dessin.TOMBE_A:
+			r = [0.9, 1.6]
+		var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(g.pos.x, y, g.pos.y), Vector3(g.pos.x, y + r[0], g.pos.y))
+		var ecart := pts[0].distance_to(pts[1])
+		# Sous le feuillage, seul le tronc se vise : on voit le sol à côté.
+		var large: float = r[1] if g.genre != "arbre" or pts[1].y > y + 2.6 else 0.7
+		if ecart < large and de.distance_to(pts[0]) + ecart < tmin:
+			tmin = de.distance_to(pts[0]) + ecart
+			mieux = {"genre": g.genre, "n": g.n}
+	if mieux.is_empty():
+		var c: Vector2 = camp.monde.site + Monde.TENTE
+		var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(c.x, 0.0, c.y), Vector3(c.x, 6.0, c.y))
+		if pts[0].distance_to(pts[1]) < lerpf(4.4, 0.6, clampf(pts[1].y / 6.6, 0.0, 1.0)):
+			return {"genre": "tente", "n": 0}
+	return mieux
+
+
+func place_objet(o: Dictionary) -> Vector2:
+	match o.genre:
+		"tente": return camp.monde.site + Monde.TENTE
+		"cerf": return camp.monde.animal(o.n).pos
+	return camp.monde.gisements[o.n].pos if camp.monde.gisements.has(o.n) else Vector2.INF
+
+
+## Ce que ferait un clic droit ici, en clair ; vide si personne n'est choisi.
+func intention() -> String:
+	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
+		return ""
+	match survol.genre:
+		"tente": return "Rapporter à la grande tente" if choix.any(func(p): return p.charge > 0) else "Aller à la grande tente"
+		"cerf": return "Chasser le cerf"
+	return Monde.GENRES[survol.genre].faire
+
+
+# --- Choisir ---------------------------------------------------------------------------------
+
+func choisir(qui: Array, ajouter := false) -> void:
+	if not ajouter:
+		choix.clear()
+	for p in qui:
+		if not p in choix:
+			choix.append(p)
+	choix.sort_custom(func(a, b): return a.n < b.n)
+	objet = {}
+
+
+func _basculer(p) -> void:
+	if p in choix:
+		choix.erase(p)
+	else:
+		choisir([p], true)
+
+
+func a_l_ecran() -> Array:
+	var vue := get_viewport_rect()
+	return camp.gens.gens.filter(func(p): return vue.has_point(_boite(p.pos).get_center()))
+
+
+func _clic(e: Vector2, maj: bool, ctrl: bool) -> void:
+	var s := sous(e)
+	var t := Time.get_ticks_msec()
+	var p = s.get("personne")
+	if p:
+		if ctrl or (p == _dernier_choix and t - _dernier_clic < DOUBLE_MS):   # toutes celles de l'image
+			choisir(a_l_ecran(), maj)
+		elif maj:
+			_basculer(p)
+		else:
+			choisir([p])
+	elif not maj:
+		choix.clear()
+		objet = s
+	_dernier_choix = p
+	_dernier_clic = t
+
+
+func _rect(maj: bool) -> void:
+	var r := Rect2(_debut, Vector2.ZERO).expand(_souris).abs()
+	var dedans: Array = camp.gens.gens.filter(func(p): return r.intersects(_boite(p.pos, 1.8, 0.3, 0.0)))
+	if maj:
+		choisir(dedans, true)
+	else:
+		choisir(dedans)
+
+
+# --- Ordonner --------------------------------------------------------------------------------
+
+func ordre_ici(e: Vector2, maj: bool) -> void:
+	if choix.is_empty():
+		return
+	var s := sous(e)
+	if s.is_empty() or s.has("personne"):
+		var p: Vector2 = camp.sol_vise(e)
+		if p != Vector2.INF:
+			aller(p, maj)
+		return
+	agir(s, maj)
+
+
+func aller(p: Vector2, maj: bool) -> void:
+	var m: float = camp.monde.cote * 0.5 - 4.0
+	p = p.clamp(-Vector2.ONE * m, Vector2.ONE * m)
+	camp.gens.aller(choix, p, maj)
+	camp.dessin.reperer(p)
+
+
+## Ordre sur une chose : récolter, chasser, rapporter.
+func agir(s: Dictionary, maj := false) -> void:
+	match s.genre:
+		"tente":
+			var charges := choix.filter(func(p): return p.charge > 0)
+			var vides := choix.filter(func(p): return p.charge == 0)
+			camp.gens.deposer(charges, maj)
+			if not vides.is_empty():
+				camp.gens.aller(vides, camp.monde.site + Monde.FEU + Vector2(0.0, 5.0), maj)
+		"cerf":
+			camp.gens.chasser(choix, camp.monde.animal(s.n), maj)
+		_:
+			camp.gens.recolter(choix, camp.monde.gisements[s.n], maj)
+	camp.dessin.reperer(place_objet(s), Dessin.rayon(s.genre), true)
+
+
+func arreter() -> void:
+	camp.gens.arreter(choix)
+
+
+## Personne sans ouvrage suivante (toutes avec Maj), et la vue va sur elle.
+func oisif(toutes := false) -> void:
+	var l: Array = camp.gens.sans_ouvrage()
+	if l.is_empty():
+		camp.hud.dire("Tout le monde est occupé.")
+		return
+	if toutes:
+		choisir(l)
+		return
+	_oisif = (_oisif + 1) % l.size() if choix.size() == 1 and choix[0] in l else 0
+	if choix.size() == 1 and l[_oisif] == choix[0]:
+		_oisif = (_oisif + 1) % l.size()
+	choisir([l[_oisif]])
+	camp.centrer(l[_oisif].pos)
+
+
+func tente() -> void:
+	choix.clear()
+	objet = {"genre": "tente", "n": 0}
+	camp.centrer(camp.monde.site)
+
+
+func centrer_choix() -> void:
+	if choix.is_empty():
+		camp.centrer(place_objet(objet) if not objet.is_empty() else camp.monde.site)
+		return
+	var c := Vector2.ZERO
+	for p in choix:
+		c += p.pos
+	camp.centrer(c / choix.size())
+
+
+func _groupe(k: int, ctrl: bool, maj: bool) -> void:
+	if ctrl:
+		if choix.is_empty():
+			return
+		for g in groupes.values():       # une personne n'est que dans un groupe
+			for p in choix:
+				g.erase(p)
+		groupes[k] = choix.duplicate()
+		return
+	if not groupes.has(k) or groupes[k].is_empty():
+		return
+	choisir(groupes[k], maj)
+	var t := Time.get_ticks_msec()
+	if _dernier_groupe[0] == k and t - _dernier_groupe[1] < DOUBLE_MS:
+		centrer_choix()
+	_dernier_groupe = [k, t]
+
+
+func groupe_de(p) -> int:
+	for k in groupes:
+		if p in groupes[k]:
+			return k
+	return -1
+
+
+func groupes_a_ecrire() -> Dictionary:
+	var d := {}
+	for k in groupes:
+		d[str(k)] = groupes[k].map(func(p): return p.n)
+	return d
+
+
+func lire_groupes(d: Dictionary) -> void:
+	for k in d:
+		groupes[int(k)] = camp.gens.gens.filter(func(p): return d[k].any(func(n): return int(n) == p.n))
+
+
+# --- Événements ------------------------------------------------------------------------------
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if not _actif():
+		return
+	if ev is InputEventMouseMotion:
+		_souris = ev.position
+		if _glisse_molette:
+			var a: Vector2 = camp.sol_vise(ev.position - ev.relative)
+			var b: Vector2 = camp.sol_vise(ev.position)
+			if a != Vector2.INF and b != Vector2.INF:
+				camp.vise_but += (a - b).limit_length(camp.dist)
+				camp.centrer(camp.vise_but, true)
+		if _debut != Vector2.INF and _debut.distance_to(_souris) > SEUIL:
+			_rectangle = true
+	elif ev is InputEventMouseButton:
+		_souris = ev.position
+		match ev.button_index:
+			MOUSE_BUTTON_LEFT:
+				if ev.pressed:
+					_debut = ev.position
+					_rectangle = false
+				elif _debut != Vector2.INF:
+					_relacher(ev.shift_pressed, ev.ctrl_pressed)
+			MOUSE_BUTTON_RIGHT:
+				if ev.pressed:
+					ordre_ici(ev.position, ev.shift_pressed)
+			MOUSE_BUTTON_MIDDLE:
+				_glisse_molette = ev.pressed
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				if ev.pressed:
+					var f: float = ev.factor if ev.factor > 0.0 else 1.0
+					camp.approcher(f if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -f, ev.position)
+	elif ev is InputEventKey and ev.pressed and not ev.echo:
+		if _touche(ev):
+			get_viewport().set_input_as_handled()
+
+
+func _relacher(maj: bool, ctrl: bool) -> void:
+	if _rectangle:
+		_rect(maj)
+	else:
+		_clic(_debut, maj, ctrl)
+	_debut = Vector2.INF
+	_rectangle = false
+
+
+## Un bouton relâché au-dessus d'un panneau termine quand même le rectangle.
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_MIDDLE:
+		_glisse_molette = false
+	if ev is InputEventMouseButton and not ev.pressed and _debut != Vector2.INF and ev.button_index == MOUSE_BUTTON_LEFT and get_viewport().gui_get_hovered_control() != null:
+		_souris = ev.position
+		_relacher(ev.shift_pressed, ev.ctrl_pressed)
+	elif ev is InputEventMouseMotion and _debut != Vector2.INF:
+		_souris = ev.position
+
+
+## Chiffres et point : à leur place sur le clavier, français ou non. Lettres : celles imprimées.
+func _touche(ev: InputEventKey) -> bool:
+	var ph := ev.physical_keycode
+	var c := ev.keycode
+	if ph >= KEY_0 and ph <= KEY_9:
+		_groupe(ph - KEY_0, ev.ctrl_pressed, ev.shift_pressed)
+	elif ev.ctrl_pressed or ev.alt_pressed:
+		return false
+	elif ph == KEY_PERIOD:
+		oisif(ev.shift_pressed)
+	elif c == KEY_PERIOD:
+		oisif()
+	elif c == KEY_ESCAPE:
+		if _debut != Vector2.INF:
+			_debut = Vector2.INF
+			_rectangle = false
+		elif choix.is_empty() and objet.is_empty():
+			camp.hud.ouvrir_pause()
+		else:
+			choix.clear()
+			objet = {}
+	elif c == KEY_X:
+		arreter()
+	elif c == KEY_R:
+		agir({"genre": "tente", "n": 0})
+	elif c == KEY_H:
+		tente()
+	elif c == KEY_SPACE:
+		centrer_choix()
+	elif c == KEY_P or c == KEY_PAUSE:
+		camp.pause = not camp.pause
+	elif c == KEY_F1 or c == KEY_F2 or c == KEY_F3:
+		camp.regler_vitesse(camp.VITESSES[c - KEY_F1])
+	elif c == KEY_F10:
+		camp.hud.ouvrir_pause()
+	else:
+		return false
+	return true
+
+
+## Vue : flèches ou ZQSD, bords de l'image, A et E pour tourner. À chaque image.
+func suivre(dt: float) -> void:
+	choix = choix.filter(func(p): return p in camp.gens.gens)
+	if not objet.is_empty() and (place_objet(objet) == Vector2.INF or (objet.genre == "cerf" and camp.monde.animal(objet.n).mort)):
+		var a: Dictionary = camp.monde.animal(objet.n) if objet.genre == "cerf" else {}
+		objet = {"genre": "viande", "n": a.gisement} if not a.is_empty() and camp.monde.gisements.has(a.gisement) else {}
+	queue_redraw()
+	if not _actif():
+		survol = {}
+		_glisse_molette = false
+		return
+	var d := Vector2.ZERO
+	for e in [[KEY_LEFT, KEY_A, Vector2.LEFT], [KEY_RIGHT, KEY_D, Vector2.RIGHT], [KEY_UP, KEY_W, Vector2.UP], [KEY_DOWN, KEY_S, Vector2.DOWN]]:
+		if (Input.is_physical_key_pressed(e[0]) or Input.is_physical_key_pressed(e[1])) and not Input.is_key_pressed(KEY_CTRL):
+			d += e[2]
+	var vue := get_viewport_rect().size
+	var m := get_viewport().get_mouse_position()
+	if d == Vector2.ZERO and DisplayServer.get_name() != "headless" and DisplayServer.window_is_focused() and Rect2(Vector2.ZERO, vue).has_point(m) and not _glisse_molette:
+		d = Vector2(float(m.x > vue.x - BORD) - float(m.x < BORD), float(m.y > vue.y - BORD) - float(m.y < BORD))
+	if d != Vector2.ZERO:
+		camp.glisser(d.limit_length(1.0) * GLISSE, dt)
+	var tour := float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
+	camp.lacet_but += tour * 1.6 * dt
+	survol = {} if get_viewport().gui_get_hovered_control() != null or _rectangle else sous(_souris)
+
+
+# --- Dessin ------------------------------------------------------------------------------------
+
+func _draw() -> void:
+	if camp == null or not camp._booted:
+		return
+	for p in camp.gens.gens:
+		if p in choix or survol.get("personne") == p:
+			_jauge(p)
+		if p in choix and not p.file.is_empty():
+			_file(p)
+	if _rectangle:
+		var r := Rect2(_debut, Vector2.ZERO).expand(_souris).abs()
+		draw_rect(r, Color(Kit.LIMBE, 0.1))
+		draw_rect(r, Color(Kit.IVOIRE, 0.9), false, 2.0)
+
+
+## Points de vie au-dessus de la tête, et numéro du groupe.
+func _jauge(p) -> void:
+	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + 2.05, p.pos.y)
+	if camp._cam.is_position_behind(tete):
+		return
+	var e: Vector2 = camp._cam.unproject_position(tete)
+	var l := clampf(2300.0 / camp.dist, 26.0, 64.0)
+	var r := Rect2(e - Vector2(l * 0.5, 7.0), Vector2(l, 6.0))
+	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(r.position, Vector2(l * p.vie / Gens.VIE, 6.0)), Kit.BON)
+	var g := groupe_de(p)
+	if g >= 0:
+		draw_string_outline(Kit.police("fort"), r.position + Vector2(l + 6.0, 9.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color.BLACK)
+		draw_string(Kit.police("fort"), r.position + Vector2(l + 6.0, 9.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.IVOIRE)
+
+
+## Ordres à la suite : une ligne d'étape en étape.
+func _file(p) -> void:
+	var pts := [p.pos]
+	for o in [p.ordre] + p.file:
+		if o.has("pos"):
+			pts.append(o.pos)
+	var avant := Vector2.INF
+	for q in pts:
+		var m := Vector3(q.x, maxf(camp.hauteur(q), camp.WATER_Y) + 0.1, q.y)
+		if camp._cam.is_position_behind(m):
+			avant = Vector2.INF
+			continue
+		var e: Vector2 = camp._cam.unproject_position(m)
+		if avant != Vector2.INF:
+			draw_dashed_line(avant, e, Color(Kit.IVOIRE, 0.55), 2.0, 9.0)
+			draw_circle(e, 5.0, Color(Kit.IVOIRE, 0.9))
+		avant = e

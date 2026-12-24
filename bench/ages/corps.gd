@@ -1,0 +1,537 @@
+extends RefCounted
+## Corps animés du camp (Âge I) : personnes vêtues de peaux et cerfs. Chaque corps est un seul
+## maillage souple posé sur un squelette ; les gestes (marche, coupe, cueillette…) sont calculés.
+## Mètres, debout sur l'origine, tourné vers +Z.
+
+const PEAU := [Color(0.62, 0.43, 0.31), Color(0.53, 0.35, 0.24), Color(0.68, 0.49, 0.36), Color(0.45, 0.29, 0.2)]
+const CHEVEUX := [Color(0.13, 0.08, 0.05), Color(0.2, 0.12, 0.07), Color(0.08, 0.06, 0.05), Color(0.33, 0.19, 0.1)]
+const CUIR := [Color(0.42, 0.28, 0.17), Color(0.5, 0.36, 0.23), Color(0.35, 0.22, 0.14), Color(0.56, 0.43, 0.29)]
+const OCRE := Color(0.62, 0.16, 0.09)       # la marque du joueur
+const FOURRURE := Color(0.3, 0.21, 0.14)
+
+# Squelette humain : [nom, parent, position au repos].
+const SQUELETTE := [["bassin", -1, Vector3(0, 0.93, 0)], ["torse", 0, Vector3(0, 1.08, 0)], ["tete", 1, Vector3(0, 1.5, 0)],
+	["bras_g", 1, Vector3(0.185, 1.4, 0)], ["avant_g", 3, Vector3(0.21, 1.13, 0)],
+	["bras_d", 1, Vector3(-0.185, 1.4, 0)], ["avant_d", 5, Vector3(-0.21, 1.13, 0)],
+	["cuisse_g", 0, Vector3(0.095, 0.9, 0)], ["jambe_g", 7, Vector3(0.1, 0.49, 0)],
+	["cuisse_d", 0, Vector3(-0.095, 0.9, 0)], ["jambe_d", 9, Vector3(-0.1, 0.49, 0)]]
+const BASSIN := 0
+const TORSE := 1
+const TETE := 2
+const BRAS_G := 3
+const AVANT_G := 4
+const BRAS_D := 5
+const AVANT_D := 6
+const CUISSE_G := 7
+const JAMBE_G := 8
+const CUISSE_D := 9
+const JAMBE_D := 10
+
+const SQUELETTE_CERF := [["corps", -1, Vector3(0, 0.95, 0)], ["cou", 0, Vector3(0, 1.12, 0.48)], ["tete", 1, Vector3(0, 1.5, 0.72)],
+	["av_g", 0, Vector3(0.13, 0.88, 0.42)], ["av_g2", 3, Vector3(0.13, 0.46, 0.43)],
+	["av_d", 0, Vector3(-0.13, 0.88, 0.42)], ["av_d2", 5, Vector3(-0.13, 0.46, 0.43)],
+	["ar_g", 0, Vector3(0.13, 0.9, -0.45)], ["ar_g2", 7, Vector3(0.13, 0.48, -0.5)],
+	["ar_d", 0, Vector3(-0.13, 0.9, -0.45)], ["ar_d2", 9, Vector3(-0.13, 0.48, -0.5)]]
+
+static var _matiere: StandardMaterial3D
+static var _matiere_gens: StandardMaterial3D
+static var _mailles := {}
+
+
+static func matiere() -> StandardMaterial3D:
+	if _matiere == null:
+		_matiere = StandardMaterial3D.new()
+		_matiere.vertex_color_use_as_albedo = true
+		_matiere.vertex_color_is_srgb = true
+		_matiere.roughness = 0.82
+		_matiere.rim_enabled = true
+		_matiere.rim = 0.12
+	return _matiere
+
+
+## Comme les autres corps, avec une silhouette ocre à travers les arbres : on ne perd personne de vue.
+static func matiere_gens() -> StandardMaterial3D:
+	if _matiere_gens == null:
+		_matiere_gens = matiere().duplicate()
+		_matiere_gens.stencil_mode = BaseMaterial3D.STENCIL_MODE_XRAY
+		_matiere_gens.stencil_color = Color(0.98, 0.55, 0.3, 0.55)
+	return _matiere_gens
+
+
+## Accumule des tubes dont chaque anneau suit un ou plusieurs os.
+class Mailleur:
+	var v := PackedVector3Array()
+	var c := PackedColorArray()
+	var o := PackedInt32Array()
+	var p := PackedFloat32Array()
+	var i := PackedInt32Array()
+
+	## anneaux : [centre, demi-largeur, demi-profondeur, couleur, [[os, poids]…], bruit]. ref : axe de la largeur.
+	func tube(anneaux: Array, n := 10, ref := Vector3.RIGHT, ferme := true) -> void:
+		var debut := v.size()
+		var m := anneaux.size()
+		for k in m:
+			var a: Array = anneaux[k]
+			var d: Vector3 = ((anneaux[mini(k + 1, m - 1)][0] as Vector3) - (anneaux[maxi(k - 1, 0)][0] as Vector3)).normalized()
+			var u := (ref - d * ref.dot(d)).normalized()
+			var w := d.cross(u)
+			for j in n:
+				var t := TAU * j / n
+				var b: float = 1.0 + (float(a[5]) * (_alea(k * 31 + j * 7 + debut) - 0.5) if a.size() > 5 else 0.0)
+				_sommet((a[0] as Vector3) + (u * cos(t) * float(a[1]) + w * sin(t) * float(a[2])) * b, _nuance(a[3], k * 13 + j * 5 + debut), a[4])
+		for k in m - 1:
+			for j in n:
+				var q := debut + k * n + j
+				var r := debut + k * n + (j + 1) % n
+				i.append_array([q, r, q + n, r, r + n, q + n])
+		if ferme:
+			for bout in [0, m - 1]:
+				var a: Array = anneaux[bout]
+				var s := v.size()
+				_sommet(a[0], a[3], a[4])
+				for j in n:
+					var q: int = debut + bout * n + j
+					var r: int = debut + bout * n + (j + 1) % n
+					i.append_array([s, r, q] if bout == 0 else [s, q, r])
+
+	## Ellipsoïde : k rangs entre deux pôles, le long de l'axe donné.
+	func boule(centre: Vector3, r: Vector3, col: Color, os: Array, n := 10, rangs := 6, bruit := 0.0) -> void:
+		var a := []
+		for k in rangs:
+			var t := PI * (k + 0.35) / (rangs - 0.3)
+			a.append([centre + Vector3(0, -cos(t) * r.y, 0), sin(t) * r.x, sin(t) * r.z, col, os, bruit])
+		tube(a, n)
+
+	func _sommet(q: Vector3, col: Color, os: Array) -> void:
+		v.append(q)
+		c.append(col)
+		for k in 4:
+			o.append(int(os[k][0]) if k < os.size() else 0)
+			p.append(float(os[k][1]) if k < os.size() else 0.0)
+
+	func _alea(k: int) -> float:
+		return fposmod(sin(k * 12.9898) * 43758.5453, 1.0)
+
+	func _nuance(col: Color, k: int) -> Color:
+		var f := 0.92 + 0.16 * _alea(k)
+		return Color(col.r * f, col.g * f, col.b * f)
+
+	func finir(matiere_: Material) -> ArrayMesh:
+		var n := PackedVector3Array()
+		n.resize(v.size())
+		for k in range(0, i.size(), 3):
+			var f := (v[i[k + 1]] - v[i[k]]).cross(v[i[k + 2]] - v[i[k]])
+			for j in 3:
+				n[i[k + j]] += f
+		for k in n.size():
+			n[k] = n[k].normalized() if n[k].length_squared() > 0.0 else Vector3.UP
+		# Godot : face avant dans le sens horaire vu de l'extérieur.
+		for k in range(0, i.size(), 3):
+			var t := i[k + 1]
+			i[k + 1] = i[k + 2]
+			i[k + 2] = t
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_NORMAL] = n
+		a[Mesh.ARRAY_COLOR] = c
+		a[Mesh.ARRAY_BONES] = o
+		a[Mesh.ARRAY_WEIGHTS] = p
+		a[Mesh.ARRAY_INDEX] = i
+		var me := ArrayMesh.new()
+		me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		me.surface_set_material(0, matiere_)
+		return me
+
+
+## Maillage d'une personne ; k choisit la peau, les cheveux et le vêtement.
+static func maille_personne(femme: bool, k: int) -> ArrayMesh:
+	var cle := "p%d%s" % [k, femme]
+	if _mailles.has(cle):
+		return _mailles[cle]
+	var m := Mailleur.new()
+	var peau: Color = PEAU[k % PEAU.size()]
+	var poil: Color = CHEVEUX[(k * 3 + 1) % CHEVEUX.size()]
+	var cuir: Color = CUIR[(k * 5 + int(femme)) % CUIR.size()]
+	var sombre := cuir.darkened(0.25)
+	var l := 0.92 if femme else 1.0      # carrure
+	# Jambes, guêtres de cuir, pieds.
+	for s in [1.0, -1.0]:
+		var c := CUISSE_G if s > 0.0 else CUISSE_D
+		var j := c + 1
+		m.tube([[Vector3(s * 0.09, 0.94, 0), 0.085, 0.09, peau, [[c, 0.6], [BASSIN, 0.4]]],
+			[Vector3(s * 0.095, 0.8, 0.005), 0.082, 0.088, peau, [[c, 1.0]]],
+			[Vector3(s * 0.098, 0.62, 0.005), 0.066, 0.07, peau, [[c, 1.0]]],
+			[Vector3(s * 0.1, 0.5, 0.008), 0.053, 0.058, peau, [[c, 0.5], [j, 0.5]]],
+			[Vector3(s * 0.1, 0.42, 0.0), 0.06, 0.064, sombre, [[j, 1.0]], 0.12],
+			[Vector3(s * 0.1, 0.33, -0.012), 0.062, 0.07, sombre, [[j, 1.0]], 0.1],
+			[Vector3(s * 0.1, 0.18, -0.005), 0.047, 0.05, sombre, [[j, 1.0]], 0.1],
+			[Vector3(s * 0.1, 0.07, 0.0), 0.043, 0.048, sombre, [[j, 1.0]]]], 9)
+		m.tube([[Vector3(s * 0.1, 0.05, -0.07), 0.035, 0.035, sombre, [[j, 1.0]]], [Vector3(s * 0.1, 0.055, -0.02), 0.045, 0.05, sombre, [[j, 1.0]]],
+			[Vector3(s * 0.105, 0.045, 0.07), 0.048, 0.04, sombre, [[j, 1.0]]], [Vector3(s * 0.11, 0.03, 0.15), 0.04, 0.026, sombre, [[j, 1.0]]]], 8)
+	# Tronc (peau), puis vêtement par-dessus.
+	m.tube([[Vector3(0, 0.88, 0), 0.14 * l, 0.1, peau, [[BASSIN, 1.0]]], [Vector3(0, 1.0, 0), 0.145 * l, 0.1, peau, [[BASSIN, 0.7], [TORSE, 0.3]]],
+		[Vector3(0, 1.12, 0.004), 0.125 * l, 0.092, peau, [[TORSE, 1.0]]], [Vector3(0, 1.28, 0.012), 0.16 * l, 0.115, peau, [[TORSE, 1.0]]],
+		[Vector3(0, 1.39, 0.004), 0.172 * l, 0.1, peau, [[TORSE, 1.0]]], [Vector3(0, 1.45, -0.004), 0.105, 0.075, peau, [[TORSE, 1.0]]],
+		[Vector3(0, 1.49, 0), 0.052, 0.055, peau, [[TORSE, 0.5], [TETE, 0.5]]], [Vector3(0, 1.56, 0.008), 0.05, 0.054, peau, [[TETE, 1.0]]]], 12)
+	var bas := 0.58 if femme else 0.66
+	var jupe := []
+	for t in 5:
+		var y := lerpf(bas, 1.0, t / 4.0)
+		var e := lerpf(0.215, 0.158 * l, pow(t / 4.0, 0.7))
+		jupe.append([Vector3(0, y, 0.004), e, e * 0.78, cuir if t > 0 else cuir.darkened(0.15), [[BASSIN, 1.0]] if t > 2 else [[BASSIN, 0.5], [CUISSE_G, 0.25], [CUISSE_D, 0.25]], 0.16 if t == 0 else 0.05])
+	jupe.append([Vector3(0, 1.05, 0.004), 0.15 * l, 0.108, cuir, [[TORSE, 0.6], [BASSIN, 0.4]], 0.03])
+	if femme or k % 2 == 0:   # tunique jusqu'aux épaules ; sinon torse nu et peau de bête sur l'épaule
+		jupe.append_array([[Vector3(0, 1.14, 0.006), 0.142 * l, 0.106, cuir, [[TORSE, 1.0]], 0.03], [Vector3(0, 1.28, 0.016), 0.176 * l, 0.13 if femme else 0.126, cuir, [[TORSE, 1.0]], 0.03],
+			[Vector3(0, 1.38, 0.006), 0.184 * l, 0.115, cuir, [[TORSE, 1.0]], 0.04], [Vector3(0, 1.435, 0.0), 0.14, 0.096, cuir, [[TORSE, 1.0]], 0.08]])
+	m.tube(jupe, 14, Vector3.RIGHT, false)
+	m.tube([[Vector3(0, 1.0, 0.004), 0.164 * l, 0.118, OCRE, [[BASSIN, 0.7], [TORSE, 0.3]]], [Vector3(0, 1.035, 0.004), 0.166 * l, 0.12, OCRE, [[BASSIN, 0.6], [TORSE, 0.4]]]], 14, Vector3.RIGHT, false)
+	m.tube([[Vector3(0, 1.46, -0.03), 0.11, 0.09, FOURRURE, [[TORSE, 1.0]], 0.3], [Vector3(0, 1.415, -0.03), 0.205 * l, 0.135, FOURRURE, [[TORSE, 1.0]], 0.3],
+		[Vector3(0, 1.34 if femme else 1.29, -0.035), 0.225 * l, 0.15, FOURRURE, [[TORSE, 1.0]], 0.34]], 16, Vector3.RIGHT, false)
+	# Bras nus, bracelets de cuir, mains.
+	for s in [1.0, -1.0]:
+		var b := BRAS_G if s > 0.0 else BRAS_D
+		var a := b + 1
+		m.tube([[Vector3(s * 0.165, 1.42, 0), 0.05, 0.055, peau, [[TORSE, 0.6], [b, 0.4]]], [Vector3(s * 0.19, 1.37, 0), 0.056 * l, 0.06, peau, [[b, 1.0]]],
+			[Vector3(s * 0.2, 1.26, 0), 0.048 * l, 0.053, peau, [[b, 1.0]]], [Vector3(s * 0.21, 1.13, 0), 0.038, 0.04, peau, [[b, 0.5], [a, 0.5]]],
+			[Vector3(s * 0.213, 1.05, 0.004), 0.041 * l, 0.043, peau, [[a, 1.0]]], [Vector3(s * 0.216, 0.95, 0.006), 0.036, 0.037, sombre, [[a, 1.0]], 0.06],
+			[Vector3(s * 0.216, 0.9, 0.006), 0.03, 0.032, sombre, [[a, 1.0]], 0.06]], 8)
+		m.boule(Vector3(s * 0.216, 0.845, 0.01), Vector3(0.026, 0.062, 0.042), peau, [[a, 1.0]], 7, 5)
+	# Tête.
+	var t := [[TETE, 1.0]]
+	m.tube([[Vector3(0, 1.535, 0.05), 0.03, 0.035, peau, t], [Vector3(0, 1.56, 0.04), 0.058, 0.062, peau, t], [Vector3(0, 1.6, 0.02), 0.072, 0.086, peau, t],
+		[Vector3(0, 1.655, 0.008), 0.079, 0.098, peau, t], [Vector3(0, 1.7, 0.004), 0.08, 0.1, peau, t], [Vector3(0, 1.745, 0.0), 0.07, 0.088, peau, t], [Vector3(0, 1.775, -0.004), 0.04, 0.05, peau, t]], 12)
+	m.tube([[Vector3(0, 1.69, 0.098), 0.012, 0.01, peau, t], [Vector3(0, 1.655, 0.112), 0.015, 0.014, peau, t], [Vector3(0, 1.632, 0.106), 0.019, 0.014, peau, t]], 6)
+	for s in [1.0, -1.0]:
+		m.boule(Vector3(s * 0.031, 1.681, 0.086), Vector3(0.0155, 0.01, 0.012), Color(0.93, 0.91, 0.87), t, 6, 4)
+		m.boule(Vector3(s * 0.031, 1.681, 0.094), Vector3(0.0075, 0.0085, 0.007), Color(0.09, 0.05, 0.03), t, 6, 4)
+		m.boule(Vector3(s * 0.031, 1.703, 0.092), Vector3(0.022, 0.0055, 0.008), poil, t, 6, 4)
+		m.boule(Vector3(s * 0.081, 1.665, 0.0), Vector3(0.011, 0.027, 0.018), peau, t, 6, 4)
+	m.boule(Vector3(0, 1.605, 0.098), Vector3(0.024, 0.006, 0.008), Color(0.45, 0.22, 0.18), t, 7, 4)
+	# Cheveux, barbe.
+	m.tube([[Vector3(0, 1.8, -0.01), 0.045, 0.055, poil, t, 0.1], [Vector3(0, 1.775, -0.014), 0.075, 0.092, poil, t, 0.1], [Vector3(0, 1.735, -0.02), 0.09, 0.1, poil, t, 0.1],
+		[Vector3(0, 1.68, -0.034), 0.092, 0.088, poil, t, 0.12], [Vector3(0, 1.62, -0.044), 0.086, 0.07, poil, t, 0.14], [Vector3(0, 1.55, -0.05), 0.07, 0.05, poil, t, 0.2]], 12)
+	if femme:
+		m.tube([[Vector3(0, 1.62, -0.08), 0.062, 0.035, poil, t, 0.15], [Vector3(0, 1.5, -0.105), 0.06, 0.034, poil, [[TETE, 0.6], [TORSE, 0.4]], 0.15],
+			[Vector3(0, 1.38, -0.15), 0.05, 0.03, poil, [[TORSE, 1.0]], 0.15], [Vector3(0, 1.24, -0.155), 0.03, 0.022, poil, [[TORSE, 1.0]], 0.2]], 8)
+	else:
+		# La barbe commence sous la bouche ; une moustache au-dessus.
+		m.tube([[Vector3(0, 1.594, 0.046), 0.069, 0.064, poil, t, 0.1], [Vector3(0, 1.57, 0.054), 0.06, 0.06, poil, t, 0.12], [Vector3(0, 1.54, 0.06), 0.042, 0.046, poil, t, 0.16],
+			[Vector3(0, 1.51 - 0.018 * (k % 3), 0.068), 0.016, 0.02, poil, t, 0.2]], 10)
+		m.boule(Vector3(0, 1.621, 0.1), Vector3(0.033, 0.007, 0.011), poil, t, 8, 4)
+		for s in [1.0, -1.0]:
+			m.boule(Vector3(s * 0.069, 1.62, 0.034), Vector3(0.012, 0.034, 0.034), poil, t, 6, 4)
+	_mailles[cle] = m.finir(matiere_gens())
+	return _mailles[cle]
+
+
+static func maille_cerf(male: bool) -> ArrayMesh:
+	var cle := "cerf%s" % male
+	if _mailles.has(cle):
+		return _mailles[cle]
+	var m := Mailleur.new()
+	var robe := Color(0.47, 0.3, 0.17)
+	var ventre := Color(0.66, 0.53, 0.38)
+	var noir := Color(0.12, 0.09, 0.07)
+	var c := [[0, 1.0]]
+	m.tube([[Vector3(0, 1.02, -0.68), 0.09, 0.11, ventre, c], [Vector3(0, 1.0, -0.58), 0.17, 0.19, robe, c], [Vector3(0, 0.98, -0.36), 0.2, 0.22, robe, c], [Vector3(0, 0.95, -0.05), 0.19, 0.215, robe, c],
+		[Vector3(0, 0.95, 0.24), 0.195, 0.235, robe, c], [Vector3(0, 1.0, 0.45), 0.16, 0.21, robe, [[0, 0.8], [1, 0.2]]], [Vector3(0, 1.08, 0.58), 0.11, 0.15, robe, [[0, 0.4], [1, 0.6]]]], 12)
+	m.tube([[Vector3(0, 1.08, 0.5), 0.1, 0.14, robe, [[0, 0.4], [1, 0.6]]], [Vector3(0, 1.26, 0.6), 0.082, 0.11, robe.darkened(0.1), [[1, 1.0]], 0.08], [Vector3(0, 1.42, 0.68), 0.068, 0.085, robe, [[1, 0.7], [2, 0.3]]],
+		[Vector3(0, 1.53, 0.74), 0.062, 0.07, robe, [[2, 1.0]]]], 10)
+	m.tube([[Vector3(0, 1.57, 0.68), 0.05, 0.05, robe, [[2, 1.0]]], [Vector3(0, 1.57, 0.76), 0.07, 0.075, robe, [[2, 1.0]]], [Vector3(0, 1.53, 0.87), 0.052, 0.056, robe, [[2, 1.0]]],
+		[Vector3(0, 1.49, 0.98), 0.035, 0.036, ventre, [[2, 1.0]]], [Vector3(0, 1.475, 1.03), 0.026, 0.024, noir, [[2, 1.0]]]], 9)
+	for s in [1.0, -1.0]:
+		m.tube([[Vector3(s * 0.06, 1.61, 0.7), 0.016, 0.026, robe, [[2, 1.0]]], [Vector3(s * 0.13, 1.66, 0.69), 0.012, 0.036, robe, [[2, 1.0]]], [Vector3(s * 0.19, 1.69, 0.68), 0.004, 0.008, robe, [[2, 1.0]]]], 6, Vector3.UP)
+		m.boule(Vector3(s * 0.057, 1.575, 0.82), Vector3(0.012, 0.012, 0.014), noir, [[2, 1.0]], 6, 4)
+		for av in [true, false]:
+			var h: int = (3 if s > 0.0 else 5) if av else (7 if s > 0.0 else 9)
+			var z := 0.42 if av else -0.46
+			var z2 := 0.43 if av else -0.52
+			var e := 0.075 if av else 0.1
+			m.tube([[Vector3(s * 0.11, 0.98, z), e, e * 1.35, robe, [[0, 0.5], [h, 0.5]]], [Vector3(s * 0.125, 0.78, z), e * 0.75, e * 0.95, robe, [[h, 1.0]]], [Vector3(s * 0.13, 0.6, (z + z2) * 0.5), 0.042, 0.05, robe, [[h, 1.0]]],
+				[Vector3(s * 0.13, 0.47, z2), 0.033, 0.038, robe, [[h, 0.5], [h + 1, 0.5]]], [Vector3(s * 0.13, 0.26, z2 + 0.01), 0.022, 0.025, robe.darkened(0.15), [[h + 1, 1.0]]],
+				[Vector3(s * 0.13, 0.08, z2 + 0.01), 0.024, 0.028, robe.darkened(0.25), [[h + 1, 1.0]]], [Vector3(s * 0.13, 0.0, z2 + 0.03), 0.032, 0.042, noir, [[h + 1, 1.0]]]], 7)
+		if male:
+			var bois := Color(0.6, 0.48, 0.33)
+			var tete := [[2, 1.0]]
+			m.tube([[Vector3(s * 0.035, 1.63, 0.74), 0.016, 0.016, bois, tete], [Vector3(s * 0.12, 1.78, 0.66), 0.014, 0.014, bois, tete], [Vector3(s * 0.24, 1.95, 0.6), 0.011, 0.011, bois, tete], [Vector3(s * 0.25, 2.13, 0.68), 0.004, 0.004, bois, tete]], 5, Vector3.BACK)
+			for a in [[Vector3(s * 0.06, 1.68, 0.72), Vector3(s * 0.09, 1.76, 0.86)], [Vector3(s * 0.15, 1.83, 0.64), Vector3(s * 0.2, 1.92, 0.79)], [Vector3(s * 0.24, 1.95, 0.6), Vector3(s * 0.36, 2.07, 0.55)]]:
+				m.tube([[a[0], 0.011, 0.011, bois, tete], [a[1], 0.003, 0.003, bois, tete]], 5, Vector3.BACK)
+	m.tube([[Vector3(0, 1.08, -0.7), 0.03, 0.02, robe, c], [Vector3(0, 1.0, -0.78), 0.035, 0.02, Color(0.85, 0.8, 0.7), c], [Vector3(0, 0.93, -0.79), 0.01, 0.01, ventre, c]], 6)
+	_mailles[cle] = m.finir(matiere())
+	return _mailles[cle]
+
+
+## Squelette, avec son maillage dessous. os : SQUELETTE ou SQUELETTE_CERF.
+static func squelette(maille: ArrayMesh, os: Array) -> Skeleton3D:
+	var sk := Skeleton3D.new()
+	for o in os:
+		sk.add_bone(o[0])
+	for k in os.size():
+		var parent := int(os[k][1])
+		if parent >= 0:
+			sk.set_bone_parent(k, parent)
+		var ici: Vector3 = os[k][2]
+		sk.set_bone_rest(k, Transform3D(Basis(), ici - (os[parent][2] if parent >= 0 else Vector3.ZERO)))
+	sk.reset_bone_poses()
+	var peau := Skin.new()
+	for k in os.size():
+		peau.add_bind(k, Transform3D(Basis(), -(os[k][2] as Vector3)))
+	var mi := MeshInstance3D.new()
+	mi.name = "Maille"
+	mi.mesh = maille
+	mi.skin = peau
+	mi.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.4), Vector3(2.4, 2.6, 2.8))
+	sk.add_child(mi)
+	mi.skeleton = NodePath("..")
+	return sk
+
+
+# --- Objets tenus ------------------------------------------------------------------------
+
+static func _objet(cle: String) -> ArrayMesh:
+	if _mailles.has(cle):
+		return _mailles[cle]
+	var m := Mailleur.new()
+	var bois := Color(0.4, 0.27, 0.16)
+	var silex := Color(0.3, 0.31, 0.33)
+	var s := [[0, 1.0]]
+	match cle:
+		"hache", "pic":   # manche le long de +Z depuis la main, pierre au bout
+			m.tube([[Vector3(0, 0, -0.14), 0.014, 0.016, bois, s], [Vector3(0, 0, 0.5), 0.013, 0.015, bois, s]], 6)
+			var r := 0.13 if cle == "pic" else 0.1
+			m.tube([[Vector3(0, r, 0.44), 0.006, 0.012, silex, s], [Vector3(0, 0.05, 0.44), 0.026, 0.045, silex, s, 0.15], [Vector3(0, -0.04, 0.44), 0.03, 0.05, silex, s, 0.15],
+				[Vector3(0, -r, 0.44), 0.006 if cle == "pic" else 0.008, 0.014 if cle == "pic" else 0.065, silex.lightened(0.2), s]], 7)
+			m.tube([[Vector3(0, 0, 0.4), 0.024, 0.026, CUIR[1], s, 0.1], [Vector3(0, 0, 0.48), 0.024, 0.026, CUIR[1], s, 0.1]], 7)
+		"lance":
+			m.tube([[Vector3(0, 0, -0.85), 0.012, 0.012, bois, s], [Vector3(0, 0, 0.0), 0.016, 0.016, bois, s], [Vector3(0, 0, 0.95), 0.012, 0.012, bois, s]], 6)
+			m.tube([[Vector3(0, 0, 0.92), 0.018, 0.012, CUIR[1], s, 0.1], [Vector3(0, 0, 0.98), 0.03, 0.009, silex, s], [Vector3(0, 0, 1.13), 0.003, 0.002, silex.lightened(0.2), s]], 6)
+			m.tube([[Vector3(0, 0, 0.72), 0.02, 0.02, OCRE, s], [Vector3(0, 0, 0.8), 0.02, 0.02, OCRE, s]], 6)
+		"baies":   # panier porté devant soi
+			m.tube([[Vector3(0, -0.11, 0), 0.12, 0.12, Color(0.5, 0.38, 0.22), s, 0.05], [Vector3(0, 0.02, 0), 0.17, 0.17, Color(0.58, 0.45, 0.27), s, 0.05], [Vector3(0, 0.06, 0), 0.165, 0.165, Color(0.45, 0.33, 0.18), s, 0.05]], 10)
+			for k in 11:
+				m.boule(Vector3(cos(k * 2.4) * 0.035 * sqrt(k), 0.07 + 0.012 * (k % 3), sin(k * 2.4) * 0.035 * sqrt(k)), Vector3.ONE * 0.034, Color(0.62, 0.07, 0.12), s, 6, 4)
+		"bois":
+			for k in 5:
+				var y := 0.075 * (k / 2)
+				var x := (k % 2) * 0.09 - 0.045 + (0.02 if k == 4 else 0.0)
+				m.tube([[Vector3(-0.42, y, x), 0.042, 0.042, bois.darkened(0.1), s, 0.1], [Vector3(0.42 - 0.03 * k, y, x), 0.036, 0.036, bois.lightened(0.05), s, 0.1]], 7, Vector3.UP)
+		"pierre":
+			for k in 4:
+				m.boule(Vector3(0.09 * (k % 2) - 0.045, 0.05 + 0.08 * (k / 2), 0.05 * (k % 3) - 0.05), Vector3(0.1, 0.075, 0.09), Color(0.5, 0.49, 0.47), s, 7, 5, 0.3)
+		"viande":
+			m.boule(Vector3(0, 0.05, 0), Vector3(0.2, 0.09, 0.11), Color(0.5, 0.13, 0.1), s, 9, 5, 0.12)
+			m.tube([[Vector3(0.14, 0.06, 0), 0.02, 0.02, Color(0.88, 0.83, 0.72), s], [Vector3(0.3, 0.09, 0), 0.026, 0.026, Color(0.9, 0.86, 0.76), s]], 6, Vector3.UP)
+		"poisson":
+			for k in 2:
+				var z := 0.07 * k - 0.03
+				m.tube([[Vector3(-0.24, 0.02, z), 0.005, 0.055, Color(0.45, 0.52, 0.56), s], [Vector3(-0.17, 0.02, z), 0.012, 0.018, Color(0.5, 0.57, 0.6), s], [Vector3(0.0, 0.02, z), 0.036, 0.055, Color(0.62, 0.68, 0.7), s],
+					[Vector3(0.14, 0.02, z), 0.028, 0.036, Color(0.5, 0.56, 0.6), s], [Vector3(0.2, 0.02, z), 0.008, 0.01, Color(0.42, 0.48, 0.5), s]], 8, Vector3.BACK)
+	var a := m.finir(matiere())
+	# Ces objets ne sont pas souples : sans os ni poids.
+	var tab := a.surface_get_arrays(0)
+	tab[Mesh.ARRAY_BONES] = null
+	tab[Mesh.ARRAY_WEIGHTS] = null
+	var me := ArrayMesh.new()
+	me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tab)
+	me.surface_set_material(0, matiere())
+	_mailles[cle] = me
+	return me
+
+
+# --- Une personne à l'écran --------------------------------------------------------------
+
+## Corps, outil en main et charge portée. poser() place les os selon le geste.
+class Figure extends Node3D:
+	const Corps := preload("res://bench/ages/corps.gd")
+	var sk: Skeleton3D
+	var _outil: MeshInstance3D
+	var _charge: MeshInstance3D
+	var _tenu := ""
+	var _porte := ""
+	var _phase := 0.0
+	var _angles := {}          # os → angles actuels : le geste change sans à-coup
+
+	func _init(femme: bool, k: int) -> void:
+		sk = Corps.squelette(Corps.maille_personne(femme, k), Corps.SQUELETTE)
+		sk.scale = Vector3.ONE * (0.95 if femme else 1.0 + 0.012 * (k % 4))
+		add_child(sk)
+		var main := BoneAttachment3D.new()
+		sk.add_child(main)
+		main.bone_name = "avant_d"
+		_outil = MeshInstance3D.new()
+		_outil.position = Vector3(-0.005, -0.285, 0.02)
+		main.add_child(_outil)
+		_charge = MeshInstance3D.new()
+		sk.add_child(_charge)
+		_phase = k * 0.37
+
+	func tenir(outil: String) -> void:
+		if outil != _tenu:
+			_tenu = outil
+			_outil.mesh = Corps._objet(outil) if outil != "" else null
+
+	func porter(quoi: String) -> void:
+		if quoi != _porte:
+			_porte = quoi
+			_charge.mesh = Corps._objet(quoi) if quoi != "" else null
+			_charge.position = Vector3(0, 1.06, 0.27)
+
+	func _os(o: int, x: float, y := 0.0, z := 0.0, vite := 12.0) -> void:
+		var but := Vector3(x, y, z)
+		var a: Vector3 = _angles.get(o, but)
+		a = a.lerp(but, minf(1.0, vite))
+		_angles[o] = a
+		sk.set_bone_pose_rotation(o, Quaternion.from_euler(a))
+
+	## geste : "" (debout), "marche", "hache", "pic", "cueillir", "lance", "pecher". t : secondes.
+	func poser(geste: String, t: float, vitesse: float, dt: float) -> void:
+		var k := 1.0 - exp(-14.0 * dt)
+		var haut := 0.0
+		var c := t + _phase
+		if geste == "marche":
+			_phase += 0.0
+			var w := sin(c * 4.6 * vitesse / 1.6)
+			var w2 := cos(c * 4.6 * vitesse / 1.6)
+			var a := 0.62 if vitesse > 2.0 else 0.5
+			haut = absf(w2) * 0.035 - 0.03
+			_os(Corps.BASSIN, 0.0, w * 0.1, 0.0, k)
+			_os(Corps.TORSE, 0.13 if _porte == "" else 0.02, -w * 0.16, 0.0, k)
+			_os(Corps.TETE, -0.1, w * 0.06, 0.0, k)
+			_os(Corps.CUISSE_G, -w * a, 0.0, 0.0, k)
+			_os(Corps.CUISSE_D, w * a, 0.0, 0.0, k)
+			_os(Corps.JAMBE_G, 0.15 + maxf(0.0, w2) * 1.05, 0.0, 0.0, k)
+			_os(Corps.JAMBE_D, 0.15 + maxf(0.0, -w2) * 1.05, 0.0, 0.0, k)
+			if _porte != "":
+				_bras_charges(k)
+			else:
+				_os(Corps.BRAS_G, w * 0.6, 0.0, 0.08, k)
+				_os(Corps.BRAS_D, -w * (0.6 if _tenu == "" else 0.3), 0.0, -0.08, k)
+				_os(Corps.AVANT_G, -0.6, 0.0, 0.0, k)
+				_os(Corps.AVANT_D, -0.6 if _tenu == "" else -1.2, 0.0, 0.0, k)
+		else:
+			var j := 0.0      # flexion des genoux
+			match geste:
+				"hache":      # grands coups de côté
+					var f := fposmod(c * 0.95, 1.0)
+					var coup := smoothstep(0.0, 0.55, f) - smoothstep(0.62, 0.74, f)
+					_os(Corps.TORSE, 0.2 - coup * 0.12, -0.55 + coup * 1.25, 0.0, k)
+					_os(Corps.TETE, 0.05, 0.25 - coup * 0.6, 0.0, k)
+					_os(Corps.BRAS_D, -1.05 - coup * 0.9, 0.0, -0.25, k)
+					_os(Corps.BRAS_G, -1.15 - coup * 0.7, 0.55, 0.1, k)
+					_os(Corps.AVANT_D, -0.45 - coup * 0.55, 0.0, 0.0, k)
+					_os(Corps.AVANT_G, -0.75 - coup * 0.3, 0.0, 0.0, k)
+					j = 0.28
+				"pic":        # de haut en bas, penché
+					var f := fposmod(c * 0.9, 1.0)
+					var coup := smoothstep(0.0, 0.6, f) - smoothstep(0.66, 0.76, f)
+					_os(Corps.TORSE, 0.62 - coup * 0.5, 0.0, 0.0, k)
+					_os(Corps.TETE, -0.12, 0.0, 0.0, k)
+					_os(Corps.BRAS_D, -0.75 - coup * 1.75, 0.0, 0.12, k)
+					_os(Corps.BRAS_G, -0.75 - coup * 1.7, 0.0, -0.3, k)
+					_os(Corps.AVANT_D, -0.25 - coup * 0.65, 0.0, 0.0, k)
+					_os(Corps.AVANT_G, -0.35 - coup * 0.65, 0.0, 0.0, k)
+					j = 0.4
+				"cueillir":   # accroupi devant le buisson, les mains vont et viennent
+					var f := sin(c * 3.4)
+					_os(Corps.TORSE, 0.42 + f * 0.04, f * 0.1, 0.0, k)
+					_os(Corps.TETE, 0.05, f * 0.12, 0.0, k)
+					_os(Corps.BRAS_D, -1.0 - f * 0.35, 0.0, -0.05, k)
+					_os(Corps.BRAS_G, -1.0 + f * 0.35, 0.0, 0.05, k)
+					_os(Corps.AVANT_D, -0.75 + f * 0.4, 0.0, 0.0, k)
+					_os(Corps.AVANT_G, -0.75 - f * 0.4, 0.0, 0.0, k)
+					j = 0.75
+				"lance":      # bras armé, puis jet
+					var f := fposmod(c * 0.8, 1.0)
+					var coup := smoothstep(0.0, 0.5, f) - smoothstep(0.55, 0.68, f)
+					_os(Corps.TORSE, 0.12 - coup * 0.22, 0.35 - coup * 0.95, 0.0, k)
+					_os(Corps.TETE, 0.0, -0.2 + coup * 0.75, 0.0, k)
+					_os(Corps.BRAS_D, -1.55 - coup * 0.5, 0.0, -0.35, k)
+					_os(Corps.BRAS_G, -1.1, 0.0, 0.2, k)
+					_os(Corps.AVANT_D, -0.25 - coup * 1.35, 0.0, 0.0, k)
+					_os(Corps.AVANT_G, -0.3, 0.0, 0.0, k)
+					j = 0.25
+				"pecher":     # lance pointée vers l'eau, coup bref
+					var f := fposmod(c * 0.42, 1.0)
+					var coup := smoothstep(0.7, 0.78, f) - smoothstep(0.84, 1.0, f)
+					_os(Corps.TORSE, 0.38 + coup * 0.3, 0.25, 0.0, k)
+					_os(Corps.TETE, 0.2, -0.2, 0.0, k)
+					_os(Corps.BRAS_D, -1.1 - coup * 0.35, 0.0, -0.1, k)
+					_os(Corps.BRAS_G, -1.0 - coup * 0.35, 0.35, 0.0, k)
+					_os(Corps.AVANT_D, -0.95 + coup * 0.75, 0.0, 0.0, k)
+					_os(Corps.AVANT_G, -0.6 + coup * 0.4, 0.0, 0.0, k)
+					j = 0.45
+				_:            # debout : respiration, regard
+					var f := sin(c * 1.3)
+					_os(Corps.TORSE, 0.02 + f * 0.012, sin(c * 0.31) * 0.08, 0.0, k)
+					_os(Corps.TETE, 0.02, sin(c * 0.47) * 0.35, 0.0, k)
+					if _porte != "":
+						_bras_charges(k)
+					else:
+						_os(Corps.BRAS_G, 0.04 + f * 0.02, 0.0, 0.1, k)
+						_os(Corps.BRAS_D, 0.04 - f * 0.02, 0.0, -0.1, k)
+						_os(Corps.AVANT_G, -0.18, 0.0, 0.0, k)
+						_os(Corps.AVANT_D, -0.18 if _tenu == "" else -1.25, 0.0, 0.0, k)
+			_os(Corps.BASSIN, 0.0, 0.0, 0.0, k)
+			_os(Corps.CUISSE_G, -j * 1.1, 0.0, 0.06, k)
+			_os(Corps.CUISSE_D, -j * 0.75, 0.0, -0.06, k)
+			_os(Corps.JAMBE_G, j * 1.55, 0.0, 0.0, k)
+			_os(Corps.JAMBE_D, j * 1.45, 0.0, 0.0, k)
+			haut = -0.41 * (1.0 - cos(j * 1.1)) - 0.41 * (1.0 - cos(j * 0.45))
+		var b := sk.get_bone_pose_position(Corps.BASSIN)
+		sk.set_bone_pose_position(Corps.BASSIN, Vector3(0, lerpf(b.y, 0.93 + haut, k), 0))
+		# La lance se tient couchée vers l'avant ; les outils prolongent l'avant-bras.
+		_outil.rotation = Vector3(PI * 0.5 if _tenu == "lance" and geste in ["lance", "pecher"] else 0.0, 0.0, 0.0) if _tenu == "lance" else Vector3(0.35, 0.0, 0.0)
+		if _tenu == "lance":
+			_outil.rotation.x = {"lance": 0.0, "pecher": 0.95}.get(geste, 0.25)
+
+	func _bras_charges(k: float) -> void:
+		_os(Corps.BRAS_G, -0.45, 0.0, 0.0, k)
+		_os(Corps.BRAS_D, -0.45, 0.0, 0.0, k)
+		_os(Corps.AVANT_G, -1.15, 0.0, -0.32, k)
+		_os(Corps.AVANT_D, -1.15, 0.0, 0.32, k)
+
+
+## Un cerf : marche, court, broute, tombe.
+class Cerf extends Node3D:
+	const Corps := preload("res://bench/ages/corps.gd")
+	var sk: Skeleton3D
+	var _phase := 0.0
+	var _cou := 0.0
+	var _chute := 0.0
+
+	func _init(male: bool, k: int) -> void:
+		sk = Corps.squelette(Corps.maille_cerf(male), Corps.SQUELETTE_CERF)
+		sk.scale = Vector3.ONE * (1.0 if male else 0.86)
+		add_child(sk)
+		_phase = k * 1.7
+
+	func _tourner(o: int, x: float, y := 0.0) -> void:
+		sk.set_bone_pose_rotation(o, Quaternion.from_euler(Vector3(x, y, 0.0)))
+
+	func poser(t: float, vitesse: float, broute: bool, mort: bool, dt: float) -> void:
+		var c := t + _phase
+		if mort:
+			_chute = minf(1.0, _chute + dt * 2.2)
+			var e := _chute * _chute
+			sk.rotation.z = e * PI * 0.5
+			sk.position = Vector3(e * 0.55, e * 0.16, 0.0)
+			for o in [3, 5, 7, 9]:
+				_tourner(o, 0.35 * e if o < 7 else -0.35 * e)
+				_tourner(o + 1, 0.3 * e)
+			_tourner(1, 0.25 * e)
+			_tourner(2, 0.2 * e)
+			return
+		var rythme := 5.0 if vitesse < 2.5 else 11.0
+		var a := clampf(vitesse * 0.28, 0.0, 0.75)
+		var galop := vitesse > 2.5
+		for p in [[3, 0.0], [5, PI if not galop else 0.5], [7, PI if not galop else PI], [9, 0.0 if not galop else PI + 0.5]]:
+			var w := sin(c * rythme + p[1])
+			var w2 := cos(c * rythme + p[1])
+			_tourner(p[0], -w * a)
+			_tourner(p[0] + 1, (maxf(0.0, w2) * a * 1.3) * (1.0 if p[0] < 7 else 0.9))
+		_cou = lerpf(_cou, 1.0 if broute and vitesse < 0.1 else 0.0, 1.0 - exp(-2.5 * dt))
+		_tourner(1, _cou * 1.55 + sin(c * rythme) * a * 0.1)
+		_tourner(2, _cou * 0.15 + sin(c * 5.0) * 0.05 * _cou, sin(c * 0.6) * 0.4 * (1.0 - _cou))
+		_tourner(0, sin(c * rythme) * 0.07 if galop else 0.0)
+		sk.position.y = absf(sin(c * rythme * 0.5)) * 0.14 if galop else 0.0

@@ -158,7 +158,7 @@ func _menu() -> void:
 	var x := []
 	for b in m.boutons.values():
 		x.append(b.get_theme_stylebox("normal").content_margin_left)
-	check("menu : les boutons suivent un arc", x[2] > x[0] + 8.0 and x[3] > x[5] + 8.0 and absf(x[0] - x[5]) < 2.0, str(x))
+	check("menu : les boutons suivent un arc", x[2] > x[0] + 8.0 and x[-3] > x[-1] + 8.0 and absf(x[0] - x[-1]) < 2.0, str(x))
 	await image("01_menu")
 	var y0: float = s._place(1.0).y
 	m.boutons["Crédits"].mouse_entered.emit()

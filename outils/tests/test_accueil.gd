@@ -82,7 +82,7 @@ func _parties() -> void:
 	check("le jeu démarre sur l'écran d'accueil", ProjectSettings.get_setting("application/run/main_scene") == "res://bench/accueil/accueil.tscn")
 	change_scene_to_file("res://bench/accueil/accueil.tscn")
 	var m = await _menu()
-	check("les six boutons, dans l'ordre", m.boutons.keys() == ["Continuer", "Nouvelle partie", "Charger une partie", "Paramètres", "Crédits", "Quitter"], str(m.boutons.keys()))
+	check("les sept boutons, dans l'ordre", m.boutons.keys() == ["Continuer", "Âge I : le camp", "Nouvelle partie", "Charger une partie", "Paramètres", "Crédits", "Quitter"], str(m.boutons.keys()))
 	check("« Continuer » est grisé sans partie", m.boutons["Continuer"].disabled == Parties.derniere().is_empty())
 
 	# Fenêtres : chacune s'ouvre seule et se ferme avec Échap.

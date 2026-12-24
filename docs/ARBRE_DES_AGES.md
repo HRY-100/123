@@ -1,6 +1,6 @@
 # Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept. Rien n'est programmé.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
+**Statut : concept. Seul le départ de l'Âge I est programmé : le camp de 8 personnes (`docs/AGE_OF_SERENITY.md`, partie 8).** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.

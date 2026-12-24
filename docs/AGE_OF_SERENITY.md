@@ -45,11 +45,11 @@ gardées en mémoire, préparation dès 60 km d'altitude. Même travail dans CIT
 Onze installations de l'Âge I et le même logement aux douze âges, fabriqués par `outils/blender/ages/`. Règles de
 cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
-**Pas encore là** : ces modèles ne sont pas dans le jeu. Rien ne change à l'écran tant qu'ils ne sont pas branchés.
+**Pas encore là** : ces modèles ne sont pas dans le jeu, sauf la grande tente, refaite pour le camp (partie 8).
 
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
-Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). **Pas encore là** : rien n'est programmé.
+Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). Programmé : le départ de l'Âge I (partie 8). **Pas encore là** : évolutions, bâtiments et passages.
 
 ## 6. Zonage par âge (validé par le propriétaire le 24 décembre 2026)
 
@@ -68,4 +68,45 @@ Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le z
 
 Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
 Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
-Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. **Pas encore là** : rien n'est programmé.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp de l'Âge I a déjà ces quatre compteurs (partie 8). **Pas encore là** : dépenses et changements de forme.
+
+## 8. Âge I, première étape : le camp (24 décembre 2026, à valider)
+
+Écran d'accueil › « Âge I : le camp ». Quatre hommes, quatre femmes, une grande tente, une carte sauvage avec une rivière ; ni champ,
+ni bétail, ni maison. Chaque personne se dirige comme dans Age of Empires.
+
+![Le camp](ages/camp_jour.jpg)
+![Trois personnes abattent un arbre](ages/camp_hache.jpg)
+![La nuit](ages/camp_nuit.jpg)
+
+| Geste | Effet |
+|---|---|
+| Clic gauche ; glisser ; double-clic ou Ctrl + clic | Une personne ; celles du rectangle ; toutes celles de l'image |
+| Maj + clic | Ajouter ou retirer une personne |
+| Clic droit | Aller là, récolter, chasser, pêcher ou rapporter, selon ce qui est visé |
+| Maj + clic droit | Ajouter l'ordre à la suite |
+| Ctrl + chiffre ; chiffre ; deux fois ; Maj + chiffre | Former un groupe ; le rappeler ; aller le voir ; l'ajouter |
+| X ; R ; H ; Espace ; touche « : » | S'arrêter ; rapporter ; grande tente ; voir le choix ; personne sans ouvrage |
+| Bords de l'image, flèches, ZQSD ; molette ; A et E | Déplacer ; approcher ; tourner |
+| P ; F1, F2, F3 ; F10 | Arrêter le temps (les ordres restent possibles) ; ×1, ×2, ×4 ; menu |
+
+Règles de l'arbre appliquées : la grande tente loge 8 personnes et reçoit toutes les récoltes ; environ 20 unités par personne et par
+minute quand la ressource est à 30 m ; nourriture (viande, poisson, baies), énergie (bois), matériaux (pierre), pas d'argent.
+
+| Valeur [PI] | |
+|---|---|
+| Marche ; charge ; récolte | 3 m/s ; 10 unités ; 1 par seconde |
+| Contenu | arbre 60, buisson 125, pierre 250, banc de poissons 200, cerf 100 |
+| Chasse | lance à 10 m, une toutes les 1,7 s ; 3 coups ; le troupeau fuit |
+| Épuisement | la personne cherche la même ressource à moins de 45 m, sinon elle rapporte et attend |
+
+- Comme dans Age of Empires, passer du bois à la pierre fait perdre le bois porté ; viande, poisson et baies se remplacent.
+- Chaque départ a du bois, des baies, de la pierre et un troupeau à moins de 50 m, du poisson à une soixantaine de mètres (vérifié sur
+  quinze cartes).
+- Une personne cachée par un arbre reste visible en ocre ; un arbre collé à la caméra s'efface.
+- Un seul camp enregistré (`camp.json`), à part des villes ; enregistrement chaque jour du jeu et en quittant.
+- Fichiers : `bench/ages/` (monde, gens, commandes, dessin, corps, hud, fenetres, camp, sauvegarde, attente), modèles
+  `modeles/age_01/` faits par `outils/blender/ages/camp_jeu.py`. Essai : `outils/tests/test_camp.gd`.
+
+**Pas encore là** : évolutions et bâtiments de l'Âge I, naissances, dangers, combat, brouillard de guerre, sons, passage à l'Âge II. Les
+rives gardent les angles de la carte de CITÉ. La fluidité n'a pas été mesurée sur le PC du propriétaire.

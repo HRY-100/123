@@ -1,5 +1,5 @@
 extends Control
-## Écran d'accueil : le titre, les six boutons posés sur une orbite et leurs fenêtres. Un satellite
+## Écran d'accueil : le titre, les boutons posés sur une orbite et leurs fenêtres. Un satellite
 ## suit le bouton visé. Le décor derrière est à part (accueil/accueil.gd) ; ce menu marche aussi
 ## seul, devant n'importe quelle scène.
 
@@ -11,6 +11,8 @@ const Charger := preload("res://bench/ui/charger.gd")
 const Credits := preload("res://bench/ui/credits.gd")
 const Confirmation := preload("res://bench/ui/confirmation.gd")
 const Parties := preload("res://bench/parties.gd")
+const Camp := preload("res://bench/ages/sauvegarde.gd")
+const Ouverture := preload("res://bench/ages/fenetres.gd").Ouverture
 const Lien := preload("res://bench/planete/planete_lien.gd")
 const Fx := preload("res://bench/ui_fx.gd")
 const Orbite := preload("res://bench/ui/orbite.gd")
@@ -19,6 +21,7 @@ const VERSION := "cite-baseline_v1.0-optimisation"   # le même nom dans project
 const CORPS_TITRE := 84          # px à 1080 : « Age Of Serenity » tient dans la colonne
 const ACCUEIL := "res://bench/accueil/accueil.tscn"
 const JEU := "res://bench/game_scene.tscn"
+const CAMP := "res://bench/ages/camp.tscn"
 
 signal depart                        # une partie s'ouvre : l'accueil va disparaître
 
@@ -30,6 +33,7 @@ var charger: Charger
 var reglages: Reglages
 var credits: Credits
 var confirmation: Confirmation
+var ouverture: Ouverture             # Âge I : reprendre le camp enregistré, ou recommencer
 var boutons := {}                    # nom → Button
 var satellite := Satellite.new(Satellite.ARC)
 var _vise: Button                    # bouton visé, agrandi
@@ -98,7 +102,7 @@ func _ready() -> void:
 	satellite.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(satellite)
 	_liste.sort_children.connect(_poser_sur_arc)
-	for b in [["Continuer", "play", continuer], ["Nouvelle partie", "planete", func(): nouvelle.ouvrir()], ["Charger une partie", "folder", func(): charger.ouvrir()],
+	for b in [["Continuer", "play", continuer], ["Âge I : le camp", "tente", ouvrir_camp], ["Nouvelle partie", "planete", func(): nouvelle.ouvrir()], ["Charger une partie", "folder", func(): charger.ouvrir()],
 			["Paramètres", "gear", func(): reglages.ouvrir()], ["Crédits", "groupe", func(): credits.ouvrir()], ["Quitter", "quitter", quitter]]:
 		_liste.add_child(_bouton(b[0], b[1], b[2]))
 	_version = Kit.texte(18, VERSION + " · Godot 4.7", Color(1, 1, 1, 0.6))
@@ -113,7 +117,8 @@ func _ready() -> void:
 	reglages = Reglages.new(func(k, d): return Preferences.lire(cfg, k, d), _regler)
 	credits = Credits.new()
 	confirmation = Confirmation.new()
-	for f in [nouvelle, charger, reglages, credits, confirmation]:
+	ouverture = Ouverture.new()
+	for f in [nouvelle, charger, reglages, credits, confirmation, ouverture]:
 		f.fx = fx
 		add_child(f)
 		f.visibility_changed.connect(_fenetre_changee)
@@ -121,6 +126,7 @@ func _ready() -> void:
 	charger.fermee.connect(rafraichir)
 	nouvelle.lancee.connect(func(s: String, d: int, g_: int): partir(func(): return Parties.reprise(Parties.creer(s, d, g_))))
 	charger.partie_choisie.connect(reprendre)
+	ouverture.choisi.connect(_partir_au_camp)
 	charger.ville_choisie.connect(_charger_ville)
 	_noir = ColorRect.new()
 	_noir.color = Color(0, 0, 0, 0)
@@ -224,7 +230,7 @@ func _dessiner_arc() -> void:
 
 
 func fenetre_ouverte() -> bool:
-	for f in [nouvelle, charger, reglages, credits, confirmation]:
+	for f in [nouvelle, charger, reglages, credits, confirmation, ouverture]:
 		if f and f.visible:
 			return true
 	return false
@@ -301,6 +307,19 @@ func reprendre(p: Dictionary) -> void:
 
 func _charger_ville(slot: int) -> void:
 	partir(func(): return [{"action": "charger", "slot": slot}, JEU])
+
+
+## Âge I : le camp a sa propre sauvegarde. Sans camp enregistré, il commence aussitôt.
+func ouvrir_camp() -> void:
+	var d := Camp.lire()
+	if d.is_empty():
+		_partir_au_camp(false)
+	else:
+		ouverture.proposer(d)
+
+
+func _partir_au_camp(suite: bool) -> void:
+	partir(func(): return [{"action": "reprendre"} if suite else {"action": "nouveau", "graine": randi() % 1000000}, CAMP])
 
 
 ## « Départ » : les étoiles s'étirent jusqu'au noir, puis la scène suivante. preparer() →

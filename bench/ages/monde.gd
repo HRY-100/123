@@ -1,0 +1,559 @@
+extends RefCounted
+## Monde du camp (Âge I) : ce que les personnes récoltent, ce qui leur barre la route, les chemins
+## et les animaux. Rien ici ne touche à l'affichage : le test s'en sert sans image.
+## Positions en mètres, à plat (x, z). Les nombres marqués [PI] sont proposés, à ajuster.
+
+const PAS := 2.0                 # maille des chemins (m)
+const RES_NOURRITURE := "nourriture"
+const RES_BOIS := "bois"
+const RES_PIERRE := "pierre"
+
+## Ce qui se récolte. reste : quantité au départ ; bord : distance où l'on se tient ; monde : places.
+const GENRES := {
+	"arbre": {"res": RES_BOIS, "nom": "Arbre", "faire": "Couper du bois", "reste": 60, "bord": 1.15, "monde": 4, "outil": "hache", "geste": "hache", "charge": "bois"},
+	"baies": {"res": RES_NOURRITURE, "nom": "Buisson à baies", "faire": "Cueillir des baies", "reste": 125, "bord": 1.75, "monde": 5, "outil": "", "geste": "cueillir", "charge": "baies"},
+	"pierre": {"res": RES_PIERRE, "nom": "Affleurement de pierre", "faire": "Ramasser de la pierre", "reste": 250, "bord": 2.05, "monde": 6, "outil": "pic", "geste": "pic", "charge": "pierre"},
+	"poisson": {"res": RES_NOURRITURE, "nom": "Poissons", "faire": "Pêcher à la lance", "reste": 200, "bord": 3.2, "monde": 4, "outil": "lance", "geste": "pecher", "charge": "poisson"},
+	"viande": {"res": RES_NOURRITURE, "nom": "Gibier abattu", "faire": "Prendre la viande", "reste": 100, "bord": 1.25, "monde": 4, "outil": "pic", "geste": "cueillir", "charge": "viande"},
+}
+const TENTE := Vector2(0.0, -2.6)      # centre de la tente, depuis le milieu du camp
+const TENTE_R := 4.5
+const DEPOT_R := 5.5                   # cercle où l'on dépose
+const FEU := Vector2(0.0, 4.3)
+const VIE_CERF := 3                    # coups de lance [PI]
+
+var N := 64
+var cote := 768.0                      # côté de la carte (m)
+var sol := Callable()                  # (x, z) → hauteur
+var site := Vector2.ZERO               # milieu du camp
+var gisements := {}                    # n° → {genre, pos, reste, …}
+var animaux: Array[Dictionary] = []
+var _suivant := 1
+var _seaux := {}                       # case de 8 m → numéros
+var _cotes := 0                        # mailles par côté
+var _terre := PackedByteArray()        # 1 : on peut y marcher (eau et pentes exclues)
+var _bloque := PackedByteArray()       # nombre d'obstacles posés sur la maille
+var _zone := PackedInt32Array()        # morceaux de terre reliés entre eux
+var _alias := {}
+var _grille := AStarGrid2D.new()
+var alea := RandomNumberGenerator.new()
+
+
+# --- Création --------------------------------------------------------------------------
+
+## Mailles où l'on peut marcher, rangées a à b. Calcul pur, fait sur les autres cœurs.
+func calcul_terre(a: int, b: int) -> PackedByteArray:
+	var n := int(cote / PAS)
+	var out := PackedByteArray()
+	out.resize((b - a) * n)
+	for z in range(a, b):
+		var wz := (z + 0.5) * PAS - cote * 0.5
+		for x in n:
+			var wx := (x + 0.5) * PAS - cote * 0.5
+			var h: float = sol.call(wx, wz)
+			var bon := h > -0.55 and x > 0 and z > 0 and x < n - 1 and z < n - 1
+			if bon and h != 0.0:
+				bon = absf(float(sol.call(wx + PAS, wz)) - h) < 1.5 and absf(float(sol.call(wx, wz + PAS)) - h) < 1.5 \
+					and absf(float(sol.call(wx - PAS, wz)) - h) < 1.5 and absf(float(sol.call(wx, wz - PAS)) - h) < 1.5
+			out[(z - a) * n + x] = int(bon)
+	return out
+
+
+## Pose la grille des chemins ; terre : bandes de calcul_terre, dans l'ordre.
+func poser_grille(terre: Array) -> void:
+	_cotes = int(cote / PAS)
+	_terre = PackedByteArray()
+	for b in terre:
+		_terre.append_array(b)
+	_bloque.resize(_cotes * _cotes)
+	_bloque.fill(0)
+	_grille.region = Rect2i(0, 0, _cotes, _cotes)
+	_grille.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grille.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grille.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grille.update()
+	for i in _terre.size():
+		if _terre[i] == 0:
+			@warning_ignore("integer_division")
+			_grille.set_point_solid(Vector2i(i % _cotes, i / _cotes), true)
+
+
+func maille(p: Vector2) -> Vector2i:
+	return Vector2i(clampi(floori((p.x + cote * 0.5) / PAS), 0, _cotes - 1), clampi(floori((p.y + cote * 0.5) / PAS), 0, _cotes - 1))
+
+
+func centre(c: Vector2i) -> Vector2:
+	return (Vector2(c) + Vector2(0.5, 0.5)) * PAS - Vector2.ONE * cote * 0.5
+
+
+func terre_ferme(p: Vector2) -> bool:
+	if absf(p.x) >= cote * 0.5 or absf(p.y) >= cote * 0.5:
+		return false
+	var c := maille(p)
+	return _terre[c.y * _cotes + c.x] == 1
+
+
+func libre(c: Vector2i) -> bool:
+	if c.x < 0 or c.y < 0 or c.x >= _cotes or c.y >= _cotes:
+		return false
+	var i := c.y * _cotes + c.x
+	return _terre[i] == 1 and _bloque[i] == 0
+
+
+func _bloquer(p: Vector2, rayon: float, plus: int) -> void:
+	var a := maille(p - Vector2.ONE * rayon)
+	var b := maille(p + Vector2.ONE * rayon)
+	for z in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			var c := Vector2i(x, z)
+			if c == maille(p) or centre(c).distance_to(p) < rayon:
+				var i := z * _cotes + x
+				_bloque[i] = maxi(0, _bloque[i] + plus)
+				if _terre[i] == 1:
+					_grille.set_point_solid(c, _bloque[i] > 0)
+					if plus < 0 and _bloque[i] == 0 and not _zone.is_empty():
+						_recoudre(c)
+
+
+## Morceaux de terre reliés : une personne n'essaie jamais d'aller où aucun chemin ne mène.
+func calculer_zones() -> void:
+	_zone.resize(_cotes * _cotes)
+	_zone.fill(0)
+	_alias = {}
+	var z := 0
+	var pile := PackedInt32Array()
+	for depart in _zone.size():
+		if _zone[depart] != 0 or _terre[depart] == 0 or _bloque[depart] != 0:
+			continue
+		z += 1
+		_zone[depart] = z
+		pile.append(depart)
+		while not pile.is_empty():
+			var i := pile[pile.size() - 1]
+			pile.remove_at(pile.size() - 1)
+			for v in [i - 1, i + 1, i - _cotes, i + _cotes]:   # le bord de la carte n'est jamais libre
+				if _zone[v] == 0 and _terre[v] == 1 and _bloque[v] == 0:
+					_zone[v] = z
+					pile.append(v)
+
+
+func _racine(z: int) -> int:
+	while _alias.has(z):
+		z = _alias[z]
+	return z
+
+
+## Une maille se libère (arbre coupé) : elle relie ses voisines.
+func _recoudre(c: Vector2i) -> void:
+	var i := c.y * _cotes + c.x
+	var z := 0
+	for v in [i - 1, i + 1, i - _cotes, i + _cotes]:
+		if _zone[v] == 0 or _bloque[v] != 0:
+			continue
+		var r := _racine(_zone[v])
+		if z == 0:
+			z = r
+		elif r != z:
+			_alias[r] = z
+	if z == 0:
+		z = _zone.size() + i
+	_zone[i] = z
+
+
+func zone(p: Vector2) -> int:
+	var c := maille_libre(p)
+	return 0 if c.x < 0 else _racine(_zone[c.y * _cotes + c.x])
+
+
+## Maille libre la plus proche (jusqu'à r mailles), de préférence du même morceau ; (−1, −1) sinon.
+func maille_libre(p: Vector2, r := 2, meme := 0) -> Vector2i:
+	var c := maille(p)
+	var mieux := Vector2i(-1, -1)
+	var dmin := INF
+	for dz in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var q := c + Vector2i(dx, dz)
+			if not libre(q) or (meme > 0 and _racine(_zone[q.y * _cotes + q.x]) != meme):
+				continue
+			var d := centre(q).distance_squared_to(p)
+			if d < dmin:
+				dmin = d
+				mieux = q
+	return mieux
+
+
+# --- Chemins ---------------------------------------------------------------------------
+
+## Points de passage de a à b, ou rien si aucun chemin n'existe.
+func chemin(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var vide := PackedVector2Array()
+	var ca := maille_libre(a, 3)
+	if ca.x < 0:
+		return vide
+	var z := _racine(_zone[ca.y * _cotes + ca.x])
+	var cb := maille_libre(b, 2, z)
+	if cb.x < 0:
+		return vide
+	if ca == cb or vue_libre(a, b):
+		return PackedVector2Array([b])
+	var ids := _grille.get_id_path(ca, cb)
+	if ids.is_empty():
+		return vide
+	# Chemin tendu : on garde le point le plus loin en ligne droite.
+	var pts := PackedVector2Array([a])
+	for c in ids:
+		pts.append(centre(c))
+	pts.append(b)
+	var out := PackedVector2Array()
+	var i := 0
+	while i < pts.size() - 1:
+		var j := mini(i + 24, pts.size() - 1)
+		while j > i + 1 and not vue_libre(pts[i], pts[j]):
+			j -= 1
+		out.append(pts[j])
+		i = j
+	return out
+
+
+## Rien ne barre la ligne droite (les deux bouts peuvent toucher un obstacle : on y travaille).
+func vue_libre(a: Vector2, b: Vector2) -> bool:
+	var d := a.distance_to(b)
+	var pas := ceili(d / 0.7)
+	var ca := maille(a)
+	var cb := maille(b)
+	for k in range(1, pas):
+		var c := maille(a.lerp(b, float(k) / pas))
+		if c != ca and c != cb and not libre(c):
+			return false
+	return true
+
+
+## Point où l'on peut se tenir près de p.
+func point_libre(p: Vector2, meme := 0) -> Vector2:
+	var m := cote * 0.5 - PAS * 2.0
+	p = p.clamp(-Vector2.ONE * m, Vector2.ONE * m)
+	var c := maille(p)
+	if libre(c) and (meme == 0 or _racine(_zone[c.y * _cotes + c.x]) == meme):
+		return p
+	for r in [2, 5, 12, 30]:
+		c = maille_libre(p, r, meme)
+		if c.x >= 0:
+			return centre(c)
+	return Vector2.INF
+
+
+# --- Ressources ------------------------------------------------------------------------
+
+func ajouter(genre: String, pos: Vector2, plus := {}) -> int:
+	var n := _suivant
+	_suivant += 1
+	var g := {"n": n, "genre": genre, "pos": pos, "reste": int(GENRES[genre].reste), "max": int(GENRES[genre].reste)}
+	g.merge(plus, true)
+	gisements[n] = g
+	var s := _seau(pos)
+	if not _seaux.has(s):
+		_seaux[s] = PackedInt32Array()
+	_seaux[s].append(n)
+	return n
+
+
+func _seau(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / 8.0), floori(p.y / 8.0))
+
+
+## Obstacle de la ressource : posé à la création, retiré quand elle est épuisée.
+func barrer(g: Dictionary, plus := 1) -> void:
+	if g.genre in ["arbre", "baies", "pierre"]:
+		_bloquer(g.pos, {"arbre": 0.4, "baies": 1.1, "pierre": 1.5}[g.genre], plus)
+
+
+func pres(p: Vector2, rayon: float) -> Array:
+	var out := []
+	var a := _seau(p - Vector2.ONE * rayon)
+	var b := _seau(p + Vector2.ONE * rayon)
+	for z in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			for n in _seaux.get(Vector2i(x, z), []):
+				if gisements.has(n) and gisements[n].pos.distance_to(p) <= rayon:
+					out.append(gisements[n])
+	return out
+
+
+## Prend une unité ; vrai si la ressource est maintenant épuisée.
+func prendre(g: Dictionary) -> bool:
+	g.reste = maxi(0, int(g.reste) - 1)
+	return g.reste == 0
+
+
+func epuiser(g: Dictionary) -> void:
+	if gisements.erase(g.n):
+		_retirer_du_seau(g)
+		barrer(g, -1)
+
+
+func _retirer_du_seau(g: Dictionary) -> void:
+	var s: PackedInt32Array = _seaux[_seau(g.pos)]
+	var i := s.find(g.n)
+	if i >= 0:
+		s.remove_at(i)
+	_seaux[_seau(g.pos)] = s
+
+
+## Endroit où se tenir pour récolter, le plus près de « de » ; pris : places déjà occupées.
+func place(g: Dictionary, de: Vector2, pris: Array, z: int) -> Vector2:
+	var info: Dictionary = GENRES[g.genre]
+	if pris.size() >= int(info.monde):
+		return Vector2.INF
+	var mieux := Vector2.INF
+	var dmin := INF
+	var a0 := (de - g.pos as Vector2).angle()
+	for k in 14:
+		var q: Vector2 = g.pos + Vector2.from_angle(a0 + TAU * k / 14.0) * float(info.bord)
+		if not terre_ferme(q):
+			continue
+		var d := q.distance_to(de)
+		if d >= dmin:
+			continue
+		var serre := false
+		for o: Vector2 in pris:
+			serre = serre or o.distance_to(q) < 0.85
+		for v in pres(q, 0.75):
+			serre = serre or (v.n != g.n and v.genre == "arbre")
+		if serre or maille_libre(q, 1, z).x < 0:
+			continue
+		dmin = d
+		mieux = q
+	return mieux
+
+
+# --- Animaux ---------------------------------------------------------------------------
+
+func ajouter_cerf(pos: Vector2, male: bool, troupeau: int) -> void:
+	animaux.append({"n": animaux.size() + 1, "pos": pos, "cap": alea.randf() * TAU, "male": male, "troupeau": troupeau, "foyer": pos,
+		"vie": VIE_CERF, "but": pos, "vitesse": 0.0, "attente": alea.randf_range(1.0, 9.0), "fuite": 0.0, "mort": false, "gisement": 0})
+
+
+func animal(n: int) -> Dictionary:
+	return animaux[n - 1] if n >= 1 and n <= animaux.size() else {}
+
+
+## Coup de lance. L'animal touché et son troupeau s'enfuient ; vrai s'il tombe.
+func toucher(a: Dictionary, de: Vector2) -> bool:
+	if a.mort:
+		return false
+	a.vie = int(a.vie) - 1
+	if a.vie <= 0:
+		a.mort = true
+		a.vitesse = 0.0
+		a.gisement = ajouter("viande", a.pos, {"animal": a.n})
+		return true
+	for b in animaux:
+		if b.troupeau == a.troupeau and not b.mort and (b.n == a.n or b.pos.distance_to(a.pos) < 25.0):
+			_fuir(b, de)
+	return false
+
+
+func _fuir(a: Dictionary, de: Vector2) -> void:
+	var loin := (a.pos - de as Vector2).normalized()
+	for essai in 10:
+		var q: Vector2 = a.pos + loin.rotated(alea.randf_range(-0.5, 0.5) * (1.0 + essai * 0.35)) * alea.randf_range(14.0, 24.0)
+		if libre(maille(q)) and vue_libre(a.pos, q):
+			a.but = q
+			a.fuite = 4.0
+			a.vitesse = 6.5
+			return
+
+
+func avancer_animaux(dt: float) -> void:
+	for a in animaux:
+		if a.mort:
+			continue
+		var d: Vector2 = a.but - a.pos
+		if a.vitesse > 0.0:
+			var pas: float = a.vitesse * dt
+			if d.length() <= pas or d.length() < 0.05:
+				a.pos = a.but
+				a.vitesse = 0.0
+				a.attente = alea.randf_range(5.0, 16.0)
+				if a.fuite > 0.0:   # le troupeau s'installe là où il a fui
+					a.fuite = 0.0
+					a.foyer = a.pos
+			else:
+				a.pos += d.normalized() * pas
+				a.cap = lerp_angle(a.cap, atan2(d.x, d.y), 1.0 - exp(-6.0 * dt))
+			continue
+		a.attente -= dt
+		if a.attente <= 0.0:
+			a.attente = alea.randf_range(5.0, 16.0)
+			var q: Vector2 = a.foyer + Vector2.from_angle(alea.randf() * TAU) * alea.randf_range(2.0, 9.0)
+			if libre(maille(q)) and vue_libre(a.pos, q):
+				a.but = q
+				a.vitesse = 0.9
+
+
+# --- Répartition au départ --------------------------------------------------------------
+
+## Meilleur emplacement du camp : terrain plat, l'eau à une cinquantaine de mètres, près du centre.
+## types : terrain des cases (côté R, marge M) ; eau et plat : valeurs de ce terrain.
+static func choisir_site(types: PackedByteArray, R: int, M: int, n: int, eau: int, plat: int) -> Vector2i:
+	var rives := PackedVector2Array()
+	for z in n:
+		for x in n:
+			if types[(z + M) * R + x + M] == eau:
+				rives.append(Vector2(x, z))
+	var mieux := Vector2i(n >> 1, n >> 1)
+	var note := -INF
+	var c := Vector2.ONE * (n * 0.5 - 0.5)
+	for z in range(12, n - 12):
+		for x in range(12, n - 12):
+			var bon := true
+			for dz in range(-3, 4):
+				for dx in range(-3, 4):
+					bon = bon and types[(z + dz + M) * R + x + dx + M] == plat
+				if not bon:
+					break
+			if not bon:
+				continue
+			var p := Vector2(x, z)
+			var d := INF
+			for r in rives:
+				d = minf(d, r.distance_squared_to(p))
+			var s := -absf(sqrt(d) - 5.5) * 3.0 - p.distance_to(c) * 0.35 if d < INF else -p.distance_to(c)
+			if s > note:
+				note = s
+				mieux = Vector2i(x, z)
+	return mieux
+
+
+## Arbres, buissons, pierre : rend [genre, position] sans rien poser. foret(x, z) : de 0 à 1.
+## Le tour du camp est réglé (tout le monde trouve à récolter à 20 ou 30 m) ; plus loin, au hasard.
+func repartir(foret: Callable, bon: Callable) -> Array:
+	var out := []
+	var m := cote * 0.5 - 6.0
+	var bosquet := func(c: Vector2, r: float, nb: int, jeu_: float) -> void:
+		var poses := PackedVector2Array()
+		for _e in nb * 6:
+			if poses.size() >= nb:
+				break
+			var q := c + Vector2.from_angle(alea.randf() * TAU) * r * sqrt(alea.randf())
+			var ok: bool = bon.call(q) and q.distance_to(site) > 15.0
+			for o in poses:
+				ok = ok and o.distance_to(q) > jeu_
+			if ok:
+				poses.append(q)
+				out.append(["arbre", q])
+	# Autour du camp, par secteurs : bois, baies, pierre, bois. L'angle change à chaque partie.
+	var pris := []
+	for e in [["arbre", 33.0], ["baies", 21.0], ["pierre", 25.0], ["arbre", 40.0], ["baies", 58.0], ["pierre", 74.0]]:
+		for _essai in 60:
+			var a := alea.randf() * TAU
+			var c: Vector2 = site + Vector2.from_angle(a) * float(e[1])
+			var ok := true
+			for k in 9:
+				ok = ok and bon.call(c + (Vector2.from_angle(TAU * k / 8.0) * 6.0 if k > 0 else Vector2.ZERO))
+			for o: Vector2 in pris:
+				ok = ok and o.distance_to(c) > 17.0
+			if not ok:
+				continue
+			pris.append(c)
+			if e[0] == "arbre":
+				bosquet.call(c, 13.0, 26, 3.2)
+			else:
+				for k in 6 if e[0] == "baies" else 4:
+					var q := c + Vector2.from_angle(k * 2.4 + a) * (1.6 + 1.5 * sqrt(k)) * (1.0 if e[0] == "baies" else 1.25)
+					out.append([e[0], q])
+			break
+	# La forêt : même bruit que celle des collines voisines.
+	var rayons := pris.duplicate()
+	var x := -m
+	while x < m:
+		var z := -m
+		while z < m:
+			var q := Vector2(x, z) + Vector2(alea.randf_range(-2.4, 2.4), alea.randf_range(-2.4, 2.4))
+			var f: float = foret.call(q.x, q.y)
+			if alea.randf() < smoothstep(0.42, 0.95, f) * 0.62 + 0.006 and q.distance_to(site) > 46.0 and bon.call(q):
+				var loin := true
+				for o: Vector2 in rayons:
+					loin = loin and o.distance_to(q) > 15.0
+				if loin:
+					out.append(["arbre", q])
+			z += 5.2
+		x += 5.2
+	# Plus loin : d'autres baies et d'autres pierres.
+	for k in 16:
+		var c := Vector2(alea.randf_range(-m, m), alea.randf_range(-m, m)) * 0.94
+		if c.distance_to(site) < 95.0 or not bon.call(c):
+			continue
+		for j in 5 if k % 2 == 0 else 4:
+			var q := c + Vector2.from_angle(j * 2.4) * (1.6 + 1.6 * sqrt(j))
+			if bon.call(q):
+				out.append(["baies" if k % 2 == 0 else "pierre", q])
+	return out
+
+
+## Bancs de poissons au bord de l'eau et troupeaux de cerfs : une fois la grille posée.
+func peupler() -> void:
+	var z := zone(site + Vector2(0.0, 9.0))
+	var rives := []
+	for i in _terre.size():
+		@warning_ignore("integer_division")
+		var c := Vector2i(i % _cotes, i / _cotes)
+		if _terre[i] == 0 or c.x < 3 or c.y < 3 or c.x > _cotes - 4 or c.y > _cotes - 4:
+			continue
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+			var e: Vector2i = c + d
+			if _terre[e.y * _cotes + e.x] == 0:
+				var p := centre(c)
+				var q := p + Vector2(d) * 3.4
+				if float(sol.call(q.x, q.y)) < -1.3:
+					rives.append([p.distance_to(site), p, q])
+				break
+	rives.sort_custom(func(a, b): return a[0] < b[0])
+	var bancs := PackedVector2Array()
+	for r in rives:
+		if bancs.size() >= 9:
+			break
+		var ok := true
+		for o in bancs:
+			ok = ok and o.distance_to(r[2]) > (22.0 if bancs.size() < 3 else 70.0)
+		if ok and zone(r[1]) == z:
+			bancs.append(r[2])
+			ajouter("poisson", r[2])
+	# Cerfs : un troupeau à portée du camp, les autres à explorer.
+	var troupeau := 0
+	for dist in [52.0, 95.0, 150.0, 150.0, 220.0, 220.0, 260.0]:
+		for _essai in 50:
+			var c: Vector2 = site + Vector2.from_angle(alea.randf() * TAU) * float(dist)
+			if absf(c.x) > cote * 0.5 - 20.0 or absf(c.y) > cote * 0.5 - 20.0 or not libre(maille(c)) or zone(c) != z:
+				continue
+			var ok := true
+			for a in animaux:
+				ok = ok and a.pos.distance_to(c) > 45.0
+			if not ok:
+				continue
+			troupeau += 1
+			for k in 5:
+				var q := point_libre(c + Vector2.from_angle(k * 1.3) * (2.0 + 1.6 * k), z)
+				if q != Vector2.INF:
+					ajouter_cerf(q, k == 0, troupeau)
+			break
+
+
+## Obstacles du camp lui-même.
+func barrer_camp() -> void:
+	_bloquer(site + TENTE, TENTE_R, 1)
+	_bloquer(site + FEU, 1.7, 1)
+
+
+## Où déposer, en venant de p.
+func depot(p: Vector2) -> Vector2:
+	var c := site + TENTE
+	var d := (p - c).normalized()
+	if d == Vector2.ZERO:
+		d = Vector2.DOWN
+	for k in 12:   # la tente a son entrée devant ; on dépose de tous les côtés
+		@warning_ignore("integer_division")
+		var q := c + d.rotated((k + 1) / 2 * 0.4 * (1.0 if k % 2 == 0 else -1.0)) * DEPOT_R
+		if terre_ferme(q) and libre(maille(q)):
+			return q
+	return c + d * DEPOT_R

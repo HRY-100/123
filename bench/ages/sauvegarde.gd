@@ -1,0 +1,32 @@
+extends RefCounted
+## Fichier du camp (Âge I) : un seul, à part des villes. Écrit à côté puis renommé : une coupure
+## pendant l'écriture ne perd jamais l'ancien.
+
+const VERSION := 1
+static var chemin := "user://camp.json"   # les tests écrivent ailleurs
+
+
+static func ecrire(d: Dictionary) -> bool:
+	d["version"] = VERSION
+	var f := FileAccess.open(chemin + ".tmp", FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(d))
+	f.close()
+	if f.get_error() != OK:
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(chemin + ".tmp"), ProjectSettings.globalize_path(chemin)) == OK
+
+
+## Rien si le fichier manque, est abîmé ou vient d'une version plus récente du jeu ; dans les deux
+## derniers cas une copie est gardée, car le prochain camp prendra sa place.
+static func lire() -> Dictionary:
+	if not FileAccess.file_exists(chemin):
+		return {}
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(chemin)) == OK and j.data is Dictionary:
+		var d: Dictionary = j.data
+		if int(d.get("version", 0)) in range(1, VERSION + 1) and d.has_all(["graine", "temps", "gens", "stock", "ressources", "animaux"]):
+			return d
+	DirAccess.copy_absolute(ProjectSettings.globalize_path(chemin), ProjectSettings.globalize_path(chemin + ".illisible"))
+	return {}
