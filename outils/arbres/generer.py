@@ -2,111 +2,222 @@
 Usage : python3 outils/arbres/generer.py [dossier des fiches civ-1]"""
 import itertools, os, re, sys
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from donnees import AGES, ATTENTE, EQUIPES, EQUIPES_AGE, MONUMENTS, VICTOIRES, ZONES
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+from donnees import *
 ROM = "I II III IV V VI VII VIII IX X XI XII".split()
 UN = {"P": 1, "M": 2, "G": 4}; DUR = {"P": .5, "M": 1, "G": 2}; TN = {"P": "petite", "M": "moyenne", "G": "grande"}
 PRINC = ["Matières", "Nourriture", "Transport", "Construction", "Savoir", "Combat"]
 fautes = []; nf = 0
 for a in AGES: a["evos"].sort(key=lambda e: e[0])
 fiches = sys.argv[1] if len(sys.argv) > 1 else None
+PAR = {a["n"]: a for a in AGES}
+EVO = {(a["n"], e[0]): e for a in AGES for e in a["evos"]}
+BAT = {(a["n"], b[0]): b for a in AGES for b in a["bats"]}
 
-def besoins(a, x):
-    for e in a["evos"]:
-        if e[0] == x: return [e[2]] + e[3]
-    for b in a["bats"]:
-        if b[0] == x: return b[1]
-    fautes.append(f"{a['n']} : « {x} » n'existe pas"); return []
+def faute(t):
+    if t not in fautes: fautes.append(t)
 
-def tout(a, liste, vu, pile=()):
+def trouve(n, x):
+    """Où est x, vu depuis l'âge n : même âge, « II.D3 » d'un âge passé, ou bâtiment plus ancien."""
+    if "." in x and x.split(".")[0] in ROM:
+        c = tuple(x.split(".", 1))
+        if c in EVO and ROM.index(c[0]) < ROM.index(n): return c
+    elif (n, x) in EVO or (n, x) in BAT: return (n, x)
+    else:
+        for m in reversed(ROM[:ROM.index(n)]):
+            if (m, x) in BAT: return (m, x)
+    faute(f"{n} : « {x} » n'existe pas"); return None
+
+def tout(n, liste, vu=None, pile=()):
+    vu = set() if vu is None else vu
     for x in liste:
-        if x in pile: fautes.append(f"{a['n']} : boucle sur « {x} »"); return vu
-        if x not in vu:
-            tout(a, besoins(a, x), vu, pile + (x,)); vu.add(x)
+        c = trouve(n, x)
+        if c is None: continue
+        if c in pile: faute(f"{n} : boucle sur « {x} »"); return vu
+        if c not in vu:
+            tout(c[0], [EVO[c][2]] + EVO[c][3] if c in EVO else BAT[c][1], vu, pile + (c,)); vu.add(c)
     return vu
 
-def fiche(a, genre, dossier, i):
+def fiche(n, genre, i):
     global nf
     if i in ("", "-") or not fiches: return
-    k = ROM.index(a["n"]) + 1; nf += 1
+    k = ROM.index(n) + 1; nf += 1
+    dossier = {"BAT": "Batiments", "TEC": "Technologies"}[genre]
     if not any(os.path.exists(f"{fiches}/{d}/{dossier}/Fiches/AGE{k:02d}_{genre}_{i}.json") for d in os.listdir(fiches) if d.startswith(f"Age-{k}_")):
-        fautes.append(f"{a['n']} : fiche {genre} {i} absente")
+        faute(f"{n} : fiche {genre} {i} absente")
 
+# 1. Chaque âge : noms, liens, gains, voies
+ACQUIS = {}; avant = set()   # ce que tout joueur possède forcément en quittant l'âge
+debut_gain = {}
 for a in AGES:
-    noms = [b[0] for b in a["bats"]]; codes = [e[0] for e in a["evos"]]
-    if len(set(noms + codes)) != len(noms + codes): fautes.append(a["n"] + " : doublon")
-    if a["base"] != noms[0] or a["bats"][0][1]: fautes.append(a["n"] + " : bâtiment principal")
-    tout(a, noms + codes, set())
-    for b in a["bats"]: fiche(a, "BAT", "Batiments", b[3])
+    n = a["n"]; noms = [b[0] for b in a["bats"]]; codes = [e[0] for e in a["evos"]]
+    if len(set(noms + codes)) != len(noms + codes): faute(n + " : doublon")
+    if a["base"] != noms[0] or a["bats"][0][1]: faute(n + " : bâtiment principal")
+    tout(n, noms + codes)
+    for b in a["bats"]:
+        fiche(n, "BAT", b[3])
+        if n in ROM[2:9] and b[2].startswith("Loge"): faute(f"{n} : « {b[0]} » fait double emploi avec la zone résidentielle")
     for c, nom, ou, dem, t, lig, gain, avec, f in a["evos"]:
-        fiche(a, "TEC", "Technologies", f)
-        if ou not in noms: fautes.append(f"{a['n']} {c} : lieu inconnu {ou}")
-        if not re.search(r"\d|[Oo]uvre", gain): fautes.append(f"{a['n']} {c} : gain sans chiffre ni ouverture")
+        fiche(n, "TEC", f)
+        if ou not in noms: faute(f"{n} {c} : lieu inconnu {ou}")
+        if not re.search(r"\d|[Oo]uvre", gain): faute(f"{n} {c} : gain sans chiffre ni ouverture")
         for p in re.findall(r"(\d+) %", gain):
-            if int(p) < 25: fautes.append(f"{a['n']} {c} : gain de {p} %")
-        if re.search(r"pertes", gain): fautes.append(f"{a['n']} {c} : « pertes »")
-        if not avec or any(x not in codes or x == c for x in avec): fautes.append(f"{a['n']} {c} : complément")
+            if int(p) < 25: faute(f"{n} {c} : gain de {p} %")
+        if all(re.search(r"pertes|touche .*moins|rétabli|se répare", p) for p in gain.split(" ; ")): faute(f"{n} {c} : réduit seulement des pertes")
+        if not avec or any(x not in codes or x == c for x in avec): faute(f"{n} {c} : complément")
+        for quoi, cle in (("nom", nom.lower()), ("gain", gain.lower()[:26])):
+            if (quoi, cle) in debut_gain and f != "-":   # « - » : document du propriétaire, laissé tel quel
+                faute(f"{n} {c} et {debut_gain[quoi, cle]} : même {quoi}")
+            debut_gain[quoi, cle] = f"{n} {c}"
+        if re.search(r"[Rr]echerches? .*(plus rapides|× \d)", gain) and (n, c) not in DUREE_RECHERCHE: faute(f"{n} {c} : bonus de recherche non compté")
     manque = [l for l in PRINC if l not in [e[5] for e in a["evos"]]]
-    if manque: fautes.append(f"{a['n']} : lignée absente {manque}")
+    if manque: faute(f"{n} : lignée absente {manque}")
+    socle = tout(n, a["oblig"]) | avant
+    a["rattrape"] = sorted(c for c in tout(n, a["oblig"]) - avant if c[0] != n and c in EVO)
+    for texte, besoin in a["regles"]:
+        for x in besoin:
+            if trouve(n, x) not in socle: faute(f"{n} : la condition « {texte} » suppose « {x} », qui n'est pas obligatoire")
     a["combi"] = []
     for co in itertools.combinations(a["voies"], a["choix"]) if a["choix"] else []:
-        v = tout(a, a["oblig"] + [x for w in co for x in w[1]], set())
-        ev = [e for e in a["evos"] if e[0] in v]
-        a["combi"].append((len(ev), len(v) - len(ev), sum(UN[e[4]] for e in ev), sum(DUR[e[4]] for e in ev), v))
-    if a["choix"] == 2:   # une voie ne doit pas être déjà remplie par le socle
-        socle = tout(a, a["oblig"], set())
+        v = tout(n, a["oblig"] + [x for w in co for x in w[1]])
+        ev = [EVO[c] for c in v if c in EVO and c[0] == n]
+        a["combi"].append((len(ev), sum(DUR[e[4]] for e in ev)))
+    if a["choix"] == 2:
         for w in a["voies"]:
-            if set(w[1]) <= socle: fautes.append(f"{a['n']} : voie gratuite « {w[0]} »")
+            if tout(n, w[1]) <= socle: faute(f"{n} : voie gratuite « {w[0]} »")
             for w2 in a["voies"]:
-                if w2 is not w and set(w2[1]) <= tout(a, w[1], set()) | socle: fautes.append(f"{a['n']} : « {w[0]} » donne aussi « {w2[0]} »")
-# Zones : ouvertes une par une, dans l'ordre, au bon nombre d'habitants, avec un monument à chaque âge ensuite
-PAR = {a["n"]: a for a in AGES}
+                if w2 is not w and tout(n, w2[1]) <= tout(n, w[1]) | socle: faute(f"{n} : « {w[0]} » donne aussi « {w2[0]} »")
+    if tout(n, a["oblig"]) & AUTRES_CIVILISATIONS: faute(f"{n} : passage impossible sans autre civilisation")
+    if sum(not tout(n, w[1]) & AUTRES_CIVILISATIONS for w in a["voies"]) < a["choix"]: faute(f"{n} : pas assez de voies sans autre civilisation")
+    ACQUIS[n] = avant = socle
+for n, x in AUTRES_CIVILISATIONS:
+    if n != "fin": trouve(n, x)
+    elif x not in [v[0] for v in VICTOIRES]: faute(f"victoire inconnue {x}")
+if sum(("fin", v[0]) not in AUTRES_CIVILISATIONS for v in VICTOIRES) < 1: faute("aucune victoire sans autre civilisation")
+
+# 2. Ressources : on paie un âge avec ce que l'âge d'avant produit à coup sûr
+def source_sure(n, s):
+    if s == "ventes": return ("III", "Marché") in ACQUIS[n]
+    return s in SOURCES or trouve(n, s) in ACQUIS[n]
+for k, a in enumerate(AGES):
+    n = a["n"]
+    if len(RESSOURCES[n]) != len(COMPTEURS): faute(f"{n} : il faut {len(COMPTEURS)} compteurs")
+    for forme, s in RESSOURCES[n]:
+        if s not in SOURCES: trouve(n, s)
+        if n != "XII" and not source_sure(n, s): faute(f"{n} : « {forme} » vient de « {s} », qui n'est pas obligatoire")
+    p = ROM[max(k - 1, 0)]
+    for mot in re.findall(r"\d (\D+?)(?: \+|$)", a["unite"]):
+        if mot == "nourriture": continue
+        s = [s for forme, s in RESSOURCES[p] if mot in re.split(r"[ ,]+", forme.lower())]
+        if not s: faute(f"{n} : se paie en « {mot} », que l'Âge {p} ne produit pas")
+
+# 3. Équilibre : paysans et vitesse des recherches
+cumul = 1.0; EQ = []
+for n in AUX_CHAMPS:
+    for c, f in PAR_PAYSAN.items():
+        if c[0] == n:
+            cumul *= f
+            if c not in EVO or not re.search({1.25: r"25 %|4 paysans", 2: r"× 2|moitié", 3: r"travail de 3"}.get(f, "$^"), EVO[c][6]): faute(f"{c[0]} {c[1]} : gain par paysan différent du texte")
+    besoin = AUX_CHAMPS["III"] / AUX_CHAMPS[n]; EQ.append((n, AUX_CHAMPS[n], besoin, cumul))
+    if n != "III" and not 1 <= cumul / besoin <= 1.6: faute(f"{n} : un paysan produit {cumul:.1f} fois plus, il en faut {besoin:.1f}")
+d = 1.0
+for c, f in DUREE_RECHERCHE.items():
+    d *= f
+    if c not in EVO or "echerche" not in EVO[c][6]: faute(f"{c} : bonus de recherche absent du texte")
+if 1 / d > 4: faute(f"recherches {1 / d:.1f} fois plus rapides")
+rend = lambda charge, vitesse: 60 * charge / (charge / vitesse + 2)   # exemple de la règle 2 : le trajet dure 2 fois la récolte
+if [round(rend(*x), 1) for x in ((1, 1), (2, 1), (2, 1.5), (1.5, 1.5), (3, 1.5))] != [20, 30, 36, 30, 45]: faute("exemple de la règle 2")
+if list(DATES) != ROM or sorted(DATES.values()) != list(DATES.values()): faute("dates")
+
+# 4. Zones et monuments
 entree = {ROM[k + 1]: int(re.sub(r"\D", "", a["pop"].split(",")[0]) or 0) for k, a in enumerate(AGES[:-1])}
-rangs = [(ROM.index(z[1]), z[3]) for z in ZONES]
-if rangs != sorted(set(rangs)): fautes.append("zones : ordre")
+rangs = [ROM.index(z[1]) for z in ZONES]
+if rangs != sorted(rangs): faute("zones : ordre")
 for i, z in enumerate(ZONES):
-    a = PAR[z[1]]; k = ROM.index(z[1]); tout(a, z[4], set())
-    if not entree[z[1]] <= z[3] < entree[ROM[k + 1]]: fautes.append(f"zone {z[0]} : {z[3]} habitants hors de l'âge {z[1]}")
-    if MONUMENTS[z[1]][i] != z[4][0]: fautes.append(f"zone {z[0]} : le monument n'ouvre pas la zone")
-    if not re.search(r"\d|tout de suite", z[7]): fautes.append(f"zone {z[0]} : pouvoir sans effet visible")
-for n in ROM[2:]:
-    if len(MONUMENTS[n]) != sum(r[0] <= ROM.index(n) for r in rangs): fautes.append(f"{n} : nombre de monuments")
-    noms = [b[0] for b in PAR[n]["bats"]]
-    for m in MONUMENTS[n]:
-        if (m[0] == "*") == (m.lstrip("*") in noms): fautes.append(f"{n} : monument « {m} »")
-# Équipes : elles arrivent avec la dernière zone, et leur bâtiment existe là où on le dit
-if EQUIPES_AGE != ZONES[-1][1]: fautes.append("équipes : elles n'arrivent pas avec la dernière zone")
-if len({q[0] for q in EQUIPES}) != len(EQUIPES): fautes.append("équipes : doublon")
-JEU = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../bench/city_data.gd"), encoding="utf-8").read()
+    n = z[1]; tout(n, z[4])
+    if z[3] is not None and not entree[n] < z[3] < entree[ROM[ROM.index(n) + 1]]: faute(f"zone {z[0]} : le seuil de {z[3]} habitants ne sert à rien à l'Âge {n}")
+    if MONUMENTS[n][i] != z[4][0]: faute(f"zone {z[0]} : le monument n'ouvre pas la zone")
+    if not re.search(r"\d|tout de suite", z[7]): faute(f"zone {z[0]} : pouvoir sans effet visible")
+if len(SEUILS_NOUVEAU_MONDE) != len(ZONES) or sorted(set(SEUILS_NOUVEAU_MONDE)) != SEUILS_NOUVEAU_MONDE: faute("zones : seuils du nouveau monde")
+if list(MONUMENTS) != ROM[2:9] or list(MONUMENTS_NOUVEAU_MONDE) != ROM[9:]: faute("monuments : âges")
+VIENT = dict(VIENT_DE)
+def suite(c, p):
+    if VIENT.get(c, p) != p: faute(f"{c[0]} : « {c[1]} » vient de deux bâtiments, « {VIENT[c][1]} » et « {p[1]} »")
+    VIENT[c] = p
+for table in (MONUMENTS, MONUMENTS_NOUVEAU_MONDE):
+    dernier = {}
+    for n, formes in table.items():
+        if len(formes) != sum(r <= ROM.index(n) for r in rangs): faute(f"{n} : nombre de monuments")
+        for i, m in enumerate(formes):
+            nom = m.lstrip("*"); connu = any((x, nom) in BAT for x in ROM[:ROM.index(n) + 1])
+            if (m[0] == "*") == connu: faute(f"{n} : monument « {m} »")
+            if nom in EN_ORBITE: faute(f"{n} : le monument « {nom} » est en orbite, il ne peut pas se transformer sur place")
+            if i in dernier and dernier[i][1] != nom and (n, nom) in BAT: suite((n, nom), dernier[i])
+            dernier[i] = (n, nom)
+for k in range(1, 10): suite((ROM[k], AGES[k]["base"]), (ROM[k - 1], AGES[k - 1]["base"]))
+suite(("XII", PAR["XII"]["base"]), ("X", PAR["X"]["base"]))
+
+# 5. Transformations : une origine plus ancienne, et une seule suite par bâtiment
+apres = {}
+for c, p in VIENT.items():
+    if c not in BAT: faute(f"transformation : {c} n'existe pas")
+    if ROM.index(p[0]) >= ROM.index(c[0]): faute(f"transformation : {c} avant {p}")
+    if c in VIENT_DE and p not in BAT: faute(f"transformation : {p} n'existe pas")
+    if apres.setdefault(p, c) != c: faute(f"{p[0]} : « {p[1]} » devient à la fois « {apres[p][1]} » et « {c[1]} »")
+for n, x in BAT:
+    if any((m, x) in BAT for m in ROM[:ROM.index(n)]) and (n, x) not in VIENT and (n, x) not in NOUVEAU_MONDE: faute(f"{n} : « {x} » existe déjà à un âge plus ancien")
+
+# 6. Équipes : elles arrivent avec la dernière zone, et leur bâtiment existe là où on le dit
+if EQUIPES_AGE != ZONES[-1][1]: faute("équipes : elles n'arrivent pas avec la dernière zone")
+if len({q[0] for q in EQUIPES}) != len(EQUIPES): faute("équipes : doublon")
+JEU = open(os.path.join(ICI, "../../bench/city_data.gd"), encoding="utf-8").read()
 for q in EQUIPES:
-    ici = {"arbre": q[3] in [b[0] for b in PAR[EQUIPES_AGE]["bats"]], "jeu": f'"full": "{q[3]}"' in JEU, "base": q[3] == PAR[EQUIPES_AGE]["base"]}
-    if not all(q): fautes.append(f"équipe {q[0]} : case vide")
-    if not ici.get(q[4]): fautes.append(f"équipe {q[0]} : bâtiment « {q[3]} » introuvable ({q[4]})")
+    ici = {"arbre": (EQUIPES_AGE, q[3]) in BAT, "jeu": f'"full": "{q[3]}"' in JEU, "base": q[3] == PAR[EQUIPES_AGE]["base"]}
+    if not all(q): faute(f"équipe {q[0]} : case vide")
+    if not ici.get(q[4]): faute(f"équipe {q[0]} : bâtiment « {q[3]} » introuvable ({q[4]})")
+for n, genre, i, _ in REGROUPES:
+    fiche(n, genre, i)
+    if i in [b[3] for b in PAR[n]["bats"]] + [e[8] for e in PAR[n]["evos"]]: faute(f"{n} : fiche {i} regroupée mais encore présente")
 if fautes:
     print("\n".join(fautes)); sys.exit(1)
 
+# ---------------------------------------------------------------- document
 OU = {"arbre": "", "jeu": " (jeu)", "base": " ★"}
 mil = lambda x: f"{x:,}".replace(",", " ")
-nb = lambda x: ("%g" % x).replace(".", ",")
-E = sum(len(a["evos"]) for a in AGES); B = sum(len(a["bats"]) for a in AGES)
+nb = lambda x: ("%.3g" % x).replace(".", ",")
+date = lambda n: f"{mil(-DATES[n])} av. J.-C." if DATES[n] < 0 else str(DATES[n])
+def lien(n, x):
+    c = trouve(n, x)
+    if c in EVO: return x if c[0] == n else f"{EVO[c][1]} (Âge {c[0]})"
+    return x if c[0] == n else f"{x} (Âge {c[0]})"
+civ = lambda n, x: " ◆" if (n, x) in AUTRES_CIVILISATIONS else ""
+etoile = lambda m: m.lstrip("*") + (" ★" if m[0] == "*" else "")
+def tableau_monuments(table):
+    return ["| Âge | " + " | ".join(z[0] for z in ZONES) + " |\n|---|" + "---|" * len(ZONES)] + [f"| {n} | " + " | ".join([etoile(m) for m in f] + [" "] * (len(ZONES) - len(f))) + " |" for n, f in table.items()]
+E = len(EVO); B = len(BAT); T = len(VIENT); tj = sum(a["jours"] for a in AGES)
 o = [f"""# Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept, à valider. Rien n'est programmé.** {E} évolutions, {B} bâtiments.
+**Statut : concept. Rien n'est programmé.** {E} évolutions, {B} bâtiments, dont {T} sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.
 - ★ = ajout proposé, absent du document (Âge I) ou des fiches (Âges II à XII).
+- ◆ = demande d'autres civilisations. Jamais obligatoire : on peut passer tous les âges sans adversaire.
 - Tous les nombres sont des propositions, jamais essayées en partie.
+- Corrigé le 24 décembre 2026 : blocages, incohérences et doublons (liste en partie 6).
 
 ## 1. Les règles
 
-1. **Chaque évolution se sent.** Un gain visible d'au moins 25 %, ou une nouvelle possibilité. Jamais « réduit les pertes » comme seul effet.
-2. **Chaque évolution se complète avec une autre.** Exemple de l'Âge I : sans recherche, un chasseur rapporte 20 viandes par minute ; 22,5 avec A1, 30 avec A2, 36 avec les deux.
+1. **Chaque évolution se sent.** Un gain visible d'au moins 25 %, ou une nouvelle possibilité. Jamais seulement « moins de pertes ».
+2. **Chaque évolution se complète avec une autre.** Exemple de l'Âge I, ce qu'une personne rapporte par minute. En viande : 20 sans recherche, 30 avec A2, 36 avec A1 et A2. En bois : 20, puis 30 avec A1, 45 avec A1 et A4.
 3. **On recherche dans un bâtiment, contre des ressources et du temps.** Le bâtiment est occupé pendant ce temps, comme dans Age of Empires.
-4. **Certains bâtiments en demandent un autre**, ou demandent une évolution.
-5. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
-6. **Rien ne disparaît.** Les bâtiments restent et se transforment. On ne revient pas à l'âge précédent.
-7. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 3).
+4. **Certains bâtiments en demandent un autre**, ou demandent une évolution, parfois d'un âge passé.
+5. **Un âge se paie avec ce que l'âge d'avant produisait.** On n'attend jamais une ressource qu'on ne sait pas encore produire.
+6. **On peut toujours rattraper.** Une évolution sautée reste à rechercher plus tard, au prix de son âge.
+7. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
+8. **Rien ne disparaît.** Les bâtiments restent et se transforment sur place (partie 5). La nouvelle forme garde tout ce que l'ancienne savait faire. On ne revient pas à l'âge précédent.
+9. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 4).
 
 **Coûts.** Chaque âge a une unité de coût.
 
@@ -121,38 +232,66 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 
 ## 2. Vue d'ensemble
 
-| Âge | Unité de coût | Évolutions | Minimum pour passer | Habitants pour passer | Passage |
-|---|---|---|---|---|---|"""]
+| Âge | Date d'entrée ★ | Unité de coût | Évolutions | Minimum pour passer | Habitants pour passer | Passage |
+|---|---|---|---|---|---|---|"""]
 for a in AGES:
     n = sorted(c[0] for c in a["combi"])
     m = "dernier âge" if not n else str(n[0]) if n[0] == n[-1] else f"de {n[0]} à {n[-1]}"
-    o.append(f"| {a['n']} {a['nom']} | {a['unite']} | {len(a['evos'])} | {m} | {a['pop'] or 'sans objet'} | {str(a['jours']) + ' jours' if a['jours'] else 'sans objet'} |")
-tj = sum(a["jours"] for a in AGES)
-o.append(f"\nLes onze recherches de passage durent {tj} jours, soit {tj*2//60} h {tj*2%60:02d} à vitesse normale. Elles remplacent les 185 jours « à tenir » de la première proposition, trop longs pour la dynamique d'Age of Empires.")
+    o.append(f"| {a['n']} {a['nom']} | {date(a['n'])} | {a['unite']} | {len(a['evos'])} | {m} | {a['pop'] or 'sans objet'} | {str(a['jours']) + ' jours' if a['jours'] else 'sans objet'} |")
+o.append(f"""
+Les onze recherches de passage durent {tj} jours, soit {tj*2//60} h {tj*2%60:02d} à vitesse normale.
+
+**Entre deux âges, des générations passent ★.** Une année de vie dure 3 jours de jeu : sans ce bond, les 8 premières personnes pourraient voir l'ère interstellaire. À chaque passage, la date saute et chaque habitant est remplacé par un descendant : même famille, même maison, même métier.
+
+## 3. Quatre ressources, du début à la fin
+
+Validé par le propriétaire le 24 décembre 2026. Le joueur voit toujours quatre compteurs. Leur forme change avec l'âge, leur place non.
+
+| Âge | {' | '.join(COMPTEURS)} |
+|---|{'---|' * len(COMPTEURS)}""")
+o += [f"| {n} | " + " | ".join(f"{f}" for f, s in r) + " |" for n, r in RESSOURCES.items()]
+o.append("\n**D'où viennent l'énergie et les matériaux**\n\n| Âge | Énergie | Matériaux |\n|---|---|---|")
+o += [f"| {n} | " + " | ".join(SOURCES.get(s, s) for f, s in r[1:3]) + " |" for n, r in RESSOURCES.items()]
+o.append(f"""
+- **L'ancien stock n'est pas perdu.** Le compteur garde ce qu'il contient, et l'ancienne forme sert encore à construire. Un coût de 500 acier se paie donc avec le compteur Matériaux.
+- **Le reste, ce sont des gisements** ({GISEMENTS}) : on les a ou on ne les a pas. Ils ne sont pas comptés.
+- **Travailleurs aux champs.** À chaque âge, il faut moins de monde pour nourrir la ville. Les bras libérés remplissent la zone suivante.
+
+| Âge | Aux champs ★ | Un paysan doit produire | Avec toutes les évolutions |
+|---|---|---|---|""")
+part = lambda x: f"{round(x * 10)} sur 10" if x >= .1 else f"1 sur {round(1 / x)}"
+o += [f"| {n} | {part(p)} | × {nb(b)} | × {nb(c)} |" for n, p, b, c in EQ]
+o.append(f"\nLes recherches ne deviennent jamais plus de {nb(1 / d)} fois plus rapides, toutes évolutions réunies.")
 for k, a in enumerate(AGES):
-    o.append(f"\n## Âge {a['n']} : {a['nom']}\n\n{a['depart']}\n\n**Bâtiment principal :** {a['base']}. **Unité de coût :** {a['unite']}.\n\n### Évolutions\n\n| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |\n|---|---|---|---|---|---|---|")
+    n = a["n"]
+    o.append(f"\n## Âge {n} : {a['nom']}\n\n{a['depart']}\n\n**Bâtiment principal :** {a['base']}. **Unité de coût :** {a['unite']}.\n\n### Évolutions\n\n| Code | Évolution | Recherchée à | Demande | Taille | Ce que le joueur gagne | Avec |\n|---|---|---|---|---|---|---|")
     for c, nom, ou, dem, t, lig, gain, avec, f in a["evos"]:
-        o.append(f"| {c} | {nom}{'' if f else ' ★'} | {ou} | {', '.join(dem) or 'rien'} | {TN[t]} | {gain} | {', '.join(avec)} |")
-    o.append("\n### Bâtiments\n\n| Bâtiment | Demande | À quoi il sert |\n|---|---|---|")
+        o.append(f"| {c} | {nom}{'' if f else ' ★'}{civ(n, c)} | {ou} | {', '.join(lien(n, x) for x in dem) or 'rien'} | {TN[t]} | {gain} | {', '.join(avec)} |")
+    o.append("\n### Bâtiments\n\n| Bâtiment | Vient de | Demande | À quoi il sert |\n|---|---|---|---|")
     for nom, dem, role, f in a["bats"]:
-        o.append(f"| {nom}{'' if f else ' ★'} | {' + '.join(dem) or 'rien'} | {role} |")
-    if a["n"] in MONUMENTS:
+        v = VIENT.get((n, nom)); v = "" if not v else f"Âge {v[0]}" if v[1] == nom else f"{v[1]} ({v[0]})"
+        o.append(f"| {nom}{'' if f else ' ★'}{civ(n, nom)} | {v or 'neuf'} | {' + '.join(lien(n, x) for x in dem) or 'rien'} | {role} |")
+    if n in MONUMENTS:
         o.append("\n### Zones et monuments\n")
-        for i, m in enumerate(MONUMENTS[a["n"]]):
-            z = ZONES[i]; t = f"- **{z[0]} :** {m.lstrip('*')}{' ★' if m[0] == '*' else ''}"
-            if z[1] == a["n"]: t += f". **Cette zone s'ouvre ici**, à {mil(z[3])} habitants. Demande : {' + '.join(z[4])}"
+        for z, m in zip(ZONES, MONUMENTS[n]):
+            t = f"- **{z[0]} :** {etoile(m)}"
+            if z[1] == n: t += f". **Cette zone s'ouvre ici**, {'à ' + mil(z[3]) + ' habitants' if z[3] else 'dès l’entrée dans l’âge'.replace('’', chr(39))}. Demande : {' + '.join(z[4])}"
             o.append(t + ".")
-    if a["n"] == EQUIPES_AGE:
-        o.append(f"\n### Équipes dirigées\n\nLes civils sont autonomes. Le joueur dirige : {', '.join(q[0].lower() for q in EQUIPES)}. Détail en partie 3.")
+    if n in MONUMENTS_NOUVEAU_MONDE:
+        o.append("\n### Monuments d'un nouveau monde\n\nLa ville de départ garde ses monuments de l'Âge IX.\n")
+        o += [f"- **{z[0]} :** {etoile(m)}." for z, m in zip(ZONES, MONUMENTS_NOUVEAU_MONDE[n])]
+    if n == EQUIPES_AGE:
+        o.append(f"\n### Équipes dirigées\n\nLes civils sont autonomes. Le joueur dirige : {', '.join(q[0].lower() for q in EQUIPES)}. Détail en partie 4.")
     if a["choix"]:
-        o.append(f"\n### Passage à l'Âge {ROM[k+1]}\n\n**Obligatoire**\n" + "\n".join("- " + r for r in a["regles"]))
-        if a["n"] != "I": o.append(f"- {a['pop']} habitants.")
-        o.append(f"\n**Au choix, {a['choix']} sur {len(a['voies'])}**\n" + "\n".join("- " + w[0] + "." for w in a["voies"]))
+        o.append(f"\n### Passage à l'Âge {ROM[k+1]}\n\n**Obligatoire**\n" + "\n".join("- " + r[0] for r in a["regles"]))
+        if n != "I": o.append("- " + re.sub(r"^([\d ]+)", lambda m: m[1].strip() + " habitants", a["pop"]) + ".")
+        if a["rattrape"]: o.append("- À rattraper si ce n'est pas fait : " + ", ".join(f"{EVO[c][1]} (Âge {c[0]})" for c in a["rattrape"]) + ".")
+        o.append(f"\n**Au choix, {a['choix']} sur {len(a['voies'])}**\n" + "\n".join("- " + w[0] + (" ◆" if tout(n, w[1]) & AUTRES_CIVILISATIONS else "") + "." for w in a["voies"]))
         o.append(f"\n**Recherche de passage :** 8 unités, {a['jours']} jours, à : {a['base']}.")
 o.append("\n### Fin de partie\n\nL'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils proposés ★).\n\n| Victoire | Condition |\n|---|---|")
-o += [f"| {x} | {y} |" for x, y in VICTOIRES]
-o.append(f"""
-## 3. Du contrôle individuel au zonage
+o += [f"| {x}{civ('fin', x)} | {y} |" for x, y in VICTOIRES]
+o.append("""
+## 4. Du contrôle individuel au zonage
 
 Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs. Les nombres restent à essayer.
 
@@ -160,11 +299,29 @@ Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monum
 
 | Zone | Moment | Habitants | Demande | Pourquoi |
 |---|---|---|---|---|""")
-o += [f"| {z[0]} | {z[2]} | {mil(z[3])} | {' + '.join(z[4])} | {z[5]} |" for z in ZONES]
-o.append("\n**Le monument de chaque zone, d'âge en âge** (★ = nouvelle forme, absente des bâtiments de l'âge)\n\n| Âge | " + " | ".join(z[0] for z in ZONES) + " |\n|---|" + "---|" * len(ZONES))
-o += [f"| {n} | " + " | ".join((m.lstrip("*") + (" ★" if m[0] == "*" else "")) for m in MONUMENTS[n] + [" "] * (len(ZONES) - len(MONUMENTS[n]))) + " |" for n in ROM[2:]]
+o += [f"| {z[0]} | {z[2]} | {mil(z[3]) if z[3] else 'dès l' + chr(39) + 'entrée dans l' + chr(39) + 'âge'} | {' + '.join(z[4])} | {z[5]} |" for z in ZONES]
+o.append("""
+**Ce qui pousse tout seul, ce qui se pose à la main**
+
+La règle : l'ouvrage fait la matière, la zone fait les biens. Exception : un bâtiment où l'on recherche se pose toujours à la main, même s'il fait des biens (manufacture de tissus, imprimerie).
+
+| Dans les zones, tout seul | À la main, par le joueur |
+|---|---|
+| Maisons, puis immeubles | Bâtiment principal et monuments |
+| Champs et fermes | Ce qui produit une matière : mines, fonderies, puits, centrales |
+| Boutiques et marchands | Les lieux de recherche |
+| Ateliers et petites usines, qui font les biens à vendre | Transports : gares, ports, bases |
+| Bureaux | Services publics et défense |
+
+Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII) sont l'aspect de la zone résidentielle à ces âges.
+""")
+o.append("**Le monument de chaque zone, dans la ville de départ** (★ = nouvelle forme, absente des bâtiments)\n")
+o += tableau_monuments(MONUMENTS)
+o.append("\n**Sur un nouveau monde, à partir de l'Âge X**\n")
+o += tableau_monuments(MONUMENTS_NOUVEAU_MONDE)
 o.append(f"""
 - Un seul monument par zone et par ville. Il se transforme sur place : le joueur n'a pas de nouvel emplacement à trouver.
+- La ville de départ garde ses monuments de l'Âge IX. Un marché ne devient pas un port en orbite.
 - Une forme ★ arrive avec le passage d'âge. Les autres arrivent quand le bâtiment de ce nom est permis dans son âge.
 
 **Le pouvoir de chaque monument** (lancé par le joueur, puis {ATTENTE} jours d'attente)
@@ -202,12 +359,33 @@ o.append("""
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 
-**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les cinq zones s'y ouvrent à nouveau dans le même ordre, avec 10 fois moins d'habitants ★ : """ + ", ".join(mil(z[3] // 10) for z in ZONES[:-1]) + f" puis {mil(ZONES[-1][3] // 10)}.")
-o.append("\n## 4. Les lignées, d'âge en âge\n\nL'arbre s'allonge au lieu d'exploser : chaque lignée continue celle de l'âge précédent.\n")
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à """ + ", ".join(mil(x) for x in SEUILS_NOUVEAU_MONDE[:-1]) + f" puis {mil(SEUILS_NOUVEAU_MONDE[-1])} habitants ★.")
+o.append("\n## 5. Les bâtiments qui se transforment\n\nLe joueur n'a pas à les reconstruire. S'il n'a pas l'ancien, il peut bâtir le nouveau directement.\n")
+debuts = [c for c in dict.fromkeys(VIENT.values()) if c not in VIENT and c in BAT]
+for c in sorted(debuts, key=lambda c: ROM.index(c[0])):
+    ch = [c]
+    while ch[-1] in apres: ch.append(apres[ch[-1]])
+    vus = [f"{x[1]} ({x[0]})" for i, x in enumerate(ch) if not i or x[1] != ch[i - 1][1]]
+    if len(vus) > 1: o.append("- " + " → ".join(vus))
+o.append("""
+## 6. Ce qui a été corrigé le 24 décembre 2026
+
+- **Blocages levés :** monnaie obligatoire à l'Âge III ; Âges VI, VIII et X payés avec une matière déjà produite ; centrale électrique dès l'Âge VI ; chantier en orbite obligatoire à l'Âge X.
+- **Étapes sautées :** le mousquet demande la poudre, le lanceur réutilisable demande les fusées, et ainsi de suite d'un âge à l'autre.
+- **Doublons retirés :** Sélection des cultures (II), Études et traductions (IV), Métallurgie (V), Diplomatie d'alliance et Ambassade (VII).
+- **Conditions remises entre les mains du joueur :** la crise de l'Âge III commence quand il lance le passage, la cyberattaque de l'Âge IX est un exercice. Plus de guerre supposée aux Âges VII et VIII, et plus d'alliance à l'Âge VII.
+- **Bonus ramenés à ce qu'il faut :** un paysan de l'Âge VII produit 9 fois plus qu'au début de l'Âge III, au lieu de 40. Les recherches vont au plus 3,5 fois plus vite, au lieu de 16.
+- **Monuments :** ceux de la ville de départ s'arrêtent à l'Âge IX, chaque nouveau monde a les siens.
+
+Les fiches civ-1 regroupées avec une autre :
+
+| Âge | Fiche | Où elle est passée |
+|---|---|---|""")
+o += [f"| {n} | {i} | {ou} |" for n, g, i, ou in REGROUPES]
+o.append("\n## 7. Les lignées, d'âge en âge\n\nL'arbre s'allonge au lieu d'exploser : chaque lignée continue celle de l'âge précédent.\n")
 for l in PRINC:
     o.append(f"**{l}**\n" + "\n".join(f"- {a['n']} : " + ", ".join(e[1] for e in a["evos"] if e[5] == l) for a in AGES) + "\n")
-p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../docs/ARBRE_DES_AGES.md")
-open(p, "w", encoding="utf-8").write("\n".join(o))
-print(E, "évolutions,", B, "bâtiments,", nf, "fiches vérifiées, 0 faute ; passages", tj, "jours")
+open(os.path.join(ICI, "../../docs/ARBRE_DES_AGES.md"), "w", encoding="utf-8").write("\n".join(o))
+print(E, "évolutions,", B, "bâtiments,", T, "transformations,", nf, "fiches vérifiées, 0 faute ; passages", tj, "jours")
 for a in AGES:
-    if a["combi"]: print(a["n"], "évolutions min/max", min(c[0] for c in a["combi"]), max(c[0] for c in a["combi"]), "sur", len(a["evos"]), "| jours de recherche", nb(min(c[3] for c in a["combi"])), "à", nb(max(c[3] for c in a["combi"])))
+    if a["combi"]: print(a["n"], "évolutions min/max", min(c[0] for c in a["combi"]), max(c[0] for c in a["combi"]), "sur", len(a["evos"]), "| jours de recherche", nb(min(c[1] for c in a["combi"])), "à", nb(max(c[1] for c in a["combi"])))

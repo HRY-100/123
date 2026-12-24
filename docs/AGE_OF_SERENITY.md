@@ -54,7 +54,13 @@ Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`
 ## 6. Zonage par âge (validé par le propriétaire le 24 décembre 2026)
 
 Les zones s'ouvrent une par une : agricole et résidentielle (Âge III), commerciale (IV), industrielle (V), bureaux (VI). Chacune a un
-monument unique qui se transforme à chaque âge et donne un pouvoir au joueur. Détail : `docs/ARBRE_DES_AGES.md`, partie 3.
+monument unique qui se transforme à chaque âge et donne un pouvoir au joueur. Détail : `docs/ARBRE_DES_AGES.md`, partie 4.
 À partir de l'Âge VI, les civils sont autonomes et le joueur dirige six équipes, automatiques par défaut : pompiers, police, hôpital,
 éboueurs, militaires, ouvriers des travaux publics.
 Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le zonage actuel du jeu est inchangé.
+
+## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
+
+Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
+Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. **Pas encore là** : rien n'est programmé.
