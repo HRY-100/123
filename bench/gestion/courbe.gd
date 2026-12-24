@@ -6,7 +6,7 @@ extends VBoxContainer
 const Kit := preload("res://bench/ui/kit.gd")
 const Ici := preload("res://bench/gestion/courbe.gd")
 const Briques := preload("res://bench/gestion/briques.gd")
-const Chiffres := preload("res://bench/gestion/chiffres.gd")
+const Chiffres := preload("res://bench/gestion/releve.gd")
 
 
 ## Le jour montré par toutes les courbes, et celle que la souris ou le clavier tient.
@@ -103,7 +103,7 @@ class Trace extends Control:
 				Ici.reticule.viser(-1, null))
 
 	func _jour() -> int:
-		return int(c.ch.game._last_day)
+		return c.ch.aujourd_hui()
 
 	static func _pas_rond(e: float) -> float:
 		var p := pow(10.0, floorf(log(maxf(e, 1e-6)) / log(10.0)))
@@ -192,7 +192,7 @@ class Trace extends Control:
 			while v <= _b + _pas * 0.01:
 				var y := _py(v)
 				draw_line(Vector2(m[0], y), Vector2(droite, y), Color(Kit.LIMBE, 0.09), 1.0)
-				var tx := Chiffres.court(v) if d.f in ["e", "em"] else Chiffres.nb(v) + ("\u00a0%" if d.f == "p" else "")
+				var tx := Chiffres.repere(v, _pas) if d.f in ["e", "em"] else Chiffres.nb(v) + ("\u00a0%" if d.f == "p" else "")
 				draw_string(ft, Vector2(m[0] - Briques.t(8) - ft.get_string_size(tx, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, y + px * 0.36), tx, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.DISCRET)
 				v += _pas
 			var bas := size.y - Briques.t(5)
@@ -210,7 +210,7 @@ class Trace extends Control:
 				draw_string(ft, Vector2(droite - lt, yt), d.ciblet, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.LIMBE)
 		var x_fin := lerpf(_px(_x0), _px(j), _k)
 		if d.has("actes") and not nu:
-			for a in c.ch.suivi.actes:
+			for a in c.ch.actes():
 				if a[1] in d.actes and a[0] >= _x0 and _px(a[0]) <= x_fin + 1.0:
 					var x := _px(a[0])
 					var yb: float = size.y - m[3]
@@ -291,9 +291,9 @@ class Trace extends Control:
 			var k: int = s.v.size() - 1 - (j - jr)
 			l.append("%s : %s" % [s.nom, Chiffres.ecrire(d.f, s.v[k]) if k >= 0 else "pas encore suivi"])
 		var faits := []
-		for a in c.ch.suivi.actes:
+		for a in c.ch.actes():
 			if a[0] == jr:
-				faits.append(("%d × " % a[2] if a[2] > 1 else "") + str(c.ch.game.SVC[a[1]].name))
+				faits.append(("%d × " % a[2] if a[2] > 1 else "") + c.ch.nom_acte(a[1]))
 		if not faits.is_empty():
 			l.append("Construit : " + ", ".join(faits))
 		_bulle.dire("\n".join(l), get_global_transform() * Vector2(_px(jr), 0.0))

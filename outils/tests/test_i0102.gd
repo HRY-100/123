@@ -16,7 +16,7 @@ const ORDRE := ["climat", "logistique", "économie 1/8", "économie 2/8", "écon
 	"santé 1/3", "santé 2/3", "santé 3/3",   # I-05-03 : santé individuelle en trois parts
 	"flotte", "secours", "événements", "environnement", "gouvernance", "politique", "politiques",
 	"budget", "missions", "résumé de la semaine",
-	"gestion 1/4", "gestion 2/4", "gestion 3/4", "gestion 4/4"]   # I-02-05 (D-51 A) : arrivées
+	"gestion 1/6", "gestion 2/6", "gestion 3/6", "gestion 4/6", "gestion 5/6", "gestion 6/6"]   # I-02-05 (D-51 A) : arrivées
 
 var g
 var c

@@ -36,9 +36,9 @@ func poser() -> void:
 	var e: float = game._cadran.e
 	var change := e != _e
 	_e = e
-	if gestion.cockpit.batie == 0.0 or not gestion.visible_now():
+	if gestion.carte.batie == 0.0 or not gestion.visible_now():
 		Briques.e = e
-	var voulu: Array = gestion.cockpit.epingles
+	var voulu: Array = gestion.carte.epingles
 	if change:
 		Kit.vider(_col)
 		_montres.clear()
@@ -50,7 +50,7 @@ func poser() -> void:
 	for id in voulu:
 		if not id in _montres:
 			_montres.append(id)
-			var b := Bloc.new(gestion.cockpit, id, "s", true)
+			var b := Bloc.new(gestion.carte, id, "s", true)
 			_col.add_child(b)
 			if not game._fx.reduce:
 				b.se_poser(0.15)
@@ -59,10 +59,10 @@ func poser() -> void:
 
 ## Appelé à chaque image quand Gestion est fermée.
 func suivre(delta: float) -> void:
-	if not game._partie_active or gestion.cockpit.epingles.is_empty() or not game._booted:
+	if not game._partie_active or gestion.carte.epingles.is_empty() or not game._booted:
 		visible = false
 		return
-	if _e != game._cadran.e or _montres.size() != gestion.cockpit.epingles.size():
+	if _e != game._cadran.e or _montres.size() != gestion.carte.epingles.size():
 		poser()
 	_placer()
 	if not visible:

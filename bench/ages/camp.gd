@@ -10,6 +10,7 @@ const Village := preload("res://bench/ages/village.gd")
 const Dessin := preload("res://bench/ages/dessin.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
 const Hud := preload("res://bench/ages/hud.gd")
+const Gestion := preload("res://bench/ages/gestion_camp.gd")
 const Attente := preload("res://bench/ages/attente.gd")
 const Fichier := preload("res://bench/ages/sauvegarde.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
@@ -31,6 +32,7 @@ var village := Village.new()
 var dessin: Dessin
 var commandes: Commandes
 var hud: Hud
+var gestion: Gestion
 var cfg: ConfigFile
 var vitesse := 1.0
 var pause := false               # temps arrêté ; les ordres restent possibles, comme dans Age of Empires
@@ -164,6 +166,9 @@ func _monter_interface() -> void:
 	hud = Hud.new()
 	hud.camp = self
 	hud.fx = _fx
+	gestion = Gestion.new(self, _fx)
+	gestion.ch.relire(_repris.get("gestion", {}))
+	hud.gestion = gestion
 	_ui_layer.add_child(hud)
 	_theme = hud.theme
 
@@ -346,6 +351,7 @@ func _process(delta: float) -> void:
 	commandes.suivre(dt)
 	hud.suivre(dt)
 	if jour() != _jour_vu:
+		gestion.finir_jour(_jour_vu)
 		_jour_vu = jour()
 		if _auto():
 			enregistrer()
@@ -362,7 +368,7 @@ func avancer(t: float) -> void:
 
 
 func arrete() -> bool:
-	return pause or hud.fenetre_ouverte()
+	return pause or (hud.fenetre_ouverte() and not gestion.ouverte())   # Gestion a ses propres boutons de temps
 
 
 func jour() -> int:
@@ -394,6 +400,7 @@ func _update_day_night() -> void:
 func _evenement(quoi: String, d: Dictionary) -> void:
 	dessin.evenement(quoi, d)
 	hud.evenement(quoi, d)
+	gestion.ch.evenement(quoi, d)
 
 
 func _show_toast(t: String) -> void:
@@ -508,7 +515,7 @@ func etat() -> Dictionary:
 	var d := gens.ecrire()
 	d.merge({"graine": _map_seed, "temps": _time, "jour": jour(), "ressources": res, "animaux": betes,
 		"village": village.ecrire(), "fertiles": monde.fertiles.map(func(f): return [snappedf(f.pos.x, 0.01), snappedf(f.pos.y, 0.01), f.r]),
-		"vue": [vise_but.x, vise_but.y, dist_but], "groupes": commandes.groupes_a_ecrire()})
+		"vue": [vise_but.x, vise_but.y, dist_but], "groupes": commandes.groupes_a_ecrire(), "gestion": gestion.ch.garder()})
 	return d
 
 

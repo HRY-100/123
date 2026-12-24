@@ -1,6 +1,6 @@
 extends "res://bench/ui/fenetre.gd"
-## La fenêtre de Gestion : bloc agrandi, chiffre expliqué, problème et sa solution, recherche, ajout
-## d'un bloc, réglages à l'essai, dossiers détaillés. Une seule fenêtre, qui garde son chemin : la
+## La fenêtre de Gestion : bloc agrandi, chiffre expliqué, problème et sa solution, recherche,
+## réglages à l'essai, dossiers détaillés. Une seule fenêtre, qui garde son chemin : la
 ## flèche revient à ce qu'on regardait avant. Un bloc agrandi grandit depuis sa place ; le reste
 ## s'ouvre par un cercle de lumière ; passer d'un sujet à l'autre fait monter la suite.
 
@@ -9,11 +9,11 @@ const Blocs := preload("res://bench/gestion/blocs.gd")
 const Chiffres := preload("res://bench/gestion/chiffres.gd")
 const Plan := preload("res://bench/gestion/plan.gd")
 
-const LARGEURS := {"bloc": 1000.0, "fait": 860.0, "pb": 760.0, "cherche": 760.0, "ajout": 820.0, "regler": 900.0, "dossier": 1420.0}
+const LARGEURS := {"bloc": 1000.0, "fait": 860.0, "pb": 760.0, "cherche": 760.0, "regler": 900.0, "dossier": 1420.0}
 const MOTS := ["loyer", "eau", "vols", "impôts", "école", "sans-abri", "pollution", "trajet"]
 const ZONES := ["Terrains", "Logements", "Commerces", "Bureaux", "Industrie", "Agriculture"]
 
-var c                       # cockpit.gd
+var c                       # carte_ville.gd
 var genre := ""
 var quoi: Variant = ""
 var _chemin: Array = []     # [genre, quoi] vus avant
@@ -25,19 +25,19 @@ var _res_i := 0
 var _champ: LineEdit
 
 
-func _init(cockpit) -> void:
-	c = cockpit
+func _init(carte) -> void:
+	c = carte
 	super(1100.0)
 	fx = c.fx
 	cadre.get_theme_stylebox("panel").set_content_margin_all(Briques.t(24))
 	_titre.add_theme_font_size_override("font_size", Briques.t(23))
 	_sous.add_theme_font_size_override("font_size", Briques.t(15))
 	defil.add_theme_constant_override("scrollbar_h_separation", Briques.t(10))
-	_retour = c.Bloc._bouton("chev_gauche", "Revenir")
+	_retour = Briques.rond("chev_gauche", "Revenir")
 	_retour.pressed.connect(revenir)
 	tete.add_child(_retour)
 	tete.move_child(_retour, 0)
-	var x: Button = c.Bloc._bouton("close", "Fermer  ·  Échap")
+	var x: Button = Briques.rond("close", "Fermer  ·  Échap")
 	x.pressed.connect(fermer)
 	tete.add_child(x)
 	for b: Control in [_retour, x]:
@@ -203,43 +203,41 @@ func _bloc() -> void:
 	var id: String = quoi
 	var b: Array = Blocs.NOMS[id]
 	var th: Array = c.ch.THEMES[b[1]]
-	titrer(b[0], c.ch.F[b[2]][6] if id != "carte" else "Tournez la molette pour agrandir, glissez pour déplacer. Un clic sur un bâtiment ouvre sa fiche.")
+	titrer(b[0], c.ch.F[b[2]][6])
 	var v := _boite()
-	if id == "carte":
-		largeur = 1420.0 * Briques.e
-		v.custom_minimum_size.y = clampf(_vue().y - 330.0 * Briques.e, 300.0, 1000.0)
-		v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		_maj = func(): Briques.poser(v, Blocs.parts(id, "x", c), c.brique)
-		pied.add_child(_bouton("Voir dans la ville", func(): c.gestion._view(Plan.CALQUES[c.calque][3]), false, "layers"))
+	_sous_titre(th[3])
+	var rep := _phrase("")
+	_sous_titre("Tous les chiffres : " + th[0].to_lower())
+	var l := _boite()
+	_maj = func():
+		rep.text = c.ch.reponse(b[1])
+		Briques.poser(v, [_periodes()] + Blocs.parts(id, "x", c), c.brique)
+		Briques.poser(l, [_lignes_theme(b[1])], c.brique)
+	var f := Kit.flot(Briques.t(6))
+	for k in Blocs.NOMS:
+		if k != id and Blocs.NOMS[k][1] == b[1]:
+			var p := Briques.puce(Blocs.NOMS[k][0])
+			p.toggle_mode = false
+			p.pressed.connect(c.agrandir.bind(k))
+			f.add_child(p)
+	if f.get_child_count() > 0:
+		_sous_titre("Dans le même thème")
+		corps.add_child(f)
 	else:
-		_sous_titre(th[3])
-		var rep := _phrase("")
-		_sous_titre("Tous les chiffres : " + th[0].to_lower())
-		var l := _boite()
-		_maj = func():
-			rep.text = c.ch.reponse(b[1])
-			Briques.poser(v, Blocs.parts(id, "x", c), c.brique)
-			Briques.poser(l, [_lignes_theme(b[1])], c.brique)
-		var f := Kit.flot(Briques.t(6))
-		for k in Blocs.NOMS:
-			if k != id and Blocs.NOMS[k][1] == b[1] and k != "carte":
-				var p := Briques.puce(Blocs.NOMS[k][0])
-				p.toggle_mode = false
-				p.pressed.connect(c.agrandir.bind(k))
-				f.add_child(p)
-		if f.get_child_count() > 0:
-			_sous_titre("Dans le même thème")
-			corps.add_child(f)
-		else:
-			f.free()
-		if b[1] == "argent":
-			pied.add_child(_bouton("Régler impôts et budgets", c.aller_reglages, true, "regler"))
-		pied.add_child(_bouton("Dossier complet : " + c.gestion.TABS[th[2]], c.aller_dossier.bind(th[2]), false, "folder"))
+		f.free()
+	if b[1] == "argent":
+		pied.add_child(_bouton("Régler impôts et budgets", c.aller_reglages, true, "regler"))
+	pied.add_child(_bouton("Dossier complet : " + c.gestion.TABS[th[2]], c.aller_dossier.bind(th[2]), false, "folder"))
 	pied.add_child(Kit.vide_extensible())
 	var ep := _bouton("", func(): c.epingler(id); _nom_epingle(), false, "epingle")
 	ep.name = "Epingle"
 	pied.add_child(ep)
 	_nom_epingle()
+
+
+## Jours montrés par les courbes.
+func _periodes() -> Dictionary:
+	return {"t": "puces", "l": c.PERIODES, "choisi": c.per, "a": c.choisir_periode}
 
 
 func _nom_epingle() -> void:
@@ -264,7 +262,7 @@ func _fait() -> void:
 	_sous_titre("Dans le même thème")
 	var l := _boite()
 	_maj = func():
-		Briques.poser(v, Blocs._suivi(c, id, "x", 240.0, {"aire": true}), c.brique)
+		Briques.poser(v, [_periodes()] + Blocs._suivi(c, id, "x", 240.0, {"aire": true}), c.brique)
 		Briques.poser(l, [_lignes_theme(f[0], id)], c.brique)
 		if kpi >= 0:
 			c.gestion._fill_why()
@@ -314,8 +312,8 @@ func _pb() -> void:
 	var calque: String = p.get("calque", id)
 	if p.get("pos") != null:
 		pied.add_child(_bouton("Aller voir", c.gestion._look.bind(p.pos), false, "target"))
-	elif Plan.CALQUES.has(calque) and Plan.CALQUES[calque][3] > 0:
-		pied.add_child(_bouton("Voir dans la ville", c.gestion._view.bind(Plan.CALQUES[calque][3]), false, "layers"))
+	elif Plan.CALQUES.has(calque):
+		pied.add_child(_bouton("Voir sur la carte", c.aller_calque.bind(calque), false, "layers"))
 	pied.add_child(Kit.vide_extensible())
 	if id == "emploi":
 		pied.add_child(_bouton("Tracer une ligne de bus", c.gestion._tool.bind(T.BUSLINE), false, "bus"))
@@ -389,20 +387,6 @@ func _aller(r: Dictionary) -> void:
 		"quartier": c.aller_quartier(int(r.id))
 
 
-# --- Ajouter un bloc ----------------------------------------------------------------------
-
-func _ajout() -> void:
-	titrer("Ajouter un bloc", "Il se place à la fin de votre tableau ; glissez-le ensuite où vous voulez.")
-	var l := []
-	var la: Array = c.composition().map(func(x): return x[0])
-	for k in Blocs.NOMS:
-		if not k in la:
-			var th: Array = c.ch.THEMES[Blocs.NOMS[k][1]]
-			l.append({"k": k, "nom": Blocs.NOMS[k][0], "note": th[0], "ic": th[1], "a": func(): fermer(); c.ajouter(k)})
-	var v := _boite()
-	Briques.poser(v, [{"t": "lignes", "genre": "effet", "l": l}] if not l.is_empty() else [{"t": "note", "x": "Tous les blocs sont déjà affichés."}], c.brique)
-
-
 # --- Dossiers détaillés (pages de gestion.gd) ---------------------------------------------
 
 func _dossier() -> void:
@@ -447,7 +431,7 @@ func _regler() -> void:
 			val.custom_minimum_size.x = Briques.t(74)
 			val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			for s in [-1, 1]:
-				var b: Button = c.Bloc._bouton("moins" if s < 0 else "plus", ("Baisser : " if s < 0 else "Augmenter : ") + x[1])
+				var b: Button = Briques.rond("moins" if s < 0 else "plus", ("Baisser : " if s < 0 else "Augmenter : ") + x[1])
 				b.custom_minimum_size = Vector2(Briques.t(38), Briques.t(34))
 				b.pressed.connect(func():
 					var nv := clampi(_valeur(x[0]) + s * int(x[2]), x[3], x[4])

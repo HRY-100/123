@@ -389,9 +389,10 @@ func angle_outil(i: int) -> float:
 	return (i - (outils.size() - 1) * 0.5) * pas_outil() / ((R - RETRAIT) * e)
 
 
-## Ordonnée où s'arrête une rangée d'options, ouverte ou non, à cette distance du milieu.
+## Ordonnée au-dessus de laquelle aucune option d'une rangée, ouverte ou non, ne monte à partir de x.
+## Une option de 92 × 76 qui touche x a son milieu, donc son point le plus haut, une demi-largeur plus près du centre.
 func haut_options(x: float) -> float:
-	return _hauteur((R + RETRAIT + 36.0) * e, absf(x - centre().x))
+	return _hauteur((R + RETRAIT) * e, maxf(0.0, absf(x - centre().x) - 46.0 * e)) - 38.0 * e
 
 
 ## Ordonnée du haut d'une colonne de boutons.

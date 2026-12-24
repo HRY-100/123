@@ -1,13 +1,9 @@
-extends RefCounted
+extends "res://bench/gestion/releve.gd"
 ## Les chiffres de la ville que Gestion montre : ce que chacun mesure, sa valeur, son objectif, son
 ## explication, les mots qui le font trouver ; et ce qu'on en tire : les causes du moral, les
 ## problèmes classés, l'effet des constructions. Aucune règle du jeu ici : seulement des lectures.
 
-const Kit := preload("res://bench/ui/kit.gd")
 const Suivi := preload("res://bench/gestion/suivi.gd")
-
-const STATUTS := ["Bon", "À surveiller", "Critique"]
-const STATUT_IC := ["check", "demi", "alert"]
 
 ## Thèmes : nom, icône, dossier détaillé (gestion.gd TABS), question à laquelle répondre.
 const THEMES := {
@@ -20,8 +16,7 @@ const THEMES := {
 	"deplacements": ["Déplacements", "bus", 3, "Va-t-on facilement au travail ?"],
 }
 
-## chiffre : [thème, nom, format, seuils [bon, moyen] ou [], plus haut = mieux, objectif, explication, mots].
-## Formats : n nombre, p %, e €, em €/mois, m minutes, s secondes, pts points.
+## Une fiche par chiffre : voir releve.gd.
 const F := {
 	"moral": ["habitants", "Moral des habitants", "p", [55.0, 35.0], true, "objectif 55 %", "Moyenne de la satisfaction de tous les logements habités. Sous 35 %, des habitants quittent la ville.", "bonheur content satisfaction heureux"],
 	"pop": ["habitants", "Habitants", "n", [], true, "", "Toutes les personnes qui vivent en ville.", "population personnes nombre"],
@@ -155,7 +150,20 @@ var _pb_fait := false
 func _init(g, ge) -> void:
 	game = g
 	gestion = ge
+	fiches = F
 	_vide()
+
+
+func aujourd_hui() -> int:
+	return int(game._last_day)
+
+
+func actes() -> Array:
+	return suivi.actes
+
+
+func nom_acte(quoi: Variant) -> String:
+	return str(game.SVC[quoi].name)
 
 
 ## Comptés une fois par jour par le jeu et absents des sauvegardes : après un chargement, la valeur de la
@@ -363,78 +371,6 @@ func serie(id: String) -> PackedFloat32Array:
 	return v
 
 
-## Valeur d'il y a « n » jours (la plus ancienne connue s'il y en a moins).
-func avant(id: String, n: int) -> float:
-	var v := serie(id)
-	return v[maxi(0, v.size() - 1 - n)]
-
-
-## 0 bon, 1 à surveiller, 2 critique ; -1 : ce chiffre n'a pas d'objectif.
-func statut(id: String) -> int:
-	var s: Array = F[id][3]
-	if s.is_empty():
-		return -1
-	var v := valeur(id)
-	if F[id][4]:
-		return 0 if v >= s[0] else (1 if v >= s[1] else 2)
-	return 0 if v <= s[0] else (1 if v <= s[1] else 2)
-
-
-## Changement en 7 jours : [écart, sens (1 mieux, -1 moins bien, 0 sans avis), phrase].
-func ecart(id: String) -> Array:
-	var v := serie(id)
-	var n := mini(7, v.size() - 1)
-	if n < 1:
-		return [0.0, 0, "suivi depuis aujourd'hui"]
-	var a := v[v.size() - 1 - n]
-	var d := v[-1] - a
-	var f: String = F[id][2]
-	var duree := "%d jour%s" % [n, "s" if n > 1 else ""]
-	if absf(d) < (0.5 if f == "p" or f == "pts" else clampf(absf(a) * 0.004, 0.5, 1000.0)):   # plafond : une grosse caisse ne cache pas une perte
-		return [0.0, 0, "stable en " + duree]
-	var sens := 0
-	if not (F[id][3] as Array).is_empty():
-		sens = 1 if (d > 0.0) == bool(F[id][4]) else -1
-	return [d, sens, "%s%s en %s" % [signe("pts" if f == "p" else f, d), ["", ", mieux", ", moins bien"][sens], duree]]
-
-
-# --- Écriture des nombres et des jours ----------------------------------------------------
-
-static func nb(v: float) -> String:
-	var n := roundi(v)
-	return ("−" if n < 0 else "") + Kit.nombre(absi(n)).replace(" ", "\u00a0")
-
-
-static func court(v: float) -> String:
-	var a := absf(v)
-	if a >= 1e6:
-		return ("−" if v < 0.0 else "") + ("%.2f" % (a / 1e6)).replace(".", ",") + "\u00a0M"
-	if a >= 1e4:
-		return ("−" if v < 0.0 else "") + nb(a / 1000.0) + "\u00a0k"
-	return nb(v)
-
-
-## f : format de F ; « ec » : euros en abrégé.
-static func ecrire(f: String, v: float) -> String:
-	match f:
-		"p": return nb(v) + "\u00a0%"
-		"e": return nb(v) + "\u00a0€"
-		"ec": return court(v) + "\u00a0€"
-		"em": return court(v) + "\u00a0€/mois"
-		"m": return nb(v) + "\u00a0min"
-		"s": return nb(v) + "\u00a0s"
-		"pts": return nb(v) + ("\u00a0pt" if absf(v) < 1.5 else "\u00a0pts")
-	return nb(v)
-
-
-static func signe(f: String, v: float) -> String:
-	return ("+" if roundi(v) > 0 else "") + ecrire(f, v)
-
-
-func texte(id: String) -> String:
-	return ecrire(F[id][2], valeur(id))
-
-
 const MOIS := ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
 
@@ -579,10 +515,6 @@ static func _rang(p: Dictionary) -> float:
 	return (100.0 if p.urgent else 0.0) + maxf(float(p.rang), float(p.gain))
 
 
-static func _maj(t: String) -> String:
-	return t.left(1).to_upper() + t.substr(1)
-
-
 static func _duree(mois: float) -> String:
 	if mois < 1.0:
 		return "%d jours" % maxi(1, int(mois * 30.0))
@@ -641,6 +573,8 @@ func reponse(th: String) -> String:
 		"argent":
 			var r := valeur("reel")
 			var p := valeur("pertes")
+			if absf(r) < 0.5:
+				return "Ni oui ni non. La caisse ne bouge pas."
 			return "%s La caisse %s de %s € par mois.%s" % ["Oui." if r >= 0.0 else "Non.", "monte" if r >= 0.0 else "baisse", nb(absf(r)), " Les vols et les sinistres en prennent %s €." % nb(-p) if p < -500.0 else ""]
 		"logement":
 			return "%s %s places de logement sont libres. Le loyer prend %s du revenu." % ["Oui." if g._homeless < 1 else "%s personne%s sans abri." % [nb(g._homeless), "s sont" if g._homeless > 1 else " est"], nb(valeur("libres")), texte("effort")]

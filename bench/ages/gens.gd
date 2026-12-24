@@ -587,8 +587,9 @@ func _vider(p: Personne) -> void:
 		if res == Monde.RES_NOURRITURE and apres > village.plafond():   # la réserve est pleine
 			apres = maxi(stock[res], village.plafond())
 			_dire("plein", {"p": p})
+		var garde: int = apres - int(stock[res])
 		stock[res] = apres
-		_dire("depot", {"p": p, "res": Monde.GENRES[p.porte].res, "combien": p.charge})
+		_dire("depot", {"p": p, "res": res, "combien": p.charge, "garde": garde})
 	p.charge = 0
 	if p.ordre.has("reprendre") and p.file.is_empty():
 		_commencer(p, p.ordre.reprendre)

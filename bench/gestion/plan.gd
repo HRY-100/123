@@ -1,41 +1,33 @@
-extends Control
-## Carte en relief de la ville dans Gestion. Un seul maillage pour toute la ville ; les couleurs sont
-## dans une petite image (un point par case), et un changement de calque passe de l'ancienne à la
-## nouvelle en onde. Aucun calcul de la simulation : seulement ses valeurs du moment.
-
-const Kit := preload("res://bench/ui/kit.gd")
-const Briques := preload("res://bench/gestion/briques.gd")
-const Chiffres := preload("res://bench/gestion/chiffres.gd")
+extends "res://bench/gestion/relief.gd"
+## Plan de la ville dans Gestion. Un seul maillage pour toute la ville ; les couleurs sont dans une
+## petite image (un point par case), et un changement d'information passe de l'ancienne à la nouvelle
+## en onde. Aucun calcul de la simulation : seulement ses valeurs du moment, ou, pour un jour passé,
+## celles que la mémoire des quartiers a gardées.
 
 const NON := Color("#f0693f")
 const OUI := Color("#3d6ea8")
-const SOL := Color("#1a2434")
-const SOL_ZONE := Color("#202b3e")
-const SOL_EAU := Color("#0c1b2f")
-const SOL_RELIEF := Color("#232c3a")
-const ROUTE := Color("#3a465c")
-const MUET := Color("#2b3548")          # bâtiment sans avis sur ce calque
 const HAUTEUR := 1.0 / 15.0             # hauteur du jeu → cases
 
-## calque : [nom, légende [[mot, couleur], …], chiffre, vue de la ville (VIEWS, 0 : aucune), service mis en avant, rayon].
+## information : [nom, légende [[mot, couleur], …], chiffre, vue de la ville (VIEWS, 0 : aucune), service mis en avant, rayon,
+## icône, sens (« compte » : bâtiments touchés ; « haut » : plus haut = pire ; « bas » : plus bas = pire), un quartier va mal à partir de…].
 const CALQUES := {
-	"moral": ["Satisfaction", [["Mécontents", Briques.DEUX_POLES[0]], ["Moyen", Briques.DEUX_POLES[1]], ["Contents", Briques.DEUX_POLES[2]]], "moral", 6, 0, 0],
-	"elec": ["Électricité", [["Sans courant", NON], ["Alimenté", OUI]], "coupes", 1, 10, 0],
-	"eau": ["Eau", [["Sans eau", NON], ["Alimenté", OUI]], "seau", 2, 11, 0],
-	"dechets": ["Déchets", [["Pas ramassés", NON], ["Ramassés", OUI]], "sdechets", 12, 25, 0],
-	"egouts": ["Eaux usées", [["Pas traitées", NON], ["Traitées", OUI]], "segouts", 13, 27, 0],
-	"crime": ["Délinquance", [["Faible", Briques.CHAUD[0]], ["Forte", Briques.CHAUD[2]], ["Très forte", Briques.CHAUD[3]]], "crime", 7, 14, 12],
-	"chomage": ["Chômage", [["Faible", Briques.CHAUD[0]], ["Fort", Briques.CHAUD[2]], ["Très fort", Briques.CHAUD[3]]], "chomage", 10, 0, 0],
-	"entreprises": ["Entreprises", [["Caisse vide", Briques.DEUX_POLES[0]], ["Local vide", Briques.DEUX_POLES[1]], ["En bonne santé", Briques.DEUX_POLES[2]]], "difficulte", 0, 0, 0],
-	"trajet": ["Trajet vers le travail", [["Court", Briques.CHAUD[0]], ["Long", Briques.CHAUD[2]], ["Très long", Briques.CHAUD[3]]], "trajet", 9, 0, 0],
-	"pollution": ["Pollution", [["Air propre", Briques.CHAUD[0]], ["Pollué", Briques.CHAUD[2]], ["Très pollué", Briques.CHAUD[3]]], "pollution", 4, 0, 0],
-	"sante": ["Cliniques", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov0", 3, 12, 10],
-	"ecole": ["Écoles", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov1", 8, 13, 10],
-	"police": ["Police", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov2", 3, 14, 12],
-	"pompiers": ["Pompiers", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov3", 3, 15, 12],
-	"bus": ["Bus", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov5", 9, 21, 0],
+	"moral": ["Satisfaction", [["Mécontents", Briques.DEUX_POLES[0]], ["Moyen", Briques.DEUX_POLES[1]], ["Contents", Briques.DEUX_POLES[2]]], "moral", 6, 0, 0, "moral", "bas", 35.0],
+	"effort": ["Poids du loyer", [["Léger", Briques.CHAUD[0]], ["Lourd", Briques.CHAUD[2]], ["Trop lourd", Briques.CHAUD[3]]], "effort", 0, 0, 0, "home", "haut", 33.0],
+	"elec": ["Électricité", [["Sans courant", NON], ["Alimenté", OUI]], "coupes", 1, 10, 0, "elec", "compte", 1.0],
+	"eau": ["Eau", [["Sans eau", NON], ["Alimenté", OUI]], "seau", 2, 11, 0, "eau", "compte", 1.0],
+	"dechets": ["Déchets", [["Pas ramassés", NON], ["Ramassés", OUI]], "sdechets", 12, 25, 0, "trash", "compte", 1.0],
+	"egouts": ["Eaux usées", [["Pas traitées", NON], ["Traitées", OUI]], "segouts", 13, 27, 0, "vagues", "compte", 1.0],
+	"crime": ["Délinquance", [["Faible", Briques.CHAUD[0]], ["Forte", Briques.CHAUD[2]], ["Très forte", Briques.CHAUD[3]]], "crime", 7, 14, 12, "alert", "haut", 40.0],
+	"police": ["Police", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov2", 3, 14, 12, "service", "bas", 20.0],
+	"pompiers": ["Pompiers", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov3", 3, 15, 12, "feu", "bas", 20.0],
+	"sante": ["Cliniques", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov0", 3, 12, 10, "sante", "bas", 20.0],
+	"pollution": ["Pollution", [["Air propre", Briques.CHAUD[0]], ["Pollué", Briques.CHAUD[2]], ["Très pollué", Briques.CHAUD[3]]], "pollution", 4, 0, 0, "factory", "haut", 40.0],
+	"ecole": ["Écoles", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov1", 8, 13, 10, "ecole", "bas", 20.0],
+	"chomage": ["Chômage", [["Faible", Briques.CHAUD[0]], ["Fort", Briques.CHAUD[2]], ["Très fort", Briques.CHAUD[3]]], "chomage", 10, 0, 0, "travail", "haut", 12.0],
+	"entreprises": ["Entreprises", [["Caisse vide", Briques.DEUX_POLES[0]], ["Local vide", Briques.DEUX_POLES[1]], ["En bonne santé", Briques.DEUX_POLES[2]]], "difficulte", 0, 0, 0, "office", "haut", 25.0],
+	"trajet": ["Trajet vers le travail", [["Court", Briques.CHAUD[0]], ["Long", Briques.CHAUD[2]], ["Très long", Briques.CHAUD[3]]], "trajet", 9, 0, 0, "walk", "haut", 40.0],
+	"bus": ["Bus", [["Trop loin", Briques.PORTEE[0]], ["Moyen", Briques.PORTEE[1]], ["Bien servi", Briques.PORTEE[2]]], "cov5", 9, 21, 0, "bus", "bas", 20.0],
 }
-const COURT := ["moral", "elec", "eau", "dechets", "crime", "chomage"]
 const RESEAUX := {"elec": "power", "eau": "water", "dechets": "waste", "egouts": "sewer"}
 const PORTEES := {"sante": 0, "ecole": 1, "police": 2, "pompiers": 3, "bus": 5}
 
@@ -52,9 +44,9 @@ void vertex() { teinte = COLOR; }
 void fragment() {
 	float r = distance(UV * cases, centre) / etendue;
 	float u = clamp((onde * 1.6 - r * 0.9) / 0.7, 0.0, 1.0);
-	vec3 c = mix(texture(avant, UV).rgb, texture(apres, UV).rgb, onde >= 1.0 ? 1.0 : u);
+	vec4 t = mix(texture(avant, UV), texture(apres, UV), onde >= 1.0 ? 1.0 : u);   // t.a : 0 pour un bâtiment pas encore bâti
 	float front = onde >= 1.0 ? 0.0 : smoothstep(0.0, 0.5, u) * smoothstep(1.0, 0.5, u);
-	COLOR = vec4(c * teinte.rgb + vec3(0.10, 0.14, 0.17) * front * teinte.a, 1.0);
+	COLOR = vec4(t.rgb * teinte.rgb + vec3(0.10, 0.14, 0.17) * front * teinte.a, t.a);
 }
 "
 
@@ -63,69 +55,51 @@ static var _cle := ""
 static var _mesh: ArrayMesh
 static var _boites := PackedFloat32Array()   # par bâtiment, du fond vers l'avant : x0, z0, x1, z1, h
 static var _ids := PackedInt32Array()
-static var _cadre := Rect2(0, 0, 1, 1)
+static var _tout := Rect2(0, 0, 1, 1)
 static var _milieu := Vector2(32, 32)
 
 var ch                      # chiffres.gd
 var calque := ""
-var libre := false          # grande carte : molette, glisser, quartiers nommés
-var zoom := 1.0
-var _dec := Vector2.ZERO    # décalage de la caméra, en cases
-var _ville: MeshInstance2D
-var _dessus: Control
+var efforts := {}           # logement → part du revenu qui part dans le loyer (%)
 var _mat: ShaderMaterial
 var _tex: ImageTexture
-var _sur := -1              # bâtiment sous la souris
 var _maj := ""
-var _bulle: Briques.Bulle
-var _glisse := false
-var _bouge := 0.0
 
 
-func _init(chiffres, grande := false) -> void:
+func _init(chiffres) -> void:
 	ch = chiffres
-	libre = grande
-	clip_contents = true
-	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mouse_filter = Control.MOUSE_FILTER_STOP if grande else Control.MOUSE_FILTER_PASS
 	_mat = ShaderMaterial.new()
 	_mat.shader = Shader.new()
 	_mat.shader.code = OMBRE
-	_ville = MeshInstance2D.new()
-	_ville.material = _mat
-	add_child(_ville)
-	_dessus = Control.new()
-	_dessus.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_dessus.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_dessus.draw.connect(_dessiner_dessus)
-	add_child(_dessus)
-	_bulle = Briques.Bulle.new()
-	add_child(_bulle)
-	resized.connect(_cadrer)
-	mouse_exited.connect(func():
-		_sur = -1
-		_bulle.visible = false
-		_dessus.queue_redraw())
+	var ville := MeshInstance2D.new()
+	ville.material = _mat
+	super(ville)
 
 
-## d : {calque}.
+## d : {calque, quartier, objet (bâtiment)} et, pour un jour passé, {valeurs, bati (par quartier), debout (Callable)}.
 func regler(d: Dictionary) -> void:
 	var g = ch.game
-	var cle := "%d|%d|%d|%d|%d" % [g._map_seed, g.N, g._last_day, g._bld.size(), ch.passe.chantiers]
+	par_cote = int(g.N / float(g.Q_SIZE))
+	quartier = d.quartier
+	libre = not d.has("valeurs")
+	var cle := "%d|%d|%d|%d|%d|%d" % [g._map_seed, g.N, g._last_day, g._bld.size(), ch.passe.chantiers, Kit.age]
 	if cle != _cle or _mesh == null:
 		_cle = cle
 		_batir(g)
-	if _ville.mesh != _mesh:
-		_ville.mesh = _mesh
+	if _fond.mesh != _mesh:
+		_fond.mesh = _mesh
+		_cadre = _tout
 		_cadrer()
-	var maj := "%s|%s|%.2f" % [d.calque, cle, g._time]
+	objet = _ids.find(d.objet) if d.objet >= 0 else -1
+	_dessus.queue_redraw()
+	var maj := "%s|%s|%.2f|%s" % [d.calque, cle, g._time, d.get("jour", "")]
 	if maj == _maj:
 		return
 	_maj = maj
 	var change: bool = calque != "" and d.calque != calque
 	calque = d.calque
-	var im := _colorer(g)
+	efforts = par_logement(g) if calque == "effort" and libre else {}
+	var im := _colorer(g, d)
 	var avant := _tex
 	_tex = ImageTexture.create_from_image(im)
 	_mat.set_shader_parameter("cases", Vector2(g.N, g.N + 1))
@@ -137,17 +111,162 @@ func regler(d: Dictionary) -> void:
 		Briques.glisser(self, "fx_onde", func(k): _mat.set_shader_parameter("onde", k), 0.95, Tween.TRANS_SINE)
 	else:
 		_mat.set_shader_parameter("onde", 1.0)
-	_dessus.queue_redraw()
+
+
+# --- Ce que vaut une information ----------------------------------------------------------
+
+## Pour un bâtiment, dans l'unité affichée (réseaux : 1 s'il n'est pas servi) ; NAN s'il n'est pas concerné.
+func mesure(id: int, b: Dictionary) -> float:
+	var g = ch.game
+	var k := int(b.kind)
+	var i: int = int(b.z) * g.N + int(b.x)
+	if k >= 10:
+		return NAN
+	if RESEAUX.has(calque):
+		return 0.0 if bool(b.get(RESEAUX[calque], true)) or (calque == "elec" and k == 5) else 1.0
+	if PORTEES.has(calque):
+		return g._cov[int(PORTEES[calque]) * g.N * g.N + i] * 100.0 if k == 1 else NAN
+	match calque:
+		"moral": return float(b.sat) * 100.0
+		"effort": return efforts.get(id, NAN)
+		"crime": return g._crime[i] * 100.0
+		"pollution": return minf(g._pollution[i], 1.0) * 100.0
+		"chomage": return float(b.get("unemp", 0.0)) * 100.0 if k == 1 else NAN
+		"trajet": return float(b.get("commute", 0.0)) if k == 1 else NAN
+		"entreprises": return NAN if k == 1 or int(b.get("firm", 0)) <= 0 else (100.0 if float(b.get("ec", 0.0)) < 0.0 else 0.0)
+	return NAN
+
+
+## Couleur d'une valeur. Réseaux : v est la part des bâtiments pas servis (0 à 1).
+static func teinte(k: String, v: float) -> Color:
+	if RESEAUX.has(k):
+		return OUI.lerp(NON, v)
+	if PORTEES.has(k):
+		return Briques.rampe(Briques.PORTEE, v / 70.0)
+	match k:
+		"moral": return Briques.rampe(Briques.DEUX_POLES, v / 80.0)
+		"entreprises": return Briques.rampe(Briques.DEUX_POLES, 1.0 - v / 100.0)
+	return Briques.rampe(Briques.CHAUD, v / float({"crime": 100.0, "pollution": 71.0, "chomage": 70.0, "trajet": 45.0, "effort": 60.0}[k]))
+
+
+## Logement → part du revenu de ses ménages qui part dans le loyer (%).
+static func par_logement(g) -> Dictionary:
+	var o := {}
+	if g._citizens == null:
+		return o
+	var hh = g._citizens.hh
+	var paye := {}
+	var gagne := {}
+	for h in hh.n:
+		var id: int = hh.home[h]
+		if id >= 0:
+			paye[id] = float(paye.get(id, 0.0)) + hh.rent[h] * hh.weight[h]
+			gagne[id] = float(gagne.get(id, 0.0)) + hh.income[h] * hh.weight[h]
+	for id in paye:
+		if gagne[id] > 0.0:
+			o[id] = minf(paye[id] / gagne[id] * 100.0, 100.0)
+	return o
+
+
+## Toutes les informations, une valeur par quartier (NAN : rien à dire), en un tour des bâtiments ;
+## « bati » : leur nombre. Réseaux : bâtiments pas servis.
+static func par_quartier(g, loyers: Dictionary) -> Dictionary:
+	var N: int = g.N
+	var nn := N * N
+	var qn := N >> 3
+	var nq := qn * qn
+	var cov: PackedFloat32Array = g._cov
+	var t := []
+	for i in 21:
+		var a := PackedFloat32Array()
+		a.resize(nq)
+		t.append(a)
+	var actifs: PackedFloat32Array = t[0]   # finis, hors services : ceux dont on fait les moyennes
+	var logs: PackedFloat32Array = t[1]
+	var firmes: PackedFloat32Array = t[2]
+	var payeurs: PackedFloat32Array = t[3]
+	var moral: PackedFloat32Array = t[4]
+	var effort: PackedFloat32Array = t[5]
+	var elec: PackedFloat32Array = t[6]
+	var eau: PackedFloat32Array = t[7]
+	var dechets: PackedFloat32Array = t[8]
+	var egouts: PackedFloat32Array = t[9]
+	var crime: PackedFloat32Array = t[10]
+	var pollution: PackedFloat32Array = t[11]
+	var chomage: PackedFloat32Array = t[12]
+	var trajet: PackedFloat32Array = t[13]
+	var mal: PackedFloat32Array = t[14]
+	var c0: PackedFloat32Array = t[15]
+	var c1: PackedFloat32Array = t[16]
+	var c2: PackedFloat32Array = t[17]
+	var c3: PackedFloat32Array = t[18]
+	var c5: PackedFloat32Array = t[19]
+	var bati: PackedFloat32Array = t[20]
+	for id in g._bld:
+		var b: Dictionary = g._bld[id]
+		var k: int = b.kind
+		var x: int = b.x
+		var z: int = b.z
+		var q := (z >> 3) * qn + (x >> 3)
+		bati[q] += 1.0
+		if k >= 10 or float(b.get("build", 0.0)) > 0.0:
+			continue
+		var i := z * N + x
+		actifs[q] += 1.0
+		if not b.power and k != 5:
+			elec[q] += 1.0
+		if not b.water:
+			eau[q] += 1.0
+		if not b.get("waste", true):
+			dechets[q] += 1.0
+		if not b.get("sewer", true):
+			egouts[q] += 1.0
+		crime[q] += g._crime[i]
+		pollution[q] += minf(g._pollution[i], 1.0)
+		if k == 1:
+			logs[q] += 1.0
+			moral[q] += b.sat
+			chomage[q] += b.get("unemp", 0.0)
+			trajet[q] += b.get("commute", 0.0)
+			c0[q] += cov[i]
+			c1[q] += cov[nn + i]
+			c2[q] += cov[2 * nn + i]
+			c3[q] += cov[3 * nn + i]
+			c5[q] += cov[5 * nn + i]
+			if loyers.has(id):
+				payeurs[q] += 1.0
+				effort[q] += loyers[id]
+		elif int(b.get("firm", 0)) > 0:
+			firmes[q] += 1.0
+			if float(b.get("ec", 0.0)) < 0.0:
+				mal[q] += 1.0
+	for q in nq:
+		var n := actifs[q]
+		for a in [elec, eau, dechets, egouts]:
+			if n == 0.0:
+				a[q] = NAN
+		crime[q] = crime[q] / n * 100.0 if n > 0.0 else NAN
+		pollution[q] = pollution[q] / n * 100.0 if n > 0.0 else NAN
+		mal[q] = mal[q] / firmes[q] * 100.0 if firmes[q] > 0.0 else NAN
+		effort[q] = effort[q] / payeurs[q] if payeurs[q] > 0.0 else NAN
+		var l := logs[q]
+		trajet[q] = trajet[q] / l if l > 0.0 else NAN
+		for a in [moral, chomage, c0, c1, c2, c3, c5]:
+			a[q] = a[q] / l * 100.0 if l > 0.0 else NAN
+	return {"bati": bati, "moral": moral, "effort": effort, "elec": elec, "eau": eau, "dechets": dechets, "egouts": egouts, "crime": crime, "police": c2, "pompiers": c3,
+		"sante": c0, "pollution": pollution, "ecole": c1, "chomage": chomage, "entreprises": mal, "trajet": trajet, "bus": c5}
 
 
 # --- Maillage -----------------------------------------------------------------------------
 
-static func _p(x: float, z: float, h := 0.0) -> Vector2:
-	return Vector2(x - z, (x + z) * 0.5 - h)
-
-
 static func _batir(g) -> void:
 	var N: int = g.N
+	# Le sol prend les couleurs de l'âge.
+	var sol := Kit.FOND.lerp(Kit.TEXTE, 0.07)
+	var sol_zone := Kit.FOND.lerp(Kit.TEXTE, 0.105)
+	var sol_relief := Kit.FOND.lerp(Kit.TEXTE, 0.13)
+	var sol_eau := Kit.FOND.lerp(Color("#1f5f9c"), 0.3)
+	var route := Kit.FOND.lerp(Kit.TEXTE, 0.24)
 	var pts := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var cs := PackedColorArray()
@@ -159,7 +278,7 @@ static func _batir(g) -> void:
 			var c := Color(0, 0, 0, 0)
 			if x < N:
 				var i := z * N + x
-				c = ROUTE if g._road[i] != 0 else (SOL_EAU if g._terrain[i] == g.T_WATER else (SOL_RELIEF if g._terrain[i] == g.T_HILL else (SOL_ZONE if g._zone[i] != 0 else SOL)))
+				c = route if g._road[i] != 0 else (sol_eau if g._terrain[i] == g.T_WATER else (sol_relief if g._terrain[i] == g.T_HILL else (sol_zone if g._zone[i] != 0 else sol)))
 			if c != avant:
 				if avant.a > 0.0:
 					pts.append_array([_p(d, z), _p(x, z), _p(x, z + 1.03), _p(d, z + 1.03)])
@@ -233,7 +352,7 @@ static func _batir(g) -> void:
 		c1 = Vector2(N, N)
 		somme = Vector2(N, N) * 0.5 * maxf(n, 1.0)
 	_milieu = somme / maxf(n, 1.0)
-	_cadre = Rect2(c0 - Vector2(1.5, 1.0), c1 - c0 + Vector2(3.0, 2.5))
+	_tout = Rect2(c0 - Vector2(1.5, 1.0), c1 - c0 + Vector2(3.0, 2.5))
 	var idx := PackedInt32Array()
 	@warning_ignore("integer_division")
 	var quads := pts.size() / 4
@@ -258,91 +377,75 @@ static func _batir(g) -> void:
 
 
 ## Une couleur par bâtiment, posée sur la case de son coin ; la dernière ligne, blanche, sert au sol.
-func _colorer(g) -> Image:
+## Un jour passé : la couleur de son quartier ce jour-là, et rien là où il n'était pas encore bâti.
+func _colorer(g, d: Dictionary) -> Image:
 	var N: int = g.N
-	var im := Image.create_empty(N, N + 1, false, Image.FORMAT_RGB8)
+	var im := Image.create_empty(N, N + 1, false, Image.FORMAT_RGBA8)
 	im.fill_rect(Rect2i(0, N, N, 1), Color.WHITE)
+	var phare: int = CALQUES[calque][4]
+	var muet := Kit.FOND.lerp(Kit.TEXTE, 0.17)            # bâtiment sans avis sur cette information
+	var service := Kit.TEXTE.lerp(muet, 0.62 if phare > 0 else 0.35)
 	for id in g._bld:
 		var b: Dictionary = g._bld[id]
-		im.set_pixel(b.x, b.z, _couleur(g, b, N))
+		var c := muet
+		if int(b.kind) >= 10:
+			c = Kit.IVOIRE if int(b.kind) == phare else service
+		elif libre:
+			var v := mesure(id, b)
+			if not is_nan(v):
+				c = teinte(calque, v)
+			elif calque == "entreprises" and int(b.kind) != 1:
+				c = Briques.DEUX_POLES[1]
+		else:
+			var q := (int(b.z) >> 3) * par_cote + (int(b.x) >> 3)
+			var v: float = d.valeurs[q] if q < d.valeurs.size() else NAN
+			if not is_nan(v):
+				c = teinte(calque, v / maxf(1.0, d.bati[q]) if RESEAUX.has(calque) else v)
+		if not libre and not d.debout.call(id):
+			c.a = 0.0
+		im.set_pixel(b.x, b.z, c)
 	return im
 
 
-func _couleur(g, b: Dictionary, N: int) -> Color:
-	var k := int(b.kind)
-	if k >= 10:
-		var phare: int = CALQUES[calque][4]
-		return Kit.LIMBE if k == phare else Kit.IVOIRE.lerp(MUET, 0.62 if phare > 0 else 0.35)
-	var i: int = int(b.z) * N + int(b.x)
-	if RESEAUX.has(calque):
-		return OUI if bool(b.get(RESEAUX[calque], true)) or (calque == "elec" and k == 5) else NON
-	if PORTEES.has(calque):
-		return Briques.rampe(Briques.PORTEE, g._cov[int(PORTEES[calque]) * N * N + i] / 0.7) if k == 1 else MUET
-	match calque:
-		"moral": return Briques.rampe(Briques.DEUX_POLES, float(b.sat) / 0.8)
-		"crime": return Briques.rampe(Briques.CHAUD, g._crime[i])
-		"pollution": return Briques.rampe(Briques.CHAUD, g._pollution[i] * 1.4)
-		"chomage": return Briques.rampe(Briques.CHAUD, float(b.get("unemp", 0.0)) / 0.7) if k == 1 else MUET
-		"trajet": return Briques.rampe(Briques.CHAUD, float(b.get("commute", 0.0)) / 45.0) if k == 1 else MUET
-		"entreprises":
-			if k == 1:
-				return MUET
-			return Briques.DEUX_POLES[1] if int(b.get("firm", 0)) <= 0 else (Briques.DEUX_POLES[0] if float(b.get("ec", 0.0)) < 0.0 else Briques.DEUX_POLES[2])
-	return MUET
+## Ce que la bulle dit d'un bâtiment.
+func _dire(o: int) -> String:
+	var g = ch.game
+	var id := _ids[o]
+	if not g._bld.has(id):
+		return ""
+	var b: Dictionary = g._bld[id]
+	var l := "%s, quartier %s" % [ch.gestion._b_label(b), g._quarter_name(_quartier_de(o))]
+	if int(b.kind) < 10:
+		l += "\nSatisfaction : %s" % ch.ecrire("p", float(b.sat) * 100.0)
+	var v := mesure(id, b)
+	if not is_nan(v) and calque != "moral":
+		l += "\n%s : %s" % [CALQUES[calque][0], ("non" if v > 0.0 else "oui") if RESEAUX.has(calque) else ch.ecrire("m" if calque == "trajet" else "p", v)]
+	return l + "\n" + ("Cliquez pour en savoir plus" if _quartier_de(o) == quartier else "Cliquez pour voir son quartier")
 
 
-## Ce que la bulle dit d'un bâtiment sur ce calque.
-func _dire(g, b: Dictionary) -> String:
-	var N: int = g.N
-	var i: int = int(b.z) * N + int(b.x)
-	var k := int(b.kind)
-	var l := "%s, quartier %s" % [ch.gestion._b_label(b), g._quarter_name((int(b.z) >> 3) * int(N / 8.0) + (int(b.x) >> 3))]
-	if k < 10:
-		l += "\nSatisfaction : %d %%" % roundi(float(b.sat) * 100.0)
-		if RESEAUX.has(calque):
-			var ok := bool(b.get(RESEAUX[calque], true))
-			l += "\n%s : %s" % [CALQUES[calque][0], "oui" if ok else "non"]
-		elif PORTEES.has(calque) and k == 1:
-			l += "\nCouverture : %d %%" % roundi(g._cov[int(PORTEES[calque]) * N * N + i] * 100.0)
-		else:
-			match calque:
-				"crime": l += "\nDélinquance : %d %%" % roundi(g._crime[i] * 100.0)
-				"pollution": l += "\nPollution : %d %%" % roundi(minf(g._pollution[i], 1.0) * 100.0)
-				"chomage": l += "\nChômage : %d %%" % roundi(float(b.get("unemp", 0.0)) * 100.0) if k == 1 else ""
-				"trajet": l += "\nTrajet : %d min" % roundi(float(b.get("commute", 0.0))) if k == 1 else ""
-	return l + "\nCliquez pour ouvrir sa fiche"
+# --- Ce que la souris touche ---------------------------------------------------------------
+
+func batiment(o: int) -> int:
+	return _ids[o]
 
 
-# --- Caméra -------------------------------------------------------------------------------
-
-func _echelle() -> float:
-	return minf(size.x / _cadre.size.x, size.y / _cadre.size.y) * zoom
+func _quartier_de(o: int) -> int:
+	return (int(_boites[o * 5 + 1]) >> 3) * par_cote + (int(_boites[o * 5]) >> 3)
 
 
-func _cadrer() -> void:
-	if size.x < 10.0:
-		return
-	var s := _echelle()
-	_ville.scale = Vector2(s, s)
-	_ville.position = size * 0.5 - (_cadre.get_center() + _dec) * s
-	_dessus.queue_redraw()
+func _habite(q: int) -> bool:
+	return q < ch.passe.quartier.size() and ch.passe.quartier[q] > 0
 
 
-func zoomer(f: float, p := size * 0.5) -> void:
-	var avant := _echelle()
-	zoom = clampf(zoom * f, 1.0, 7.0)
-	_dec += (p - size * 0.5) * (1.0 / avant - 1.0 / _echelle())
-	_borner()
+func _etiquettes() -> Array:
+	var o := []
+	for q in ch.passe.quartier.size():
+		if ch.passe.quartier[q] > 0:
+			o.append([q, ch.game._quarter_name(q)])
+	return o
 
 
-func _borner() -> void:
-	var m := _cadre.size * 0.5 * (1.0 - 1.0 / zoom)
-	_dec = _dec.clamp(-m, m)
-	_cadrer()
-
-
-func _trouver(p: Vector2) -> int:
-	var q := (p - _ville.position) / _ville.scale.x   # en cases du plan
+func _trouver(q: Vector2) -> int:
 	for k in range(_ids.size() - 1, -1, -1):
 		var i := k * 5
 		var x0 := _boites[i]
@@ -362,91 +465,29 @@ func _trouver(p: Vector2) -> int:
 	return -1
 
 
-func _gui_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseMotion:
-		if _glisse and libre:
-			_bouge += ev.relative.length()
-			if _bouge > 6.0:
-				_dec -= ev.relative / _echelle()
-				_bulle.visible = false
-				_borner()
-			return
-		var k := _trouver(ev.position)
-		if k != _sur:
-			_sur = k
-			mouse_default_cursor_shape = Control.CURSOR_ARROW if k < 0 else Control.CURSOR_POINTING_HAND
-			_dessus.queue_redraw()
-		var g = ch.game
-		_bulle.dire(_dire(g, g._bld[_ids[k]]) if k >= 0 and g._bld.has(_ids[k]) else "", ev.global_position)
-	elif ev is InputEventMouseButton:
-		if ev.button_index == MOUSE_BUTTON_LEFT:
-			if ev.pressed:
-				_glisse = true
-				_bouge = 0.0
-			else:
-				_glisse = false
-				var k := _trouver(ev.position)
-				if _bouge <= 6.0 and k >= 0:
-					accept_event()
-					ch.gestion._open_building(_ids[k])
-		elif libre and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			accept_event()
-			zoomer(1.18 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.18, ev.position)
-	elif ev is InputEventMagnifyGesture and libre:
-		zoomer(ev.factor, ev.position)
+func _contour(o: int) -> PackedVector2Array:
+	var i := o * 5
+	if i + 4 >= _boites.size():
+		return PackedVector2Array()
+	var x0 := _boites[i]
+	var z0 := _boites[i + 1]
+	var x1 := _boites[i + 2]
+	var z1 := _boites[i + 3]
+	var h := _boites[i + 4]
+	return [_p(x0, z0, h), _p(x1, z0, h), _p(x1, z0), _p(x1, z1), _p(x0, z1), _p(x0, z1, h), _p(x0, z0, h)]
 
 
-# --- Par-dessus : portée des services, bâtiment visé, quartiers, légende -------------------
-
-func _ecran(x: float, z: float, h := 0.0) -> Vector2:
-	return _p(x, z, h) * _ville.scale.x + _ville.position
-
-
-func _dessiner_dessus() -> void:
-	if calque == "" or size.x < 10.0:
+## Portée de chaque service qui agit autour de lui.
+func _dessiner_plus() -> void:
+	if calque == "" or CALQUES[calque][5] == 0:
 		return
 	var g = ch.game
-	var c: Array = CALQUES[calque]
-	var s := _ville.scale.x
-	if c[5] > 0:
-		for id in g._bld:
-			var b: Dictionary = g._bld[id]
-			if int(b.kind) == c[4]:
-				var o := _ecran(b.x + b.w * 0.5, b.z + b.d * 0.5)
-				var pts := PackedVector2Array()
-				for i in 49:
-					pts.append(o + Vector2(cos(TAU * i / 48.0) * 1.414, sin(TAU * i / 48.0) * 0.707) * float(c[5]) * s)
-				_dessus.draw_colored_polygon(pts.slice(0, 48), Color(Kit.LIMBE, 0.05))
-				_dessus.draw_polyline(pts, Color(Kit.LIMBE, 0.4), 1.5, true)
-	if _sur >= 0 and _sur < _ids.size():
-		var i := _sur * 5
-		var x0 := _boites[i]
-		var z0 := _boites[i + 1]
-		var x1 := _boites[i + 2]
-		var z1 := _boites[i + 3]
-		var h := _boites[i + 4]
-		_dessus.draw_polyline([_ecran(x0, z0, h), _ecran(x1, z0, h), _ecran(x1, z0), _ecran(x1, z1), _ecran(x0, z1), _ecran(x0, z1, h), _ecran(x0, z0, h)], Kit.LIMBE, 2.5, true)
-	var px := Briques.t(13)
-	var ft := Kit.police("fort")
-	if libre and s * 8.0 > 60.0:
-		var qn := int(g.N / 8.0)
-		for q in ch.passe.quartier.size():
-			if ch.passe.quartier[q] > 0:
-				var o := _ecran(q % qn * 8 + 4, int(q / float(qn)) * 8 + 4)
-				var nom: String = g._quarter_name(q)
-				var l := ft.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-				_dessus.draw_style_box(Briques.Ligne._boite(Color(Kit.FOND, 0.8)), Rect2(o.x - l * 0.5 - 8.0, o.y - px * 0.75, l + 16.0, px * 1.5))
-				_dessus.draw_string(ft, Vector2(o.x - l * 0.5, o.y + px * 0.36), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.TEXTE)
-	var leg: Array = c[1]
-	var x := float(Briques.t(6))
-	var y := size.y - Briques.t(12)
-	var f := Kit.police("texte")
-	for l in leg:
-		var cote := float(Briques.t(11))
-		_dessus.draw_style_box(Briques.Ligne._boite(l[1]), Rect2(x, y - cote * 0.5, cote, cote))
-		x += cote + Briques.t(6)
-		var lt := f.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-		for dx in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-			_dessus.draw_string(f, Vector2(x, y + px * 0.36) + dx, l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.CARTE)
-		_dessus.draw_string(f, Vector2(x, y + px * 0.36), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Kit.TEXTE)
-		x += lt + Briques.t(16)
+	for id in g._bld:
+		var b: Dictionary = g._bld[id]
+		if int(b.kind) == CALQUES[calque][4]:
+			var o := _ecran(b.x + b.w * 0.5, b.z + b.d * 0.5)
+			var pts := PackedVector2Array()
+			for i in 49:
+				pts.append(o + Vector2(cos(TAU * i / 48.0) * 1.414, sin(TAU * i / 48.0) * 0.707) * float(CALQUES[calque][5]) * _fond.scale.x)
+			_dessus.draw_colored_polygon(pts.slice(0, 48), Color(Kit.LIMBE, 0.05))
+			_dessus.draw_polyline(pts, Color(Kit.LIMBE, 0.4), 1.5, true)

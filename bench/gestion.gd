@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Gestion : ouvre et ferme le tableau de bord (gestion/cockpit.gd), garde l'historique des indicateurs,
+## Gestion : ouvre et ferme la Carte vivante (gestion/carte_ville.gd), garde l'historique des indicateurs,
 ## explique leurs causes (« Pourquoi ? ») et contient les dossiers détaillés, avec toutes les commandes
 ## de la mairie. Les chiffres viennent de gestion/chiffres.gd.
 
@@ -7,7 +7,9 @@ const Kit := preload("res://bench/ui/kit.gd")
 const Orbite := preload("res://bench/ui/orbite.gd")
 const Briques := preload("res://bench/gestion/briques.gd")
 const Chiffres := preload("res://bench/gestion/chiffres.gd")
-const Cockpit := preload("res://bench/gestion/cockpit.gd")
+const Carte := preload("res://bench/gestion/carte_ville.gd")
+const Plan := preload("res://bench/gestion/plan.gd")
+const Lieux := preload("res://bench/gestion/memoire_lieux.gd")
 const Epingles := preload("res://bench/gestion/epingles.gd")
 
 const HIST_DAYS := 360            # historique quotidien conservé (12 mois de jeu)
@@ -17,11 +19,14 @@ const B_SORTS := ["Moral", "Taille", "Étages", "Quartier"]
 const ZONE_LABEL := ["", "Logements", "Commerce", "Bureaux", "Industrie", "Ferme"]
 const KPI_NAMES := ["Moral des habitants", "Chômage", "Sans-abri", "Délinquance", "Trajet moyen", "Santé", "Électricité et eau", "Finances",
 	"Taux d'effort", "Entreprises"]
-const PARTIES := 4                # étapes du relevé quotidien, réparties par l'horloge
+const PARTIES := 6                # étapes du relevé quotidien, réparties par l'horloge
 
 var game
 var ch: Chiffres
-var cockpit: Cockpit
+var carte: Carte
+var lieux := Lieux.new()          # ce que valait chaque information, quartier par quartier, les jours passés
+var _loyers := {}                  # plan.gd par_logement, refait chaque jour
+var _loyers_jour := -1
 var epingles: Epingles
 var _root: Control
 var _voile: ColorRect
@@ -78,8 +83,8 @@ func setup(g) -> void:
 	bg.color = game.Charte.FOND
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_page.add_child(bg)
-	cockpit = Cockpit.new(self, ch)
-	_page.add_child(cockpit)
+	carte = Carte.new(self, ch)
+	_page.add_child(carte)
 	epingles = Epingles.new(self)
 	game._hud_root.add_child(epingles)
 	game._hud_root.move_child(epingles, 0)
@@ -99,8 +104,8 @@ func _notification(quoi: int) -> void:
 
 # --- Ouverture -------------------------------------------------------------------------
 
-## bloc : « » pour le tableau, sinon le bloc à montrer agrandi ; tableau : essentiel, argent, habitants.
-func open(tableau := "", bloc := "") -> void:
+## volet : « » pour ce qu'on regardait, ou « argent », « opinion », « priorites » ; bloc : à montrer agrandi.
+func open(volet := "", bloc := "") -> void:
 	if _root.visible:
 		return
 	_speed_before = game._sim_speed
@@ -111,19 +116,18 @@ func open(tableau := "", bloc := "") -> void:
 	_root.visible = true
 	_age = 0.0
 	_adapter()
-	if tableau != "" and tableau != cockpit.tableau:
-		cockpit.tableau = tableau
-		cockpit.poser_tableau(false)
-		cockpit.montrer_barre()
 	_tab = 0
+	carte.vu = -1
+	carte.objet = -1
+	if volet != "":
+		carte.choisir(volet)
 	_refresh()
 	if not game._fx.reduce:
 		_voile.modulate.a = 0.0
 		Orbite.voiler(_voile, 1.0, 0.4)
 		Orbite.ouvrir(_page, _page.get_global_rect, game._fx.origine(_page.size * 0.5))
-		cockpit.poser_un_a_un(cockpit.grille.blocs, 0.16)
 	if bloc != "":
-		cockpit.agrandir(bloc)
+		carte.agrandir(bloc)
 
 
 ## vers_ville : on ferme pour agir sur la ville ; on plonge vers elle au lieu d'éclipser le tableau.
@@ -131,11 +135,9 @@ func close(vers_ville := false) -> void:
 	if not _root.visible:
 		return
 	_montrer_3d()
-	if cockpit.edite:
-		cockpit.organiser(false)
-	if cockpit.fen.visible:
-		cockpit.fen.visible = false
-		cockpit.fen._vidange()
+	if carte.fen.visible:
+		carte.fen.visible = false
+		carte.fen._vidange()
 	if game._fx.reduce:
 		_root.visible = false
 	elif vers_ville:
@@ -151,9 +153,9 @@ func visible_now() -> bool:
 	return _root.visible
 
 
-## Échap : quitte d'abord le mode « Organiser », puis Gestion (la fenêtre ouverte se ferme elle-même).
+## Échap : du bâtiment au quartier, à la ville, à aujourd'hui, puis quitte Gestion (la fenêtre ouverte se ferme elle-même).
 func echap() -> void:
-	if not cockpit.echap():
+	if not carte.echap():
 		close()
 
 
@@ -165,7 +167,7 @@ func vitesse(v: float) -> void:
 
 
 func dire(texte: String) -> void:
-	cockpit.dire(texte)
+	carte.dire(texte)
 
 
 func _montrer_3d() -> void:
@@ -212,9 +214,16 @@ func _cached(key: String, f: Callable) -> Variant:
 
 ## Relevé du jour, en PARTIES étapes que l'horloge place sur plusieurs images (sim_clock.gd).
 func on_day_part(partie: int) -> void:
-	if partie < PARTIES - 1:
-		ch.calculer(partie)
-		return
+	match partie:
+		0, 1, 2:
+			ch.calculer(partie)
+			return
+		4:
+			loyers()
+			return
+		5:
+			lieux.noter(int(game._last_day), Plan.par_quartier(game, loyers()), game._bld.keys())
+			return
 	var v := _kpi_raw()
 	for k in v.size():
 		var h: Array = _hist[k]
@@ -229,8 +238,16 @@ func on_day() -> void:
 		on_day_part(p)
 
 
+## Part du revenu qui part dans le loyer, logement par logement : comptée une fois par jour.
+func loyers() -> Dictionary:
+	if _loyers_jour != int(game._last_day):
+		_loyers_jour = int(game._last_day)
+		_loyers = Plan.par_logement(game)
+	return _loyers
+
+
 func save_data() -> Dictionary:
-	return {"hist": _hist, "suivi": ch.suivi.save_data()}
+	return {"hist": _hist, "suivi": ch.suivi.save_data(), "lieux": lieux.ecrire()}
 
 
 func load_data(d: Dictionary) -> void:
@@ -244,6 +261,11 @@ func load_data(d: Dictionary) -> void:
 		_hist.append(arr)
 	ch._vide()
 	ch.suivi.load_data(d.get("suivi", {}))
+	lieux.relire(d.get("lieux", {}))
+	_loyers_jour = -1
+	carte.vu = -1
+	carte.quartier = -1
+	carte.objet = -1
 	ch.attente = not ch.suivi.series.is_empty()
 	epingles.a_calculer = true
 
@@ -278,42 +300,42 @@ func _ecran() -> Vector2:
 	return _root.get_viewport_rect().size
 
 
-## La taille de l'interface a changé : le tableau est reconstruit, la fenêtre ouverte le reste.
+## La taille de l'interface a changé : l'écran est reconstruit, la fenêtre ouverte le reste.
 func _adapter() -> void:
 	if not _root.visible or _ecran().x < 10.0:
 		return
 	var e := unite(_ecran())
-	if cockpit.grille != null and absf(e - Briques.e) < 0.001 and cockpit.batie == e:
+	if absf(e - Briques.e) < 0.001 and carte.batie == e:
 		if _tab > 0:
 			_refresh()
 		return
 	Briques.e = e
 	var fen := ["", ""]
-	if cockpit.fen and cockpit.fen.visible:
-		fen = [cockpit.fen.genre, cockpit.fen.quoi]
-		cockpit.fen._vidange()
+	if carte.fen and carte.fen.visible:
+		fen = [carte.fen.genre, carte.fen.quoi]
+		carte.fen._vidange()
 	ch.calculer()
-	cockpit.batir()
+	carte.batir()
 	if fen[0] != "":
-		cockpit.fen.remettre(fen[0], fen[1])
+		carte.fen.remettre(fen[0], fen[1])
 
 
 ## Remet tout à jour tout de suite : chiffres, blocs, fenêtre ouverte, dossier détaillé.
 func _refresh() -> void:
 	_actualiser(true)
-	if _tab > 0 and cockpit.grille != null:
-		if cockpit.fen.montre("dossier") and int(cockpit.fen.quoi) == _tab:
+	if _tab > 0 and carte.batie > 0.0:
+		if carte.fen.montre("dossier") and int(carte.fen.quoi) == _tab:
 			_remplir_dossier()
 		else:
-			cockpit.ouvrir("dossier", _tab)
+			carte.ouvrir("dossier", _tab)
 
 
 func _actualiser(tout: bool) -> void:
 	_last_sig = _city_signature()
 	ch.calculer()
-	if cockpit.grille == null:   # jamais ouvert : rien à montrer
+	if carte.batie == 0.0:   # jamais ouvert : rien à montrer
 		return
-	cockpit.rafraichir(tout and _tab == 0)   # sous un dossier, les blocs peuvent attendre l'image suivante
+	carte.rafraichir(tout and _tab == 0)   # sous un dossier, les blocs peuvent attendre l'image suivante
 	if not tout and _tab > 0:
 		_remplir_dossier()
 
@@ -335,7 +357,7 @@ func _remplir_dossier() -> void:
 
 ## Largeur offerte au dossier dans sa fenêtre.
 func largeur_page() -> float:
-	return cockpit.fen.largeur_reelle() - 2.0 * Briques.t(24) - 12.0
+	return carte.fen.largeur_reelle() - 2.0 * Briques.t(24) - 12.0
 
 
 ## Aucun texte ne demande plus que la largeur de la page.
@@ -350,13 +372,13 @@ func _borner_aside() -> void:
 	_borner(_aside, largeur_page() - 230.0)
 
 
-## 0 : le tableau de bord ; 1 à 6 : un dossier détaillé, dans la fenêtre du tableau.
+## 0 : la carte ; 1 à 6 : un dossier détaillé, dans la fenêtre de la carte.
 func _set_tab(i: int) -> void:
 	_tab = i
 	if i == 0:
-		cockpit.fen.fermer()
+		carte.fen.fermer()
 	else:
-		cockpit.ouvrir("dossier", i)
+		carte.ouvrir("dossier", i)
 
 
 ## Explique un indicateur : sa valeur, sa courbe, ses causes et ce qu'on peut faire.
@@ -364,9 +386,9 @@ func _pick_kpi(i: int) -> void:
 	_kpi = i
 	for id in ch.KPI:
 		if ch.KPI[id] == i:
-			cockpit.aller_fait(id)
+			carte.aller_fait(id)
 			return
-	cockpit.agrandir("reseaux")
+	carte.agrandir("reseaux")
 
 
 func _clear(c: Node) -> void:
@@ -453,7 +475,7 @@ func _look(p: Vector3) -> void:
 	game._look_at_pos(p)
 
 
-## Ouvre l'outil concerné (outil, type de service ou de route), tableau de bord fermé.
+## Ouvre l'outil concerné (outil, type de service ou de route), Gestion fermée.
 func _tool(t: int, sub := -1) -> void:
 	close(true)
 	game._set_tool(t)
@@ -490,7 +512,7 @@ func _alertes_diverses() -> Array:
 		var seul := sat.size() == 1
 		out.append(ch._pb_de("satures", "%s : débordé, à %d %%" % [g._svc_name(b), int(float(b.load) * 100.0)] if seul else "%d services sont débordés" % sat.size(),
 			"%s débordé" % g._svc_name(b) if seul else "%d services débordés" % sat.size(), "service", 1, 0.0, "Plus de monde que prévu : ils servent moins bien.", "Agrandissez-les depuis leur fiche, ou construisez-en un autre à côté.", "", "moral",
-			{"act": _open_building.bind(sat[0]) if seul else cockpit.aller_batiments.bind(5), "bouton": "Ouvrir sa fiche" if seul else "Voir la liste", "rang": 4.0}))
+			{"act": _open_building.bind(sat[0]) if seul else carte.aller_batiments.bind(5), "bouton": "Ouvrir sa fiche" if seul else "Voir la liste", "rang": 4.0}))
 	if g._sim and g._sim.vehicle_count() > 120 and g._sim.stat_stopped > 0.3:
 		out.append(ch._pb_de("bouchons", "%d %% des véhicules sont à l'arrêt" % int(g._sim.stat_stopped * 100.0), "Bouchons : %d %% à l'arrêt" % int(g._sim.stat_stopped * 100.0), "road", 1, 0.0,
 			"Trop de voitures sur les mêmes axes.", "Une ligne de bus, une avenue ou un itinéraire parallèle.", "bouchons", "trajet", {"act": _tool.bind(T.BUSLINE), "bouton": "Tracer une ligne de bus", "rang": 3.0}))
@@ -507,7 +529,7 @@ func _alertes_diverses() -> Array:
 		var tut: bool = g._gov and g._gov.tutelle
 		out.append(ch._pb_de("rouge", "La caisse est vide", "Caisse vide", "argent", 2, 0.0,
 			("Ville sous tutelle : %d mois sans redressement (fin de partie à 12)." % int(g._gov.tutelle_neg)) if tut else "La ville est mise sous tutelle après 6 mois dans le rouge (%d pour l'instant)." % int(g._neg_months),
-			"Relevez les impôts, baissez des budgets ou empruntez.", "reel", "moral", {"act": cockpit.aller_reglages, "bouton": "Régler impôts et budgets", "rang": 60.0}))
+			"Relevez les impôts, baissez des budgets ou empruntez.", "reel", "moral", {"act": carte.aller_reglages, "bouton": "Régler impôts et budgets", "rang": 60.0}))
 	if g._missions:
 		for m in g._missions.missions:
 			if int(m.days) < 10:
@@ -721,7 +743,7 @@ func _why(k: int) -> Dictionary:
 					["Cause racine", "Pas assez d'emplois près des logements" if g._jobs < workers else "Emplois mal desservis (routes, bus)"]],
 				"levers": [["Zoner des commerces ou bureaux près des logements", "Crée des emplois à quelques cases", "Plus de trafic local", "Zoner", _tool.bind(T.COM, -1)],
 					["Ligne de bus vers les zones d'emploi", "Rend accessibles les postes vacants", "Entretien du dépôt", "Lignes", _tool.bind(T.BUSLINE, -1)],
-					["Baisser l'impôt des entreprises", "La demande d'emplois augmente", "Recettes en baisse", "Régler", cockpit.aller_reglages]]}
+					["Baisser l'impôt des entreprises", "La demande d'emplois augmente", "Recettes en baisse", "Régler", carte.aller_reglages]]}
 		2:
 			var places := 0
 			for b in g._bld.values():
@@ -791,7 +813,7 @@ func _why(k: int) -> Dictionary:
 					["Cause racine", "Manque de " + weakest]],
 				"levers": [["Zoner des logements près des commerces", "Plus de clients", "Il faut des emplois pour eux", "Zoner", _tool.bind(T.RES, -1)],
 					["Écoles", "Plus de diplômés pour les bureaux", "Entretien mensuel", "École", _tool.bind(T.SERVICE, g.S_SCHOOL)],
-					["Baisser l'impôt des entreprises", "Moins de charges", "Recettes en baisse", "Régler", cockpit.aller_reglages]]}
+					["Baisser l'impôt des entreprises", "Moins de charges", "Recettes en baisse", "Régler", carte.aller_reglages]]}
 		_:
 			return {"summary": "Détail du bilan mensuel, versé chaque jour par trentièmes.",
 				"chain": [["Solde %s%s €/mois" % ["+" if g._last_net >= 0.0 else "", g._fmt(int(g._last_net))], "Trésorerie %s\u00a0€" % g._fmt(int(g._money)).replace(" ", "\u00a0")],
@@ -799,7 +821,7 @@ func _why(k: int) -> Dictionary:
 					["Entretien : −%s €" % g._fmt(int(g._flow_upkeep)), "Services, routes"],
 					["Commerce ext. %s €, dotation +%s €, contrats %s €, emprunts −%s €" % [g._fmt(int(g._trade_net)), g._fmt(int(g._subsidy)), g._fmt(int(g._flow_deals)), g._fmt(int(g._flow_loans))], "Autres flux du mois"],
 					["Cause racine", "Dépenses plus rapides que les recettes" if g._last_net < 0.0 else "Budget équilibré"]],
-				"levers": [["Ajuster impôts et budgets", "Effet dès le mois suivant", "Un impôt trop haut fait fuir", "Régler", cockpit.aller_reglages],
+				"levers": [["Ajuster impôts et budgets", "Effet dès le mois suivant", "Un impôt trop haut fait fuir", "Régler", carte.aller_reglages],
 					["Relancer l'emploi", "Plus d'actifs imposables", "Effet lent", "Zoner", _tool.bind(T.OFF, -1)]]}
 
 

@@ -343,8 +343,8 @@ func _subscribe_day_steps(clock) -> void:
 	clock.subscribe("day", 78, "missions", func(): if _missions: _missions.on_day())
 	clock.subscribe("month", 79, "fin de mois", _end_of_month)
 	clock.subscribe("day", 80, "résumé de la semaine", _day_weekly)
-	for q in 4:
-		clock.subscribe("day", 80, "gestion %d/4" % (q + 1), func(): if _gestion: _gestion.on_day_part(q))
+	for q in 6:
+		clock.subscribe("day", 80, "gestion %d/6" % (q + 1), func(): if _gestion: _gestion.on_day_part(q))
 
 
 func _day_flows() -> void:

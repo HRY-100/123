@@ -2261,7 +2261,7 @@ func _build_haut() -> void:
 		else:
 			_hud_pop = gros
 			_hud_sat = petit
-		var b := Charte.bouton("", _ouvrir_gestion.bind(["argent", "habitants"][i]), 0.0, 0.0)
+		var b := Charte.bouton("", _ouvrir_gestion.bind(["argent", "opinion"][i]), 0.0, 0.0)
 		for st in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(st, Charte.cadre(Color(Charte.LIMBE, 0.0 if st == "normal" else 0.09), 60, Charte.RIEN, 0))
 		g.add_child(b)
@@ -2294,7 +2294,7 @@ func _build_haut() -> void:
 	_budget_button = _make_button("Gestion", 0.0, false)
 	_budget_button.pressed.connect(_ouvrir_gestion.bind(""))
 	_accent_button(_budget_button)
-	_budget_button.tooltip_text = "Tableau de bord de la ville   [G]"
+	_budget_button.tooltip_text = "La ville, information par information   [G]"
 	_haut[2].add_child(_budget_button)
 
 
@@ -2306,8 +2306,8 @@ func _bout(l: float) -> Control:
 	return c
 
 
-func _ouvrir_gestion(tableau: String) -> void:
-	_gestion.open(tableau)
+func _ouvrir_gestion(volet: String) -> void:
+	_gestion.open(volet)
 
 
 ## Notification (sous les pastilles), statistiques détaillées (cachées), coût de l'action en cours.

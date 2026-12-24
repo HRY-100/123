@@ -508,6 +508,8 @@ func _touche(ev: InputEventKey) -> bool:
 		grille = camp.hud.ordres.lettrer()
 	elif c == KEY_T:
 		camp.hud.ouvrir_arbre()
+	elif c == KEY_G:
+		camp.gestion.ouvrir()
 	elif c == KEY_DELETE:
 		retirer()
 	elif c == KEY_H:

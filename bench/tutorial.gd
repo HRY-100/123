@@ -144,7 +144,7 @@ func _build_steps() -> void:
 			func(): return game._pop >= 40),
 		_s("Fiche", "Inspecter un bâtiment", "Choisissez l'outil « Caméra », puis cliquez sur un immeuble : sa fiche s'ouvre à côté, reliée par un trait. « Régler » vous donne de quoi résoudre un problème, « Tout voir » montre le détail.", func(): return game._tool_buttons[T.CAMERA],
 			func(): return ui._info_id >= 0),
-		_s("Gestion", "Le tableau de bord", "Ouvrez « Gestion » : « À régler en premier » mène de chaque problème à sa solution. Cliquez un titre pour tout savoir, « Chercher » pour trouver le reste, l'épingle pour garder un bloc sur la ville.", func(): return game._budget_button,
+		_s("Gestion", "La carte vivante", "Ouvrez « Gestion » : chaque ligne de gauche colore la ville. « À régler » mène de chaque problème à sa solution ; un clic sur un quartier, puis sur un bâtiment, donne le détail ; la frise du bas revoit un jour passé.", func(): return game._budget_button,
 			func(): return game._gestion.visible_now()),
 		_s("Budget", "La règle d'or", "Gardez un solde mensuel positif. Les impôts rapportent selon les habitants réellement logés et les entreprises qui tournent ; un impôt trop élevé fait fuir. Six mois dans le rouge : faillite.", func(): return game._hud_money, Callable(),
 			func(): game._gestion.close()),

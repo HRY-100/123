@@ -1,56 +1,48 @@
 extends RefCounted
-## Catalogue des blocs du tableau de bord. Un bloc décrit ce qu'il montre, en petit (s), moyen (m),
-## grand (g) ou dans sa propre fenêtre (x), par une liste de briques (briques.gd) ; le même bloc sert au tableau, à la fenêtre
-## agrandie et aux épingles de l'écran de jeu. cockpit.gd dit où mènent les clics.
+## Catalogue des blocs de Gestion. Un bloc décrit ce qu'il montre, en petit (s), moyen (m) ou dans sa
+## propre fenêtre (x), par une liste de briques (briques.gd) ; le même bloc sert au volet de la Carte
+## vivante, à la fenêtre agrandie et aux épingles de l'écran de jeu. carte_ville.gd dit où mènent les clics.
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Briques := preload("res://bench/gestion/briques.gd")
 const Chiffres := preload("res://bench/gestion/chiffres.gd")
-const Plan := preload("res://bench/gestion/plan.gd")
 
-## bloc : [nom, thème, chiffre qui l'explique, taille habituelle].
+## bloc : [nom, thème, chiffre qui l'explique].
 const NOMS := {
-	"moral": ["Moral des habitants", "habitants", "moral", "m"],
-	"causes": ["Ce qui fait baisser le moral", "habitants", "moral", "m"],
-	"dimensions": ["Satisfaction, domaine par domaine", "habitants", "moral", "m"],
-	"opinion": ["Ce qu'on pense de vos décisions", "habitants", "opinion", "s"],
-	"reseaux": ["Capacité des réseaux", "reseaux", "cap0", "m"],
-	"raccords": ["Bâtiments pas servis", "reseaux", "coupes", "m"],
-	"couverture": ["Services assez proches", "securite", "cov0", "m"],
-	"delinquance": ["Délinquance par quartier", "securite", "crime", "m"],
-	"secours": ["Secours, hier", "securite", "interv", "m"],
-	"emploi": ["Chômage et emploi", "travail", "chomage", "m"],
-	"entreprises": ["Santé des entreprises", "travail", "difficulte", "s"],
-	"caisse": ["Argent en caisse", "argent", "argent", "m"],
-	"budget": ["Où va l'argent, par mois", "argent", "reel", "m"],
-	"menages": ["Situation des ménages", "logement", "difficiles", "m"],
-	"loyers": ["Part du revenu dans le loyer", "logement", "effort", "s"],
-	"trajet": ["Trajet vers le travail", "deplacements", "trajet", "s"],
-	"modes": ["Comment on se déplace", "deplacements", "mode0", "s"],
-	"priorites": ["À régler en premier", "habitants", "moral", "m"],
-	"carte": ["Carte de la ville", "habitants", "moral", "g"],
-	"nouvelles": ["Ce qui vient de changer", "habitants", "moral", "m"],
-	"decisions": ["Effet de vos décisions", "habitants", "moral", "m"],
-	"mairie": ["Mairie", "habitants", "opinion", "m"],
-	"batiments": ["Bâtiments", "logement", "capacite", "m"],
-}
-
-const TABLEAUX := {
-	"essentiel": ["Essentiel", [["carte", "g"], ["priorites", "m"], ["moral", "m"], ["reseaux", "m"], ["causes", "m"], ["budget", "m"], ["emploi", "s"], ["loyers", "s"]]],
-	"argent": ["Argent", [["caisse", "g"], ["budget", "m"], ["emploi", "m"], ["entreprises", "m"], ["menages", "m"], ["loyers", "s"], ["trajet", "s"], ["decisions", "m"]]],
-	"habitants": ["Habitants", [["moral", "g"], ["causes", "m"], ["dimensions", "m"], ["couverture", "m"], ["delinquance", "m"], ["opinion", "m"], ["modes", "s"], ["trajet", "s"]]],
+	"moral": ["Moral des habitants", "habitants", "moral"],
+	"causes": ["Ce qui fait baisser le moral", "habitants", "moral"],
+	"dimensions": ["Satisfaction, domaine par domaine", "habitants", "moral"],
+	"opinion": ["Ce qu'on pense de vos décisions", "habitants", "opinion"],
+	"reseaux": ["Capacité des réseaux", "reseaux", "cap0"],
+	"raccords": ["Bâtiments pas servis", "reseaux", "coupes"],
+	"couverture": ["Services assez proches", "securite", "cov0"],
+	"delinquance": ["Délinquance par quartier", "securite", "crime"],
+	"secours": ["Secours, hier", "securite", "interv"],
+	"emploi": ["Chômage et emploi", "travail", "chomage"],
+	"entreprises": ["Santé des entreprises", "travail", "difficulte"],
+	"caisse": ["Argent en caisse", "argent", "argent"],
+	"budget": ["Où va l'argent, par mois", "argent", "reel"],
+	"menages": ["Situation des ménages", "logement", "difficiles"],
+	"loyers": ["Part du revenu dans le loyer", "logement", "effort"],
+	"trajet": ["Trajet vers le travail", "deplacements", "trajet"],
+	"modes": ["Comment on se déplace", "deplacements", "mode0"],
+	"priorites": ["À régler en premier", "habitants", "moral"],
+	"nouvelles": ["Ce qui vient de changer", "habitants", "moral"],
+	"decisions": ["Effet de vos décisions", "habitants", "moral"],
+	"mairie": ["Mairie", "habitants", "opinion"],
+	"batiments": ["Bâtiments", "logement", "capacite"],
 }
 
 const FLUX_NOMS := {"impots_m": "Impôts habitants", "impots_e": "Impôts entreprises", "foncier": "Terrains", "echanges": "Échanges", "etat": "Aide de l'État", "tickets": "Tickets de bus",
 	"politiques": "Politiques", "services": "Services et routes", "agents": "Agents publics", "aides_v": "Aides", "emprunts": "Emprunts", "pertes": "Vols et sinistres"}
 
 
-## Briques d'un bloc. c : cockpit.gd (ch, per, calque, aller_*) ; h : hauteur des courbes (px de maquette).
+## Briques d'un bloc. c : carte_ville.gd (ch, per, calque, aller_*) ; h : hauteur des courbes (px de maquette).
 static func parts(id: String, t: String, c) -> Array:
 	var ch = c.ch
 	var g = c.game
 	var petit := t == "s"
-	var h: float = {"s": 54.0, "m": 150.0, "g": 210.0}.get(t, 300.0)
+	var h: float = {"s": 54.0, "m": 130.0}.get(t, 300.0)
 	match id:
 		"moral":
 			return _suivi(c, "moral", t, h, {"aire": true, "min": 0.0, "actes": [10, 11, 12, 13, 14, 15, 16, 21, 25, 26, 27]})
@@ -204,14 +196,6 @@ static func parts(id: String, t: String, c) -> Array:
 			if l.is_empty():
 				return [_vide("Rien d'urgent. Zonez des logements pour accueillir vos premiers habitants." if ch.passe.n == 0 else "Rien d'urgent : la ville tourne bien.")]
 			return [{"t": "lignes", "genre": "prio", "h": 38 if petit else 42, "l": l}] + ([] if petit else [_note("À droite, les points de moral à gagner.")])
-		"carte":
-			var o := [{"t": "plan", "calque": c.calque, "forme": t}]
-			if not petit:
-				var l := []
-				for k in (Plan.CALQUES if t == "x" else Plan.COURT):
-					l.append([k, Plan.CALQUES[k][0]])
-				o.append({"t": "puces", "l": l, "choisi": c.calque, "a": c.choisir_calque})
-			return o
 		"nouvelles":
 			var l := []
 			var f: Array = ch.suivi.fil

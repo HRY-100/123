@@ -1,6 +1,7 @@
 extends SceneTree
 ## Profil du rafraîchissement de Gestion : calculs et construction des nœuds, par onglet.
 ## godot --headless --path . -s res://outils/tests/prof_gestion.gd
+const Briques := preload("res://bench/gestion/briques.gd")
 var g
 var t := 0.0
 var step := 0
@@ -85,8 +86,8 @@ func _run() -> void:
 	ge._pick_kpi(0)
 	await process_frame
 	var expect: String = ge._kpi_view(0)[0]
-	var bloc: String = ge.cockpit.grille.blocs.filter(func(b): return b.id == "moral")[0].boite.get_child(0).nombre.text
-	print("PROF à jour après 3 s de jeu : Pourquoi « %s », bloc « %s », attendu « %s » -> %s" % [ge._wn.title.text, bloc, expect,
+	var bloc: String = ge.carte._volet.get_children().filter(func(b): return b is Briques.Grand)[0].nombre.text
+	print("PROF à jour après 3 s de jeu : Pourquoi « %s », volet « %s », attendu « %s » -> %s" % [ge._wn.title.text, bloc, expect,
 		"OK" if ge._wn.title.text.ends_with(expect) and bloc.to_int() == expect.to_int() else "ÉCHEC"])
 	quit()
 

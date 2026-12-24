@@ -1,7 +1,7 @@
 extends SceneTree
 ## Interface adaptable : à chaque taille d'écran et à chaque taille d'interface, tout ce qui est
-## affiché tient dans l'écran (accueil et ses fenêtres, vue planète, ville et ses panneaux).
-## godot --headless --path . -s res://outils/tests/test_interface.gd [-- accueil|ville|gestion|planete]
+## affiché tient dans l'écran (accueil et ses fenêtres, vue planète, ville et ses panneaux, camp).
+## godot --headless --path . -s res://outils/tests/test_interface.gd [-- accueil|ville|gestion|planete|camp|gestion_camp]
 ## Doit finir par « TEST interface : N réussis, 0 échecs ».
 
 const Echelle := preload("res://bench/ui/echelle.gd")
@@ -38,6 +38,10 @@ func _initialize() -> void:
 		await _gestion()
 	if a.is_empty() or "planete" in a:
 		await _planete()
+	if a.is_empty() or "camp" in a:
+		await _camp()
+	if a.is_empty() or "gestion_camp" in a:
+		await _gestion_camp()
 	print("TEST interface : %d réussis, %d échecs" % [ok, ko])
 	quit(1 if ko > 0 else 0)
 
@@ -317,6 +321,82 @@ func _planete() -> void:
 	Registre.racine = Parties.AVANT
 
 
+func _ouvrir_camp() -> Node:
+	root.size = Vector2i(1920, 1080)
+	load("res://bench/ages/sauvegarde.gd").chemin = "user://test_interface_camp.json"
+	load("res://bench/planete/planete_lien.gd").demande = {"action": "nouveau", "graine": 4242}
+	change_scene_to_file("res://bench/ages/camp.tscn")
+	for k in 3:
+		await process_frame
+	var c = current_scene
+	while not c._booted:
+		await process_frame
+	c.pause = true
+	c._fx.reduce = true
+	await create_timer(0.8).timeout
+	for e in ["A1", "A2", "A3", "A4", "B1", "B2", "C1", "C2"]:
+		c.village.acquis[e] = true
+	for r in c.gens.stock:
+		c.gens.stock[r] = 9999   # les nombres les plus longs
+	return c
+
+
+## Rien ne se recouvre entre les pastilles du haut, la petite carte, les coins et les options.
+func _camp_libre(c, out: Array) -> void:
+	var l := []
+	for p in c.hud._pilules:
+		l.append(["pastille", p])
+	l.append(["petite carte", c.hud._cadre_carte])
+	for x in c.hud.cadran._coins:
+		for b in x:
+			l.append(["coin", b])
+	for e in c.hud.ordres.cases:
+		l.append(["option", e.bouton])
+	l = l.filter(func(x): return x[1].is_visible_in_tree() and x[1].modulate.a > 0.02)
+	for i in l.size():
+		for j in range(i + 1, l.size()):
+			if (l[i][0] != l[j][0] or l[i][0] == "pastille") and l[i][1].get_global_rect().grow(-2.0).intersects(l[j][1].get_global_rect().grow(-2.0)):
+				out.append("%s sur %s %s %s" % [l[i][0], l[j][0], l[i][1].get_global_rect(), l[j][1].get_global_rect()])
+
+
+func _camp() -> void:
+	var c = await _ouvrir_camp()
+	var courts := [ECRANS[0], ECRANS[1], ECRANS[3], ECRANS[5], ECRANS[6]]
+	await tailles("camp : écran de jeu", c.hud, ECRANS, Callable(), func(out): _camp_libre(c, out))
+	c.commandes.choisir(c.gens.gens)
+	c.hud.ordres.lettrer()
+	await tailles("camp : bâtir", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	c.commandes.tente()
+	await tailles("camp : la tente et ses recherches", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	c.commandes.choisir([c.gens.gens[0]])
+	await tailles("camp : une personne", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	c.hud.ouvrir_arbre()
+	await tailles("camp : arbre de l'Âge I", c.hud.arbre, courts)
+	c.hud.arbre.fermer()
+	for f in ["pause", "aide", "reglages"]:
+		c.hud.get(f).ouvrir()
+		await tailles("camp : " + f, c.hud.get(f), [ECRANS[0], ECRANS[1], ECRANS[5]])
+		c.hud.get(f).fermer()
+	c.queue_free()
+
+
+func _gestion_camp() -> void:
+	var c = await _ouvrir_camp()
+	var ge = c.gestion
+	var e := [ECRANS[0], ECRANS[1], ECRANS[5], ECRANS[6]]
+	ge.ouvrir()
+	for k in ge.PlanCamp.CALQUES.keys() + ["evolutions", "passage"]:
+		ge.choisir(k)
+		await tailles("camp, gestion : " + k, ge._hote, e)
+	ge.choisir("bois")
+	ge.voir_quartier(ge.plan.quartier_en(c.monde.site))
+	await tailles("camp, gestion : un lieu", ge._hote, e)
+	ge.voir_objet(0)
+	await tailles("camp, gestion : un bâtiment", ge._hote, e)
+	ge.fermer()
+	c.queue_free()
+
+
 func _gestion() -> void:
 	var g = await _ouvrir_ville()
 	var ge = g._gestion
@@ -324,14 +404,17 @@ func _gestion() -> void:
 	for i in ge.TABS.size():
 		ge._set_tab(i)
 		await tailles("gestion : " + ge.TABS[i], ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
-	var c = ge.cockpit
-	for t in ["argent", "habitants"]:
-		c.choisir_tableau(t)
-		await tailles("gestion : tableau " + t, ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
-	c.organiser(true)
-	await tailles("gestion : organiser", ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
-	c.organiser(false)
-	for f in [["bloc", "moral"], ["bloc", "carte"], ["fait", "chomage"], ["pb", "emploi"], ["regler", ""], ["cherche", ""], ["ajout", ""]]:
+	var c = ge.carte
+	for k in ["moral", "crime", "priorites", "argent", "opinion"]:
+		c.choisir(k)
+		await tailles("gestion : " + k, ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
+	c.choisir("eau")
+	c.voir_quartier(int(c._pires().l[0].k) if c._pires().has("l") else 0)
+	await tailles("gestion : un quartier", ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
+	c.voir_objet(g._bld.keys().filter(func(id): return int(g._bld[id].kind) == 1)[0])
+	await tailles("gestion : un bâtiment", ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
+	c.choisir("moral")
+	for f in [["bloc", "moral"], ["fait", "chomage"], ["pb", "emploi"], ["regler", ""], ["cherche", ""]]:
 		c.ouvrir(f[0], f[1])
 		await tailles("gestion : fenêtre %s %s" % f, ge._root, [ECRANS[0], ECRANS[1], ECRANS[5]])
 	ge.close()

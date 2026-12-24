@@ -9,6 +9,7 @@ const Gens := preload("res://bench/ages/gens.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Ordres := preload("res://bench/ages/ordres.gd")
 const Arbre := preload("res://bench/ages/arbre.gd")
+const Gestion := preload("res://bench/ages/gestion_camp.gd")
 const Cadran := preload("res://bench/ui/cadran.gd")
 const ROCHE := preload("res://bench/accueil/ages/images/roche.jpg")
 const Age := preload("res://bench/ages/age1.gd")
@@ -27,6 +28,9 @@ var fx
 var cadran: Cadran
 var _pilules: Array = []             # en haut : menu ; réserves ; Gestion
 var _menu: Button
+var _b_gestion: Button
+var gestion: Gestion                 # posée par camp.gd
+var hauteurs := PackedFloat32Array() # du sol, 128 × 128 : la petite carte et le plan de Gestion
 var _entrees: Array = []             # [icône, son nom, sa couleur, nombre, nom] de chaque réserve
 var _nombres := {}
 var _actifs := {}
@@ -81,6 +85,7 @@ func _ready() -> void:
 	_fiche()
 	_petite_carte()
 	_messages()
+	add_child(gestion.hote())
 	_fenetres()
 	_peindre_carte()
 	cadran.resized.connect(_disposer)
@@ -142,7 +147,7 @@ func _rond(icone: String, nom: String, touche: String, action: Callable, a_gauch
 # --- En haut ---------------------------------------------------------------------------------
 
 func _haut() -> void:
-	for i in 2:
+	for i in 3:
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", Cadran.cadre_pilule())
 		_ancrer(p, Vector2(i * 0.5, 0.0))
@@ -176,6 +181,8 @@ func _haut() -> void:
 	_population = _entree(m, "home", "Personnes", true)
 	_bulle_population = _entrees[-1][5]
 	m.add_child(_vide(1))
+	_b_gestion = _rond("gestion", "Gestion", "G", func(): gestion.ouvrir(), true)
+	_pilules[2].add_child(_b_gestion)
 
 
 func _entree(m: Control, icone: String, nom: String, vive: bool) -> Label:
@@ -287,6 +294,7 @@ func _disposer() -> void:
 		if v == 0.0:
 			b.icon = fx.icon("pause", roundi(18.0 * e))
 	cadran.taille_ronde(_menu)
+	cadran.taille_ronde(_b_gestion)
 	var marge := 14.0 * e
 	var hp := 0.0
 	for p: PanelContainer in _pilules:
@@ -408,7 +416,7 @@ func ouvrir_arbre() -> void:
 
 
 func fenetre_ouverte() -> bool:
-	return pause.visible or reglages.visible or aide.visible or arbre.visible
+	return pause.visible or reglages.visible or aide.visible or arbre.visible or gestion.ouverte()
 
 
 # --- Petite carte ----------------------------------------------------------------------------
@@ -421,6 +429,7 @@ func _peindre_carte() -> void:
 		for x in n:
 			var p: Vector2 = Vector2(x + 0.5, y + 0.5) * pas - Vector2.ONE * camp.monde.cote * 0.5
 			var h: float = camp.hauteur(p)
+			hauteurs.append(h)
 			im.set_pixel(x, y, Color(0.16, 0.34, 0.45) if h < -0.6 else Color(0.36, 0.4, 0.22).lerp(Color(0.55, 0.51, 0.42), clampf(h / 26.0, 0.0, 1.0)))
 	for g in camp.monde.gisements.values():
 		if g.genre == "arbre":

@@ -97,7 +97,7 @@ func _catalogue() -> void:
 
 
 func _proposes() -> Array:
-	return g._gestion.cockpit.commandes().filter(func(c): return str(c[3]).begins_with("poser:")).map(func(c): return int(str(c[3]).split(":")[1]))
+	return g._gestion.carte.commandes().filter(func(c): return str(c[3]).begins_with("poser:")).map(func(c): return int(str(c[3]).split(":")[1]))
 
 
 func _outil() -> void:
@@ -113,11 +113,11 @@ func _outil() -> void:
 	check("ses sept options sont autour du cadran, dans l'écran", o.visible and bs.size() == 7 and bs.all(func(b): return vue.encloses(b.get_global_rect())))
 	g._set_tool(g.Tool.SERVICE)
 	check("revenir à Service reprend un service", g._svc_type in g.SERVICES)
-	var trouve: Array = g._gestion.ch.chercher("caserne", g._gestion.cockpit.commandes())
+	var trouve: Array = g._gestion.ch.chercher("caserne", g._gestion.carte.commandes())
 	check("chercher « caserne » trouve la caserne militaire", trouve.any(func(r): return r.id == "poser:%d" % g.D_CASERNE), str(trouve.map(func(r): return r.nom)))
 	g._gestion.open()
 	await images(4)
-	g._gestion.cockpit.aller_commande("poser:%d" % g.D_CASERNE)
+	g._gestion.carte.aller_commande("poser:%d" % g.D_CASERNE)
 	await images(4)
 	check("la choisir ferme Gestion et prend l'outil", not g._gestion.visible_now() and g._tool == g.Tool.DEFENSE and g._svc_type == g.D_CASERNE)
 

@@ -5,7 +5,7 @@ extends RefCounted
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Ici := preload("res://bench/gestion/briques.gd")   # les classes internes ne voient pas les fonctions d'ici sans leur nom
-const Chiffres := preload("res://bench/gestion/chiffres.gd")
+const Chiffres := preload("res://bench/gestion/releve.gd")
 
 const SERIES := [Color("#338ced"), Color("#e76624"), Color("#00a888")]   # sur Kit.CARTE, distinctes aussi pour un daltonien
 const PLEIN_STATUT := [Color("#2f9e6e"), Color("#c98a1b"), Color("#e2593f")]
@@ -155,9 +155,10 @@ class Lignes extends VBoxContainer:
 ##   reseau   icône, nom, « x sur y », barre, note   flux  nom, barre à gauche ou à droite de l'axe, valeur
 ##   fil      icône, phrase, jour                    fait  nom, valeur, état, changement
 ##   effet    icône, phrase, note dessous            aller icône, nom, valeur, flèche
+##   info     icône, nom, valeur, état ; ce qui est choisi porte un trait de lumière à gauche
 ## Champs : nom, v, f (ou val), part (0 à 1), div (-1 à 1), ic, ic_c, coul, note, bout, st, a (Callable).
 class Ligne extends Button:
-	const HAUT := {"barre": 46.0, "prio": 42.0, "reseau": 68.0, "flux": 27.0, "fil": 40.0, "fait": 42.0, "aller": 44.0, "effet": 50.0}
+	const HAUT := {"barre": 46.0, "prio": 42.0, "reseau": 68.0, "flux": 27.0, "fil": 40.0, "fait": 42.0, "aller": 44.0, "effet": 50.0, "info": 31.0}
 	var genre: String
 	var d := {}
 	var _v := NAN           # valeur affichée
@@ -232,7 +233,9 @@ class Ligne extends Button:
 		var w := size.x
 		var h := size.y
 		if d.get("choisie", false):
-			draw_style_box(Kit.cadre(Kit.CHOISI, Ici.t(8), Kit.LIMBE, 0), Rect2(0, 0, w, h))
+			draw_style_box(Kit.cadre(Kit.CHOISI, Ici.t(8), Kit.RIEN if genre == "info" else Kit.LIMBE, 0), Rect2(0, 0, w, h))
+			if genre == "info":
+				draw_style_box(_boite(Kit.LIMBE), Rect2(0, Ici.t(5), Ici.t(3), h - Ici.t(10)))
 		var haut: float = {"barre": h * 0.38, "reseau": h * 0.26, "effet": h * 0.34}.get(genre, h * 0.5)
 		var base := haut + Ici.t(5.5)
 		var x := 0.0
@@ -470,6 +473,153 @@ static func puce(nom: String, px := 15.0, haut := 38.0) -> Button:
 	return b
 
 
+## En-tête d'un volet : image ronde ou flèche de retour, titre, précision : {ic ou retour (Callable), nom, sous}.
+class Tete extends HBoxContainer:
+	var _titre: Label
+	var _sous: Label
+	var _action := Callable()
+
+	func _init(retour := false) -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_theme_constant_override("separation", Ici.t(12))
+		if retour:
+			var b := Ici.rond("chev_gauche", "Revenir  ·  Échap")
+			b.pressed.connect(func(): _action.call())
+			add_child(b)
+		else:
+			var p := PanelContainer.new()
+			p.custom_minimum_size = Vector2.ONE * Ici.t(44)
+			p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			p.add_theme_stylebox_override("panel", Kit.cadre(Kit.CHOISI, Ici.t(22), Kit.RIEN, 0))
+			add_child(p)
+		var v := Kit.pile(0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		add_child(v)
+		_titre = Kit.titre(Ici.t(21), "", Kit.TEXTE, true)
+		_sous = Ici.etiquette(14, "", Kit.DISCRET)
+		_sous.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(_titre)
+		v.add_child(_sous)
+
+	func regler(d: Dictionary) -> void:
+		_titre.text = d.nom
+		_sous.text = d.get("sous", "")
+		_sous.visible = _sous.text != ""
+		_action = d.get("retour", Callable())
+		if d.has("ic"):
+			var p := get_child(0)
+			Kit.vider(p)
+			var i := Ici.icone(d.ic, 22, Kit.LIMBE)
+			i.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			p.add_child(i)
+
+
+## Titre de partie, ou phrase d'un volet : {x, forme : « titre » (forte), « groupe » (discret), sinon texte}.
+class Phrase extends Label:
+	func _init(forme: String) -> void:
+		add_theme_font_size_override("font_size", Ici.t({"titre": 16.0, "groupe": 13.5}.get(forme, 15.0)))
+		add_theme_color_override("font_color", {"titre": Kit.TEXTE, "groupe": Kit.DISCRET}.get(forme, Kit.DOUX))
+		if forme == "titre":
+			add_theme_font_override("font", Kit.police("fort"))
+		autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func regler(d: Dictionary) -> void:
+		text = d.x
+
+
+## Ce que l'on peut faire : une phrase et ses boutons : {x, l: [[nom, précision (prix), icône, Callable], …]} ; le premier est mis en avant.
+class Faire extends PanelContainer:
+	var _x: Label
+	var _pile: VBoxContainer
+	var _vu := []
+	var _l := []
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_theme_stylebox_override("panel", Kit.cadre(Kit.CREUX, Ici.t(12), Kit.RIEN, Ici.t(14)))
+		_pile = Kit.pile(Ici.t(9))
+		_pile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_pile)
+		_x = Phrase.new("")
+		_pile.add_child(_x)
+
+	func regler(d: Dictionary) -> void:
+		_x.text = d.x
+		_x.visible = d.x != ""
+		_l = d.l
+		var noms := _l.map(func(b): return [b[0], b[1]])
+		if noms == _vu:
+			return
+		_vu = noms
+		while _pile.get_child_count() > 1:
+			var c := _pile.get_child(1)
+			_pile.remove_child(c)
+			c.queue_free()
+		for i in _l.size():
+			var b := Kit.bouton(_l[i][0] + ("  ·  " + _l[i][1] if _l[i][1] != "" else ""), func(): _l[i][3].call(), 0.0, Ici.t(44))
+			b.focus_mode = Control.FOCUS_ALL
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			if i == 0:
+				Kit.principal(b)
+			else:
+				Kit.ordinaire(b)
+			b.add_theme_font_size_override("font_size", Ici.t(15.5))
+			if _l[i][2] != "":
+				Ici.fx.set_icon(b, _l[i][2], Ici.t(18))
+			_pile.add_child(b)
+
+
+## Lien discret : {x, a (Callable)}.
+class Lien extends Button:
+	var _action := Callable()
+
+	func _init() -> void:
+		flat = true
+		focus_mode = Control.FOCUS_ALL
+		alignment = HORIZONTAL_ALIGNMENT_LEFT
+		size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		custom_minimum_size.y = Ici.t(32)
+		for s in ["normal", "hover", "pressed", "hover_pressed"]:
+			add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		add_theme_font_size_override("font_size", Ici.t(15))
+		add_theme_color_override("font_color", Kit.LIMBE)
+		add_theme_color_override("font_hover_color", Kit.TEXTE)
+		pressed.connect(func(): _action.call())
+		draw.connect(func(): draw_line(Vector2(0, size.y - Ici.t(6)), Vector2(size.x, size.y - Ici.t(6)), Color(Kit.LIMBE, 0.55), 1.5))
+
+	func regler(d: Dictionary) -> void:
+		text = d.x
+		_action = d.a
+
+
+## Bouton d'une seule image, sans fond.
+static func rond(icone_: String, aide: String, cote := 32.0) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2.ONE * t(cote)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.tooltip_text = aide
+	b.accessibility_name = aide
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	fx.set_icon(b, icone_, t(18))
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for s in ["normal", "disabled"]:
+		b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	for s in ["hover", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(s, Kit.cadre(Color(Kit.LIMBE, 0.12), t(10), Kit.RIEN, 0))
+	b.add_theme_color_override("icon_normal_color", Kit.DISCRET)
+	b.add_theme_color_override("icon_disabled_color", Color(Kit.DISCRET, 0.3))
+	b.add_theme_color_override("icon_hover_color", Kit.TEXTE)
+	b.add_theme_color_override("icon_pressed_color", Kit.LIMBE)
+	b.add_theme_color_override("icon_hover_pressed_color", Kit.LIMBE)
+	return b
+
+
 ## Bulle posée près d'un point de l'écran, par-dessus tout le reste.
 class Bulle extends PanelContainer:
 	var texte: Label
@@ -529,4 +679,8 @@ static func brique(p: Dictionary) -> Control:
 		"damier": return Damier.new()
 		"tableau": return Tableau.new()
 		"puces": return Puces.new()
+		"tete": return Tete.new(p.has("retour"))
+		"phrase": return Phrase.new(p.get("forme", ""))
+		"faire": return Faire.new()
+		"lien": return Lien.new()
 	return Note.new()
