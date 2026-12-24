@@ -220,6 +220,15 @@ func en_recherche(code: String) -> bool:
 	return batiments.values().any(func(b): return b.file.any(func(e): return e.quoi == code))
 
 
+## Avancement d'une recherche, 0 à 1.
+func avance(code: String) -> float:
+	for b in batiments.values():
+		for e in b.file:
+			if e.quoi == code:
+				return clampf(e.t / duree(code), 0.0, 1.0)
+	return 0.0
+
+
 ## Pourquoi on ne peut pas lancer cela ici ; vide si c'est possible.
 func empeche(b: Dictionary, quoi: String) -> String:
 	if not b.fini:

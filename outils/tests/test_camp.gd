@@ -446,7 +446,7 @@ func _interface() -> void:
 	c.gens.stock[Monde.RES_BOIS] = 120
 	c.commandes.choisir(c.gens.gens)
 	await create_timer(0.3).timeout
-	check("les compteurs suivent", h._nombres[Monde.RES_BOIS].text == "120" and h._oisifs.text == "8" and h._population.text == "8 / 8", h._nombres[Monde.RES_BOIS].text)
+	check("les compteurs suivent", h._nombres[Monde.RES_BOIS].text == "120" and h._oisifs.get_meta("pastille").text == "8" and h._population.text == "8 / 8", h._nombres[Monde.RES_BOIS].text)
 	for t in [Vector2i(1920, 1080), Vector2i(1280, 720), Vector2i(2340, 1080), Vector2i(1024, 768)]:
 		root.size = t
 		await images(6)

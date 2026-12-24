@@ -1,6 +1,7 @@
 extends Control
-## Panneaux du camp, rangés comme dans Age of Empires : ressources et âge en haut ; en bas, les
-## ordres, ce qui est choisi et la petite carte. Style « Orbite » (ui/kit.gd).
+## Interface du camp, disposée comme le Cadran de la ville (ui/cadran.gd) aux couleurs de l'âge : les
+## ordres sur le bord du disque (ordres.gd), le menu et les réserves en haut, ce qui est choisi à
+## gauche, la petite carte à droite.
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Monde := preload("res://bench/ages/monde.gd")
@@ -8,30 +9,39 @@ const Gens := preload("res://bench/ages/gens.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Ordres := preload("res://bench/ages/ordres.gd")
 const Arbre := preload("res://bench/ages/arbre.gd")
+const Cadran := preload("res://bench/ui/cadran.gd")
+const ROCHE := preload("res://bench/accueil/ages/images/roche.jpg")
 const Age := preload("res://bench/ages/age1.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
-const CARTE := 250.0                  # côté de la petite carte
+const CARTE := 172.0                  # côté de la petite carte, en unités du Cadran
+const FICHE := 350.0                  # largeur de ce qui est choisi
 const OCRE := Color(0.93, 0.52, 0.33)
 
-## Ressource, icône, nom, explication.
-const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
-	[Monde.RES_PIERRE, "pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Pas encore : à l'Âge I, on échange"]]
+## Ressource, icône, nom court, nom, explication.
+const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
+	[Monde.RES_PIERRE, "pierre", "Pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Argent", "Pas encore : à l'Âge I, on échange"]]
 
 var camp
 var fx
+var cadran: Cadran
+var _pilules: Array = []             # en haut : menu ; réserves ; Gestion
+var _menu: Button
+var _entrees: Array = []             # [icône, son nom, sa couleur, nombre, nom] de chaque réserve
 var _nombres := {}
 var _actifs := {}
-var _temps: Label
+var _camp_titre: Label
+var _camp_age: Label
 var _date: Label
 var _population: Label
 var _bulle_population: Control
 var _bulle_nourriture: Control
 var _oisifs: Button
 var _vitesses := {}
-var _gauche: PanelContainer
-var _milieu: PanelContainer
+var _milieu: PanelContainer          # fiche de ce qui est choisi
+var _titre: Label
 var _contenu: VBoxContainer
+var _cadre_carte: PanelContainer
 var _carte: Control
 var _fond_carte: ImageTexture
 var _indice: PanelContainer
@@ -42,14 +52,14 @@ var _message_t := 0.0
 var _portraits := {}
 var _photo := false                  # des portraits sont en train d'être pris
 var _repete := {}                    # message → temps avant de pouvoir le redire
-var _montre := ""                    # ce que le panneau du milieu affiche déjà
+var _montre := ""                    # ce que la fiche affiche déjà
 var _vivants := {}                   # étiquettes mises à jour sans tout refaire
 var _acc := 0.0
 var _flottants: Array = []           # « +10 » qui montent au-dessus de la tente
 var pause: Fenetres.Pause
 var aide: Fenetres.Aide
 var arbre: Arbre
-var ordres: Ordres
+var ordres := Ordres.new()
 var reglages: Reglages
 
 
@@ -57,37 +67,50 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	theme = Kit.theme()
+	cadran = Cadran.new(fx)
+	if Kit.age == 1:
+		cadran.matiere(ROCHE, 1.0)
+	add_child(cadran)
+	ordres.camp = camp
+	ordres.hud = self
+	ordres.cadran = cadran
+	ordres.monter()
 	_haut()
-	_bas()
+	_temps()
+	_coins()
+	_fiche()
+	_petite_carte()
 	_messages()
 	_fenetres()
 	_peindre_carte()
+	cadran.resized.connect(_disposer)
+	_disposer()
+	cadran.lever()
 
 
 func _panneau(ancre: Vector2, marge := 14) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Kit.cadre(Color(Kit.FOND, 0.88), 24, Color(Kit.LIMBE, 0.14), marge))
+	p.add_theme_stylebox_override("panel", Kit.cadre(Color(Kit.FOND, 0.92), 24, Color(Kit.LIMBE, 0.2), marge))
+	_ancrer(p, ancre)
+	add_child(p)
+	return p
+
+
+func _ancrer(p: Control, ancre: Vector2) -> void:
 	p.anchor_left = ancre.x
 	p.anchor_right = ancre.x
 	p.anchor_top = ancre.y
 	p.anchor_bottom = ancre.y
 	p.grow_horizontal = [Control.GROW_DIRECTION_END, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BEGIN][int(ancre.x * 2.0)]
 	p.grow_vertical = Control.GROW_DIRECTION_BEGIN if ancre.y > 0.5 else Control.GROW_DIRECTION_END
-	var dx: float = [16.0, 0.0, -16.0][int(ancre.x * 2.0)]
-	var dy := -16.0 if ancre.y > 0.5 else 14.0
-	p.set_meta("coin", Vector2(dx, dy))
-	_ranger(p)
-	add_child(p)
-	return p
 
 
-## Le panneau reprend la taille de son contenu, sans quitter son bord.
-func _ranger(p: Control) -> void:
-	var c: Vector2 = p.get_meta("coin")
-	p.offset_left = c.x
-	p.offset_right = c.x
-	p.offset_top = c.y
-	p.offset_bottom = c.y
+## Pose un panneau à cette distance de son ancre, à la taille de son contenu.
+static func _poser(p: Control, ici: Vector2) -> void:
+	p.offset_left = ici.x
+	p.offset_right = ici.x
+	p.offset_top = ici.y
+	p.offset_bottom = ici.y
 
 
 func _icone(nom: String, taille: int, col := Kit.TEXTE) -> TextureRect:
@@ -109,64 +132,70 @@ func _bouton(icone: String, aide_: String, action: Callable, cote := 60.0) -> Bu
 	return b
 
 
+## Bouton rond d'un coin ou d'une pastille.
+func _rond(icone: String, nom: String, touche: String, action: Callable, a_gauche := false) -> Button:
+	var b := Kit.bouton("", action, 0.0, 0.0)
+	b.focus_mode = Control.FOCUS_NONE
+	return cadran.rond(b, icone, nom, touche, a_gauche)
+
+
 # --- En haut ---------------------------------------------------------------------------------
 
 func _haut() -> void:
-	var g := Kit.rangee(26)
-	_panneau(Vector2(0, 0), 14).add_child(g)
+	for i in 2:
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", Cadran.cadre_pilule())
+		_ancrer(p, Vector2(i * 0.5, 0.0))
+		add_child(p)
+		_pilules.append(p)
+	var g := Kit.rangee(14)
+	_pilules[0].add_child(g)
+	_menu = _rond("menu", "Menu", "F10", ouvrir_pause)
+	g.add_child(_menu)
+	var v := Kit.pile(0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	g.add_child(v)
+	_camp_titre = Kit.titre(25, "Le camp")
+	_camp_age = Kit.texte(23, "Âge %s · %s" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age]], Kit.DISCRET)
+	v.add_child(_camp_titre)
+	v.add_child(_camp_age)
+	g.add_child(_vide(14))
+	var m := Kit.rangee(26)
+	_pilules[1].add_child(m)
+	m.add_child(_vide(1))
 	for c in COMPTEURS:
-		var r := Kit.rangee(9)
-		r.tooltip_text = "%s\n%s" % [c[2], c[3]]
-		r.mouse_filter = Control.MOUSE_FILTER_PASS
-		r.add_child(_icone(c[1], 34, OCRE if c[0] != "" else Kit.DISCRET))
-		var n := Kit.texte(28, "0" if c[0] != "" else "–", Kit.TEXTE if c[0] != "" else Kit.DISCRET)
-		n.add_theme_font_override("font", Kit.police("fort"))
-		n.custom_minimum_size.x = 46.0 if c[0] != "" else 0.0
-		r.add_child(n)
+		var n := _entree(m, c[1], c[2], c[0] != "")
+		var r: Control = _entrees[-1][5]
+		r.tooltip_text = "%s\n%s" % [c[3], c[4]]
+		n.text = "0" if c[0] != "" else "–"
 		if c[0] != "":
 			_nombres[c[0]] = n
-			var a := Kit.texte(20, "", Kit.DISCRET)   # combien de personnes y travaillent
-			a.custom_minimum_size.x = 26.0
-			a.size_flags_vertical = Control.SIZE_SHRINK_END
-			r.add_child(a)
-			_actifs[c[0]] = a
+			_actifs[c[0]] = [_entrees[-1][4], c[2]]
 		if c[0] == Monde.RES_NOURRITURE:
 			_bulle_nourriture = r
-		g.add_child(r)
-	var m := Kit.pile(0)
-	_panneau(Vector2(0.5, 0), 12).add_child(m)
-	var t := Kit.titre(24, "Âge I · Préhistoire")
-	_date = Kit.texte(20, "", Kit.DISCRET)
-	for l in [t, _date]:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		m.add_child(l)
-	var d := Kit.rangee(10)
-	_panneau(Vector2(1, 0), 10).add_child(d)
-	var pop := Kit.rangee(8)
-	_bulle_population = pop
-	pop.mouse_filter = Control.MOUSE_FILTER_PASS
-	pop.add_child(_icone("groupe", 30, OCRE))
-	_population = Kit.texte(26, "", Kit.TEXTE)
-	_population.add_theme_font_override("font", Kit.police("fort"))
-	pop.add_child(_population)
-	d.add_child(pop)
-	d.add_child(_vide(8))
-	var groupe := ButtonGroup.new()
-	for v in [0.0] + camp.VITESSES:
-		var b := _bouton("pause", "Arrêter le temps (P)" if v == 0.0 else "Vitesse ×%d (F%d)" % [int(v), camp.VITESSES.find(v) + 1],
-			func(): camp.pause = not camp.pause if v == 0.0 else false, 50.0)
-		if v > 0.0:
-			b.icon = null
-			b.text = "×%d" % int(v)
-			b.add_theme_font_size_override("font_size", 21)
-			b.pressed.connect(func(): camp.regler_vitesse(v))
-		b.toggle_mode = true
-		b.button_group = groupe
-		_vitesses[v] = b
-		d.add_child(b)
-	d.add_child(_vide(8))
-	d.add_child(_bouton("evolutions", "Arbre de l'Âge I (T)", ouvrir_arbre, 50.0))
-	d.add_child(_bouton("menu", "Menu (F10)", ouvrir_pause, 50.0))
+	_population = _entree(m, "home", "Personnes", true)
+	_bulle_population = _entrees[-1][5]
+	m.add_child(_vide(1))
+
+
+func _entree(m: Control, icone: String, nom: String, vive: bool) -> Label:
+	var r := Kit.rangee(9)
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	m.add_child(r)
+	var col := Kit.LIMBE if vive else Kit.DISCRET
+	var ic := _icone(icone, 34, col)
+	r.add_child(ic)
+	var v := Kit.pile(0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_child(v)
+	var n := Kit.texte(28, "", Kit.TEXTE if vive else Kit.DISCRET)
+	n.add_theme_font_override("font", Kit.police("fort"))
+	var l := Kit.texte(20, nom, Kit.DISCRET)
+	v.add_child(n)
+	v.add_child(l)
+	_entrees.append([ic, icone, col, n, l, r])
+	return n
 
 
 func _vide(l: float) -> Control:
@@ -176,38 +205,102 @@ func _vide(l: float) -> Control:
 	return c
 
 
-# --- En bas ----------------------------------------------------------------------------------
+# --- Sur le disque et dans les coins ------------------------------------------------------------
 
-func _bas() -> void:
-	_gauche = _panneau(Vector2(0, 1))
-	ordres = Ordres.new()
-	ordres.camp = camp
-	ordres.hud = self
-	ordres.add_theme_constant_override("separation", 14)
-	_gauche.add_child(ordres)
-	_milieu = _panneau(Vector2(0.5, 1), 16)
-	_contenu = Kit.pile(10)
-	_milieu.add_child(_contenu)
-	var d := _panneau(Vector2(1, 1), 10)
-	var v := Kit.pile(10)
-	d.add_child(v)
-	var r := Kit.rangee(10)
-	v.add_child(r)
-	_oisifs = _bouton("oisif", "Personnes sans ouvrage (touche :)", func(): camp.commandes.oisif(Input.is_key_pressed(KEY_SHIFT)), 54.0)
-	_oisifs.custom_minimum_size.x = 112.0
-	_oisifs.add_theme_font_size_override("font_size", 24)
-	_oisifs.add_theme_font_override("font", Kit.police("fort"))
-	_oisifs.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	r.add_child(_oisifs)
-	r.add_child(Kit.vide_extensible())
-	r.add_child(_bouton("home", "La grande tente (H)", func(): camp.commandes.tente(), 54.0))
-	r.add_child(_bouton("clavier", "Toutes les commandes", func(): aide.ouvrir(), 54.0))
+func _temps() -> void:
+	_date = Kit.texte(23, "")
+	_date.add_theme_font_override("font", Kit.police("fort"))
+	_date.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_date.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cadran.temps.add_child(_date)
+	var r := Kit.rangee(4)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cadran.temps.add_child(r)
+	var groupe := ButtonGroup.new()
+	for v in [0.0] + camp.VITESSES:
+		var b := Kit.bouton("" if v == 0.0 else "×%d" % int(v), func():
+			if v == 0.0:
+				camp.pause = not camp.pause
+			else:
+				camp.regler_vitesse(v), 0.0, 0.0)
+		b.tooltip_text = "Arrêter le temps (P)" if v == 0.0 else "Vitesse ×%d (F%d)" % [int(v), camp.VITESSES.find(v) + 1]
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		for st in ["normal", "hover", "pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(st, Kit.cadre({"normal": Kit.RIEN, "hover": Color(Kit.LIMBE, 0.1)}.get(st, Kit.CHOISI), 22, Kit.RIEN, 0))
+		b.add_theme_color_override("font_pressed_color", Kit.LIMBE)
+		b.toggle_mode = true
+		b.button_group = groupe
+		_vitesses[v] = b
+		r.add_child(b)
+
+
+func _coins() -> void:
+	var g := cadran.coin(false)
+	_oisifs = _rond("oisif", "Personnes sans ouvrage", ":", func(): camp.commandes.oisif(Input.is_key_pressed(KEY_SHIFT)))
+	g.add_child(_oisifs)
+	g.add_child(_rond("tente", "La grande tente", "H", func(): camp.commandes.tente()))
+	var d := cadran.coin(true)
+	d.add_child(_rond("evolutions", "Arbre de l'Âge I", "T", ouvrir_arbre, true))
+	d.add_child(_rond("clavier", "Toutes les commandes", "", func(): aide.ouvrir(), true))
+
+
+func _fiche() -> void:
+	var p := cadran.panneau("", false, FICHE)
+	_milieu = p.cadre
+	_titre = p.titre
+	_contenu = p.boite
+	add_child(_milieu)
+
+
+func _petite_carte() -> void:
+	_cadre_carte = PanelContainer.new()
+	_cadre_carte.add_theme_stylebox_override("panel", Kit.cadre(Color(Kit.FOND, 0.9), 26, Color(Kit.LIMBE, 0.2), 11))
+	_ancrer(_cadre_carte, Vector2(1, 0))
+	_cadre_carte.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(_cadre_carte)
 	_carte = Control.new()
-	_carte.custom_minimum_size = Vector2.ONE * CARTE
 	_carte.clip_contents = true
 	_carte.draw.connect(_dessiner_carte)
 	_carte.gui_input.connect(_sur_la_carte)
-	v.add_child(_carte)
+	_cadre_carte.add_child(_carte)
+
+
+## Place et taille de chaque élément selon la fenêtre ; ui/echelle.gd garantit au moins 1200 × 760.
+func _disposer() -> void:
+	if cadran.size.x < 10.0:
+		return
+	cadran.ranger()
+	var e: float = cadran.e
+	for l in [[_camp_titre, 17.0], [_camp_age, 14.5], [_date, 15.5]]:
+		(l[0] as Label).add_theme_font_size_override("font_size", roundi(l[1] * e))
+	for x in _entrees:
+		(x[0] as TextureRect).texture = fx.icon(x[1], roundi(24.0 * e), x[2])
+		(x[3] as Label).add_theme_font_size_override("font_size", roundi(19.0 * e))
+		(x[4] as Label).add_theme_font_size_override("font_size", roundi(13.5 * e))
+		(x[3] as Label).custom_minimum_size.x = 76.0 * e
+	_date.custom_minimum_size.x = 170.0 * e
+	for v in _vitesses:
+		var b: Button = _vitesses[v]
+		b.custom_minimum_size = Vector2(47.0, 44.0) * e
+		b.add_theme_font_size_override("font_size", roundi(16.0 * e))
+		if v == 0.0:
+			b.icon = fx.icon("pause", roundi(18.0 * e))
+	cadran.taille_ronde(_menu)
+	var marge := 14.0 * e
+	var hp := 0.0
+	for p: PanelContainer in _pilules:
+		hp = maxf(hp, p.get_combined_minimum_size().y)
+	for i in _pilules.size():
+		var p: PanelContainer = _pilules[i]
+		_poser(p, Vector2([marge, 0.0, -marge][i], marge))
+		p.offset_bottom = marge + hp
+	_message_texte.add_theme_font_size_override("font_size", roundi(16.0 * e))
+	_message.set_meta("coin", Vector2(0, marge + hp + 10.0))
+	_poser(_message, _message.get_meta("coin"))
+	_carte.custom_minimum_size = Vector2.ONE * CARTE * e
+	_cadre_carte.reset_size()
+	_poser(_cadre_carte, Vector2(-16.0 * e, minf(cadran.haut_options(size.x - (CARTE + 24.0) * e), cadran.haut_coin(true)) - 12.0 * e))
 
 
 func _messages() -> void:
@@ -217,8 +310,6 @@ func _messages() -> void:
 	_indice.add_child(_indice_texte)
 	_indice.visible = false
 	_message = _panneau(Vector2(0.5, 0), 14)
-	_message.set_meta("coin", Vector2(0, 110))
-	_ranger(_message)
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_message_texte = Kit.texte(23, "")
 	_message_texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -228,7 +319,8 @@ func _messages() -> void:
 
 func dire(t: String, duree := 0.0) -> void:
 	_message_texte.text = t
-	_ranger(_message)
+	_message.reset_size()
+	_poser(_message, _message.get_meta("coin", Vector2.ZERO))
 	_message.visible = true
 	_message.modulate.a = 1.0
 	_message_t = duree if duree > 0.0 else 2.4 + t.length() / 35.0
@@ -338,11 +430,11 @@ func _peindre_carte() -> void:
 
 
 func _vers_carte(p: Vector2) -> Vector2:
-	return (p / camp.monde.cote + Vector2.ONE * 0.5) * CARTE
+	return (p / camp.monde.cote + Vector2.ONE * 0.5) * _carte.size.x
 
 
 func _dessiner_carte() -> void:
-	_carte.draw_texture_rect(_fond_carte, Rect2(Vector2.ZERO, Vector2.ONE * CARTE), false)
+	_carte.draw_texture_rect(_fond_carte, Rect2(Vector2.ZERO, _carte.size), false)
 	for g in camp.monde.gisements.values():
 		if g.genre != "arbre":
 			_carte.draw_circle(_vers_carte(g.pos), 1.8, {"baies": Color(0.86, 0.2, 0.3), "pierre": Color(0.82, 0.82, 0.84), "poisson": Color(0.6, 0.88, 1.0), "viande": Color(0.8, 0.45, 0.3)}[g.genre])
@@ -351,7 +443,7 @@ func _dessiner_carte() -> void:
 			_carte.draw_circle(_vers_carte(a.pos), 1.8, Color(0.93, 0.74, 0.42) if a.espece == "cerf" else Color(0.96, 0.93, 0.82))
 	if camp.village.sait("C1"):
 		for f in camp.monde.fertiles:
-			_carte.draw_circle(_vers_carte(f.pos), f.r / camp.monde.cote * CARTE, Color(0.62, 0.86, 0.3, 0.45))
+			_carte.draw_circle(_vers_carte(f.pos), f.r / camp.monde.cote * _carte.size.x, Color(0.62, 0.86, 0.3, 0.45))
 	for b in camp.village.batiments.values():
 		if b.n > 0:
 			var c := _vers_carte(b.pos)
@@ -367,14 +459,14 @@ func _dessiner_carte() -> void:
 		var q: Vector2 = camp.sol_vise(c)
 		coins.append(_vers_carte(q if q != Vector2.INF else camp.vise))
 	_carte.draw_polyline(coins, Color(Kit.IVOIRE, 0.9), 1.5, true)
-	_carte.draw_rect(Rect2(Vector2.ZERO, Vector2.ONE * CARTE), Color(Kit.LIMBE, 0.3), false, 2.0)
+	_carte.draw_rect(Rect2(Vector2.ZERO, _carte.size), Color(Kit.LIMBE, 0.3), false, 2.0)
 
 
 func _sur_la_carte(ev: InputEvent) -> void:
 	var clic: bool = ev is InputEventMouseButton and ev.pressed
 	if not (clic or (ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT)):
 		return
-	var p: Vector2 = (ev.position / CARTE - Vector2.ONE * 0.5) * camp.monde.cote
+	var p: Vector2 = (ev.position / _carte.size.x - Vector2.ONE * 0.5) * camp.monde.cote
 	if clic and ev.button_index == MOUSE_BUTTON_RIGHT:
 		if not camp.commandes.choix.is_empty():
 			camp.commandes.aller(p, ev.shift_pressed)
@@ -426,11 +518,11 @@ func _remplir() -> void:
 		cle = "%s %d" % [cmd.objet.genre, cmd.objet.n]
 		if cmd.objet.genre in ["batiment", "tente"]:   # la file change : le panneau se refait
 			cle += " " + " ".join(camp.village.batiments[cmd.objet.n].file.map(func(e): return e.quoi))
+	if cle != "" and cle == _montre and not _milieu.visible:   # sa croix : plus rien n'est choisi
+		cmd.choix.clear()
+		cmd.objet = {}
+		cle = ""
 	ordres.suivre()
-	_gauche.visible = ordres.get_child_count() > 0
-	if _gauche.get_combined_minimum_size() != _gauche.size:
-		_ranger(_gauche)
-	_milieu.visible = cle != ""
 	if cle != _montre:
 		_montre = cle
 		_vivants = {}
@@ -443,31 +535,45 @@ func _remplir() -> void:
 			_plusieurs(cmd.choix)
 		elif cle != "":
 			_chose(cmd.objet)
-		_ranger(_milieu)
+		_milieu.visible = cle != ""
 	for l in _vivants:
 		(l as Label).text = _vivants[l].call()
 
 
+## Place intérieure de la fiche.
+func _largeur() -> float:
+	return cadran.zone_panneau(false, FICHE).size.x - 48.0
+
+
 func _une(p) -> void:
+	_titre.text = p.nom
 	var r := Kit.rangee(18)
-	r.add_child(_portrait(p, 124.0))
+	r.add_child(_portrait(p, 80.0 * cadran.e))
 	var v := Kit.pile(4)
-	v.custom_minimum_size.x = 330.0
-	v.add_child(Kit.titre(24, p.nom))
-	v.add_child(Kit.texte(20, "%s · %d points de vie sur %d" % ["Femme" if p.femme else "Homme", p.vie, Gens.VIE], Kit.DISCRET))
-	var a := Kit.texte(22, "")
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_child(_ligne(14.0, "%s · %d points de vie sur %d" % ["Femme" if p.femme else "Homme", p.vie, Gens.VIE], Kit.DISCRET))
+	var a := _ligne(15.5, "")
 	_vivants[a] = func() -> String: return _choix_texte(p)
 	v.add_child(a)
 	r.add_child(v)
 	_contenu.add_child(r)
 
 
+## Texte de la fiche, à l'échelle du Cadran, qui passe à la ligne.
+func _ligne(taille: float, t: String, col := Kit.TEXTE) -> Label:
+	var l := Kit.texte(roundi(taille * cadran.e), t, col, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
 func _plusieurs(qui: Array) -> void:
-	var cote := 84.0 if qui.size() <= 8 else (58.0 if qui.size() <= 24 else 44.0)
+	_titre.text = "%d personnes" % qui.size()
 	var r := GridContainer.new()
-	r.columns = 8 if qui.size() <= 8 else (12 if qui.size() <= 24 else 15)
-	r.add_theme_constant_override("h_separation", 8 if qui.size() <= 8 else 5)
-	r.add_theme_constant_override("v_separation", 5)
+	r.columns = 5 if qui.size() <= 10 else (8 if qui.size() <= 24 else 10)
+	var cote := floorf((_largeur() - 6.0 * (r.columns - 1)) / r.columns)
+	for sens in ["h", "v"]:
+		r.add_theme_constant_override(sens + "_separation", 6)
 	for p in qui:
 		var b := _bouton("groupe", "%s\n%s" % [p.nom, "Clic : cette personne seule. Maj + clic : la retirer."], func(): pass, cote)
 		b.icon = null
@@ -479,7 +585,7 @@ func _plusieurs(qui: Array) -> void:
 				camp.commandes._basculer(p)
 			else:
 				camp.commandes.choisir([p]))
-		var c := Kit.texte(18, "", Kit.IVOIRE)
+		var c := Kit.texte(18, "", Color.WHITE)
 		c.add_theme_color_override("font_outline_color", Color.BLACK)
 		c.add_theme_constant_override("outline_size", 6)
 		c.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -489,9 +595,7 @@ func _plusieurs(qui: Array) -> void:
 		b.add_child(c)
 		r.add_child(b)
 	_contenu.add_child(r)
-	var l := Kit.texte(20, "", Kit.DISCRET, true)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size.x = 460.0
+	var l := _ligne(14.0, "", Kit.DISCRET)
 	_vivants[l] = func() -> String: return _resume(qui)
 	_contenu.add_child(l)
 
@@ -502,7 +606,7 @@ func _resume(qui: Array) -> String:
 	for p in qui:
 		var a: String = "En route" if p.etat in ["marche", "retour", "vers"] else camp.gens.activite(p)
 		n[a] = int(n.get(a, 0)) + 1
-	return "%d personnes  ·  " % qui.size() + "  ·  ".join(n.keys().map(func(k): return "%s : %d" % [k, n[k]]))
+	return "  ·  ".join(n.keys().map(func(k): return "%s : %d" % [k, n[k]]))
 
 
 func _chose(o: Dictionary) -> void:
@@ -525,13 +629,12 @@ func _chose(o: Dictionary) -> void:
 			titre = Monde.GENRES[o.genre].nom
 			ic = {"arbre": "bois", "baies": "baies", "pierre": "pierre", "poisson": "poisson", "viande": "viande"}[o.genre]
 			detail = func() -> String: return "Reste %d sur %d" % [camp.monde.gisements[o.n].reste, camp.monde.gisements[o.n].max] if camp.monde.gisements.has(o.n) else ""
-	r.add_child(_icone(ic, 60, OCRE))
-	var v := Kit.pile(4)
-	v.add_child(Kit.titre(24, titre))
-	var l := Kit.texte(22, "", Kit.DOUX)
+	_titre.text = titre
+	r.add_child(_icone(ic, roundi(40.0 * cadran.e), Kit.LIMBE))
+	var l := _ligne(15.0, "", Kit.DOUX)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_vivants[l] = detail
-	v.add_child(l)
-	r.add_child(v)
+	r.add_child(l)
 	_contenu.add_child(r)
 	if o.genre in ["tente", "batiment"] and not camp.village.batiments[o.n].file.is_empty():
 		_contenu.add_child(_attente(camp.village.batiments[o.n]))
@@ -539,20 +642,21 @@ func _chose(o: Dictionary) -> void:
 
 ## Recherches et arrivées en cours, la première avec son avancement ; un clic l'annule et la rend.
 func _attente(b: Dictionary) -> Control:
+	var v := Kit.pile(8)
 	var r := Kit.rangee(8)
+	v.add_child(r)
 	for i in b.file.size():
 		var quoi: String = b.file[i].quoi
 		var nom: String = "Une personne" if quoi == "personne" else Age.EVOS[quoi][0]
-		r.add_child(_bouton("groupe" if quoi == "personne" else Age.EVOS[quoi][5], "%s\nClic : annuler, tout est rendu." % nom, func(): camp.village.annuler(b, i), 54.0))
+		r.add_child(_bouton("groupe" if quoi == "personne" else Age.EVOS[quoi][5], "%s\nClic : annuler, tout est rendu." % nom, func(): camp.village.annuler(b, i), 38.0 * cadran.e))
 		if i == 0:
-			var l := Kit.texte(20, "", Kit.DOUX)
-			l.custom_minimum_size.x = 250.0
+			var l := _ligne(13.5, "", Kit.DOUX)
 			_vivants[l] = func() -> String:
 				if b.file.is_empty():
 					return ""
 				return "%s\n%d %%  ·  encore %s" % [nom, int(b.file[0].t / camp.village.duree(b.file[0].quoi) * 100.0), Ordres.duree_texte(maxf(camp.village.duree(b.file[0].quoi) - b.file[0].t, 0.0))]
-			r.add_child(l)
-	return r
+			v.add_child(l)
+	return v
 
 
 static func _pluriel(n: int, mot: String) -> String:
@@ -632,19 +736,19 @@ func _remplir_vite(dt: float) -> void:
 	var qui: Dictionary = camp.gens.a_la_tache()
 	for r in _nombres:
 		_nombres[r].text = Kit.nombre(camp.gens.stock[r])
-		_actifs[r].text = str(qui[r]) if qui[r] > 0 else ""
-	_date.text = "Jour %d  ·  %d h%s" % [camp.jour(), int(camp.heure()), "  ·  temps arrêté" if camp.pause else ""]
+		_actifs[r][0].text = "%s · %d" % [_actifs[r][1], qui[r]] if qui[r] > 0 else _actifs[r][1]
+	_date.text = "Jour %d  ·  %d h" % [camp.jour(), int(camp.heure())]
+	cadran.eclairer(camp.heure())
 	var loge: int = camp.village.logements()
 	_population.text = "%d / %d" % [camp.gens.gens.size(), loge]
-	_population.add_theme_color_override("font_color", Kit.TEXTE if camp.gens.gens.size() < loge or loge == 8 else OCRE)
+	_population.add_theme_color_override("font_color", Kit.TEXTE if camp.gens.gens.size() < loge or loge == 8 else Kit.LIMBE)
 	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus à l'Âge I" % [camp.gens.gens.size(), loge, Age.POPULATION_MAX]
 	var plein: int = camp.village.plafond()
 	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\nLe camp sait en garder %d%s" % [plein, "" if plein > Age.RESERVE_NOURRITURE else " ; le double avec un grenier"]
-	_nombres[Monde.RES_NOURRITURE].add_theme_color_override("font_color", OCRE if camp.gens.stock[Monde.RES_NOURRITURE] >= plein else Kit.TEXTE)
+	_nombres[Monde.RES_NOURRITURE].add_theme_color_override("font_color", Kit.LIMBE if camp.gens.stock[Monde.RES_NOURRITURE] >= plein else Kit.TEXTE)
 	_prendre_portraits()
 	var o: int = camp.gens.sans_ouvrage().size()
-	_oisifs.text = str(o)
-	_oisifs.modulate = Color.WHITE if o == 0 else Color(1.0, 0.86, 0.62)
+	cadran.pastille(_oisifs, o)
 	for v in _vitesses:
 		_vitesses[v].set_pressed_no_signal(camp.pause if v == 0.0 else not camp.pause and is_equal_approx(v, camp.vitesse))
 

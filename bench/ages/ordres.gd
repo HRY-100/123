@@ -1,18 +1,25 @@
-extends HBoxContainer
-## Ordres du camp, en bas à gauche, comme dans Age of Empires : avec des personnes choisies, la
-## grille des bâtiments à poser ; avec un bâtiment choisi, ses recherches. La touche B permet de
-## prendre une case au clavier, à sa place dans la grille.
+extends RefCounted
+## Ordres du camp sur le Cadran. Les outils suivent le bord du disque ; « Bâtir » ouvre l'orbite des
+## constructions pour les personnes choisies, un bâtiment choisi ouvre celle de ses recherches.
+## La touche B permet de prendre une case au clavier, à sa place dans la rangée.
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
-const COLONNES := 6
-const COTE := 62.0
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
+enum {CHOISIR, BATIR, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
+## Nom, icône, explication.
+const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
+	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de la grande tente"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
+	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"]]
+const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre"}
 
 var camp
 var hud
-var cases: Array = []                # {bouton, action, etat, aide, lettre}
+var cadran
+var cases: Array = []                # {bouton, action, etat, aide, prix, lettre, bas, vu} : constructions ou recherches du moment
+var _batir: Array = []               # les cases des constructions, faites une fois
 var _montre := ""
+var _bati := false                   # l'orbite des constructions est demandée
 
 
 static func prix_texte(prix: Dictionary) -> String:
@@ -33,6 +40,46 @@ static func duree_texte(s: float) -> String:
 	return "%d s" % n if n < 60 else ("%d min" % (n / 60) if n % 60 == 0 else "%d min %02d" % [n / 60, n % 60])
 
 
+func monter() -> void:
+	for i in OUTILS.size():
+		var b := Kit.bouton(OUTILS[i][0], _outil.bind(i))
+		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		cadran.ajouter_outil(b, OUTILS[i][1])
+	for t in [[BATIR, 58.0, 15.0], [RECHERCHER, 76.0, 14.0]]:
+		var o: Control = cadran.ajouter_orbite(t[0])
+		o.set_meta("haut", t[1])
+		o.set_meta("police", t[2])
+	for type in Age.MENU:
+		_case(BATIR, Age.BATS[type].court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type))
+	_batir = cases
+	cases = []
+	cadran.range_.connect(_ranger)
+
+
+func _outil(i: int) -> void:
+	match i:
+		CHOISIR:
+			fermer()
+			camp.commandes.pose = ""
+			if not camp.commandes.objet.is_empty():
+				camp.commandes.objet = {}
+		BATIR:
+			_bati = not _bati
+			if not _bati:
+				camp.commandes.pose = ""
+		RECHERCHER:
+			if not camp.commandes.objet.get("genre", "") in ["batiment", "tente"]:
+				camp.commandes.choisir([])
+				camp.commandes.objet = {"genre": "tente", "n": 0}
+		RAPPORTER:
+			camp.commandes.agir({"genre": "tente", "n": -1})
+		ARRETER:
+			camp.commandes.arreter()
+		DEMOLIR:
+			camp.commandes.retirer()
+
+
 func suivre() -> void:
 	var cmd = camp.commandes
 	var cle := ""
@@ -44,73 +91,139 @@ func suivre() -> void:
 			cle = "%d %s" % [b.n, b.fini]
 	if cle != _montre:
 		_montre = cle
+		if cle != "gens":
+			_bati = false
 		_refaire(cle)
+	var outil := CHOISIR
+	if cle == "gens":
+		outil = BATIR if _bati else CHOISIR
+	elif not cases.is_empty():
+		outil = RECHERCHER
+	if cadran.outil != outil:
+		cadran.choisir(outil)
+		cadran.ranger()
+	for i in OUTILS.size():
+		var b: Button = cadran.outils[i]
+		b.set_pressed_no_signal(i == outil)
+		b.disabled = cmd.choix.is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
+		b.tooltip_text = OUTILS[i][2] + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else "des personnes") if b.disabled else "")
 	for c in cases:
 		_peindre(c)
 
 
-func vide() -> bool:
-	return _montre == ""
+## Une rangée d'options est à l'écran.
+func ouvert() -> bool:
+	return cadran.ouvert >= 0
+
+
+## Touche B : les cases du moment prennent une lettre. Faux s'il n'y en a pas.
+func lettrer() -> bool:
+	_bati = not camp.commandes.choix.is_empty()
+	return _bati or not cases.is_empty()
+
+
+## Referme les constructions ; faux si elles ne l'étaient pas.
+func fermer() -> bool:
+	var avant := _bati
+	_bati = false
+	return avant
 
 
 func _refaire(cle: String) -> void:
+	if cle == "gens":
+		cases = _batir
+		return
 	cases = []
-	Kit.vider(self)
 	if cle == "":
 		return
-	var g := GridContainer.new()
-	g.columns = COLONNES
-	g.add_theme_constant_override("h_separation", 7)
-	g.add_theme_constant_override("v_separation", 7)
-	var v := Kit.pile(7)
-	if cle == "gens":
-		for type in Age.MENU:
-			_case(g, Age.BATS[type].icone, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type))
-		add_child(g)
-		v.add_child(hud._bouton("stop", "S'arrêter (X)", func(): camp.commandes.arreter(), COTE))
-		v.add_child(hud._bouton("panier", "Rapporter au dépôt le plus proche (R)", func(): camp.commandes.agir({"genre": "tente", "n": -1}), COTE))
-		add_child(v)
-		return
+	Kit.vider(cadran.orbites[RECHERCHER])
 	var b: Dictionary = camp.village.batiments[int(cle)]
-	if b.fini:
-		if b.type == "tente":
-			_case(g, "groupe", _lancer.bind(b, "personne"), _etat.bind(b, "personne"), _aide.bind(b, "personne"))
-		for code in Age.EVOS:
-			if Age.EVOS[code][1] == b.type:
-				_case(g, Age.EVOS[code][5], _lancer.bind(b, code), _etat.bind(b, code), _aide.bind(b, code))
-		if g.get_child_count() > 0:
-			g.columns = mini(COLONNES, g.get_child_count())
-			add_child(g)
-		else:
-			g.free()
-	else:
-		g.free()
-	if b.n > 0:
-		v.add_child(hud._bouton("eraser", "Démolir (Suppr)" if b.fini else "Annuler le chantier : tout est rendu (Suppr)", func(): camp.commandes.retirer(), COTE))
-		add_child(v)
+	if not b.fini:
+		return
+	if b.type == "tente":
+		_case(RECHERCHER, "Faire venir\nune personne", _lancer.bind(b, "personne"), _etat.bind(b, "personne"), _aide.bind(b, "personne"), func(): return Age.PERSONNE)
+	for code in Age.EVOS:
+		if Age.EVOS[code][1] == b.type:
+			_case(RECHERCHER, _en_deux(Age.EVOS[code][0]), _lancer.bind(b, code), _etat.bind(b, code), _aide.bind(b, code), func(): return Age.prix_evo(code), code)
+	if not cases.is_empty():
+		cadran.ranger()
 
 
-func _case(g: GridContainer, icone: String, action: Callable, etat: Callable, aide: Callable) -> void:
-	var b: Button = hud._bouton(icone, "", action, COTE)
-	var l := Kit.texte(17, "", Kit.IVOIRE)
+## Coupe un nom en deux lignes à peu près égales.
+static func _en_deux(t: String) -> String:
+	var mieux := -1
+	for i in t.length():
+		if t[i] == " " and (mieux < 0 or absi(2 * i - t.length()) < absi(2 * mieux - t.length())):
+			mieux = i
+	return t if mieux < 0 else t.substr(0, mieux) + "\n" + t.substr(mieux + 1)
+
+
+func _case(orbite: int, nom: String, action: Callable, etat: Callable, aide: Callable, prix: Callable, code := "") -> void:
+	var b := Kit.bouton(nom + "\n ", action)   # la dernière ligne est celle du prix
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = true
+	var bas := Kit.rangee(4)
+	bas.alignment = BoxContainer.ALIGNMENT_CENTER
+	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(bas)
+	var l := Kit.texte(18, "", Kit.sur_fond(Kit.LIMBE))
 	l.add_theme_font_override("font", Kit.police("fort"))
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
-	l.position = Vector2(6, 1)
+	l.add_theme_stylebox_override("normal", Kit.cadre(Kit.LIMBE, 8, Kit.RIEN, 0))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.x = 26
+	l.position = Vector2(-7, -9)
+	l.visible = false
 	b.add_child(l)
-	g.add_child(b)
-	cases.append({"bouton": b, "action": action, "etat": etat, "aide": aide, "lettre": l, "vu": ""})
+	cadran.orbites[orbite].add_child(b)
+	cases.append({"bouton": b, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?"})
+
+
+## Le prix se pose sur la dernière ligne du bouton.
+func _ranger() -> void:
+	for c in _batir + (cases if cases != _batir else []):
+		var b: Button = c.bouton
+		if not is_instance_valid(b):
+			continue
+		var h: float = Kit.police("fort").get_height(b.get_theme_font_size("font_size"))
+		c.bas.position = Vector2(0, b.size.y * 0.5 + h * (b.text.count("\n") - 1) * 0.5)
+		c.bas.size = Vector2(b.size.x, h)
+		c.vu = "?"
 
 
 func _peindre(c: Dictionary) -> void:
-	var e: String = c.etat.call()
 	var b: Button = c.bouton
+	var etat: String = c.etat.call()
+	var prix: Dictionary = c.prix.call()
 	b.tooltip_text = c.aide.call()
-	c.lettre.text = _lettre(cases.find(c)) if camp.commandes.grille else ""
-	if e == c.vu:
+	b.set_pressed_no_signal(etat == "choisi")
+	c.lettre.visible = camp.commandes.grille
+	if camp.commandes.grille:
+		c.lettre.text = _lettre(cases.find(c))
+	var fait := "%d %%" % int(camp.village.avance(c.code) * 100.0) if etat == "cours" else ""
+	var manque: Array = prix.keys().filter(func(r): return camp.gens.stock[r] < prix[r])
+	var vu := "%s %s %s %s" % [etat, prix, fait, manque]
+	if vu == c.vu:
 		return
-	c.vu = e
-	b.modulate = {"verrou": Color(1, 1, 1, 0.32), "pauvre": Color(1.0, 0.62, 0.55, 0.75), "cours": Color(0.72, 0.9, 1.0), "acquis": Color(0.62, 1.0, 0.72, 0.8), "choisi": Color(1.0, 0.72, 0.42)}.get(e, Color.WHITE)
+	c.vu = vu
+	b.modulate.a = 0.5 if etat == "verrou" else 1.0
+	Kit.vider(c.bas)
+	var taille: int = b.get_theme_font_size("font_size")
+	var encre := Kit.ENCRE if etat == "choisi" else Kit.LIMBE
+	if etat in ["acquis", "cours"]:
+		if etat == "acquis":
+			c.bas.add_child(hud._icone("acquis", int(taille * 0.9), Kit.BON))
+		c.bas.add_child(_mot("Acquis" if etat == "acquis" else fait, taille, Kit.BON if etat == "acquis" else encre))
+		return
+	for r in prix:
+		var col := Kit.MAUVAIS if r in manque and etat != "choisi" else encre
+		c.bas.add_child(_mot(str(prix[r]), taille, col))
+		c.bas.add_child(hud._icone(SIGNES[r], int(taille * 0.9), col))
+
+
+func _mot(t: String, taille: int, col: Color) -> Label:
+	var l := Kit.texte(taille, t, col)
+	l.add_theme_font_override("font", Kit.police("fort"))
+	return l
 
 
 ## Lettre imprimée à cette place : A Z E R T Y sur un clavier français.

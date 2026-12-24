@@ -99,6 +99,8 @@ static func police(nom := "texte") -> Font:
 		var f := FontVariation.new()
 		f.base_font = load("res://bench/ui/polices/%s.ttf" % AGES[age][{"texte": 0, "fort": 1, "titre": 2}[nom]])
 		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): {"texte": 400, "fort": 600, "titre": 600}[nom]}
+		f.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("lnum"): 1}   # chiffres de même hauteur
+		f.spacing_space = 3 if age == 1 else 0   # Alegreya Sans serre trop les mots
 		f.fallbacks = [load("res://bench/ui/polices/Figtree.ttf"), ThemeDB.fallback_font]
 		_polices[nom] = f
 	return _polices[nom]

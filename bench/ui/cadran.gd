@@ -165,6 +165,12 @@ func _init(f) -> void:
 	bas.add_child(_sat)
 
 
+## Le disque est fait de cette matière : pierre à la Préhistoire.
+func matiere(t: Texture2D, grain: float) -> void:
+	_m.set_shader_parameter("matiere", t)
+	_m.set_shader_parameter("grain", grain)
+
+
 func _calque() -> Control:
 	var c := Control.new()
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -383,6 +389,16 @@ func angle_outil(i: int) -> float:
 	return (i - (outils.size() - 1) * 0.5) * pas_outil() / ((R - RETRAIT) * e)
 
 
+## Ordonnée où s'arrête une rangée d'options, ouverte ou non, à cette distance du milieu.
+func haut_options(x: float) -> float:
+	return _hauteur((R + RETRAIT + 36.0) * e, absf(x - centre().x))
+
+
+## Ordonnée du haut d'une colonne de boutons.
+func haut_coin(droite: bool) -> float:
+	return size.y - 16.0 * e - (_coins[int(droite)][0] as Control).get_combined_minimum_size().y
+
+
 ## Ordonnée la plus haute de la planète (et des options ouvertes) entre deux abscisses.
 func bord(x0: float, x1: float) -> float:
 	var c := centre()
@@ -497,13 +513,13 @@ func _placer_options(t: int) -> void:
 	if n == 0:
 		return
 	var police := Kit.police("fort")
-	var fs := roundi(15.5 * e)
+	var fs := roundi(float(o.get_meta("police", 15.5)) * e)
 	var l := (90.0 if n > 6 else 118.0) * e
 	for b: Button in bs:
 		b.add_theme_font_size_override("font_size", fs)
 		for ligne in b.text.split("\n"):
 			l = maxf(l, police.get_string_size(ligne, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 18.0)
-	var h := 58.0 * e
+	var h := float(o.get_meta("haut", 58.0)) * e
 	var saut := l + (4.0 if n > 6 else 8.0) * e   # d'une option à la suivante, en largeur
 	var demi := size.x * 0.5 - (COIN - 8.0) * e - l * 0.5
 	var par_rang := maxi(int(2.0 * demi / saut) + 1, 1)

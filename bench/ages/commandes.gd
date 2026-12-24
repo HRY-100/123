@@ -20,7 +20,7 @@ var objet := {}                  # chose choisie : {genre, n} (arbre, tente, cer
 var survol := {}                 # sous la souris : {personne} ou {genre, n}
 var groupes := {}                # chiffre → personnes
 var pose := ""                   # bâtiment que l'on s'apprête à poser
-var grille := false              # B : la touche suivante prend une case de la grille des ordres
+var grille := false              # B : la touche suivante prend une case des ordres
 var _pose_suite := false         # un premier a été posé avec Maj : les suivants viennent après
 var _debut := Vector2.INF        # bouton gauche enfoncé ici
 var _rectangle := false
@@ -240,6 +240,7 @@ func _poser(e: Vector2, maj: bool) -> void:
 	_pose_suite = maj
 	if not maj:
 		pose = ""
+		camp.hud.ordres.fermer()
 
 
 ## Bâtiment choisi : chantier annulé, ou démolition.
@@ -472,7 +473,10 @@ func _touche(ev: InputEventKey) -> bool:
 	var c := ev.keycode
 	if grille:   # la touche suivante prend une case, ou renonce
 		grille = false
-		if camp.hud.ordres.prendre(ph) or c == KEY_ESCAPE or c == KEY_B:
+		if camp.hud.ordres.prendre(ph):
+			return true
+		if c == KEY_ESCAPE or c == KEY_B:
+			camp.hud.ordres.fermer()
 			return true
 	if ph >= KEY_0 and ph <= KEY_9:
 		_groupe(ph - KEY_0, ev.ctrl_pressed, ev.shift_pressed)
@@ -488,6 +492,8 @@ func _touche(ev: InputEventKey) -> bool:
 			_rectangle = false
 		elif pose != "":
 			pose = ""
+		elif camp.hud.ordres.fermer():
+			pass
 		elif choix.is_empty() and objet.is_empty():
 			camp.hud.ouvrir_pause()
 		else:
@@ -499,7 +505,7 @@ func _touche(ev: InputEventKey) -> bool:
 		if not choix.is_empty():
 			agir({"genre": "tente", "n": -1})
 	elif c == KEY_B:
-		grille = not camp.hud.ordres.cases.is_empty()
+		grille = camp.hud.ordres.lettrer()
 	elif c == KEY_T:
 		camp.hud.ouvrir_arbre()
 	elif c == KEY_DELETE:

@@ -5,6 +5,7 @@ extends "res://outils/tests/test_camp.gd"
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_age1_*.json.
 
 const Age := preload("res://bench/ages/age1.gd")
+const Ordres := preload("res://bench/ages/ordres.gd")
 const ARBRE := "res://docs/ARBRE_DES_AGES.md"
 
 var v                     # village
@@ -27,6 +28,7 @@ func _tout() -> void:
 
 func _nouveau() -> void:
 	await ouvrir({"action": "nouveau", "graine": 4242})
+	c._fx.reduce = true   # les options sont tout de suite à leur place
 	_noter()
 
 
@@ -134,9 +136,17 @@ func _donnees() -> void:
 
 # --- Souris et clavier ---------------------------------------------------------------------------
 
-## Case de la grille des ordres : n° dans le menu, ou code de l'évolution.
+## Outil du Cadran.
+func outil(i: int) -> Button:
+	return c.hud.cadran.outils[i]
+
+
+## Case des ordres, sur son orbite : type du bâtiment, ou code de l'évolution.
 func case_de(quoi: String) -> Button:
 	c.hud.ordres.suivre()
+	if not c.commandes.choix.is_empty() and not c.hud.ordres.ouvert():
+		outil(Ordres.BATIR).pressed.emit()
+		c.hud.ordres.suivre()
 	for e in c.hud.ordres.cases:
 		if quoi in e.etat.get_bound_arguments():
 			return e.bouton
@@ -156,16 +166,22 @@ func _gestes() -> void:
 	var cmd = c.commandes
 	rassembler()
 	await images(3)
-	check("rien de choisi : pas d'ordres à l'écran", not c.hud._gauche.visible)
+	check("rien de choisi : pas d'options à l'écran, « Bâtir » éteint", not c.hud.ordres.ouvert() and outil(Ordres.BATIR).disabled and outil(Ordres.DEMOLIR).disabled and not c.hud._milieu.visible)
 	cmd.choisir([g[0], g[1]])
 	await images(3)
-	check("des personnes choisies : la grille des 12 constructions", c.hud._gauche.visible and c.hud.ordres.cases.size() == 12)
+	check("des personnes choisies : « Bâtir » s'allume, la carte reste dégagée", not outil(Ordres.BATIR).disabled and not outil(Ordres.RAPPORTER).disabled and not c.hud.ordres.ouvert() and c.hud._milieu.visible)
+	await appuyer(outil(Ordres.BATIR))
+	await images(3)
+	check("clic sur « Bâtir » : les 12 constructions et leur prix", c.hud.ordres.ouvert() and c.hud.cadran.orbites[Ordres.BATIR].visible and c.hud.ordres.cases.size() == 12 and c.hud.ordres.cases.all(func(x): return x.bas.get_child_count() >= 2))
+	await touche(KEY_ESCAPE)
+	await images(2)
+	check("Échap referme les constructions, les personnes restent choisies", not c.hud.ordres.ouvert() and cmd.choix.size() == 2)
 	await appuyer(case_de("abri"))
 	check("abri verrouillé : rien à poser, on dit pourquoi", cmd.pose == "" and message() == "Demande : Outils de construction", message())
 	# Rechercher.
 	await touche(KEY_H)
 	await images(3)
-	check("grande tente choisie : arrivées et 9 recherches", c.hud.ordres.cases.size() == 10, str(c.hud.ordres.cases.size()))
+	check("grande tente choisie : arrivées et 9 recherches, ouvertes d'elles-mêmes", c.hud.ordres.cases.size() == 10 and c.hud.cadran.ouvert == Ordres.RECHERCHER and c.hud.cadran.orbites[Ordres.RECHERCHER].visible, str(c.hud.ordres.cases.size()))
 	await appuyer(case_de("A1"))
 	check("sans réserve : la recherche est refusée, avec ce qui manque", v.batiments[0].file.is_empty() and message().begins_with("Il manque 50 nourriture et 50 bois"), message())
 	riche(100)
@@ -185,7 +201,7 @@ func _gestes() -> void:
 	c.avancer(1.5)
 	await images(3)
 	check("acquise au bout d'une minute, annoncée", not tot and v.sait("A1") and message().begins_with("Acquis : Outils rudimentaires"), message())
-	check("la case le montre et ne se relance pas", c.hud.ordres.cases[1].vu == "acquis" and v.empeche(v.batiments[0], "A1") == "Déjà acquis")
+	check("la case le montre et ne se relance pas", c.hud.ordres.cases[1].vu.begins_with("acquis") and v.empeche(v.batiments[0], "A1") == "Déjà acquis")
 	# Bâtir.
 	savoir(["A3", "A4", "B1", "B2", "C1", "C2"])
 	riche()
@@ -227,7 +243,7 @@ func _gestes() -> void:
 		if quoi == "Échap":
 			await touche(KEY_ESCAPE)
 		else:
-			await clic(ecran(ici + Vector2(0, 9)), MOUSE_BUTTON_RIGHT)
+			await clic(Vector2(960, 420), MOUSE_BUTTON_RIGHT)
 		check("%s : on renonce, sans donner d'ordre" % quoi, prete and cmd.pose == "" and g[0].ordre == ordre and cmd.choix == [g[0]] and v.batiments.size() == 2)
 	# Plusieurs à la suite, avec Maj.
 	riche()
@@ -244,7 +260,8 @@ func _gestes() -> void:
 	# Au clavier.
 	var vue: Vector2 = c.vise_but
 	await touche(KEY_B)
-	check("B : les cases portent leur lettre", cmd.grille)
+	await images(2)
+	check("B : les constructions s'ouvrent et portent leur lettre", cmd.grille and c.hud.ordres.ouvert() and c.hud.ordres.cases.all(func(x): return x.lettre.visible))
 	await touche(KEY_A, false, false, KEY_Q)   # première case d'un clavier français
 	check("puis la première lettre : la première case, la vue ne bouge pas", cmd.pose == "abri" and not cmd.grille and c.vise_but.distance_to(vue) < 0.01)
 	await touche(KEY_ESCAPE)
@@ -318,7 +335,7 @@ func _gestes() -> void:
 	await voir(enc.pos, 45.0)
 	await clic(ecran(enc.pos))
 	await images(3)
-	check("clic gauche sur l'enclos : sa recherche, et démolir", cmd.objet == {"genre": "batiment", "n": enc.n} and c.hud.ordres.cases.size() == 1 and c.hud._milieu.visible, str(cmd.objet))
+	check("clic gauche sur l'enclos : sa recherche, et démolir", cmd.objet == {"genre": "batiment", "n": enc.n} and c.hud.ordres.cases.size() == 1 and c.hud._milieu.visible and not outil(Ordres.DEMOLIR).disabled, str(cmd.objet))
 	riche()
 	var libre_avant: bool = c.monde.libre(c.monde.maille(enc.pos))
 	await touche(KEY_DELETE)
@@ -334,7 +351,39 @@ func _gestes() -> void:
 	cmd.choisir(g)
 	await images(4)
 	var r: Rect2 = c.hud._milieu.get_global_rect()
-	check("30 personnes choisies : le panneau tient à l'écran", r.position.y > 500.0 and not r.intersects(c.hud._gauche.get_global_rect()) and r.end.x < c.hud._carte.get_global_rect().position.x, str(r))
+	check("30 personnes choisies : la fiche tient à l'écran", r.position.y > 200.0 and r.position.x >= 0.0 and r.end.x < 760.0, str(r))
+	await appuyer(outil(Ordres.BATIR))
+	await images(4)
+	check("fiche, options, petite carte et boutons : rien ne se recouvre", _recouvre() == "", _recouvre())
+	# La croix de la fiche.
+	var croix: Button = c.hud._milieu.find_children("*", "Button", true, false).filter(func(b): return b.tooltip_text == "Fermer")[0]
+	await appuyer(croix)
+	await images(3)
+	check("la croix de la fiche : plus personne n'est choisi", cmd.choix.is_empty() and not c.hud._milieu.visible and not c.hud.ordres.ouvert())
+	await appuyer(outil(Ordres.RECHERCHER))
+	await images(3)
+	check("« Rechercher » sans rien de choisi : la grande tente", cmd.objet.get("genre", "") == "tente" and c.hud.ordres.ouvert())
+	await appuyer(outil(Ordres.CHOISIR))
+	await images(3)
+	check("« Choisir » : on repart de rien", cmd.objet.is_empty() and not c.hud.ordres.ouvert())
+
+
+## Éléments de l'interface qui se recouvrent, ou qui sortent de l'écran.
+func _recouvre() -> String:
+	var h = c.hud
+	var l := {"fiche": h._milieu, "carte": h._cadre_carte, "menu": h._pilules[0], "réserves": h._pilules[1], "à gauche": h.cadran._coins[0][0], "à droite": h.cadran._coins[1][0]}
+	for x in h.ordres.cases:
+		l[x.bouton.text.strip_edges()] = x.bouton
+	var noms: Array = l.keys().filter(func(n): return l[n].is_visible_in_tree())
+	var ecran_ := Rect2(Vector2.ZERO, h.size)
+	for i in noms.size():
+		var a: Rect2 = l[noms[i]].get_global_rect()
+		if not ecran_.encloses(a):
+			return "%s sort de l'écran %s" % [noms[i], a]
+		for k in range(i + 1, noms.size()):
+			if a.intersects(l[noms[k]].get_global_rect()):
+				return "%s et %s" % [noms[i], noms[k]]
+	return ""
 
 
 # --- Règles ----------------------------------------------------------------------------------------
