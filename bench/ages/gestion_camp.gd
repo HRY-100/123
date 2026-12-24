@@ -10,6 +10,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Passage := preload("res://bench/ages/passage.gd")
 const Monde := preload("res://bench/ages/monde.gd")
+const Village := preload("res://bench/ages/village.gd")
 
 const GROUPES := [["Personnes", ["ouvrage", "logement"]], ["Réserves", ["nourriture", "bois", "pierre"]], ["Travail", ["distance"]],
 	["Élevage et cultures", ["betes", "champs"]], ["Sans lieu", ["evolutions", "passage"]]]
@@ -17,6 +18,9 @@ const VOLETS := {"evolutions": ["Évolutions", "evolutions"], "passage": ["Vers 
 ## Ce que l'on bâtit pour améliorer chaque information, le plus utile d'abord.
 const BATIR := {"logement": ["abri", "hutte"], "nourriture": ["garde_manger", "camp_peche"], "bois": ["reserve"], "pierre": ["reserve"], "distance": ["garde_manger", "reserve"],
 	"betes": ["enclos", "ferme"], "champs": ["parcelles", "grenier"]}
+const BATIR_II := {"logement": ["maison"], "nourriture": ["garde_manger", "camp_peche"], "bois": ["reserve", "stockage"], "pierre": ["reserve", "stockage"], "distance": ["stockage", "garde_manger", "reserve"],
+	"betes": ["enclos", "ferme"], "champs": ["parcelles", "point_eau", "grenier"]}
+const OBJETS := {"poterie": ["poterie", "Poteries"], "tissu": ["tissu", "Tissus"], "or": ["or", "Or"]}   # n'apparaissent que s'il y en a
 const RES := PlanCamp.RES
 const REGARD := 1.0         # s entre deux mises à jour quand le temps passe
 
@@ -273,7 +277,7 @@ func a_un_lieu(k: String) -> bool:
 
 func ligne(k: String) -> Dictionary:
 	if VOLETS.has(k):
-		return {"nom": VOLETS[k][0], "ic": VOLETS[k][1], "val": "%s / %d" % [ch.nb(ch.avant(k, recul())), Age.EVOS.size() if k == "evolutions" else 4]}
+		return {"nom": VOLETS[k][0], "ic": VOLETS[k][1], "val": "%s / %d" % [ch.nb(ch.avant(k, recul())), camp.village.evos().size() if k == "evolutions" else 4]}
 	var c: Dictionary = PlanCamp.CALQUES[k]
 	var v: float = ch.avant(c.fait, recul())
 	var st: int = ch.statut(c.fait, recul())
@@ -332,8 +336,20 @@ func reserves() -> Array:
 	var o := []
 	for k in RES:
 		o.append([PlanCamp.CALQUES[k].ic, Kit.nombre(camp.gens.stock[RES[k]]), PlanCamp.CALQUES[k].nom, choisir.bind(k)])
+	for k in OBJETS:
+		if camp.gens.stock[k] > 0:
+			o.append([OBJETS[k][0], Kit.nombre(camp.gens.stock[k]), OBJETS[k][1], _voir_atelier.bind(k)])
 	o.append(["groupe", "%d / %d" % [camp.gens.gens.size(), camp.village.logements()], "Personnes, et places pour dormir", choisir.bind("logement")])
 	return o
+
+
+## L'atelier d'où vient cet objet ; pour l'or, celui qui fait les échanges.
+func _voir_atelier(objet: String) -> void:
+	var v = camp.village
+	for b in v.finis("poterie") + v.finis("tissage"):
+		if objet in ["or", v.objet_de(b.type)]:
+			voir_objet(b.n)
+			return
 
 
 func vitesses() -> Array:
@@ -425,10 +441,10 @@ func _explication() -> String:
 		"logement":
 			l.append("%s, %d places." % [_n(camp.gens.gens.size(), "personne"), v.logements()])
 		"betes":
-			if not v.sait("B2"):
+			if not v.sait_capturer():
 				l.append("Pour l'instant, le %s ne sait que chasser." % v.lieu())
 		"champs":
-			if not v.sait("C2"):
+			if v.verrou("parcelles") != "":
 				l.append("Pour l'instant, le %s ne sait que cueillir." % v.lieu())
 	return " ".join(l)
 
@@ -467,7 +483,8 @@ func _actions() -> Array:
 		return ["Choisissez-les, puis clic droit sur un arbre, un buisson, une pierre ou l'eau.", [["Choisir les personnes sans ouvrage", "", "oisif", _choisir_oisifs]]]
 	var boutons := []
 	var dit := ""
-	for t in BATIR[calque]:
+	var types: Array = (BATIR if v.age == 1 else BATIR_II)[calque]
+	for t in types:
 		if v.verrou(t) != "":
 			if dit == "" and boutons.is_empty():
 				dit = "%s : il faut d'abord %s." % [v.forme(t).nom, ", ".join(v.manque(t).map(v.nom))]
@@ -479,7 +496,7 @@ func _actions() -> Array:
 				dit += " " + v.manque_pour(prix)
 		if v.manque_pour(prix) == "":
 			boutons.append(["Bâtir : " + str(v.forme(t).court).to_lower(), _prix(prix), v.forme(t).icone, _batir.bind(t)])
-	if boutons.is_empty() and v.verrou(BATIR[calque][0]) != "":
+	if boutons.is_empty() and v.verrou(types[0]) != "":
 		boutons.append(["Voir les évolutions", "", "evolutions", choisir.bind("evolutions")])
 	return [dit, boutons]
 
@@ -490,7 +507,7 @@ static func _n(n: int, mot: String) -> String:
 
 
 static func _prix(p: Dictionary) -> String:
-	return ", ".join(p.keys().map(func(r): return "%d\u00a0%s" % [p[r], r]))
+	return ", ".join(p.keys().map(func(r): return "%d\u00a0%s" % [p[r], Village.nom_res(r, p[r])]))
 
 
 func _choisir_oisifs() -> void:
@@ -539,8 +556,10 @@ func _lieu() -> Array:
 	if loin.max() > 0:
 		o.append(_phrase("Dépôt le plus proche : à %d\u00a0m pour le bois, à %d\u00a0m pour la nourriture." % loin))
 	var bats: Array = camp.village.batiments.values().filter(func(b): return pl.quartier_en(b.pos) == quartier)
+	var pieux: Array = bats.filter(func(b): return b.type == "palissade")   # des dizaines de longueurs : une seule ligne
+	bats = bats.filter(func(b): return b.type != "palissade") + pieux.slice(0, 1)
 	if not bats.is_empty():
-		o.append_array([_titre("Bâtiments"), {"t": "lignes", "genre": "effet", "forme": "b", "l": bats.map(func(b): return {"k": b.n, "nom": camp.village.infos(b).nom, "ic": camp.village.infos(b).icone,
+		o.append_array([_titre("Bâtiments"), {"t": "lignes", "genre": "effet", "forme": "b", "l": bats.map(func(b): return {"k": b.n, "nom": camp.village.infos(b).nom + (" × %d" % pieux.size() if b.type == "palissade" and pieux.size() > 1 else ""), "ic": camp.village.infos(b).icone,
 			"note": camp.hud._etat_batiment(b).get_slice("\n", 0), "a": voir_objet.bind(b.n)})}])
 	var qui: Array = camp.gens.gens.filter(func(p): return pl.quartier_en(p.pos) == quartier)
 	if not qui.is_empty():
@@ -574,10 +593,11 @@ func _batiment(b: Dictionary) -> Array:
 		o.append(_phrase(v.infos(b).sert + "."))
 	if not b.file.is_empty():
 		var l := []
+		var rangs: Array = v.en_cours(b)
 		for i in b.file.size():
 			var q: String = b.file[i].quoi
 			var part: float = b.file[i].t / v.duree(q)
-			l.append({"k": i, "nom": "Une personne arrive" if q == "personne" else v.nom(q), "val": ("%d %%" % int(part * 100.0) + (", en attente" if v.attend(b) != "" else "")) if i == 0 else "ensuite", "part": part, "coul": Briques.SERIES[0]})
+			l.append({"k": i, "nom": "Une personne arrive" if q == "personne" else v.nom(q), "val": ("%d %%" % int(part * 100.0) + (", en attente" if v.attend(b, i) != "" else "")) if i in rangs else "ensuite", "part": part, "coul": Briques.SERIES[0]})
 		o.append_array([_titre("En cours"), {"t": "lignes", "genre": "barre", "h": 42, "l": l}])
 	o.append({"t": "faire", "x": "", "l": [["Aller voir ce bâtiment", "", "target", _aller_voir.bind(b.pos, {"genre": "tente" if b.n == 0 else "batiment", "n": b.n})]]})
 	return o
@@ -606,40 +626,43 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": "Âge I · Préhistoire" if v.age == 1 else "Celles de l'Âge I ; celles de l'Âge II viendront"},
-		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % Age.EVOS.size(), 0, 0.0]}]
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": "Âge I · Préhistoire" if v.age == 1 else "Celles de l'Âge II et de l'Âge I"},
+		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():
 		for e in b.file:
-			if e.quoi != "personne":
+			if v.evos().has(e.quoi) or e.quoi == Age2.PASSAGE:
 				cours.append({"k": e.quoi, "nom": v.nom(e.quoi), "val": "%d %%" % int(v.avance(e.quoi) * 100.0), "part": v.avance(e.quoi), "coul": Briques.SERIES[0]})
 	if not cours.is_empty():
 		o.append_array([_titre("Recherche en cours"), {"t": "lignes", "genre": "barre", "h": 42, "forme": "c", "l": cours}])
 	var boutons := []
 	var dit := ""
-	for code in Age.EVOS:
+	var ages := [[1, Age.EVOS, Age.BRANCHES]] if v.age == 1 else [[2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]]
+	for code in ages.reduce(func(l, a): return l + a[1].keys(), []):
 		if v.sait(code) or v.en_recherche(code) or v.verrou(code) != "":
 			continue
-		var lieu: Dictionary = v.finis(Age.EVOS[code][1])[0]
+		var e: Array = v.evos()[code]
+		var lieu: Dictionary = v.finis(e[1])[0]
 		if v.empeche(lieu, code) == "" and boutons.size() < 3:
 			if boutons.is_empty():
-				dit = "%s : %s." % [Age.EVOS[code][0], str(Age.EVOS[code][4]).left(1).to_lower() + str(Age.EVOS[code][4]).substr(1)]
-			boutons.append(["Rechercher : " + Age.EVOS[code][0], _prix(Age.prix_evo(code)), Age.EVOS[code][5], _rechercher.bind(code)])
+				dit = "%s : %s." % [e[0], str(e[4]).left(1).to_lower() + str(e[4]).substr(1)]
+			boutons.append(["Rechercher : " + e[0], _prix(v.prix_de(code)), e[5], _rechercher.bind(code)])
 		elif dit == "" and boutons.is_empty():
-			dit = "%s : %s" % [Age.EVOS[code][0], v.empeche(lieu, code)]
+			dit = "%s : %s" % [e[0], v.empeche(lieu, code)]
 	if dit != "":
 		o.append({"t": "faire", "x": dit, "l": boutons})
-	o.append(_titre("Par branche"))
-	o.append({"t": "lignes", "genre": "barre", "h": 42, "forme": "b", "l": Age.BRANCHES.map(func(x):
-		var tout: Array = Age.EVOS.keys().filter(func(c): return c[0] == x[0])
-		var su: int = tout.filter(v.sait).size()
-		return {"k": x[0], "nom": x[1], "val": "%d sur %d" % [su, tout.size()], "part": float(su) / tout.size(), "coul": Briques.SERIES[0]})})
+	for a in ages:
+		o.append(_titre("Par branche" if v.age == 1 else "Âge %s, par branche" % Kit.ROMAINS[a[0]]))
+		o.append({"t": "lignes", "genre": "barre", "h": 42, "forme": "b%d" % a[0], "l": a[2].map(func(x):
+			var tout: Array = a[1].keys().filter(func(c): return c[a[0] - 1] == x[0])   # la lettre suit le chiffre de l'âge
+			var su: int = tout.filter(v.sait).size()
+			return {"k": x[0], "nom": x[1], "val": "%d sur %d" % [su, tout.size()], "part": float(su) / tout.size(), "coul": Briques.SERIES[0]})})
 	o.append({"t": "lien", "x": Fenetres.dire_age("Ouvrir l'arbre de l'Âge I"), "a": _ouvrir_arbre})
 	return o
 
 
 func _rechercher(code: String) -> void:
-	var lieux: Array = camp.village.finis("tente" if code == Age2.PASSAGE else Age.EVOS[code][1])
+	var lieux: Array = camp.village.finis("tente" if code == Age2.PASSAGE else camp.village.evos()[code][1])
 	if not lieux.is_empty() and camp.village.lancer(lieux[0], code):
 		dire("%s : recherche lancée.%s" % [camp.village.nom(code), " Relancez le temps pour qu'elle avance." if camp.pause else ""])
 	montrer()

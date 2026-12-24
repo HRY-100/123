@@ -48,7 +48,7 @@ cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
-Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). Programmés : l'Âge I (parties 8 et 9) et l'entrée dans l'Âge II (partie 14). **Pas encore là** : la suite de l'Âge II et les autres passages.
+Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). Programmés : l'Âge I (parties 8 et 9), l'entrée dans l'Âge II (partie 14) et l'Âge II lui-même (partie 15). **Pas encore là** : les autres passages.
 
 ## 6. Zonage par âge (validé par le propriétaire le 24 décembre 2026)
 
@@ -67,7 +67,7 @@ Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le z
 
 Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
 Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
-Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9 et 14). **Pas encore là** : les changements de forme.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9, 14 et 15) ; l'or, première forme de l'argent, arrive à l'Âge II. **Pas encore là** : les changements de forme suivants.
 
 ## 8. Âge I, première étape : le camp (24 décembre 2026, envoyé sur GitHub, à valider)
 
@@ -230,9 +230,9 @@ pour agir ; en bas une frise à tirer pour revoir un autre jour. Détail de la v
 - Fichiers : `bench/gestion/vivante.gd` (écran commun), `carte_ville.gd` et `bench/ages/gestion_camp.gd` (ce que chacun montre). Essais :
   `outils/tests/test_vivante.gd`, `outils/tests/test_gestion_camp.gd`.
 
-## 14. Le passage à l'Âge II (24 décembre 2026, à valider)
+## 14. Le passage à l'Âge II (validé par le propriétaire le 24 décembre 2026)
 
-Le camp devient un village du Néolithique. C'est l'entrée dans l'âge, pas encore l'âge entier.
+Le camp devient un village du Néolithique. C'est l'entrée dans l'âge ; la suite est en partie 15.
 
 ![L'annonce](ages/age2_annonce.jpg)
 ![Ce qui a changé](ages/age2_fenetre.jpg)
@@ -267,6 +267,51 @@ Le camp devient un village du Néolithique. C'est l'entrée dans l'âge, pas enc
   `modeles/age_02/` faits par `outils/blender/ages/camp_jeu.py -- --age 2`. Essai : `outils/tests/test_age2.gd`, en cinq parties (texte,
   recherche, voies, ecran, garder).
 
-**Pas encore là** : les douze autres évolutions et les neuf autres bâtiments de l'Âge II, le passage à l'Âge III. Le village reste à 60 personnes au plus.
-La voie de l'Âge I qui n'a pas été suivie reste ouverte à la recherche ; son évolution de l'Âge II viendra avec les autres. La fluidité n'a pas été
-mesurée sur le PC du propriétaire.
+La voie de l'Âge I qui n'a pas été suivie reste ouverte à la recherche, comme son évolution de l'Âge II.
+
+## 15. La suite de l'Âge II (24 décembre 2026, à valider)
+
+Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/ARBRE_DES_AGES.md` est complet, combats exceptés.
+
+![Le village](ages/age2_batiments.jpg)
+![Bâtir](ages/age2_batir.jpg)
+![L'atelier de poterie](ages/age2_poterie.jpg)
+![Le bateau de pêche](ages/age2_bateau.jpg)
+![Les chariots](ages/age2_chariots.jpg)
+![La palissade](ages/age2_palissade.jpg)
+
+| Évolution | Ce qu'elle change dans le jeu |
+|---|---|
+| Techniques de stockage | réserve de nourriture : 1 800 au lieu de 600, 3 600 avec un grenier |
+| Brique crue | 15 personnes par maison au lieu de 10, et la maison change d'aspect ; ouvre la poterie |
+| Irrigation | ouvre le point d'eau : récolte + 50 % à moins de 25 m [PI] |
+| Marques administratives | ouvre le stockage protégé, dépôt de toutes les récoltes |
+| Poterie | deux fois plus de grain porté ; ouvre l'échange des poteries |
+| Tissage | 35 points de vie au lieu de 25 ; ouvre l'échange des tissus |
+| Cuivre | bois et pierre récoltés + 50 % |
+| Comptabilité | deux recherches à la fois à la maison communautaire |
+| Menuiserie | ouvre le bateau de pêche |
+| Animaux de trait | ouvre le chariot |
+| Défense villageoise | ouvre la palissade |
+| Pointes de cuivre | à la chasse, une bête tombe en deux coups au lieu de trois |
+
+| Nouveauté | Comment s'en servir |
+|---|---|
+| Bâtir | deux pages, « Village » et « Nourriture » ; la dernière case passe de l'une à l'autre. La maison y remplace l'abri et la hutte, qui restent debout |
+| Poterie, tissage | clic droit sur l'atelier : jusqu'à deux personnes y fabriquent. Une poterie prend 2 bois, un tissu la laine des bêtes d'élevage [PI] |
+| Échanges | dix poteries contre 100 nourriture, bois ou pierre, ou 20 or ; dix tissus contre 120, ou 24 or [PI] |
+| Bateau de pêche | 100 bois à la menuiserie, deux par camp de pêche ; qui va pêcher le prend et rapporte trois fois plus. Six bancs plus gros, au large, ne se pêchent qu'en bateau [PI] |
+| Chariot | 80 bois, 20 pierre et une bête d'un enclos ; clic droit sur la menuiserie pour le prendre ou le rendre. On porte cinq charges [PI] |
+| Palissade | presser, tirer, relâcher : la ligne montre son prix et, en rouge, ce qui n'a pas de place. 5 bois tous les 2 m, 4 avec l'évolution qui rend les bâtiments moins chers ; une porte s'ouvre au milieu dès cinq longueurs [PI] |
+| Habitants | 120 au plus, au lieu de 60 [PI] |
+
+- L'or a son compteur en haut de l'écran dès l'Âge II. Rien ne s'achète encore avec : il servira aux âges suivants.
+- La fenêtre de l'arbre (T) montre les deux âges ; la Gestion compte les évolutions sur 33, les poteries et les tissus.
+- Une partie enregistrée avant cette version se rouvre sans rien perdre. Une partie de cette version ne s'ouvre pas dans une version plus ancienne.
+- Fichiers : `bench/ages/age2.gd` (données), `village.gd`, `gens.gd` et `monde.gd` (règles), `ordres.gd` (menu), `commandes.gd` (palissade),
+  `dessin.gd` ; modèles par `outils/blender/ages/age02_village.py`. Essai : `outils/tests/test_village.gd`, en huit parties (donnees, effets,
+  ateliers, bateaux, chariots, palissade, menus, sauver).
+
+**Pas encore là** : le défenseur, le frondeur, les raids et tout combat. La palissade ne fait que barrer le chemin, le tissage protège de coups que
+personne ne donne. Personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
+l'Âge III n'est pas programmé. La fluidité n'a pas été mesurée sur le PC du propriétaire.

@@ -285,7 +285,9 @@ func _peupler() -> void:
 			monde.ajouter(e[0], e[1], {"ech": ech, "rot": monde.alea.randf() * TAU, "ton": monde.alea.randf_range(0.75, 1.1)})
 	else:
 		for e in _repris.ressources:
-			monde.ajouter(Monde.GENRES.keys()[int(e[0])], Vector2(e[1], e[2]), {"reste": int(e[3]), "ech": float(e[4]), "rot": float(e[5]), "ton": float(e[6]), "animal": int(e[7])})
+			var n_ := monde.ajouter(Monde.GENRES.keys()[int(e[0])], Vector2(e[1], e[2]), {"reste": int(e[3]), "ech": float(e[4]), "rot": float(e[5]), "ton": float(e[6]), "animal": int(e[7])})
+			if e.size() > 9 and int(e[9]) > 0:   # banc du large
+				monde.gisements[n_].merge({"large": true, "max": Age2.LARGE_RESTE}, true)
 	_semis = []
 	_collines = []
 	for g in monde.gisements.values():
@@ -302,8 +304,8 @@ func _peupler() -> void:
 	else:
 		for a in _repris.animaux:
 			var b := monde.ajouter_bete(str(a[6]) if a.size() > 6 else "cerf", Vector2(a[0], a[1]), bool(a[2]), int(a[3]))
-			b.vie = int(a[4])
-			b.mort = b.vie <= 0
+			b.vie = float(a[4])
+			b.mort = b.vie <= 0.0
 			b.cap = float(a[5])
 			if a.size() > 6:
 				b.mene = int(a[8])
@@ -312,6 +314,8 @@ func _peupler() -> void:
 				b.age = float(a[11])
 				if village.batiments.has(int(a[7])) and int(a[7]) > 0:
 					village.parquer(b, village.batiments[int(a[7])])
+				elif int(a[7]) < 0:
+					monde.atteler(b)
 		for g in monde.gisements.values():   # la viande retrouve sa bête
 			if int(g.get("animal", 0)) > 0:
 				monde.animal(int(g.animal)).gisement = g.n
@@ -427,7 +431,7 @@ func _changer_d_age() -> void:
 	add_child(passage)
 	await passage.jouer(_habiller)
 	passage = null
-	hud.nouvel_age.annoncer(Age2.DATES[village.age], Passage.changements(village, gens.gens), "Les autres évolutions et les autres bâtiments de l'Âge II ne sont pas encore dans le jeu.")
+	hud.nouvel_age.annoncer(Age2.DATES[village.age], Passage.changements(village, gens.gens))
 	if _auto():
 		enregistrer()
 
@@ -550,7 +554,7 @@ func etat() -> Dictionary:
 	var res := []
 	for g in monde.gisements.values():
 		res.append([genres.find(g.genre), snappedf(g.pos.x, 0.01), snappedf(g.pos.y, 0.01), g.reste, snappedf(g.get("ech", 1.0), 0.01),
-			snappedf(g.get("rot", 0.0), 0.01), snappedf(g.get("ton", 1.0), 0.01), int(g.get("animal", 0)), g.n])
+			snappedf(g.get("rot", 0.0), 0.01), snappedf(g.get("ton", 1.0), 0.01), int(g.get("animal", 0)), g.n, int(g.get("large", false))])
 	var betes := []
 	for a in monde.animaux:
 		betes.append([snappedf(a.pos.x, 0.01), snappedf(a.pos.y, 0.01), a.male, a.troupeau, a.vie, snappedf(a.cap, 0.01),

@@ -61,20 +61,16 @@ func _texte() -> void:
 	check("la recherche : 8 unités, 3 jours, à la grande tente", un.contains("**Recherche de passage :** 8 unités, 3 jours, à : Grande tente communautaire.") and Age2.UNITES == 8 and Age2.JOURS == 3.0)
 	check("son prix : 400 nourriture et 400 bois", Age2.prix() == {"nourriture": 400, "bois": 400}, str(Age2.prix()))
 	var faux := []
-	for code in Age2.EVOS:
-		if not deux.contains("| %s | %s | Maison communautaire | rien | moyenne | %s |" % [code.substr(1), Age2.EVOS[code][0], Age2.EVOS[code][1]]):
-			faux.append(code)
-	check("les deux évolutions que donne la voie", faux.is_empty() and Age2.EVOS.size() == 2, str(faux))
-	for type in Age2.FORMES:
+	for type in ["tente", "parcelles", "ferme"]:   # le reste de l'Âge II : test_village.gd
 		var f: Dictionary = Age2.FORMES[type]
 		if not deux.contains("| %s | %s (I) | %s | %s |" % [f.nom, Age.BATS[type].nom, f.demande2.substr(1) if f.demande2 != "" else "rien", f.sert]):
 			faux.append(type)
-	check("les trois bâtiments qui changent de forme", faux.is_empty() and Age2.FORMES.size() == 3 and deux.count("(I) |") == 3, "%s %d" % [faux, deux.count("(I) |")])
+	check("les trois bâtiments qui changent de forme", faux.is_empty() and deux.count("(I) |") == 3, "%s %d" % [faux, deux.count("(I) |")])
 	check("les dates d'entrée", doc.contains("| I Préhistoire | %s |" % Age2.DATES[1]) and doc.contains("| II Néolithique | %s |" % Age2.DATES[2]) and Age2.ANNEES[1] == -12000 and Age2.ANNEES[2] == -8000)
 	check("la voie donne ses évolutions", deux.contains("La voie choisie à l'Âge I donne déjà A1 (agricole), A2 (pastorale) ou les deux (mixte)."))
-	check("chaque modèle existe", Age2.FORMES.values().all(func(f): return ResourceLoader.exists(Dessin._chemin(f.modele))) and ResourceLoader.exists(Dessin._chemin(Age2.FORMES.ferme.modele + "_OS")))
+	check("chaque modèle existe", Age2.FORMES.values().all(func(f): return not f.has("modele") or ResourceLoader.exists(Dessin._chemin(f.modele))) and ResourceLoader.exists(Dessin._chemin(Age2.FORMES.ferme.modele + "_OS")))
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
-	check("chaque icône existe", Age2.EVOS.values().all(func(e): return icones.has(e[2])) and Age2.FORMES.values().all(func(f): return not f.has("icone") or icones.has(f.icone)))
+	check("chaque icône existe", Age2.EVOS.values().all(func(e): return icones.has(e[5])) and Age2.FORMES.values().all(func(f): return not f.has("icone") or icones.has(f.icone)))
 	var accueil: Dictionary = load("res://bench/accueil/accueil.gd").DECORS
 	var paysages: Dictionary = load("res://bench/accueil/ages/paysage.gd").PLANCHES
 	check("chaque âge jouable a son écran d'accueil", range(1, Fichier.AGES + 1).all(func(n): return accueil.has(n) and load(accueil[n]) != null and load(accueil[n]).can_instantiate() and paysages[n].all(func(i): return i == "" or ResourceLoader.exists("res://bench/accueil/ages/images/" + i))))
@@ -149,7 +145,7 @@ func _voies() -> void:
 		var loge: int = v.logements()
 		var stock: Dictionary = c.gens.stock.duplicate()
 		v._passer()
-		check("%s : Agriculture et Domestication animale" % voie, [v.sait("2A1"), v.sait("2A2")] == attendu[voie] and savait.all(v.sait) and v.combien_acquises() == savait.size())
+		check("%s : Agriculture et Domestication animale" % voie, [v.sait("2A1"), v.sait("2A2")] == attendu[voie] and savait.all(v.sait) and v.combien_acquises() == savait.size() + attendu[voie].count(true))
 		check("%s : les mêmes bâtiments, aux mêmes places" % voie, v.batiments.values().map(func(b): return [b.n, b.type, b.pos]) == places and v.logements() == loge and c.gens.stock == stock)
 		check("%s : leurs nouveaux noms" % voie, [v.forme("tente").nom, v.forme("parcelles").nom, v.forme("ferme").nom] == ["Maison communautaire", "Champ" if attendu[voie][0] else "Parcelles agricoles primitives", "Enclos d'élevage" if attendu[voie][1] else "Ferme d'élevage primitive"])
 		if attendu[voie][0]:
@@ -178,7 +174,7 @@ func _voies() -> void:
 	for p in g:
 		tous[p.nom] = true
 	check("soixante prénoms différents", tous.size() == 60, str(tous.size()))
-	check("soixante personnes au plus, pour l'instant", v.empeche(v.batiments[0], "personne") == "60 personnes au plus pour l'instant", v.empeche(v.batiments[0], "personne"))
+	check("au-delà de soixante, c'est la place qui manque", v.empeche(v.batiments[0], "personne") == "Il n'y a plus de place : bâtissez une maison", v.empeche(v.batiments[0], "personne"))
 	c._parti = true
 
 
@@ -227,7 +223,7 @@ func _ecran() -> void:
 	check("la fiche de ce qui était choisi est refaite à sa taille", c.hud._milieu.visible and c.hud._titre.text == "Maison communautaire" and c.hud._milieu.size.y < fiche + 60.0, "%d %d" % [fiche, c.hud._milieu.size.y])
 	check("une fenêtre dit ce qui a changé", c.hud.nouvel_age.visible and not c.hud.pause.visible)
 	var dit := "\n".join(c.hud.nouvel_age.find_children("*", "Label", true, false).map(func(l): return l.text))
-	check("elle nomme maison, champ, enclos et descendants", ["Âge II · Néolithique", "8 000 av. J.-C.", "maison communautaire", "Vos parcelles sont devenues un champ", "Votre ferme est devenue un enclos d'élevage", "%s descend %s" % [g[0].nom, Passage.de(g[0].ancetre)], "ne sont pas encore dans le jeu"].all(func(t): return t in dit), dit)
+	check("elle nomme maison, champ, enclos et descendants", ["Âge II · Néolithique", "8 000 av. J.-C.", "maison communautaire", "Vos parcelles sont devenues un champ", "Votre ferme est devenue un enclos d'élevage", "%s descend %s" % [g[0].nom, Passage.de(g[0].ancetre)]].all(func(t): return t in dit), dit)
 	await touche(KEY_ESCAPE)
 	await images(3)
 	check("Échap la ferme", not c.hud.fenetre_ouverte())
@@ -251,7 +247,7 @@ func _ecran() -> void:
 	await images(2)
 	await touche(KEY_H)
 	await images(3)
-	check("la maison communautaire : arrivées et 9 recherches, sans le passage", c.hud._titre.text == "Maison communautaire" and c.hud.ordres.cases.size() == 10 and case_de(Age2.PASSAGE) == null, "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
+	check("la maison communautaire : arrivées, 6 recherches et l'autre page, sans le passage", c.hud._titre.text == "Maison communautaire" and c.hud.ordres.cases.size() == 8 and case_de(Age2.PASSAGE) == null, "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
 	c.commandes.choisir([g[0]])
 	await images(3)
 	check("la fiche dit de qui elle descend", c.hud._contenu.find_children("*", "Label", true, false).any(func(l): return l.text == "Descend " + Passage.de(g[0].ancetre)))
@@ -259,7 +255,7 @@ func _ecran() -> void:
 	await touche(KEY_T)
 	await images(3)
 	var cartes: Array = c.hud.arbre.find_children("*", "PanelContainer", true, false).filter(func(p): return p.has_meta("nom"))
-	check("l'arbre : l'Âge II d'abord, puis tout l'Âge I", c.hud.arbre.visible and cartes.size() == 2 + 19 + 12 and cartes[0].get_meta("nom") == "Agriculture" and cartes[0].get_meta("etat") == "acquis", str(cartes.size()))
+	check("l'arbre : l'Âge II d'abord, puis tout l'Âge I", c.hud.arbre.visible and cartes.size() == 14 + 12 + 19 + 8 and cartes[0].get_meta("nom") == "Agriculture" and cartes[0].get_meta("etat") == "acquis", str(cartes.size()))
 	await touche(KEY_ESCAPE)
 	c.avancer(20.0)
 	await images(3)

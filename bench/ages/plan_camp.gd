@@ -7,6 +7,7 @@ const Monde := preload("res://bench/ages/monde.gd")
 const LIEU := 60.0
 const CADRE_MIN := Vector2(330, 185)      # en unités du plan
 const PERSONNE := 100000                  # objet : n° de bâtiment, ou PERSONNE + n° de personne
+const TOITS := ["tente", "abri", "hutte", "maison"]   # dessinés avec un toit pointu
 const NON := Color("#f0693f")
 const OUI := Color("#4f8fd6")
 const VENTS := [["Est", "E"], ["Est-sud-est", "ESE"], ["Sud-est", "SE"], ["Sud-sud-est", "SSE"], ["Sud", "S"], ["Sud-sud-ouest", "SSO"], ["Sud-ouest", "SO"], ["Ouest-sud-ouest", "OSO"],
@@ -262,7 +263,7 @@ func _batiment(b: Dictionary, c: Color) -> void:
 	var g := _p(p.x - r, p.y + r)
 	var a := _p(p.x + r, p.y + r)
 	var d := _p(p.x + r, p.y - r)
-	if b.type in ["tente", "abri", "hutte"]:   # un toit pointu
+	if b.type in TOITS:
 		var s := o + Vector2(0.0, -h * 1.5)
 		_fond.draw_colored_polygon([g, a, s], c)
 		_fond.draw_colored_polygon([a, d, s], c * Color(0.68, 0.68, 0.68, 1.0))
@@ -286,7 +287,7 @@ func _dessiner_plus() -> void:
 	if not libre:
 		return
 	for a in camp.monde.animaux:
-		if not a.mort:
+		if not a.mort and a.lieu >= 0:   # une bête attelée suit la personne qui mène le chariot
 			_dessus.draw_circle(_ecran(a.pos.x, a.pos.y, 1.0), clampf(1.7 * _fond.scale.x, 2.0, Briques.t(5)), _couleur_bete(a), true, -1.0, true)
 	var r := Briques.t(5.5)
 	for p in camp.gens.gens:
@@ -337,7 +338,7 @@ func _contour(o: int) -> PackedVector2Array:
 	var p: Vector2 = camp.village.centre(b)
 	var r: float = t[0]
 	var m := Vector2(0.0, -float(t[1]))
-	if b.type in ["tente", "abri", "hutte"]:
+	if b.type in TOITS:
 		return [_p(p.x - r, p.y + r), _p(p.x + r, p.y + r), _p(p.x + r, p.y - r), _vu(p) + m * 1.5, _p(p.x - r, p.y + r)]
 	return [_p(p.x - r, p.y + r), _p(p.x + r, p.y + r), _p(p.x + r, p.y - r), _p(p.x + r, p.y - r) + m, _p(p.x - r, p.y - r) + m, _p(p.x - r, p.y + r) + m, _p(p.x - r, p.y + r)]
 

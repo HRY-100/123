@@ -1,7 +1,7 @@
 extends "res://bench/ui/fenetre.gd"
-## L'arbre de l'Âge I : les évolutions par branche, les bâtiments, et où en est le passage à
-## l'Âge II ; une fois passé, ce que l'Âge II a apporté vient en tête. Se consulte, comme l'arbre des technologies d'Age of Empires ; on cherche dans les
-## bâtiments. Les données viennent d'age1.gd.
+## L'arbre des évolutions : celles de l'âge en cours par branche et ses bâtiments, puis celles de l'âge
+## d'avant ; à l'Âge I, où en est le passage à l'Âge II. Se consulte, comme l'arbre des technologies d'Age
+## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd et d'age2.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -13,7 +13,7 @@ var camp
 
 func _init() -> void:
 	super(1500.0, 900.0)
-	titrer(Fenetres.dire_age("Arbre de l'Âge I"), Kit.NOMS[1] if Kit.age == 1 else "Âge I et début de l'Âge II")
+	titrer(Fenetres.dire_age("Arbre de l'Âge I"), Kit.NOMS[1] if Kit.age == 1 else "Âge II, puis Âge I")
 	pied.add_child(Kit.vide_extensible())
 	pied.add_child(Kit.principal(Kit.bouton("Fermer", fermer, 220.0, 66.0)))
 
@@ -22,16 +22,11 @@ func montrer() -> void:
 	Kit.vider(corps)
 	var v = camp.village
 	if v.age > 1:
-		_rang("Âge II · Néolithique", Age2.EVOS.keys().map(_evolution_ii))
-		corps.add_child(Kit.texte(20, "Les autres évolutions et les autres bâtiments de l'Âge II ne sont pas encore dans le jeu.", Kit.DISCRET, true))
-	for br in Age.BRANCHES:
-		var codes := Age.EVOS.keys().filter(func(c): return c[0] == br[0])
-		var fait := codes.filter(v.sait).size()
-		_rang("%s  ·  %d sur %d" % [br[1], fait, codes.size()], codes.map(_evolution))
-	var bats := Age.MENU.filter(func(t): return t != "piege")
-	_rang("Bâtiments", (["tente"] + bats).map(_batiment))
-	if v.age > 1:
+		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), Age2.FORMES.keys() + Age2.BATS.keys().filter(func(x): return not Age2.FORMES.has(x)))
+		_age(1, "Âge I · ", Age.BRANCHES, Age.EVOS.keys(), Age.MENU.filter(func(x): return x != "piege" and not Age2.FORMES.has(x)))
+		corps.add_child(Kit.texte(20, "Le passage à l'Âge III n'est pas encore dans le jeu.", Kit.DISCRET, true))
 		return
+	_age(1, "", Age.BRANCHES, Age.EVOS.keys(), ["tente"] + Age.MENU.filter(func(x): return x != "piege"))
 	corps.add_child(Kit.titre(22, "Vers l'Âge II · Néolithique", Kit.LIMBE))
 	var pas := "Tout est prêt : la recherche se lance dans la grande tente." if v.pret_pour_l_age_ii() else "Les trois premières conditions, et l'une des deux voies ; la recherche se lance ensuite dans la grande tente."
 	if v.en_recherche(Age2.PASSAGE):
@@ -42,6 +37,14 @@ func montrer() -> void:
 		r.add_child(_image("acquis" if c[1] else "stop", 24, Kit.BON if c[1] else Kit.DISCRET))
 		r.add_child(Kit.texte(22, c[0], Kit.TEXTE if c[1] else Kit.DISCRET, true))
 		corps.add_child(r)
+
+
+## Une rangée par branche, puis les bâtiments. La lettre de la branche vient après le chiffre de l'âge.
+func _age(n: int, avant: String, branches: Array, evos: Array, bats: Array) -> void:
+	for br in branches:
+		var codes := evos.filter(func(c): return c[n - 1] == br[0])
+		_rang("%s%s  ·  %d sur %d" % [avant, br[1], codes.filter(camp.village.sait).size(), codes.size()], codes.map(_evolution))
+	_rang(avant + "Bâtiments", bats.map(_batiment))
 
 
 func _rang(nom: String, cartes: Array) -> void:
@@ -85,22 +88,16 @@ func _carte(icone: String, nom: String, effet: String, bas: String, etat: String
 
 func _evolution(code: String) -> Control:
 	var v = camp.village
-	var e: Array = Age.EVOS[code]
+	var e: Array = Age2.EVOLUTIONS[code]
 	var etat := "acquis" if v.sait(code) else ("cours" if v.en_recherche(code) else ("possible" if v.verrou(code) == "" else "verrou"))
 	var ou: String = v.forme(e[1]).nom
 	var bas := ""
 	match etat:
 		"acquis": bas = "Acquis"
 		"cours": bas = "Recherche en cours"
-		"possible": bas = "%s · %s · %s" % [ou, Ordres.prix_texte(Age.prix_evo(code)), Ordres.duree_texte(v.duree(code))]
+		"possible": bas = "%s · %s · %s" % [ou, Ordres.prix_texte(v.prix_de(code)), Ordres.duree_texte(v.duree(code))]
 		_: bas = v.verrou(code)
-	return _carte(e[5], e[0], e[4], bas, etat)
-
-
-## Ce que la voie suivie a donné ; l'autre viendra avec les évolutions de l'Âge II.
-func _evolution_ii(code: String) -> Control:
-	var e: Array = Age2.EVOS[code]
-	return _carte(e[2], e[0], e[1], "Acquis" if camp.village.sait(code) else "Pas encore dans le jeu", "acquis" if camp.village.sait(code) else "verrou")
+	return _carte(e[5], e[0], e[4] + ("\n" + Age2.NOTES[code] if Age2.NOTES.has(code) else ""), bas, etat)
 
 
 func _batiment(type: String) -> Control:
@@ -108,5 +105,10 @@ func _batiment(type: String) -> Control:
 	var info: Dictionary = v.forme(type)
 	var n: int = v.finis(type).size()
 	var etat := "acquis" if n > 0 else ("possible" if v.verrou(type) == "" else "verrou")
-	var prix := Ordres.prix_texte(v.prix_bat(type))
-	return _carte(info.icone, info.nom, info.sert, ("En service : %d" % n) if n > 0 else (prix if etat == "possible" else v.verrou(type)), etat)
+	var bas: String = Ordres.prix_texte(v.prix_bat(type)) if etat == "possible" else v.verrou(type)
+	if n > 0:
+		bas = "En service : %d" % n
+	elif v.age > 1 and type in ["abri", "hutte"]:   # le menu propose la maison à leur place
+		etat = "verrou"
+		bas = "Remplacé par la maison" if type == "abri" else "Remplacée par la maison"
+	return _carte(info.icone, info.nom, info.sert, bas, etat)

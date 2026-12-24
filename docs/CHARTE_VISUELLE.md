@@ -58,11 +58,11 @@ pas versionné. Fichiers : `matieres.py` (matières et palettes), `pieces.py` (t
 
 ## 5. Reste à faire
 
-- **Brancher les modèles dans le jeu.** Fait pour les douze bâtiments de l'Âge I (`modeles/age_01/`), avec un état de chantier et une charpente, et pour les trois premiers de l'Âge II (`modeles/age_02/`). Un modèle a 8 à 18 matières ; le jeu dessine chaque matière à part. Il faudra donc
+- **Brancher les modèles dans le jeu.** Fait pour les douze bâtiments de l'Âge I (`modeles/age_01/`), avec un état de chantier et une charpente, et pour ceux de l'Âge II (`modeles/age_02/`), avec le bateau, le chariot et la palissade. Un modèle a 8 à 18 matières ; le jeu dessine chaque matière à part. Il faudra donc
   les regrouper dans une seule grande image par âge avant de poser des centaines de bâtiments, puis mesurer sur le PC du
   propriétaire. Le coût réel n'a pas été mesuré.
-- **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; l'Âge I est le seul complet. Âge II : maison communautaire, champ et
-  enclos d'élevage faits (brique crue, chaume, lin, terre labourée) ; neuf restent.
+- **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; les Âges I et II sont
+  complets, avec les modèles du camp. Âge II : brique crue, chaume, torchis, lin, terre cuite, cuivre.
 - **Les unités, les animaux et le décor** (arbres, rochers) de chaque âge ; ceux de l'Âge I existent, dessinés par `bench/ages/corps.gd`. Les personnages et les arbres de l'image du haut
   viennent des anciens modèles de CITÉ, habillés pour la photo.
 

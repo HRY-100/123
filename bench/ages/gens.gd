@@ -1,7 +1,8 @@
 extends RefCounted
 ## Les personnes du camp et leurs ordres, comme dans Age of Empires : elles vont où on leur
-## dit, récoltent, bâtissent, cultivent, élèvent, capturent, rapportent au dépôt le plus proche et
-## reprennent d'elles-mêmes. Sans affichage. Ce que les évolutions changent est dans village.gd.
+## dit, récoltent, bâtissent, cultivent, élèvent, fabriquent, capturent, rapportent au dépôt le plus
+## proche et reprennent d'elles-mêmes, à pied, avec un chariot ou en bateau. Sans affichage. Ce que les
+## évolutions changent est dans village.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
@@ -14,7 +15,8 @@ const VIE := 25               # points de vie [PI] : rien ne blesse encore
 const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true], ["Koro", false], ["Neya", true], ["Taum", false], ["Wena", true]]   # [PI]
 ## Celles qui rejoignent le camp : une racine, puis « a » pour une femme et « o » pour un homme [PI].
 const RACINES := ["Ag", "Bel", "Dar", "En", "Gor", "Hal", "Ir", "Jen", "Kel", "Lun", "Mar", "Nor", "Or", "Pel", "Ran", "Sel", "Tor", "Ul", "Var", "Yen", "Zel", "Bran", "Ten", "Sor", "Mil", "Ket"]
-const MODES := {"recolter": "", "cultiver": "parcelles", "elever": "ferme"}   # travaux où l'on rapporte une charge
+const MODES := ["recolter", "cultiver", "elever"]                 # travaux où l'on rapporte une charge
+const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer"}   # ce que l'on fait à ce bâtiment
 
 
 class Personne extends RefCounted:
@@ -24,7 +26,7 @@ class Personne extends RefCounted:
 	var ancetre := ""                   # Âge II : de qui elle descend, au camp de l'Âge I
 	var pos := Vector2.ZERO
 	var cap := 0.0                      # vers où elle regarde (0 = +Z)
-	var etat := "repos"                 # repos, marche, vers, travail, retour, chasse, capture, mene
+	var etat := "repos"                 # repos, marche, vers, travail, retour, chasse, capture, mene, accoste, debarque
 	var ordre := {}                     # ordre en cours
 	var file: Array = []                # ordres suivants (Maj + clic droit)
 	var chemin := PackedVector2Array()
@@ -36,6 +38,10 @@ class Personne extends RefCounted:
 	var refaire := 0.0                  # chasse : prochain calcul du chemin ; champ : prochain pas de côté
 	var vie := VIE
 	var vitesse := 0.0                  # vitesse réelle, pour l'animation
+	var chariot := false                # elle en mène un : cinq charges au lieu d'une
+	var bateau := 0                     # camp de pêche dont elle a pris le bateau
+	var embarque := 0                   # camp de pêche où elle va le prendre
+	var quai := Vector2.ZERO            # où elle le rendra
 
 	func genre() -> String:             # ce qu'elle récolte
 		return str(ordre.get("genre", ""))
@@ -47,7 +53,7 @@ class Personne extends RefCounted:
 var monde: Monde
 var village: Village
 var gens: Array[Personne] = []
-var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0}
+var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0}
 var lances: Array[Dictionary] = []     # en l'air : {de, animal, t}
 var sur := Callable()                  # (événement, données) : affichage et interface
 
@@ -63,12 +69,13 @@ func creer() -> void:
 func _nouvelle() -> Personne:
 	var p := Personne.new()
 	p.n = gens.size() + 1
+	p.vie = village.vie_max()
 	_nommer(p)
 	gens.append(p)
 	return p
 
 
-## Prénom et sexe de la n-ième personne, selon l'âge. Jamais deux fois le même prénom jusqu'à 60.
+## Prénom et sexe de la n-ième personne, selon l'âge. Jamais deux fois le même prénom.
 func _nommer(p: Personne) -> void:
 	var k := p.n - 1
 	if village.age == 1 and k < NOMS.size():
@@ -80,14 +87,16 @@ func _nommer(p: Personne) -> void:
 	p.femme = k % 2 == 0
 	var racines: Array = RACINES if village.age == 1 else Age2.RACINES
 	@warning_ignore("integer_division")
-	p.nom = racines[(k / 2) % racines.size()] + (["a", "o"] if village.age == 1 else ["ila", "un"])[int(not p.femme)]
+	var fins: Array = ["a", "o"] if village.age == 1 else Age2.FINS[mini(k / 2 / racines.size(), 1)]
+	@warning_ignore("integer_division")
+	p.nom = racines[(k / 2) % racines.size()] + fins[int(not p.femme)]
 
 
 ## Passage d'âge : chacun est remplacé par un descendant, à la même place et au même travail.
 func generations() -> void:
 	for p in gens:
 		p.ancetre = p.nom
-		p.vie = VIE
+		p.vie = village.vie_max()
 		_nommer(p)
 
 
@@ -164,10 +173,12 @@ func _depart(p: Personne, ajouter: bool) -> Vector2:
 func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 	if not b.fini:
 		_au_batiment("batir", qui, b, ajouter)
-	elif b.type == "parcelles":
-		_au_batiment("cultiver", qui, b, ajouter)
-	elif b.type == "ferme":
-		_au_batiment("elever", qui, b, ajouter)
+	elif METIERS.has(b.type):
+		_au_batiment(METIERS[b.type], qui, b, ajouter)
+	elif b.type == "menuiserie" and (b.chariots > 0 or qui.any(func(p): return p.chariot)):
+		# Qui n'a pas de chariot en prend un ; si tous en ont, tous le rendent.
+		var a_pied := qui.filter(func(p): return not p.chariot)
+		_au_batiment("chariot", a_pied if not a_pied.is_empty() else qui, b, ajouter)
 	else:
 		var charges := qui.filter(func(p): return p.charge > 0 and p.porte in village.infos(b).depots)
 		deposer(charges, ajouter, b.n)
@@ -177,7 +188,7 @@ func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 func _au_batiment(type: String, qui: Array, b: Dictionary, ajouter: bool) -> void:
 	for p: Personne in qui:
 		var o := {"type": type, "b": b.n, "pos": b.pos}
-		if type != "batir":
+		if type in MODES:
 			o["genre"] = "grain" if type == "cultiver" else "lait"
 		ordonner(p, o, ajouter)
 
@@ -247,6 +258,10 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 	p.ordre = o
 	p.place = Vector2.INF
 	p.temps = 0.0
+	p.embarque = 0
+	if p.bateau > 0 and not (o.type == "recolter" and o.genre == "poisson" and village.batiments.has(p.bateau)):
+		_accoster(p)   # d'abord rendre le bateau
+		return
 	match o.type:
 		"aller":
 			var q := monde.point_libre(o.pos, monde.zone(p.pos))
@@ -269,7 +284,7 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 			p.refaire = 0.0
 		"deposer":
 			_rentrer(p)
-		"batir", "cultiver", "elever":
+		"batir", "cultiver", "elever", "fabriquer", "chariot":
 			var b: Dictionary = village.batiments.get(o.b, {})
 			if b.is_empty() or (o.type == "batir") == b.fini:
 				_suivant(p)
@@ -299,7 +314,7 @@ func occupes(n: int, type: String) -> int:
 
 
 func _places_max(type: String) -> int:
-	return {"cultiver": village.par_parcelle(), "elever": 4}.get(type, 999)
+	return {"cultiver": village.par_parcelle(), "elever": 4, "fabriquer": Age2.PAR_ATELIER}.get(type, 999)
 
 
 func _approcher_batiment(p: Personne, b: Dictionary) -> void:
@@ -325,7 +340,7 @@ func _autre_batiment(p: Personne, sauf: Dictionary) -> void:
 	for b in village.batiments.values():
 		if b.n == sauf.n or b.pos.distance_to(sauf.pos) > CHERCHE:
 			continue
-		var bon: bool = not b.fini if type == "batir" else b.fini and b.type == MODES[type] and _attaches(b, type, p).size() < _places_max(type)
+		var bon: bool = not b.fini if type == "batir" else b.fini and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type)
 		if bon and (mieux.is_empty() or b.pos.distance_to(p.pos) < mieux.pos.distance_to(p.pos)):
 			mieux = b
 	if mieux.is_empty():
@@ -366,16 +381,48 @@ func _pris(g: Dictionary, p: Personne) -> Array:
 	return out
 
 
+## Où se mettre pour récolter cela : à côté, ou en bateau. Rend le point et le camp de pêche où
+## prendre d'abord un bateau (0 : aucun) ; Vector2.INF si ce n'est pas possible.
+func _poste(p: Personne, g: Dictionary, z: int) -> Array:
+	if p.bateau > 0:
+		var q := monde.place_en_mer(g, p.pos, _pris(g, p))
+		return [q if q != Vector2.INF and not monde.chemin_eau(p.pos, q).is_empty() else Vector2.INF, 0]
+	if g.genre == "poisson":
+		var b := village.bateau_pour(p.pos, g)
+		if not b.is_empty() and _pris(g, p).size() < int(Monde.GENRES.poisson.monde):
+			return [village.quai(b), b.n]
+	return [monde.place(g, p.pos, _pris(g, p), z), 0]
+
+
 ## Va se placer devant la ressource ; si elle est entourée, prend la voisine.
 func _approcher(p: Personne, g: Dictionary) -> void:
-	var q := monde.place(g, p.pos, _pris(g, p), monde.zone(p.pos))
+	var l := _poste(p, g, monde.zone(p.pos))
+	var q: Vector2 = l[0]
 	if q == Vector2.INF:
+		if g.get("large", false) and p.bateau == 0:
+			_dire("sans_bateau", {"p": p})
 		_chercher(p, g.pos, g.n)
 		return
 	p.ordre.g = g.n
 	p.ordre.pos = g.pos
 	p.place = q
 	p.etat = "vers"
+	p.embarque = l[1]
+	if p.embarque > 0:   # à pied jusqu'à la rive, puis quelques pas dans l'eau
+		if _marcher_vers(p, monde.point_libre(q, monde.zone(p.pos))):
+			p.chemin.append(q)
+			return
+		p.embarque = 0   # la rive est coupée d'ici : à pied, si le banc est assez près du bord
+		q = monde.place(g, p.pos, _pris(g, p), monde.zone(p.pos))
+		p.place = q
+		if q == Vector2.INF:
+			_dire("impossible", {"p": p})
+			_repos(p)
+			return
+	elif p.bateau > 0:
+		p.chemin = monde.chemin_eau(p.pos, q)
+		p.pas = 0
+		return
 	if p.pos.distance_to(q) > 0.15 and not _marcher_vers(p, q):
 		_dire("impossible", {"p": p})
 		_repos(p)
@@ -386,14 +433,13 @@ func _chercher(p: Personne, autour := Vector2.INF, sauf := 0) -> void:
 	var genre := p.genre()
 	var c: Vector2 = autour if autour != Vector2.INF else p.ordre.get("pos", p.pos)
 	var liste := []
-	for g in monde.pres(c, CHERCHE):
+	for g in monde.pres(c, Age2.BATEAU_LOIN if p.bateau > 0 else CHERCHE):
 		if g.genre == genre and g.n != sauf:
 			liste.append([g.pos.distance_to(c) + g.pos.distance_to(p.pos) * 0.3, g])
 	liste.sort_custom(func(a, b): return a[0] < b[0])
 	var z := monde.zone(p.pos)
 	for e in liste.slice(0, 24):
-		var q := monde.place(e[1], p.pos, _pris(e[1], p), z)
-		if q != Vector2.INF:
+		if _poste(p, e[1], z)[0] != Vector2.INF:
 			p.ordre = {"type": "recolter", "g": e[1].n, "genre": genre, "espece": p.ordre.get("espece", ""), "pos": e[1].pos}
 			_approcher(p, e[1])
 			return
@@ -419,13 +465,58 @@ func _chercher(p: Personne, autour := Vector2.INF, sauf := 0) -> void:
 func _rentrer(p: Personne) -> void:
 	p.place = Vector2.INF
 	p.etat = "retour"
+	if p.bateau > 0:   # à son camp de pêche, sans descendre
+		p.chemin = monde.chemin_eau(p.pos, p.quai)
+		p.pas = 0
+		return
 	var voulu: int = p.bat() if p.ordre.type == "deposer" else -1
 	if not _marcher_vers(p, village.depot(p.pos, p.porte, voulu)[1]):
 		_dire("impossible", {"p": p})
 		_repos(p)
 
 
+# --- Bateaux -----------------------------------------------------------------------------
+
+## Ramène le bateau au quai, puis descend et fait ce qu'elle a à faire.
+func _accoster(p: Personne) -> void:
+	p.etat = "accoste"
+	p.place = Vector2.INF
+	p.chemin = monde.chemin_eau(p.pos, p.quai)
+	p.pas = 0
+
+
+func _debarquer(p: Personne) -> void:
+	p.bateau = 0
+	p.etat = "debarque"
+	p.chemin = PackedVector2Array([monde.point_libre(p.quai)])
+	p.pas = 0
+
+
+## Ce camp de pêche n'existe plus : ceux qui ont un de ses bateaux rentrent, et continuent à pied.
+func sans_bateau(n: int) -> void:
+	for p in gens:
+		if p.bateau == n or p.embarque == n:
+			if p.ordre.is_empty():
+				_accoster(p)
+			else:
+				_commencer(p, p.ordre)
+
+
+## Bateaux de ce camp qui sont pris, ou vers lesquels quelqu'un va.
+func en_bateau(n: int) -> int:
+	return gens.filter(func(p): return p.bateau == n or p.embarque == n).size()
+
+
 # --- Le temps passe ----------------------------------------------------------------------
+
+## Ce que cette personne porte avant de rentrer, et ce qu'elle récolte par seconde.
+func capacite(p: Personne, genre: String) -> int:
+	return village.capacite(genre) * (int(Age2.PECHE) if p.bateau > 0 else (Age2.CHARGES if p.chariot else 1))
+
+
+func cadence(p: Personne, genre: String) -> float:
+	return village.cadence(genre) * (Age2.PECHE if p.bateau > 0 else 1.0)
+
 
 func avancer(dt: float) -> void:
 	var chantiers := {}                # bâtiment → personnes qui y travaillent
@@ -452,6 +543,15 @@ func avancer(dt: float) -> void:
 				_capturer(p, dt)
 			"mene":
 				_conduire(p, dt)
+			"accoste":
+				if _marcher(p, dt):
+					_debarquer(p)
+			"debarque":
+				if _marcher(p, dt):
+					if p.ordre.is_empty():
+						_suivant(p)
+					else:
+						_commencer(p, p.ordre)
 		if p.etat == "travail" and p.ordre.type == "batir":
 			chantiers[p.bat()] = int(chantiers.get(p.bat(), 0)) + 1
 		p.vitesse = avant.distance_to(p.pos) / dt if dt > 0.0 else 0.0
@@ -464,7 +564,7 @@ func avancer(dt: float) -> void:
 		if l.t >= VOL_S:
 			lances.erase(l)
 			var a := monde.animal(l.animal)
-			if not a.is_empty() and not a.mort and monde.toucher(a, l.de):
+			if not a.is_empty() and not a.mort and monde.toucher(a, l.de, village.degats()):
 				_dire("abattu", {"animal": a})
 
 
@@ -486,12 +586,23 @@ func _marcher(p: Personne, dt: float) -> bool:
 
 
 func _au_travail(p: Personne) -> void:
-	if p.ordre.type in ["batir", "cultiver", "elever"]:
+	if p.embarque > 0:   # la voilà à bord, si le camp de pêche est toujours là
+		if village.batiments.has(p.embarque):
+			p.bateau = p.embarque
+			p.quai = p.pos
+		_commencer(p, p.ordre)
+		return
+	if p.ordre.type == "chariot":
+		_au_chariot(p, village.batiments.get(p.bat(), {}))
+		_suivant(p)
+		return
+	if p.ordre.type != "recolter":
 		p.etat = "travail"
 		p.temps = 0.0
 		p.refaire = 7.0
 		if p.ordre.type != "batir":
 			p.ordre["la"] = true
+		if p.ordre.type in MODES:
 			_changer_de_charge(p)
 		return
 	if not monde.gisements.has(p.ordre.g):
@@ -500,6 +611,18 @@ func _au_travail(p: Personne) -> void:
 	p.etat = "travail"
 	p.temps = 0.0
 	_changer_de_charge(p)
+
+
+## À la menuiserie : elle rend son chariot, ou en prend un.
+func _au_chariot(p: Personne, b: Dictionary) -> void:
+	if b.is_empty():
+		return
+	if p.chariot or b.chariots > 0:
+		b.chariots += 1 if p.chariot else -1
+		p.chariot = not p.chariot
+		_dire("attelage", {"p": p, "b": b})
+	else:
+		_dire("sans_chariot", {"p": p})
 
 
 ## Changer de ressource fait perdre ce qu'on portait, comme dans Age of Empires.
@@ -518,9 +641,9 @@ func _travailler(p: Personne, dt: float) -> void:
 		_chercher(p)
 		return
 	_regarder(p, g.pos, dt)
-	p.temps += dt * village.cadence(g.genre)
-	var capacite := village.capacite(g.genre)
-	while p.temps >= 1.0 and p.charge < capacite:
+	p.temps += dt * cadence(p, g.genre)
+	var plein := capacite(p, g.genre)
+	while p.temps >= 1.0 and p.charge < plein:
 		p.temps -= 1.0
 		p.charge += 1
 		var fini := monde.prendre(g)
@@ -529,7 +652,7 @@ func _travailler(p: Personne, dt: float) -> void:
 			monde.epuiser(g)
 			_dire("fini", {"g": g})
 			break
-	if p.charge >= capacite:
+	if p.charge >= plein:
 		_rentrer(p)
 	elif g.reste <= 0:
 		_chercher(p)
@@ -545,6 +668,12 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		if b.fini:
 			_apres_le_chantier(p, b)
 		return
+	if p.ordre.type == "fabriquer":
+		_regarder(p, b.pos, dt)
+		p.temps = minf(p.temps + dt / Age2.FABRIQUER_S, 1.0)
+		if p.temps >= 1.0 and village.fabriquer(b):   # sinon elle attend, l'ouvrage prêt
+			p.temps = 0.0
+		return
 	var champ: bool = b.type == "parcelles"
 	if not champ:
 		_regarder(p, b.pos, dt)
@@ -555,11 +684,11 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 			_rentrer(p)
 		return
 	p.temps = minf(p.temps + dt * village.cadence(p.genre()), 1.5)
-	var capacite := village.capacite(p.genre())
-	if p.temps >= 1.0 and p.charge < capacite and village.prendre(b):
+	var plein := capacite(p, p.genre())
+	if p.temps >= 1.0 and p.charge < plein and village.prendre(b):
 		p.temps -= 1.0
 		p.charge += 1
-	if p.charge >= capacite:
+	if p.charge >= plein:
 		_rentrer(p)
 		return
 	p.refaire -= dt
@@ -579,7 +708,7 @@ func _apres_le_chantier(p: Personne, b: Dictionary) -> void:
 	if not mieux.is_empty():
 		_au_batiment("batir", [p], mieux, false)
 		return
-	if b.type in ["parcelles", "ferme"]:
+	if METIERS.has(b.type):
 		employer([p], b)
 		return
 	var proche := {}
@@ -600,12 +729,9 @@ func _regarder(p: Personne, q: Vector2, dt: float) -> void:
 func _vider(p: Personne) -> void:
 	if p.charge > 0:
 		var res: String = Monde.GENRES[p.porte].res
-		var apres: int = stock[res] + p.charge
-		if res == Monde.RES_NOURRITURE and apres > village.plafond():   # la réserve est pleine
-			apres = maxi(stock[res], village.plafond())
+		var garde: int = village.garder(res, p.charge)
+		if garde < p.charge:   # la réserve est pleine
 			_dire("plein", {"p": p})
-		var garde: int = apres - int(stock[res])
-		stock[res] = apres
 		_dire("depot", {"p": p, "res": res, "combien": p.charge, "garde": garde})
 	p.charge = 0
 	if p.ordre.has("reprendre") and p.file.is_empty():
@@ -664,7 +790,7 @@ func _apres_la_chasse(p: Personne, a: Dictionary) -> void:
 
 ## Un enclos a-t-il de la place ? Sinon elle s'arrête et le dit.
 func _peut_mener(p: Personne) -> bool:
-	if not village.sait("B2") or village.enclos_libre(p.pos).is_empty():
+	if not village.sait_capturer() or village.enclos_libre(p.pos).is_empty():
 		_dire("sans_enclos", {"p": p})
 		_suivant(p)
 		return false
@@ -804,7 +930,7 @@ func _ecarter(dt: float) -> void:
 			d = d / l if l > 0.01 else Vector2.from_angle(a.n * 2.1)
 			for e in [[a, -1.0], [b, 1.0]]:
 				var p: Personne = e[0]
-				if p.etat == "travail":
+				if p.etat == "travail" or p.bateau > 0:
 					continue
 				var q: Vector2 = p.pos + d * float(e[1]) * minf(0.9 * dt, 0.62 - l)
 				if monde.libre(monde.maille(q)):
@@ -814,7 +940,7 @@ func _ecarter(dt: float) -> void:
 # --- Pour l'interface --------------------------------------------------------------------
 
 func sans_ouvrage() -> Array:
-	return gens.filter(func(p): return p.etat == "repos")
+	return gens.filter(func(p): return p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty()))
 
 
 ## Combien de personnes récoltent chaque ressource.
@@ -834,16 +960,27 @@ func activite(p: Personne) -> String:
 		"chasse": return "Chasse la chèvre" if p.ordre.get("espece", "") == "chevre" else "Chasse le cerf"
 		"capture": return "Capture une chèvre"
 		"mene": return "Mène une chèvre à l'enclos"
+		"accoste", "debarque": return "Ramène le bateau"
 		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre au " + village.lieu()
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:
 			"batir": return ("Bâtit : %s" if p.etat == "travail" else "Va bâtir : %s") % str(village.infos(b).nom).to_lower() if not b.is_empty() else ""
-			"elever": return "Soigne les bêtes" if p.etat == "travail" else "Va à la ferme"
+			"elever": return "Soigne les bêtes" if p.etat == "travail" else "Va " + ("à la ferme" if village.forme("ferme").nom.begins_with("Ferme") else "à l'enclos")
+			"chariot": return "Ramène le chariot" if p.chariot else "Va prendre un chariot"
+			"fabriquer":
+				var poterie: bool = b.get("type", "") == "poterie"
+				if p.etat != "travail":
+					return "Va à la poterie" if poterie else "Va tisser"
+				if p.temps >= 1.0 and not b.is_empty():
+					return "Attend " + village.manque_atelier(b)
+				return "Façonne une poterie" if poterie else "Tisse"
 			"cultiver":
 				if p.etat != "travail" or b.is_empty():
 					return "Va au champ"
 				return {"preparer": "Prépare le champ", "pousse": "Attend la récolte", "mure": "Récolte le grain"}[b.phase]
+	if p.genre() == "poisson" and (p.bateau > 0 or p.embarque > 0):
+		return "Va prendre un bateau" if p.bateau == 0 else ("Pêche en bateau" if p.etat == "travail" else "Va pêcher en bateau")
 	return {"arbre": "Coupe du bois", "baies": "Cueille des baies", "pierre": "Ramasse de la pierre", "poisson": "Pêche",
 		"viande": "Prend la viande"}.get(p.genre(), "") if p.etat == "travail" else {"arbre": "Va couper du bois", "baies": "Va cueillir des baies",
 		"pierre": "Va ramasser de la pierre", "poisson": "Va pêcher", "viande": "Va chercher la viande"}.get(p.genre(), "")
@@ -879,6 +1016,7 @@ func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": p.vie,
+			"chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
 
@@ -896,12 +1034,16 @@ func lire(d: Dictionary) -> void:
 		p.charge = int(e.charge)
 		p.porte = str(e.porte)
 		p.vie = int(e.vie)
+		p.chariot = bool(e.get("chariot", false))
+		p.bateau = int(e.get("bateau", 0))
+		var quai_: Array = e.get("quai", [0.0, 0.0])
+		p.quai = Vector2(quai_[0], quai_[1])
 		p.file.assign((e.file as Array).map(_lire_ordre))
 		gens.append(p)
 		if not (e.ordre as Dictionary).is_empty():
 			var o := _lire_ordre(e.ordre)
 			# Sac plein : elle rentrait. Le travail reprendra après le dépôt.
-			if o.type in MODES and p.charge > 0 and p.charge >= village.capacite(p.porte):
+			if o.type in MODES and p.charge > 0 and p.charge >= capacite(p, p.porte):
 				p.ordre = o
 				_rentrer(p)
 			else:

@@ -28,6 +28,7 @@ const VIANDE_CHEVRE := 60              # [PI] ; un cerf : GENRES.viande.reste
 const POCHE := 60                      # mailles : moins que cela, un morceau fermé est une poche
 const SORTIR := 6                      # mailles : jusqu'où l'on se faufile hors d'une poche
 const FERTILE_R := 17.0                # rayon d'une terre fertile (m) [PI]
+const FOND := -1.2                     # hauteur du fond où un bateau passe (m) ; l'eau est à −1
 
 var N := 64
 var cote := 768.0                      # côté de la carte (m)
@@ -45,6 +46,7 @@ var _bloque := PackedByteArray()       # nombre d'obstacles posés sur la maille
 var _zone := PackedInt32Array()        # morceaux de terre reliés entre eux
 var _alias := {}
 var _grille := AStarGrid2D.new()
+var _eau: AStarGrid2D = null           # chemins des bateaux ; sondés au premier besoin
 var alea := RandomNumberGenerator.new()
 
 
@@ -262,10 +264,13 @@ func chemin(a: Vector2, b: Vector2) -> PackedVector2Array:
 		return vide
 	if ca == cb or vue_libre(a, b):
 		return PackedVector2Array([b])
-	var ids := _grille.get_id_path(ca, cb)
+	return _tendre(a, b, _grille.get_id_path(ca, cb), vue_libre)
+
+
+## Chemin tendu : de chaque point, on va au plus loin que l'on voit en ligne droite.
+func _tendre(a: Vector2, b: Vector2, ids: Array[Vector2i], vue: Callable) -> PackedVector2Array:
 	if ids.is_empty():
-		return vide
-	# Chemin tendu : on garde le point le plus loin en ligne droite.
+		return PackedVector2Array()
 	var pts := PackedVector2Array([a])
 	for c in ids:
 		pts.append(centre(c))
@@ -274,7 +279,7 @@ func chemin(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var i := 0
 	while i < pts.size() - 1:
 		var j := mini(i + 24, pts.size() - 1)
-		while j > i + 1 and not vue_libre(pts[i], pts[j]):
+		while j > i + 1 and not vue.call(pts[i], pts[j]):
 			j -= 1
 		out.append(pts[j])
 		i = j
@@ -287,10 +292,14 @@ func vue_libre(a: Vector2, b: Vector2) -> bool:
 	var pas := ceili(d / 0.7)
 	var ca := maille(a)
 	var cb := maille(b)
+	var avant := ca
 	for k in range(1, pas):
 		var c := maille(a.lerp(b, float(k) / pas))
 		if c != ca and c != cb and not libre(c):
 			return false
+		if c.x != avant.x and c.y != avant.y and not libre(Vector2i(c.x, avant.y)) and not libre(Vector2i(avant.x, c.y)):
+			return false   # entre deux mailles d'une palissade en biais
+		avant = c
 	return true
 
 
@@ -306,6 +315,113 @@ func point_libre(p: Vector2, meme := 0) -> Vector2:
 		if c.x >= 0:
 			return centre(c)
 	return Vector2.INF
+
+
+# --- Sur l'eau -------------------------------------------------------------------------
+
+func _sonder() -> void:
+	_eau = AStarGrid2D.new()
+	_eau.region = _grille.region
+	_eau.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_eau.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_eau.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_eau.update()
+	_eau.fill_solid_region(_eau.region, true)
+	for i in _terre.size():
+		if _terre[i] == 1:
+			continue
+		@warning_ignore("integer_division")
+		var c := Vector2i(i % _cotes, i / _cotes)
+		var q := centre(c)
+		if c.x > 0 and c.y > 0 and c.x < _cotes - 1 and c.y < _cotes - 1 and float(sol.call(q.x, q.y)) < FOND:
+			_eau.set_point_solid(c, false)
+
+
+## Un bateau passe sur cette maille.
+func navigable(c: Vector2i) -> bool:
+	if _eau == null:
+		_sonder()
+	return _eau.is_in_boundsv(c) and not _eau.is_point_solid(c)
+
+
+## Milieu de la maille navigable la plus proche, à moins de r mètres.
+func eau_pres(p: Vector2, r: float) -> Vector2:
+	var c := maille(p)
+	var k := ceili(r / PAS)
+	var mieux := Vector2.INF
+	var dmin := r
+	for z in range(-k, k + 1):
+		for x in range(-k, k + 1):
+			var q := centre(c + Vector2i(x, z))
+			if q.distance_to(p) < dmin and navigable(c + Vector2i(x, z)):
+				dmin = q.distance_to(p)
+				mieux = q
+	return mieux
+
+
+## Trajet d'un bateau de a à b ; rien si l'eau n'y mène pas.
+func chemin_eau(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var da := eau_pres(a, 5.0)
+	var db := eau_pres(b, 5.0)
+	if da == Vector2.INF or db == Vector2.INF:
+		return PackedVector2Array()
+	if vue_sur_l_eau(a, b):
+		return PackedVector2Array([b])
+	return _tendre(a, b, _eau.get_id_path(maille(da), maille(db)), vue_sur_l_eau)
+
+
+func vue_sur_l_eau(a: Vector2, b: Vector2) -> bool:
+	var pas := ceili(a.distance_to(b) / 0.7)
+	for k in range(1, pas):
+		var c := maille(a.lerp(b, float(k) / pas))
+		if c != maille(a) and c != maille(b) and not navigable(c):
+			return false
+	return true
+
+
+## Où arrêter un bateau pour pêcher à ce banc ; pris : ceux qui y sont déjà.
+func place_en_mer(g: Dictionary, de: Vector2, pris: Array) -> Vector2:
+	if pris.size() >= int(GENRES.poisson.monde):
+		return Vector2.INF
+	var a0 := (de - g.pos as Vector2).angle()
+	for k in 11:
+		@warning_ignore("integer_division")
+		var q: Vector2 = g.pos + Vector2.from_angle(a0 + (k + 1) / 2 * 0.57 * (1.0 if k % 2 == 0 else -1.0)) * 2.6
+		if navigable(maille(q)) and not pris.any(func(o): return o.distance_to(q) < 2.4):
+			return q
+	return Vector2.INF
+
+
+## Bancs trop loin de la rive pour une lance, les plus proches du camp d'abord. Rend ceux qu'il ajoute.
+func peupler_large(nb: int, reste: int) -> Array:
+	var eaux := []
+	for i in _terre.size():
+		@warning_ignore("integer_division")
+		var c := Vector2i(i % _cotes, i / _cotes)
+		if _terre[i] == 0 and navigable(c):
+			eaux.append([centre(c).distance_to(site), c])
+	eaux.sort_custom(func(a, b): return a[0] < b[0])
+	var bancs := gisements.values().filter(func(g): return g.genre == "poisson").map(func(g): return g.pos)
+	var poses := []
+	for loin: float in [7.0, 4.8]:   # une rivière étroite n'a pas de grand large
+		for e in eaux:
+			if poses.size() >= nb:
+				return poses
+			var q := centre(e[1])
+			if bancs.any(func(o): return o.distance_to(q) < 26.0) or _terre_a(e[1], loin):
+				continue
+			bancs.append(q)
+			poses.append(gisements[ajouter("poisson", q, {"reste": reste, "max": reste, "large": true})])
+	return poses
+
+
+func _terre_a(c: Vector2i, loin: float) -> bool:
+	var k := ceili(loin / PAS)
+	for z in range(-k, k + 1):
+		for x in range(-k, k + 1):
+			if Vector2(x, z).length() * PAS < loin and _terre[clampi(c.y + z, 0, _cotes - 1) * _cotes + clampi(c.x + x, 0, _cotes - 1)] == 1:
+				return true
+	return false
 
 
 # --- Ressources ------------------------------------------------------------------------
@@ -395,7 +511,7 @@ func place(g: Dictionary, de: Vector2, pris: Array, z: int) -> Vector2:
 # --- Animaux ---------------------------------------------------------------------------
 
 ## espece : « cerf » (se chasse) ou « chevre » (se chasse, ou se capture vivante).
-## lieu : bâtiment où elle vit ; mene : personne qui la conduit ; piege : piège qui la retient ;
+## lieu : bâtiment où elle vit (−1 : attelée à un chariot) ; mene : personne qui la conduit ; piege : piège qui la retient ;
 ## dom : secondes déjà passées dans l'enclos ; age : secondes depuis la naissance (−1 : adulte).
 func ajouter_bete(espece: String, pos: Vector2, male: bool, troupeau: int) -> Dictionary:
 	var a := {"n": animaux.size() + 1, "espece": espece, "pos": pos, "cap": alea.randf() * TAU, "male": male, "troupeau": troupeau, "foyer": pos, "rayon": 9.0,
@@ -415,11 +531,11 @@ func animal(n: int) -> Dictionary:
 
 
 ## Coup de lance. L'animal touché et son troupeau s'enfuient ; vrai s'il tombe.
-func toucher(a: Dictionary, de: Vector2) -> bool:
+func toucher(a: Dictionary, de: Vector2, degats := 1.0) -> bool:
 	if a.mort:
 		return false
-	a.vie = int(a.vie) - 1
-	if a.vie <= 0:
+	a.vie = float(a.vie) - degats
+	if a.vie <= 0.0:
 		a.mort = true
 		a.vitesse = 0.0
 		a.piege = 0
@@ -435,6 +551,13 @@ func effrayer(a: Dictionary, de: Vector2) -> void:
 	for b in animaux:
 		if b.troupeau == a.troupeau and sauvage(b) and b.piege == 0 and (b.n == a.n or b.pos.distance_to(a.pos) < 25.0):
 			_fuir(b, de)
+
+
+## Elle tirera un chariot : on ne la voit plus qu'avec lui.
+func atteler(a: Dictionary) -> void:
+	a.lieu = -1
+	a.vitesse = 0.0
+	a.trajet = PackedVector2Array()
 
 
 ## On bâtit ici : les bêtes sauvages s'en vont, et aucune ne traverse le chantier.
@@ -466,7 +589,7 @@ func _fuir(a: Dictionary, de: Vector2) -> void:
 
 func avancer_animaux(dt: float) -> void:
 	for a in animaux:
-		if a.mort or a.mene > 0 or a.piege > 0:   # menée : gens.gd la fait suivre
+		if a.mort or a.mene > 0 or a.piege > 0 or a.lieu < 0:   # menée : gens.gd la fait suivre
 			continue
 		if a.vitesse == 0.0 and not a.trajet.is_empty():   # en route vers un autre enclos
 			a.but = a.trajet[0]

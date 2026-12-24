@@ -22,6 +22,9 @@ var groupes := {}                # chiffre → personnes
 var pose := ""                   # bâtiment que l'on s'apprête à poser
 var grille := false              # B : la touche suivante prend une case des ordres
 var _pose_suite := false         # un premier a été posé avec Maj : les suivants viennent après
+var _trace := Vector2.INF        # palissade : la ligne part d'ici
+var _ligne: Array = []           # ses longueurs : [place, tour, étirement, porte, convient]
+var _peche := [0, -10000, ""]    # banc visé, quand on l'a regardé, ce que l'on y ferait
 var _debut := Vector2.INF        # bouton gauche enfoncé ici
 var _rectangle := false
 var _dernier_clic := -10000
@@ -73,7 +76,7 @@ func sous(e: Vector2) -> Dictionary:
 	if p:
 		return {"personne": p}
 	for a in camp.monde.animaux:
-		if a.lieu > 0 and not choix.is_empty():   # dans l'enclos : l'ordre s'adresse au bâtiment
+		if a.lieu < 0 or (a.lieu > 0 and not choix.is_empty()):   # attelée ; dans l'enclos, l'ordre s'adresse au bâtiment
 			continue
 		if not a.mort and a.pos.distance_to(camp.vise) < camp.dist * 3.0 and _boite(a.pos, 1.5, 0.75).has_point(e):
 			return {"genre": "cerf", "n": a.n}
@@ -132,6 +135,8 @@ func place_objet(o: Dictionary) -> Vector2:
 
 ## Ce que ferait un clic droit ici, en clair ; vide si personne n'est choisi.
 func intention() -> String:
+	if pose == "palissade" and not _ligne.is_empty():
+		return _dire_ligne()
 	if pose != "":
 		return _pourquoi_pas(pose, camp.village.caler(camp.sol_vise(_souris))) if camp.sol_vise(_souris) != Vector2.INF else ""
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
@@ -148,10 +153,24 @@ func intention() -> String:
 				return "Bâtir : %s" % camp.village.infos(b).nom
 			if b.type == "piege":
 				return "Prendre la chèvre" if _dans_le_piege(b) > 0 else "Aller au piège"
-			if b.type in ["parcelles", "ferme"]:
-				return "Cultiver" if b.type == "parcelles" else "Soigner les bêtes"
+			if Gens.METIERS.has(b.type):
+				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser"}[b.type]
+			if b.type == "menuiserie" and (b.chariots > 0 or choix.any(func(p): return p.chariot)):
+				if choix.all(func(p): return p.chariot):
+					return "Rendre le chariot"
+				return "Prendre un chariot" if b.chariots > 0 else "Il n'y a plus de chariot ici"
 			return "Rapporter ici" if choix.any(func(p): return p.charge > 0 and p.porte in camp.village.infos(b).depots) else "Aller là"
-	return Monde.GENRES[survol.genre].faire
+	return _pecher(survol.n) if survol.genre == "poisson" and camp.village.sait("2D2") else Monde.GENRES[survol.genre].faire
+
+
+## Pêcher à pied, en bateau, ou pas du tout ; regardé deux fois par seconde, le chemin sur l'eau est long.
+func _pecher(n: int) -> String:
+	var t := Time.get_ticks_msec()
+	if _peche[0] != n or t - int(_peche[1]) > 500:
+		var g: Dictionary = camp.monde.gisements[n]
+		var en_bateau: bool = choix.any(func(p): return p.bateau > 0) or not camp.village.bateau_pour(choix[0].pos, g).is_empty()
+		_peche = [n, t, "Pêcher en bateau" if en_bateau else ("Trop loin de la rive : il faut un bateau libre dans un camp de pêche proche" if g.get("large", false) else str(Monde.GENRES.poisson.faire))]
+	return _peche[2]
 
 
 # --- Choisir ---------------------------------------------------------------------------------
@@ -215,6 +234,7 @@ func preparer(type: String) -> void:
 		return
 	pose = type
 	_pose_suite = false
+	_trace = Vector2.INF
 
 
 func _ce_qui_manque(type: String) -> String:
@@ -243,6 +263,47 @@ func _poser(e: Vector2, maj: bool) -> void:
 		camp.hud.ordres.fermer()
 
 
+## Palissade : la ligne du point pressé jusqu'à la souris. Le bois paie les premières longueurs.
+func _tendre(p: Vector2) -> void:
+	_ligne = camp.village.ligne(_trace if _trace != Vector2.INF else p, p)
+	var prix: int = camp.village.prix_bat("palissade").bois
+	@warning_ignore("integer_division")
+	var reste: int = camp.gens.stock.bois / prix
+	for e in _ligne:
+		var bon: bool = reste > 0 and camp.village.refus("palissade", e[0]) == ""
+		reste -= int(bon)
+		e.append(bon)
+
+
+func _dire_ligne() -> String:
+	var n := _ligne.filter(func(e): return e[4]).size()
+	if n == 0:
+		return _pourquoi_pas("palissade", _ligne[0][0])
+	var prix: int = camp.village.prix_bat("palissade").bois
+	return ("Appuyer, puis glisser : %d bois par longueur" % prix if _trace == Vector2.INF else "%d m : %d bois" % [roundi(_ligne.reduce(func(l, e): return l + (2.0 * e[2] if e[4] else 0.0), 0.0)), n * prix]) \
+		+ (", avec une porte" if _ligne.any(func(e): return e[3] and e[4]) else "") + ("  ·  en rouge : %d sans place ou sans bois" % (_ligne.size() - n) if n < _ligne.size() else "")
+
+
+## Fin du tracé : les personnes choisies se partagent la ligne.
+func _tracer(e: Vector2, maj: bool) -> void:
+	var p: Vector2 = camp.sol_vise(e)
+	var de := _trace
+	_trace = Vector2.INF
+	if p == Vector2.INF:
+		return
+	var l: Array = camp.village.palisser(de, camp.village.caler(p))
+	if l.is_empty():
+		camp.hud.dire(_pourquoi_pas("palissade", de))
+		return
+	for k in choix.size():
+		@warning_ignore("integer_division")
+		camp.gens.employer([choix[k]], l[k * l.size() / choix.size()], _pose_suite)
+	_pose_suite = maj
+	if not maj:
+		pose = ""
+		camp.hud.ordres.fermer()
+
+
 ## Bâtiment choisi : chantier annulé, ou démolition.
 func retirer() -> void:
 	if objet.get("genre", "") == "batiment" and camp.village.batiments.has(objet.n):
@@ -252,7 +313,7 @@ func retirer() -> void:
 
 ## Une chèvre se capture vivante si l'on sait le faire et si un enclos a de la place.
 func _capturable(n: int) -> bool:
-	return camp.monde.animal(n).espece == "chevre" and camp.village.sait("B2") and not camp.village.enclos_libre(camp.monde.animal(n).pos).is_empty()
+	return camp.monde.animal(n).espece == "chevre" and camp.village.sait_capturer() and not camp.village.enclos_libre(camp.monde.animal(n).pos).is_empty()
 
 
 func _dans_le_piege(b: Dictionary) -> int:
@@ -283,6 +344,9 @@ func rallier(e: Vector2) -> void:
 # --- Ordonner --------------------------------------------------------------------------------
 
 func ordre_ici(e: Vector2, maj: bool, ctrl := false) -> void:
+	if _trace != Vector2.INF:
+		_trace = Vector2.INF
+		return
 	if pose != "":
 		pose = ""
 		return
@@ -425,8 +489,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_souris = ev.position
 		match ev.button_index:
 			MOUSE_BUTTON_LEFT:
-				if pose != "":
-					if ev.pressed:
+				if _trace != Vector2.INF and not ev.pressed:
+					_tracer(ev.position, ev.shift_pressed)
+				elif pose != "":
+					if ev.pressed and pose == "palissade" and camp.sol_vise(ev.position) != Vector2.INF:
+						_trace = camp.village.caler(camp.sol_vise(ev.position))
+					elif ev.pressed:
 						_poser(ev.position, ev.shift_pressed)
 				elif ev.pressed:
 					_debut = ev.position
@@ -463,7 +531,9 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and not ev.pressed and _debut != Vector2.INF and ev.button_index == MOUSE_BUTTON_LEFT and get_viewport().gui_get_hovered_control() != null:
 		_souris = ev.position
 		_relacher(ev.shift_pressed, ev.ctrl_pressed)
-	elif ev is InputEventMouseMotion and _debut != Vector2.INF:
+	elif ev is InputEventMouseButton and not ev.pressed and _trace != Vector2.INF and ev.button_index == MOUSE_BUTTON_LEFT and get_viewport().gui_get_hovered_control() != null:
+		_tracer(ev.position, ev.shift_pressed)
+	elif ev is InputEventMouseMotion and (_debut != Vector2.INF or _trace != Vector2.INF):
 		_souris = ev.position
 
 
@@ -490,6 +560,8 @@ func _touche(ev: InputEventKey) -> bool:
 		if _debut != Vector2.INF:
 			_debut = Vector2.INF
 			_rectangle = false
+		elif _trace != Vector2.INF:
+			_trace = Vector2.INF
 		elif pose != "":
 			pose = ""
 		elif camp.hud.ordres.fermer():
@@ -535,12 +607,19 @@ func suivre(dt: float) -> void:
 		objet = {"genre": "viande", "n": a.gisement} if not a.is_empty() and camp.monde.gisements.has(a.gisement) else {}
 	if choix.is_empty():
 		pose = ""
+	if pose != "palissade":
+		_trace = Vector2.INF
+	_ligne = []
 	var ici: Vector2 = camp.sol_vise(_souris) if pose != "" and _actif() else Vector2.INF
 	if ici == Vector2.INF:
+		camp.dessin.projeter("", Vector2.ZERO, false)
+	elif pose == "palissade":
+		_tendre(camp.village.caler(ici))
 		camp.dessin.projeter("", Vector2.ZERO, false)
 	else:
 		ici = camp.village.caler(ici)
 		camp.dessin.projeter(pose, ici, _pourquoi_pas(pose, ici) == "")
+	camp.dessin.projeter_ligne(_ligne)
 	queue_redraw()
 	if not _actif():
 		survol = {}
@@ -574,9 +653,12 @@ func _draw() -> void:
 			_file(p)
 	for b in camp.village.batiments.values():
 		if not b.fini:
-			_barre(b, b.fait, Kit.IVOIRE)
-		elif not b.file.is_empty():
-			_barre(b, b.file[0].t / camp.village.duree(b.file[0].quoi), Kit.LIMBE)
+			if b.type != "palissade" or b.fait > 0.0:   # une ligne en a des dizaines : seulement celles où l'on travaille
+				_barre(b, b.fait, Kit.IVOIRE)
+			continue
+		var rangs: Array = camp.village.en_cours(b)
+		for k in rangs.size():
+			_barre(b, b.file[rangs[k]].t / camp.village.duree(b.file[rangs[k]].quoi), Kit.LIMBE, k)
 	if objet.get("genre", "") == "tente" and camp.village.batiments[0].ralliement.has("pos"):
 		_trait([camp.monde.site + Monde.TENTE, camp.village.batiments[0].ralliement.pos])
 	if _rectangle:
@@ -594,7 +676,7 @@ func _jauge(p) -> void:
 	var l := clampf(2300.0 / camp.dist, 26.0, 64.0)
 	var r := Rect2(e - Vector2(l * 0.5, 7.0), Vector2(l, 6.0))
 	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(r.position, Vector2(l * p.vie / Gens.VIE, 6.0)), Kit.BON)
+	draw_rect(Rect2(r.position, Vector2(l * p.vie / camp.village.vie_max(), 6.0)), Kit.BON)
 	var g := groupe_de(p)
 	if g >= 0:
 		draw_string_outline(Kit.police("fort"), r.position + Vector2(l + 6.0, 9.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color.BLACK)
@@ -602,14 +684,14 @@ func _jauge(p) -> void:
 
 
 ## Avancement d'un chantier ou d'une recherche, au-dessus du bâtiment.
-func _barre(b: Dictionary, part: float, col: Color) -> void:
+func _barre(b: Dictionary, part: float, col: Color, rang := 0) -> void:
 	var c: Vector2 = camp.village.centre(b)
 	var m := Vector3(c.x, camp.hauteur(c) + camp.village.infos(b).haut + 1.2, c.y)
 	if camp._cam.is_position_behind(m):
 		return
 	var e: Vector2 = camp._cam.unproject_position(m)
 	var l := clampf(5200.0 / camp.dist, 44.0, 130.0)
-	var r := Rect2(e - Vector2(l * 0.5, 4.0), Vector2(l, 8.0))
+	var r := Rect2(e - Vector2(l * 0.5, 4.0 + 14.0 * rang), Vector2(l, 8.0))
 	draw_rect(r.grow(2.0), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(r.position, Vector2(l * clampf(part, 0.0, 1.0), 8.0)), col)
 

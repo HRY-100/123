@@ -6,6 +6,9 @@ const Fenetre := preload("res://bench/ui/fenetre.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 const Fichier := preload("res://bench/ages/sauvegarde.gd")
 
+const PALISSADE := ["Palissade : appuyer, glisser, relâcher", "Tracer une ligne ; une porte s'ouvre au milieu si elle est assez longue"]
+const CHARIOT := ["Clic droit sur la menuiserie", "Prendre un chariot, ou le rendre"]
+const BATEAU := ["Clic droit sur des poissons, loin de la rive", "Y aller en bateau, s'il en reste un au camp de pêche"]
 const TOUCHES := [
 	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes les personnes à l'écran"],
 		["Maj + clic", "Ajouter ou retirer une personne"], ["Clic sur le sol, ou Échap", "Ne plus rien choisir"]]],
@@ -14,7 +17,7 @@ const TOUCHES := [
 		["Clic droit sur la grande tente ou un dépôt, ou R", "Rapporter ce que l'on porte (R : au plus proche)"], ["Maj + clic droit", "Ajouter un ordre à la suite"], ["X", "S'arrêter"]]],
 	["Bâtir et chercher", [["Bâtir, un bâtiment, puis clic gauche", "Le poser (Maj : en poser plusieurs à la suite)"], ["Clic droit ou Échap", "Renoncer à le poser"],
 		["Clic droit sur un chantier", "Aider à le bâtir"], ["Clic droit sur des parcelles ou une ferme", "Y travailler"], ["Clic gauche sur un bâtiment", "Voir ses recherches et ses arrivées ; clic sur l'une d'elles : l'annuler"],
-		["B, puis une lettre", "Prendre un bâtiment au clavier"], ["Clic droit, la grande tente choisie", "Là où iront les personnes qui arrivent"], ["Suppr", "Annuler le chantier ou démolir"], ["T", "Arbre de l'Âge I"]]],
+		["B, puis une lettre", "Prendre un bâtiment ou une recherche au clavier"], PALISSADE, CHARIOT, BATEAU, ["Clic droit, la grande tente choisie", "Là où iront les personnes qui arrivent"], ["Suppr", "Annuler le chantier ou démolir"], ["T", "Arbre de l'Âge I"]]],
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -26,7 +29,7 @@ const TOUCHES := [
 static func dire_age(t: String) -> String:
 	if Kit.age == 1:
 		return t
-	for m in [["a grande tente", "a maison communautaire"], ["rbre de l'Âge I", "rbre des évolutions"], ["tout le camp", "tout le village"], ["une ferme", "un enclos d'élevage"], ["des parcelles", "un champ"]]:
+	for m in [["des parcelles ou une ferme", "un champ, un élevage, une poterie ou un tissage"], ["a grande tente", "a maison communautaire"], ["rbre de l'Âge I", "rbre des évolutions"], ["tout le camp", "tout le village"], ["une ferme", "un enclos d'élevage"], ["des parcelles", "un champ"]]:
 		t = t.replace(m[0], m[1])
 	return t
 
@@ -51,6 +54,8 @@ class Aide extends Fenetre:
 		for s in TOUCHES:
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:
+				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU]:
+					continue
 				var r := Kit.rangee(24)
 				var a := Kit.texte(22, Textes.dire_age(l[0]), Kit.TEXTE, true)
 				a.custom_minimum_size.x = 520.0
@@ -70,7 +75,7 @@ class NouvelAge extends Fenetre:
 		pied.add_child(Kit.vide_extensible())
 		pied.add_child(Kit.principal(Kit.bouton("Continuer", fermer, 260.0, 66.0)))
 
-	func annoncer(date: String, changements: Array, note: String) -> void:
+	func annoncer(date: String, changements: Array) -> void:
 		titrer("Âge %s · %s" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age]], "Vers %s Des générations ont passé." % (date if date.ends_with(".") else date + "."))
 		Kit.vider(corps)
 		for c in changements:
@@ -88,7 +93,6 @@ class NouvelAge extends Fenetre:
 			v.add_child(Kit.texte(21, c[2], Kit.DOUX, true))
 			r.add_child(v)
 			corps.add_child(r)
-		corps.add_child(Kit.texte(20, note, Kit.DISCRET, true))
 		ouvrir()
 
 

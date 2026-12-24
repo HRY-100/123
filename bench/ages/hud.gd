@@ -14,6 +14,7 @@ const Gestion := preload("res://bench/ages/gestion_camp.gd")
 const Cadran := preload("res://bench/ui/cadran.gd")
 const ROCHE := preload("res://bench/accueil/ages/images/roche.jpg")
 const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
 const CARTE := 172.0                  # côté de la petite carte, en unités du Cadran
@@ -23,6 +24,7 @@ const OCRE := Color(0.93, 0.52, 0.33)
 ## Ressource, icône, nom court, nom, explication.
 const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
 	[Monde.RES_PIERRE, "pierre", "Pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Argent", "Pas encore : pour l'instant, on échange"]]
+const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus ; il servira aux âges suivants"]
 
 var camp
 var fx
@@ -170,7 +172,7 @@ func _haut() -> void:
 	var m := Kit.rangee(26)
 	_pilules[1].add_child(m)
 	m.add_child(_vide(1))
-	for c in COMPTEURS:
+	for c in COMPTEURS if camp.village.age == 1 else COMPTEURS.slice(0, 3) + [COMPTEUR_OR]:
 		var n := _entree(m, c[1], c[2], c[0] != "")
 		var r: Control = _entrees[-1][5]
 		r.tooltip_text = "%s\n%s" % [c[3], c[4]]
@@ -362,7 +364,9 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"complet":
 			dire("%s : il n'y a plus de place pour y travailler." % camp.village.infos(d.b).nom)
 		"plein":
-			_dire_une_fois("Le %s ne sait garder que %d de nourriture. %s" % [camp.village.lieu(), camp.village.plafond(), "Bâtissez un grenier." if camp.village.finis("grenier").is_empty() else "Le reste est perdu."])
+			var v = camp.village
+			var conseil := "Bâtissez un grenier." if v.finis("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
+			_dire_une_fois("Le %s ne sait garder que %d de nourriture. %s" % [v.lieu(), v.plafond(), conseil])
 		"sans_enclos":
 			dire("Il n'y a plus de place dans un enclos.")
 		"echappe":
@@ -383,7 +387,22 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s : terminé." % camp.village.infos(d.b).nom)
 			_montre = ""
 		"acquis":
-			dire("Acquis : %s\n%s" % [Age.EVOS[d.code][0], Age.EVOS[d.code][4]], 6.0)
+			var note: String = Age2.NOTES.get(d.code, "")
+			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
+		"bateau":
+			dire("Un bateau est prêt : clic droit sur des poissons pour le prendre au camp de pêche.")
+			_montre = ""
+		"chariot":
+			dire("Un chariot est prêt : choisissez une personne, puis clic droit sur la menuiserie.")
+			_montre = ""
+		"echange":
+			dire("Échange fait : + %d %s." % [d.garde, camp.village.nom_res(d.res, d.garde)])
+		"attelage":
+			dire("%s mène un chariot : 5 charges à la fois." % d.p.nom if d.p.chariot else "%s a rendu son chariot." % d.p.nom)
+		"sans_chariot":
+			dire("Il n'y a plus de chariot ici.")
+		"sans_bateau":
+			_dire_une_fois("%s : ce banc est trop loin de la rive, il faut un bateau libre dans un camp de pêche proche." % d.p.nom, 12.0)
 
 
 # --- Fenêtres --------------------------------------------------------------------------------
@@ -518,7 +537,7 @@ func _choix_texte(p) -> String:
 
 
 func _charge(p) -> String:
-	return "Porte %d sur %d : %s" % [p.charge, camp.village.capacite(p.porte), Monde.GENRES[p.porte].charge] if p.charge > 0 else "Ne porte rien"
+	return "Porte %d sur %d : %s" % [p.charge, camp.gens.capacite(p, p.porte), Monde.GENRES[p.porte].charge] if p.charge > 0 else "Ne porte rien"
 
 
 func _remplir() -> void:
@@ -564,7 +583,7 @@ func _une(p) -> void:
 	var v := Kit.pile(4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(_ligne(14.0, "%s · %d points de vie sur %d" % ["Femme" if p.femme else "Homme", p.vie, Gens.VIE], Kit.DISCRET))
+	v.add_child(_ligne(14.0, "%s · %d points de vie sur %d" % ["Femme" if p.femme else "Homme", p.vie, camp.village.vie_max()], Kit.DISCRET))
 	if p.ancetre != "":
 		v.add_child(_ligne(14.0, "Descend " + Passage.de(p.ancetre), Kit.DISCRET))
 	var a := _ligne(15.5, "")
@@ -665,20 +684,28 @@ func _attente(b: Dictionary) -> Control:
 	v.add_child(r)
 	for i in b.file.size():
 		var quoi: String = b.file[i].quoi
-		var nom: String = "Une personne" if quoi == "personne" else camp.village.nom(quoi)
-		r.add_child(_bouton("groupe" if quoi == "personne" else camp.village.icone(quoi), "%s\nClic : annuler, tout est rendu." % nom, func(): camp.village.annuler(b, i), 38.0 * cadran.e))
-		if i == 0:
-			var l := _ligne(13.5, "", Kit.DOUX)
-			_vivants[l] = func() -> String:
-				if b.file.is_empty():
-					return ""
-				var fait := int(b.file[0].t / camp.village.duree(b.file[0].quoi) * 100.0)
-				var attend: String = camp.village.attend(b)
-				if attend != "":
-					return "%s\n%d %%  ·  attend : %s" % [nom, fait, attend]
-				return "%s\n%d %%  ·  encore %s" % [nom, fait, Ordres.duree_texte(maxf(camp.village.duree(b.file[0].quoi) - b.file[0].t, 0.0))]
-			v.add_child(l)
+		var bt := _bouton("groupe" if quoi == "personne" else camp.village.icone(quoi), "%s\nClic : annuler, tout est rendu." % _nom_attendu(quoi), func(): camp.village.annuler(b, i), 38.0 * cadran.e)
+		r.add_child(bt)
+	for k in 2:   # la seconde ligne ne sert qu'avec la Comptabilité
+		var l := _ligne(13.5, "", Kit.DOUX)
+		_vivants[l] = func() -> String:
+			var rangs: Array = camp.village.en_cours(b)
+			l.visible = k < rangs.size()
+			if not l.visible:
+				return ""
+			var e: Dictionary = b.file[rangs[k]]
+			var duree: float = camp.village.duree(e.quoi)
+			var fait := int(e.t / duree * 100.0)
+			var attend: String = camp.village.attend(b, rangs[k])
+			if attend != "":
+				return "%s\n%d %%  ·  attend : %s" % [_nom_attendu(e.quoi), fait, attend]
+			return "%s\n%d %%  ·  encore %s" % [_nom_attendu(e.quoi), fait, Ordres.duree_texte(maxf(duree - e.t, 0.0))]
+		v.add_child(l)
 	return v
+
+
+func _nom_attendu(quoi: String) -> String:
+	return "Une personne" if quoi == "personne" else camp.village.nom(quoi)
 
 
 static func _pluriel(n: int, mot: String) -> String:
@@ -692,11 +719,29 @@ func _etat_batiment(b: Dictionary) -> String:
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
 	match b.type:
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
+		"poterie", "tissage":
+			var objet: String = v.objet_de(b.type)
+			var attend: String = v.manque_atelier(b)
+			var n: int = camp.gens.occupes(b.n, "fabriquer")
+			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, Age2.PAR_ATELIER,
+				"\n%d bois par poterie" % Age2.CUISSON if objet == "poterie" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
+				"\nAttend %s" % attend if attend != "" and n > 0 else ""]
+		"menuiserie":
+			var menes: int = camp.gens.gens.filter(func(p): return p.chariot).size()
+			return "%s ici, %d en route\nClic droit : en prendre un, ou le rendre" % [_pluriel(b.chariots, "chariot"), menes] if b.chariots + menes > 0 else v.infos(b).sert
+		"camp_peche":
+			var peche := "Dépôt pour les poissons"
+			if v.quai(b) == Vector2.INF:
+				return peche + ("\nL'eau est trop basse ici pour un bateau" if v.sait("2D2") else "")
+			return peche + ("\n%s sur %d, %d à quai" % [_pluriel(b.bateaux, "bateau"), Age2.BATEAUX, v.a_quai(b)] if v.sait("2D2") else "")
+		"point_eau":
+			var n: int = v.finis("parcelles").filter(func(c): return c.pos.distance_to(b.pos) <= Age2.ARROSE_R).size()
+			return "Arrose %s à moins de %d m\nRécolte + 50 %%" % [_pluriel(n, "champ"), int(Age2.ARROSE_R)]
 		"parcelles":
 			var terre := "Terre fertile" if b.fertile else "Terre pauvre : moitié moins de grain"
 			var n: int = camp.gens.occupes(b.n, "cultiver")
 			var phase: String = {"preparer": "champ à préparer, %d %%" % int(b.travail * 100.0), "pousse": "le grain pousse, %d %%" % int(b.travail * 100.0), "mure": "%d grain à récolter" % int(b.grain)}[b.phase]
-			return "%s\n%s  ·  %d sur %d au travail" % [terre, phase.substr(0, 1).to_upper() + phase.substr(1), n, v.par_parcelle()]
+			return "%s%s\n%s  ·  %d sur %d au travail" % [terre, "  ·  arrosée" if v.arrose(b) else "", phase.substr(0, 1).to_upper() + phase.substr(1), n, v.par_parcelle()]
 		"ferme":
 			var l: Array = v.betes(b)
 			var n: int = camp.gens.occupes(b.n, "elever")
@@ -758,15 +803,18 @@ func _remplir_vite(dt: float) -> void:
 	var qui: Dictionary = camp.gens.a_la_tache()
 	for r in _nombres:
 		_nombres[r].text = Kit.nombre(camp.gens.stock[r])
-		_actifs[r][0].text = "%s · %d" % [_actifs[r][1], qui[r]] if qui[r] > 0 else _actifs[r][1]
+		_actifs[r][0].text = "%s · %d" % [_actifs[r][1], qui[r]] if int(qui.get(r, 0)) > 0 else _actifs[r][1]
 	_date.text = "Jour %d  ·  %d h" % [camp.jour(), int(camp.heure())]
 	cadran.eclairer(camp.heure())
 	var loge: int = camp.village.logements()
 	_population.text = "%d / %d" % [camp.gens.gens.size(), loge]
 	_population.add_theme_color_override("font_color", Kit.TEXTE if camp.gens.gens.size() < loge or loge == 8 else Kit.LIMBE)
-	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus %s" % [camp.gens.gens.size(), loge, Age.POPULATION_MAX, "à l'Âge I" if camp.village.age == 1 else "pour l'instant"]
+	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus %s" % [camp.gens.gens.size(), loge, camp.village.population_max(), "à l'Âge I" if camp.village.age == 1 else "pour l'instant"]
 	var plein: int = camp.village.plafond()
-	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\nLe %s sait en garder %d%s" % [camp.village.lieu(), plein, "" if plein > Age.RESERVE_NOURRITURE else " ; le double avec un grenier"]
+	var mieux: String = " ; le double avec un grenier" if camp.village.finis("grenier").is_empty() else ""
+	if camp.village.age > 1 and not camp.village.sait("2A3"):
+		mieux += " ; 3 fois plus avec les techniques de stockage"
+	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\nLe %s sait en garder %d%s" % [camp.village.lieu(), plein, mieux]
 	_nombres[Monde.RES_NOURRITURE].add_theme_color_override("font_color", Kit.LIMBE if camp.gens.stock[Monde.RES_NOURRITURE] >= plein else Kit.TEXTE)
 	_prendre_portraits()
 	var o: int = camp.gens.sans_ouvrage().size()
@@ -782,7 +830,7 @@ func _draw() -> void:
 			continue
 		var e: Vector2 = camp._cam.unproject_position(p)
 		var a := clampf((1.6 - f.t) / 0.5, 0.0, 1.0)
-		var ic: Texture2D = fx.icon({Monde.RES_NOURRITURE: "viande", Monde.RES_BOIS: "bois", Monde.RES_PIERRE: "pierre"}[f.res], 26, OCRE)
+		var ic: Texture2D = fx.icon(Ordres.SIGNES[f.res], 26, OCRE)
 		draw_string_outline(Kit.police("fort"), e, "+%d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color(0, 0, 0, a * 0.8))
 		draw_string(Kit.police("fort"), e, "+%d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Kit.IVOIRE, a))
 		if ic:

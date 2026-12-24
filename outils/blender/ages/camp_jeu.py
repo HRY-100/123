@@ -1,5 +1,6 @@
 # Modèles du camp jouable. Âge I : grande tente communautaire, ressources, bâtiments à construire,
-# cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py), ceux que l'on ajoute, le
+# bateau et le chariot (age02_village.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2] [--sortie DOSSIER]      (Blender comme module, ou blender -b -P …)
@@ -46,6 +47,7 @@ import textures    # noqa: E402
 import matieres    # noqa: E402,F401
 import age01       # noqa: E402
 import age02       # noqa: E402
+import age02_village as village  # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -357,7 +359,11 @@ def garder(m, bon) -> None:
 
 
 if AGE == 2:
-    SIMPLES, BATIMENTS = [("MAISON_COMMUNAUTAIRE", age02.maison_communautaire), ("CHAMP", age02.champ)], [("ENCLOS_ELEVAGE", age02.enclos_elevage)]
+    SIMPLES = [("MAISON_COMMUNAUTAIRE", age02.maison_communautaire), ("CHAMP", age02.champ), ("PORTE", village.porte), ("BATEAU", village.bateau),
+               ("CHARIOT", village.chariot), ("CHARGEMENT", village.chargement), ("ROUE", village.roue)]
+    BATIMENTS = [("ENCLOS_ELEVAGE", age02.enclos_elevage), ("MAISON", village.maison), ("MAISON_BRIQUE", village.maison_brique), ("POINT_EAU", village.point_eau),
+                 ("STOCKAGE", village.stockage), ("POTERIE", village.poterie), ("TISSAGE", village.tissage), ("METALLURGIE", village.metallurgie),
+                 ("MENUISERIE", village.menuiserie), ("PALISSADE", village.palissade)]
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER

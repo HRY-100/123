@@ -75,6 +75,11 @@ const FERTILE := Color(0.62, 0.86, 0.3)
 ## Plants : rangs, plants par rang, premier rang, écart entre les rangs, demi-longueur, hauteur du sillon.
 const PARCELLE := [10, 15, -4.05, 0.9, 4.1, 0.12]
 const CHAMP := [14, 17, -4.225, 0.65, 4.2, 0.2]
+const CHARIOT := "age_02/AGE02_CHARIOT"
+const ROUE := "age_02/AGE02_ROUE"
+const CHARGEMENT := "age_02/AGE02_CHARGEMENT"
+const BATEAU := "age_02/AGE02_BATEAU"
+const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les roues font 1 m
 
 var camp
 var _t := 0.0
@@ -98,6 +103,11 @@ var _marques: Array[MeshInstance3D] = []   # chèvres à capturer, montrées ave
 var _projet: MeshInstance3D          # bâtiment que l'on s'apprête à poser
 var _projet_type := ""
 var _projet_voile: StandardMaterial3D
+var _lignes: Array = []              # palissade que l'on trace : longueurs qui conviennent, puis les autres ; portes de même
+var _a_tondre := {}                  # carrés d'herbe à refaire à la prochaine image
+var _attelages := {}                 # personne → {noeud, roues, charge, chevre, pos, cap}
+var _bateaux := {}                   # personne → son bateau
+var _ranges := {}                    # bâtiment → chariots et bateaux qui attendent là
 var _feu: OmniLight3D
 var _repere: MeshInstance3D          # là où l'ordre a été donné
 var _repere_t := 1.0
@@ -110,7 +120,9 @@ func preparer(c) -> void:
 	name = "Dessin"
 	_camp()
 	_ressources()
-	for info in Age.BATS.values() + Age2.FORMES.values():   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
+	for info in Age2.BATIMENTS.values() + Age2.FORMES.values() + [Age2.PORTE]:   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
+		if not info.has("modele"):
+			continue
 		_maille(info.modele)
 		if ResourceLoader.exists(_chemin(info.modele + "_OS")):
 			_maille(info.modele + "_OS")
@@ -282,6 +294,9 @@ func _edifier(b: Dictionary) -> void:
 	if v.etape == etape(b):
 		return
 	v.etape = etape(b)
+	if b.type == "palissade":   # des dizaines de longueurs : une seule maille chacune, qui sort de terre
+		_dresser(b, v)
+		return
 	for c in v.noeud.get_children():
 		c.queue_free()
 	v.erase("pousse")
@@ -302,6 +317,17 @@ func _edifier(b: Dictionary) -> void:
 		v.noeud.add_child(v.epi)
 	elif b.type == "prairie" and v.etape == 2:
 		v.noeud.add_child(_herbe_haute())
+
+
+## Une longueur de palissade : plus longue en biais, enfoncée tant qu'elle n'est pas finie.
+func _dresser(b: Dictionary, v: Dictionary) -> void:
+	if v.noeud.get_child_count() == 0:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _maille(camp.village.infos(b).modele)
+		v.noeud.add_child(mi)
+	var m: MeshInstance3D = v.noeud.get_child(0)
+	m.scale.x = float(b.get("etire", 1.0))
+	m.position.y = [-1.75, -0.95, 0.0][v.etape]
 
 
 ## Plants d'une parcelle ou d'un champ, un par un le long des sillons.
@@ -373,6 +399,38 @@ func projeter(type: String, p: Vector2, bon: bool) -> void:
 	_projet.position = Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.05, p.y)
 	_projet.rotation.y = camp.village.orienter(type, p)
 	_projet_voile.albedo_color = Color(ALLER if bon else REFUS, 0.45)
+
+
+## La palissade que l'on trace : [place, tour, étirement, porte, convient] ; en rouge, ce qui ne se posera pas.
+func projeter_ligne(l: Array) -> void:
+	if l.is_empty() and _lignes.is_empty():
+		return
+	if _lignes.is_empty():
+		for k in 4:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = _maille(Age2.PORTE.modele if k > 1 else Age2.BATS.palissade.modele)
+			mm.instance_count = 128
+			var voile := StandardMaterial3D.new()
+			voile.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			voile.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			voile.albedo_color = Color(ALLER if k % 2 == 0 else REFUS, 0.45)
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			mi.material_overlay = voile
+			mi.transparency = 0.25
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+			_lignes.append(mi)
+	var n := [0, 0, 0, 0]
+	for e in l:
+		var k := int(not e[4]) + 2 * int(e[3])
+		if n[k] < 128:
+			_lignes[k].multimesh.set_instance_transform(n[k], Transform3D(Basis(Vector3.UP, e[1]) * Basis.from_scale(Vector3(e[2], 1.0, 1.0)), Vector3(e[0].x, maxf(camp.hauteur(e[0]), camp.WATER_Y) + 0.05, e[0].y)))
+			n[k] += 1
+	for k in 4:
+		_lignes[k].multimesh.visible_instance_count = n[k]
+		_lignes[k].visible = n[k] > 0
 
 
 # --- Herbe et feuillages -------------------------------------------------------------------
@@ -470,31 +528,40 @@ func semer(bande: Array) -> void:
 			add_child(mi)
 
 
-## L'herbe s'efface sous les bâtiments ; elle revient s'ils disparaissent. c, demi : terrain changé.
+## L'herbe s'efface sous les bâtiments ; elle revient s'ils disparaissent. c, demi : terrain changé. Les
+## carrés touchés se refont une seule fois par image, même si toute une palissade vient d'être posée.
 func tondre(c: Vector2, demi: float) -> void:
 	var a := (c - Vector2.ONE * demi) / PRE
 	var b := (c + Vector2.ONE * demi) / PRE
 	for z in range(floori(a.y), floori(b.y) + 1):
 		for x in range(floori(a.x), floori(b.x) + 1):
-			var carre: Array = _carres.get(Vector2i(x, z), [])
-			if carre.is_empty():
-				continue
-			var coin := Vector2(x, z) * PRE
-			var sous: Array = camp.village.batiments.values().filter(func(e): return e.n > 0 and (e.pos - coin - Vector2.ONE * PRE * 0.5).abs().x < PRE * 0.5 + 9.0 and (e.pos - coin - Vector2.ONE * PRE * 0.5).abs().y < PRE * 0.5 + 9.0)
-			for k in 2:
-				if carre[k] == null:
-					continue
-				var places: PackedFloat32Array = carre[2 + k].duplicate()
-				for i in range(0, places.size(), 16):
-					var q := coin + Vector2(places[i + 3], places[i + 11])
-					for e in sous:
-						var r: float = Age.BATS[e.type].demi * (0.95 if e.type in ["parcelles", "prairie"] else 0.9)
-						var d: Vector2 = (q - e.pos).abs()
-						if (maxf(d.x, d.y) if e.type in ["parcelles", "prairie"] else d.length()) < r:
-							for j in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
-								places[i + j] = 0.0
-							break
-				carre[k].buffer = places
+			_a_tondre[Vector2i(x, z)] = true
+
+
+func _tondre_carre(ici: Vector2i) -> void:
+	var carre: Array = _carres.get(ici, [])
+	if carre.is_empty():
+		return
+	var coin := Vector2(ici) * PRE
+	var sous := []
+	for e in camp.village.batiments.values():
+		var d: Vector2 = (e.pos - coin - Vector2.ONE * PRE * 0.5).abs()
+		if e.n > 0 and maxf(d.x, d.y) < PRE * 0.5 + 9.0:
+			var plein: bool = e.type in ["parcelles", "prairie", "palissade"]   # tout le carré du terrain, pas le rond
+			sous.append([e.pos, float(Age2.BATIMENTS[e.type].demi) * (0.95 if plein else 0.9), plein])
+	for k in 2:
+		if carre[k] == null:
+			continue
+		var places: PackedFloat32Array = carre[2 + k].duplicate()
+		for i in range(0, places.size(), 16):
+			var q := coin + Vector2(places[i + 3], places[i + 11])
+			for e in sous:
+				var d: Vector2 = (q - e[0]).abs()
+				if (maxf(d.x, d.y) if e[2] else d.length()) < e[1]:
+					for j in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+						places[i + j] = 0.0
+					break
+		carre[k].buffer = places
 
 
 # --- Ressources --------------------------------------------------------------------------
@@ -686,6 +753,15 @@ func evenement(quoi: String, d: Dictionary) -> void:
 				_batis[d.b.n].noeud.queue_free()
 				_batis.erase(d.b.n)
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
+		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
+			for b in camp.village.batiments.values():
+				if b.fini and Age2.FORMES.get(b.type, {}).get("demande2", "") == d.code:
+					_batis[b.n].etape = -1
+					_edifier(b)
+			_projet_type = ""
+			for g in camp.monde.gisements.values():
+				if g.genre == "poisson" and not _objets.has(g.n):
+					_objets[g.n] = _banc(g)
 		"pris":
 			if d.g.genre == "arbre" and d.g.reste <= d.g.max - TOMBE_A:
 				_abattre(d.g)
@@ -713,8 +789,21 @@ func evenement(quoi: String, d: Dictionary) -> void:
 func montrer(dt: float) -> void:
 	_t += dt
 	_nouveaux()
+	for ici in _a_tondre:
+		_tondre_carre(ici)
+	_a_tondre.clear()
 	for p in camp.gens.gens:
 		_personne(p, dt)
+		_naviguer(p)
+		_atteler(p, dt)
+	for b in camp.village.batiments.values():
+		if b.fini and b.type in ["menuiserie", "camp_peche"]:
+			_ranger(b)
+	for n in _ranges.keys():
+		if not camp.village.batiments.has(n):
+			for x in _ranges[n]:
+				x.queue_free()
+			_ranges.erase(n)
 	for b in camp.village.batiments.values():
 		if not b.fini:
 			_edifier(b)
@@ -724,6 +813,9 @@ func montrer(dt: float) -> void:
 	for k in _cerfs.size():
 		var a: Dictionary = camp.monde.animaux[k]
 		var c: Node3D = _cerfs[k]
+		if a.lieu < 0:   # attelée : elle se voit devant son chariot
+			c.visible = false
+			continue
 		if a.pos.distance_to(camp.vise) > pres:
 			continue
 		c.position = Vector3(a.pos.x, camp.hauteur(a.pos), a.pos.y)
@@ -743,7 +835,7 @@ func montrer(dt: float) -> void:
 
 func _personne(p, dt: float) -> void:
 	var f = _figures[p.n]
-	f.position = Vector3(p.pos.x, maxf(camp.hauteur(p.pos), camp.WATER_Y - 0.25), p.pos.y)
+	f.position = Vector3(p.pos.x, maxf(camp.hauteur(p.pos), camp.WATER_Y - 0.25) if p.bateau == 0 else camp.WATER_Y - 0.12 + sin(_t * 1.1 + p.n) * 0.03, p.pos.y)
 	f.rotation.y = p.cap
 	var geste := "marche" if p.vitesse > 0.4 else ""
 	var outil := ""
@@ -763,7 +855,9 @@ func _personne(p, dt: float) -> void:
 						geste = "pic" if la else geste
 					elif la and b.phase == "mure":
 						geste = "cueillir"
-				_:
+				"fabriquer":   # au tour ou au métier : les mains vont et viennent ; sans matière, elle attend
+					geste = "cueillir" if la and p.temps < 1.0 else geste
+				"elever", "recolter":
 					outil = "" if p.genre() == "viande" else info.outil
 					geste = info.geste if la else geste
 		"capture":
@@ -778,10 +872,125 @@ func _personne(p, dt: float) -> void:
 				t = (p.temps / camp.village.tir_s() + 0.6) / 0.8 - f._phase
 				if p.temps < 0.35 and not arc:
 					outil = ""
+	if p.bateau > 0 and geste == "marche":   # elle pagaie, assise sur ses talons
+		geste = "cueillir"
 	f.tenir(outil)
-	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and p.etat in ["retour", "marche", "repos"] else "")
+	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and not p.chariot and p.bateau == 0 and p.etat in ["retour", "marche", "repos"] else "")
 	if dt > 0.0:
 		f.poser(geste, t, p.vitesse, dt)
+
+
+# --- Bateaux et chariots ---------------------------------------------------------------------
+
+## Le bateau suit la personne à bord et se balance avec elle.
+func _naviguer(p) -> void:
+	if p.bateau == 0:
+		if _bateaux.has(p.n):
+			_bateaux[p.n].visible = false
+		return
+	if not _bateaux.has(p.n):
+		var mi := MeshInstance3D.new()
+		mi.mesh = _maille(BATEAU)
+		add_child(mi)
+		_bateaux[p.n] = mi
+	var b: MeshInstance3D = _bateaux[p.n]
+	b.visible = true
+	b.position = Vector3(p.pos.x, camp.WATER_Y + sin(_t * 1.1 + p.n) * 0.03, p.pos.y)
+	b.rotation = Vector3(sin(_t * 0.9 + p.n) * 0.02, p.cap, sin(_t * 1.3 + p.n * 2.0) * 0.035)
+
+
+## Un chariot : la caisse, deux roues, la charge et, s'il roule, la chèvre devant.
+func _chariot(attele: bool) -> Dictionary:
+	var n := Node3D.new()
+	add_child(n)
+	var caisse := MeshInstance3D.new()
+	caisse.mesh = _maille(CHARIOT)         # le timon vers +Z, comme l'avant des personnes
+	n.add_child(caisse)
+	var o := {"noeud": n, "roues": [], "tour": 0.0}
+	for s in [-0.72, 0.72]:
+		var r := MeshInstance3D.new()
+		r.mesh = _maille(ROUE)
+		r.scale = Vector3(1.0, 0.5 / RAYON_ROUE, 0.5 / RAYON_ROUE)
+		r.position = Vector3(s, 0.5, 0.0)
+		n.add_child(r)
+		o.roues.append(r)
+	if attele:
+		var c := MeshInstance3D.new()
+		n.add_child(c)
+		o["charge"] = c
+		o["porte"] = ""
+		var a := Corps.Cerf.new("chevre", true, 3)
+		a.position.z = 2.55
+		n.add_child(a)
+		o["chevre"] = a
+	return o
+
+
+## Le chariot vient derrière la personne et tourne avec retard, comme une remorque.
+func _atteler(p, dt: float) -> void:
+	if not _attelages.has(p.n):
+		if not p.chariot:
+			return
+		_attelages[p.n] = _chariot(true)
+		_attelages[p.n]["pos"] = p.pos - Vector2(sin(p.cap), cos(p.cap)) * 4.0
+	var o: Dictionary = _attelages[p.n]
+	o.noeud.visible = p.chariot and p.bateau == 0
+	if not p.chariot:
+		return
+	var d: Vector2 = p.pos - o.pos
+	var avance := 0.0
+	if d.length() > 25.0 or d.length() < 0.01:   # très loin : elle vient d'être posée ailleurs
+		o.pos = p.pos - Vector2(sin(p.cap), cos(p.cap)) * 4.0
+	elif d.length() > 4.0:
+		avance = d.length() - 4.0
+		o.pos += d.normalized() * avance
+	d = p.pos - o.pos
+	o.noeud.position = Vector3(o.pos.x, camp.hauteur(o.pos), o.pos.y)
+	var devant: Vector2 = o.pos + d.normalized()
+	o.noeud.rotation = Vector3(-atan(camp.hauteur(devant) - camp.hauteur(o.pos)), atan2(d.x, d.y), 0.0)
+	o.tour += avance / 0.5
+	for r in o.roues:
+		r.rotation.x = o.tour
+	o.charge.visible = p.charge > 0
+	if p.charge > 0 and p.porte != o.porte:   # le bois et la pierre se reconnaissent ; le reste va dans des sacs
+		o.porte = p.porte
+		var vrac: String = Monde.GENRES[p.porte].charge if p.porte in ["arbre", "pierre"] else ""
+		o.charge.mesh = Corps._objet(vrac) if vrac != "" else _maille(CHARGEMENT)
+		o.charge.scale = Vector3.ONE * (2.0 if vrac != "" else 1.0)
+		o.charge.position.y = 0.8 if vrac != "" else 0.0
+		o.charge.rotation.y = PI * 0.5 if vrac != "" else 0.0
+	if dt > 0.0:
+		o.chevre.poser(_t, avance / dt, p.vitesse < 0.1, false, dt)
+
+
+## Chariots libres à côté de la menuiserie, bateaux libres au quai.
+func _ranger(b: Dictionary) -> void:
+	var peche: bool = b.type == "camp_peche"
+	var n: int = camp.village.a_quai(b) if peche else b.chariots
+	var l: Array = _ranges.get_or_add(b.n, [])
+	while l.size() > n:
+		l.pop_back().queue_free()
+	var q: Vector2 = camp.village.quai(b) if peche else Vector2.ZERO
+	while l.size() < n:
+		var k := l.size()
+		if peche:
+			var u: Vector2 = (q - b.pos).normalized()
+			var ici: Vector2 = q + Vector2(-u.y, u.x) * (0.9 * (2 * k - 1))
+			var mi := MeshInstance3D.new()
+			mi.mesh = _maille(BATEAU)
+			mi.position = Vector3(ici.x, camp.WATER_Y, ici.y)
+			mi.rotation.y = atan2(u.x, u.y)
+			add_child(mi)
+			l.append(mi)
+		else:
+			var o := _chariot(false)
+			@warning_ignore("integer_division")
+			var ici: Vector2 = b.pos + Vector2(-3.4 + 1.9 * (k % 4), 5.6 + 2.6 * (k / 4))
+			o.noeud.position = Vector3(ici.x, camp.hauteur(ici), ici.y)
+			l.append(o.noeud)
+	if peche:
+		for k in l.size():
+			l[k].position.y = camp.WATER_Y + sin(_t * 1.1 + k * 2.0) * 0.03
 
 
 func _voler() -> void:

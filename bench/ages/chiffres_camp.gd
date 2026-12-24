@@ -3,7 +3,7 @@ extends "res://bench/gestion/releve.gd"
 ## jour. Aucune règle du jeu ici, seulement ce qu'en disent gens.gd et village.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
-const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const Lieux := preload("res://bench/gestion/memoire_lieux.gd")
 const JOURS := 400        # jours gardés [PI]
 
@@ -38,7 +38,10 @@ func _init(c) -> void:
 	if camp.village.age > 1:
 		for id in F:
 			for i in [1, 6]:
-				F[id][i] = str(F[id][i]).replace(" camp", " village").replace("une ferme leur fait", "un enclos d'élevage leur fait")
+				F[id][i] = str(F[id][i]).replace(" camp", " village").replace("une ferme leur fait donner du lait", "un enclos d'élevage leur fait donner du lait, de la laine")
+		F.personnes[6] = F.personnes[6].replace("60", str(camp.village.population_max()))
+		F.pierre[6] = "Elle sert à bâtir, et à fabriquer les chariots."
+		F.bois[6] = "Il sert à bâtir, à rechercher des évolutions et à cuire les poteries."
 	fiches = F
 	_remettre()
 
@@ -60,7 +63,7 @@ func valeur(id: String) -> float:
 		"places": return maxi(0, v.logements() - camp.gens.gens.size())
 		"nourriture", "bois", "pierre": return camp.gens.stock[id]
 		"distance": return camp.gestion.distance_moyenne()
-		"betes": return camp.monde.animaux.filter(func(a): return a.lieu > 0 and not a.mort).size()
+		"betes": return camp.monde.animaux.filter(func(a): return a.lieu != 0 and not a.mort).size()
 		"champs": return v.finis("parcelles").size()
 		"evolutions": return v.combien_acquises()
 		"passage": return passage()
@@ -133,7 +136,7 @@ func relire(d: Variant) -> void:
 		if F.has(id) and h[id] is Array and h[id].all(func(x): return x is float):
 			hist[id] = PackedFloat32Array(h[id])
 	for x in a:
-		if x is Array and x.size() == 3 and Age.BATS.has(str(x[1])):
+		if x is Array and x.size() == 3 and Age2.BATIMENTS.has(str(x[1])):
 			_actes.append([int(x[0]), str(x[1]), int(x[2])])
 	var r: Dictionary = _comme(d.get("rapporte"), {})
 	for k in rapporte:

@@ -1,30 +1,36 @@
 extends RefCounted
 ## Ordres du camp sur le Cadran. Les outils suivent le bord du disque ; « Bâtir » ouvre l'orbite des
-## constructions pour les personnes choisies, un bâtiment choisi ouvre celle de ses recherches.
+## constructions pour les personnes choisies, un bâtiment choisi ouvre celle de ses recherches. Quand il y
+## en a trop pour une orbite, elles se rangent en deux pages ; la dernière case passe de l'une à l'autre.
 ## La touche B permet de prendre une case au clavier, à sa place dans la rangée.
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Village := preload("res://bench/ages/village.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
+const TOURNER := -1                  # page de la case qui change de page : toutes
 enum {CHOISIR, BATIR, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
 ## Nom, icône, explication.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"]]
-const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre"}
+const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu"}
 
 var camp
 var hud
 var cadran
-var cases: Array = []                # {bouton, action, etat, aide, prix, lettre, bas, vu} : constructions ou recherches du moment
+var cases: Array = []                # celles que l'on voit : {bouton, nom, action, etat, aide, prix, code, page, lettre, bas, vu}
+var _toutes: Array = []              # avec celles de l'autre page
 var _batir: Array = []               # les cases des constructions, faites une fois
+var _page := 0
+var _feuille := ""                   # ce que l'orbite montre déjà
 var _montre := ""
 var _bati := false                   # l'orbite des constructions est demandée
 
 
 static func prix_texte(prix: Dictionary) -> String:
-	return ", ".join(prix.keys().map(func(r): return "%d %s" % [prix[r], r]))
+	return ", ".join(prix.keys().map(func(r): return "%d %s" % [prix[r], Village.nom_res(r, prix[r])]))
 
 
 ## Les nombres et leurs signes restent ensemble en fin de ligne.
@@ -51,10 +57,14 @@ func monter() -> void:
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
-	for type in Age.MENU:
-		_case(BATIR, camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type))
-	_batir = cases
-	cases = []
+	var pages: Array = [["", Age.MENU]] if camp.village.age == 1 else Age2.MENU
+	for k in pages.size():
+		for type in pages[k][1]:
+			_case(BATIR, func(): return camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type), "", k)
+	if pages.size() > 1:
+		_tourner(BATIR, pages.map(func(x): return x[0]))
+	_batir = _toutes
+	_toutes = []
 	cadran.range_.connect(_ranger)
 
 
@@ -67,6 +77,7 @@ func _outil(i: int) -> void:
 				camp.commandes.objet = {}
 		BATIR:
 			_bati = not _bati
+			_page = 0
 			if not _bati:
 				camp.commandes.pose = ""
 		RECHERCHER:
@@ -89,12 +100,13 @@ func suivre() -> void:
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
-			cle = "%d %s" % [b.n, b.fini]
+			cle = "%d %s %s" % [b.n, b.fini, b.type == "tente" and _d_avant().is_empty()]
 	if cle != _montre:
 		_montre = cle
 		if cle != "gens":
 			_bati = false
 		_refaire(cle)
+	_feuilleter()
 	var outil := CHOISIR
 	if cle == "gens":
 		outil = BATIR if _bati else CHOISIR
@@ -112,6 +124,19 @@ func suivre() -> void:
 		_peindre(c)
 
 
+## Ne montre que la page en cours.
+func _feuilleter() -> void:
+	var feuille := "%s %d" % [_montre, _page]
+	if feuille == _feuille:
+		return
+	_feuille = feuille
+	cases = _toutes.filter(func(c): return c.page in [_page, TOURNER])
+	for c in _toutes:
+		c.bouton.visible = c.page in [_page, TOURNER]
+	if not cases.is_empty():
+		cadran.ranger()
+
+
 ## Une rangée d'options est à l'écran.
 func ouvert() -> bool:
 	return cadran.ouvert >= 0
@@ -120,21 +145,30 @@ func ouvert() -> bool:
 ## Touche B : les cases du moment prennent une lettre. Faux s'il n'y en a pas.
 func lettrer() -> bool:
 	_bati = not camp.commandes.choix.is_empty()
-	return _bati or not cases.is_empty()
+	return _bati or not _toutes.is_empty()
 
 
 ## Referme les constructions ; faux si elles ne l'étaient pas.
 func fermer() -> bool:
 	var avant := _bati
 	_bati = false
+	if avant:
+		_page = 0
 	return avant
 
 
+## Évolutions de l'Âge I que la maison communautaire peut encore chercher.
+func _d_avant() -> Array:
+	return Age.EVOS.keys().filter(func(c): return Age.EVOS[c][1] == "tente" and not camp.village.sait(c)) if camp.village.age > 1 else []
+
+
 func _refaire(cle: String) -> void:
-	if cle == "gens":
-		cases = _batir
-		return
+	_page = 0
 	cases = []
+	if cle == "gens":
+		_toutes = _batir
+		return
+	_toutes = []
 	if cle == "":
 		return
 	Kit.vider(cadran.orbites[RECHERCHER])
@@ -142,14 +176,30 @@ func _refaire(cle: String) -> void:
 	if not b.fini:
 		return
 	if b.type == "tente":
-		_case(RECHERCHER, "Faire venir\nune personne", _lancer.bind(b, "personne"), _etat.bind(b, "personne"), _aide.bind(b, "personne"), func(): return Age.PERSONNE)
-	for code in Age.EVOS:
+		_recherche(b, "personne", "Faire venir\nune personne")
+	var deux: bool = b.type == "tente" and camp.village.age > 1   # l'Âge I y a sa page, tant qu'il en reste
+	for code in Age2.EVOS if camp.village.age > 1 else {}:
+		if Age2.EVOS[code][1] == b.type:
+			_recherche(b, code, _en_deux(Age2.EVOS[code][0]))
+	for code in Age2.COMMANDES if camp.village.age > 1 else {}:
+		if Age2.COMMANDES[code].lieu == b.type:
+			_recherche(b, code, Age2.COMMANDES[code].court)
+	for code in _d_avant() if deux else Age.EVOS.keys():
 		if Age.EVOS[code][1] == b.type:
-			_case(RECHERCHER, _en_deux(Age.EVOS[code][0]), _lancer.bind(b, code), _etat.bind(b, code), _aide.bind(b, code), func(): return Age.prix_evo(code), code)
+			_recherche(b, code, _en_deux(Age.EVOS[code][0]), int(deux))
+	if deux and not _d_avant().is_empty():
+		_tourner(RECHERCHER, ["Recherches\nde l'Âge II", "Recherches\nde l'Âge I"])
 	if b.type == "tente" and camp.village.age == 1:
-		_case(RECHERCHER, "Passer à\nl'Âge II", _lancer.bind(b, Age2.PASSAGE), _etat.bind(b, Age2.PASSAGE), _aide.bind(b, Age2.PASSAGE), Age2.prix, Age2.PASSAGE)
-	if not cases.is_empty():
-		cadran.ranger()
+		_recherche(b, Age2.PASSAGE, "Passer à\nl'Âge II")
+
+
+func _recherche(b: Dictionary, quoi: String, nom: String, page := 0) -> void:
+	_case(RECHERCHER, func(): return nom, _lancer.bind(b, quoi), _etat.bind(b, quoi), _aide.bind(b, quoi), func(): return camp.village.prix_de(quoi), quoi, page)
+
+
+## La case qui montre l'autre page.
+func _tourner(orbite: int, noms: Array) -> void:
+	_case(orbite, func(): return noms[1 - _page], func(): _page = 1 - _page, func(): return "", func(): return "Voir l'autre page", func(): return {}, "", TOURNER)
 
 
 ## Coupe un nom en deux lignes à peu près égales.
@@ -161,8 +211,8 @@ static func _en_deux(t: String) -> String:
 	return t if mieux < 0 else t.substr(0, mieux) + "\n" + t.substr(mieux + 1)
 
 
-func _case(orbite: int, nom: String, action: Callable, etat: Callable, aide: Callable, prix: Callable, code := "") -> void:
-	var b := Kit.bouton(nom + "\n ", action)   # la dernière ligne est celle du prix
+func _case(orbite: int, nom: Callable, action: Callable, etat: Callable, aide: Callable, prix: Callable, code := "", page := 0) -> void:
+	var b := Kit.bouton(nom.call() + "\n ", action)   # la dernière ligne est celle du prix
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
 	var bas := Kit.rangee(4)
@@ -178,12 +228,12 @@ func _case(orbite: int, nom: String, action: Callable, etat: Callable, aide: Cal
 	l.visible = false
 	b.add_child(l)
 	cadran.orbites[orbite].add_child(b)
-	cases.append({"bouton": b, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?"})
+	_toutes.append({"bouton": b, "nom": nom, "page": page, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?"})
 
 
 ## Le prix se pose sur la dernière ligne du bouton.
 func _ranger() -> void:
-	for c in _batir + (cases if cases != _batir else []):
+	for c in _batir + (_toutes if _toutes != _batir else []):
 		var b: Button = c.bouton
 		if not is_instance_valid(b):
 			continue
@@ -195,6 +245,9 @@ func _ranger() -> void:
 
 func _peindre(c: Dictionary) -> void:
 	var b: Button = c.bouton
+	var nom: String = c.nom.call() + "\n "
+	if b.text != nom:   # le bâtiment a changé de forme, ou la page a tourné
+		b.text = nom
 	var etat: String = c.etat.call()
 	var prix: Dictionary = c.prix.call()
 	b.tooltip_text = c.aide.call()
@@ -210,6 +263,9 @@ func _peindre(c: Dictionary) -> void:
 	c.vu = vu
 	b.modulate.a = 0.5 if etat == "verrou" else 1.0
 	Kit.vider(c.bas)
+	if c.page == TOURNER:
+		c.bas.add_child(hud._icone("cycle", int(b.get_theme_font_size("font_size") * 1.1), Kit.LIMBE))
+		return
 	var taille: int = b.get_theme_font_size("font_size")
 	var encre := Kit.ENCRE if etat == "choisi" else Kit.LIMBE
 	if etat in ["acquis", "cours"]:
@@ -245,6 +301,7 @@ func prendre(physique: Key) -> bool:
 	if k < 0 or k >= cases.size():
 		return false
 	cases[k].action.call()
+	camp.commandes.grille = cases[k].page == TOURNER   # l'autre page se lit aussi au clavier
 	return true
 
 
@@ -261,6 +318,8 @@ func _etat_bat(type: String) -> String:
 func _aide_bat(type: String) -> String:
 	var info: Dictionary = camp.village.forme(type)
 	var t := "%s\n%s\n%s · %s à une personne" % [info.nom, info.sert, prix_texte(camp.village.prix_bat(type)), duree_texte(info.temps)]
+	if type == "palissade":
+		t = "%s\n%s\nAppuyer, glisser, relâcher : la ligne se trace ; une porte s'ouvre au milieu\nsi elle est assez longue. Un clic : 2 m.\n%s et %s par longueur de 2 m" % [info.nom, info.sert, prix_texte(camp.village.prix_bat(type)), duree_texte(info.temps)]
 	for raison in [camp.village.verrou(type), camp.village.manque_pour(camp.village.prix_bat(type))]:
 		if raison != "":
 			return t + "\n" + raison
@@ -278,7 +337,10 @@ func _lancer(b: Dictionary, quoi: String) -> void:
 
 
 func _etat(b: Dictionary, quoi: String) -> String:
-	if quoi != "personne":
+	if Age2.COMMANDES.has(quoi):
+		if not camp.village.sait(Age2.COMMANDES[quoi].demande):
+			return "verrou"
+	elif quoi != "personne":
 		if camp.village.sait(quoi):
 			return "acquis"
 		if camp.village.en_recherche(quoi):
@@ -296,5 +358,8 @@ func _aide(b: Dictionary, quoi: String) -> String:
 	elif quoi == Age2.PASSAGE:
 		t = "Passer à l'Âge II · Néolithique\nDes générations passent : vos bâtiments changent de forme et chacun laisse sa place\nà quelqu'un de sa famille. Rien n'est perdu, et l'on ne revient pas en arrière.\n%s · %s" % [prix_texte(Age2.prix()), duree_texte(camp.village.duree(quoi))]
 	else:
-		t = "%s\n%s\n%s · %s" % [Age.EVOS[quoi][0], Age.EVOS[quoi][4], prix_texte(Age.prix_evo(quoi)), duree_texte(camp.village.duree(quoi))]
+		var sert: String = Age2.COMMANDES[quoi].sert if Age2.COMMANDES.has(quoi) else Age2.EVOLUTIONS[quoi][4]
+		if Age2.NOTES.has(quoi):
+			sert += "\n" + Age2.NOTES[quoi]
+		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
 	return t + ("\n" + raison if raison != "" else "")
