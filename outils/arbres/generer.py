@@ -3,7 +3,7 @@ Usage : python3 outils/arbres/generer.py [dossier des fiches civ-1]"""
 import itertools, os, re, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from donnees import AGES, ATTENTE, MONUMENTS, VICTOIRES, ZONES
+from donnees import AGES, ATTENTE, EQUIPES, EQUIPES_AGE, MONUMENTS, VICTOIRES, ZONES
 ROM = "I II III IV V VI VII VIII IX X XI XII".split()
 UN = {"P": 1, "M": 2, "G": 4}; DUR = {"P": .5, "M": 1, "G": 2}; TN = {"P": "petite", "M": "moyenne", "G": "grande"}
 PRINC = ["Matières", "Nourriture", "Transport", "Construction", "Savoir", "Combat"]
@@ -74,9 +74,18 @@ for n in ROM[2:]:
     noms = [b[0] for b in PAR[n]["bats"]]
     for m in MONUMENTS[n]:
         if (m[0] == "*") == (m.lstrip("*") in noms): fautes.append(f"{n} : monument « {m} »")
+# Équipes : elles arrivent avec la dernière zone, et leur bâtiment existe là où on le dit
+if EQUIPES_AGE != ZONES[-1][1]: fautes.append("équipes : elles n'arrivent pas avec la dernière zone")
+if len({q[0] for q in EQUIPES}) != len(EQUIPES): fautes.append("équipes : doublon")
+JEU = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../bench/city_data.gd"), encoding="utf-8").read()
+for q in EQUIPES:
+    ici = {"arbre": q[3] in [b[0] for b in PAR[EQUIPES_AGE]["bats"]], "jeu": f'"full": "{q[3]}"' in JEU, "base": q[3] == PAR[EQUIPES_AGE]["base"]}
+    if not all(q): fautes.append(f"équipe {q[0]} : case vide")
+    if not ici.get(q[4]): fautes.append(f"équipe {q[0]} : bâtiment « {q[3]} » introuvable ({q[4]})")
 if fautes:
     print("\n".join(fautes)); sys.exit(1)
 
+OU = {"arbre": "", "jeu": " (jeu)", "base": " ★"}
 mil = lambda x: f"{x:,}".replace(",", " ")
 nb = lambda x: ("%g" % x).replace(".", ",")
 E = sum(len(a["evos"]) for a in AGES); B = sum(len(a["bats"]) for a in AGES)
@@ -133,6 +142,8 @@ for k, a in enumerate(AGES):
             z = ZONES[i]; t = f"- **{z[0]} :** {m.lstrip('*')}{' ★' if m[0] == '*' else ''}"
             if z[1] == a["n"]: t += f". **Cette zone s'ouvre ici**, à {mil(z[3])} habitants. Demande : {' + '.join(z[4])}"
             o.append(t + ".")
+    if a["n"] == EQUIPES_AGE:
+        o.append(f"\n### Équipes dirigées\n\nLes civils sont autonomes. Le joueur dirige : {', '.join(q[0].lower() for q in EQUIPES)}. Détail en partie 3.")
     if a["choix"]:
         o.append(f"\n### Passage à l'Âge {ROM[k+1]}\n\n**Obligatoire**\n" + "\n".join("- " + r for r in a["regles"]))
         if a["n"] != "I": o.append(f"- {a['pop']} habitants.")
@@ -171,8 +182,23 @@ o.append("""
 **Qui le joueur dirige**
 - Âges I et II : tout le monde, un par un, comme dans Age of Empires.
 - Âges III à V : ceux dont la zone n'est pas encore ouverte.
-- À partir de l'Âge VI et des bureaux : les civils sont autonomes.
+- À partir de l'Âge VI et des bureaux : les civils sont autonomes. Le joueur dirige les six équipes de la ville, ci-dessous.
 - À tous les âges : les soldats.
+
+**Les équipes de la ville, à partir de l'Âge VI** (validées par le propriétaire le 24 décembre 2026)
+
+| Équipe | Clic droit sur | Résultat | Départ |
+|---|---|---|---|
+""" + "\n".join(f"| {q[0]} | {q[1]} | {q[2]} | {q[3]}{OU[q[4]]} |" for q in EQUIPES) + """
+
+(jeu) = service déjà dans le jeu, à ajouter à l'arbre. ★ = ma proposition.
+
+- **Automatiques par défaut.** Les équipes travaillent seules. Dès que le joueur leur donne un ordre, elles lui obéissent. L'ordre fini, elles reprennent leur service.
+- **Pourquoi automatiques :** dans le jeu actuel, un malaise doit être soigné en 25 secondes et un incendie atteint en 40 secondes.
+- **Sélection, groupes et ordres à la suite :** comme dans Age of Empires.
+- **Ce que le joueur apporte :** placer une équipe avant un problème, la regrouper dans un quartier, choisir l'urgence qui passe en premier.
+- **Éboueurs :** ils reçoivent un quartier, pas des ordres un par un.
+- **Ouvriers des travaux publics :** ils bâtissent ce que le joueur pose encore à la main (mines, gares, forts). Ce sont les héritiers des 8 premières personnes.
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 

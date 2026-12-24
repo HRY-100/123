@@ -55,4 +55,6 @@ Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`
 
 Les zones s'ouvrent une par une : agricole et résidentielle (Âge III), commerciale (IV), industrielle (V), bureaux (VI). Chacune a un
 monument unique qui se transforme à chaque âge et donne un pouvoir au joueur. Détail : `docs/ARBRE_DES_AGES.md`, partie 3.
+À partir de l'Âge VI, les civils sont autonomes et le joueur dirige six équipes, automatiques par défaut : pompiers, police, hôpital,
+éboueurs, militaires, ouvriers des travaux publics.
 Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le zonage actuel du jeu est inchangé.

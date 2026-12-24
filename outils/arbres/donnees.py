@@ -445,6 +445,17 @@ MONUMENTS = {
  "XII": ["*Arche des semences", "Commandement de système", "Station orbitale interstellaire", "Usine de structures", "Observatoire interstellaire"]}
 ATTENTE = 15   # jours entre deux pouvoirs d'un même monument
 
+# Équipes dirigées par le joueur à partir de l'Âge VI : (nom, clic droit sur, résultat, bâtiment de départ, où est ce bâtiment)
+# « arbre » = bâtiment de l'Âge VI ; « jeu » = service déjà dans le jeu, absent de l'arbre ; « base » = bâtiment principal de l'âge ★
+EQUIPES = [
+ ("Pompiers", "Un incendie", "Ils l'éteignent", "Caserne de pompiers", "jeu"),
+ ("Police", "Un cambriolage, une rue", "Elle arrête les voleurs ou patrouille", "Commissariat", "jeu"),
+ ("Hôpital", "Un malade, un accident", "L'ambulance soigne et ramène", "Hôpital", "arbre"),
+ ("Éboueurs", "Un quartier entier", "Ils y font leur tournée", "Décharge", "jeu"),
+ ("Militaires", "Un ennemi, un lieu", "Ils attaquent ou défendent", "Fort moderne", "arbre"),
+ ("Ouvriers des travaux publics", "Un chantier, un bâtiment abîmé", "Ils bâtissent ou réparent", "Préfecture", "base")]
+EQUIPES_AGE = "VI"
+
 VICTOIRES = [
  ("Expansion", "Une ville permanente dans 3 systèmes"), ("Science", "5 systèmes étudiés et un avant-poste dans chacun"),
  ("Économie", "4 routes entre étoiles bénéficiaires"), ("Démographie", "50 000 habitants, dont la moitié hors de la Terre"),

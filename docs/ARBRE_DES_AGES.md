@@ -410,6 +410,10 @@ Le charbon est là, les manufactures aussi. Il manque la force pour les faire to
 - **Industrielle :** Usine sidérurgique.
 - **Bureaux :** Centre de transmissions. **Cette zone s'ouvre ici**, à 3 500 habitants. Demande : Centre de transmissions + B2.
 
+### Équipes dirigées
+
+Les civils sont autonomes. Le joueur dirige : pompiers, police, hôpital, éboueurs, militaires, ouvriers des travaux publics. Détail en partie 3.
+
 ### Passage à l'Âge VII
 
 **Obligatoire**
@@ -865,8 +869,28 @@ Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monum
 **Qui le joueur dirige**
 - Âges I et II : tout le monde, un par un, comme dans Age of Empires.
 - Âges III à V : ceux dont la zone n'est pas encore ouverte.
-- À partir de l'Âge VI et des bureaux : les civils sont autonomes.
+- À partir de l'Âge VI et des bureaux : les civils sont autonomes. Le joueur dirige les six équipes de la ville, ci-dessous.
 - À tous les âges : les soldats.
+
+**Les équipes de la ville, à partir de l'Âge VI** (validées par le propriétaire le 24 décembre 2026)
+
+| Équipe | Clic droit sur | Résultat | Départ |
+|---|---|---|---|
+| Pompiers | Un incendie | Ils l'éteignent | Caserne de pompiers (jeu) |
+| Police | Un cambriolage, une rue | Elle arrête les voleurs ou patrouille | Commissariat (jeu) |
+| Hôpital | Un malade, un accident | L'ambulance soigne et ramène | Hôpital |
+| Éboueurs | Un quartier entier | Ils y font leur tournée | Décharge (jeu) |
+| Militaires | Un ennemi, un lieu | Ils attaquent ou défendent | Fort moderne |
+| Ouvriers des travaux publics | Un chantier, un bâtiment abîmé | Ils bâtissent ou réparent | Préfecture ★ |
+
+(jeu) = service déjà dans le jeu, à ajouter à l'arbre. ★ = ma proposition.
+
+- **Automatiques par défaut.** Les équipes travaillent seules. Dès que le joueur leur donne un ordre, elles lui obéissent. L'ordre fini, elles reprennent leur service.
+- **Pourquoi automatiques :** dans le jeu actuel, un malaise doit être soigné en 25 secondes et un incendie atteint en 40 secondes.
+- **Sélection, groupes et ordres à la suite :** comme dans Age of Empires.
+- **Ce que le joueur apporte :** placer une équipe avant un problème, la regrouper dans un quartier, choisir l'urgence qui passe en premier.
+- **Éboueurs :** ils reçoivent un quartier, pas des ordres un par un.
+- **Ouvriers des travaux publics :** ils bâtissent ce que le joueur pose encore à la main (mines, gares, forts). Ce sont les héritiers des 8 premières personnes.
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 
