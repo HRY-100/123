@@ -176,6 +176,17 @@ for q in EQUIPES:
     ici = {"arbre": (EQUIPES_AGE, q[3]) in BAT, "jeu": f'"full": "{q[3]}"' in JEU, "base": q[3] == PAR[EQUIPES_AGE]["base"]}
     if not all(q): faute(f"équipe {q[0]} : case vide")
     if not ici.get(q[4]): faute(f"équipe {q[0]} : bâtiment « {q[3]} » introuvable ({q[4]})")
+# 7. « S'installer » et transformation rue par rue
+noms = {z[6] for z in ZONES} | {e[1] for e in EVO.values()} | {b[0] for b in BAT.values()}
+if AIDE[0] in noms: faute(f"« {AIDE[0]} » : nom déjà pris")
+if TOUJOURS_DIRIGES < 1: faute("s'installer : plus personne à diriger")
+debut_rues = ROM.index(ZONES[0][1]) + 1
+for a in AGES[debut_rues:-1]:
+    if TRANSFORMATION > a["jours"]: faute(f"{a['n']} : la transformation des rues ({TRANSFORMATION} jours) peut finir après l'âge")
+    if TRANSFORMATION + APPRENDRE[0] > min(c[1] for c in a["combi"]) + a["jours"]: faute(f"{a['n']} : les derniers habitants n'ont pas le temps d'apprendre leur métier")
+if [ROM.index(n) for n in METIERS] != sorted(ROM.index(n) for n in METIERS) or list(METIERS)[0] != ZONES[0][1]: faute("métiers : ordre")
+if ECOLE not in BAT: faute("métiers : école introuvable")
+if not APPRENDRE[1] < APPRENDRE[0]: faute("métiers : l'école ne sert à rien")
 for n, genre, i, _ in REGROUPES:
     fiche(n, genre, i)
     if i in [b[3] for b in PAR[n]["bats"]] + [e[8] for e in PAR[n]["evos"]]: faute(f"{n} : fiche {i} regroupée mais encore présente")
@@ -293,7 +304,7 @@ o += [f"| {x}{civ('fin', x)} | {y} |" for x, y in VICTOIRES]
 o.append("""
 ## 4. Du contrôle individuel au zonage
 
-Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs. Les nombres restent à essayer.
+Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs, les équipes, le geste « S'installer » et la transformation rue par rue. Les nombres restent à essayer.
 
 **Quand chaque zone s'ouvre**
 
@@ -329,20 +340,48 @@ o.append(f"""
 | Zone | Pouvoir | Effet |
 |---|---|---|""")
 o += [f"| {z[0]} | {z[6]} | {z[7]} |" for z in ZONES]
-o.append("""
+avant_equipes = ROM[ROM.index(EQUIPES_AGE) - 1]
+bornes = list(METIERS) + ["X"]
+metiers = " → ".join(f"{m} ({n if ROM[ROM.index(bornes[i + 1]) - 1] == n else n + (' à ' if ROM.index(bornes[i + 1]) - ROM.index(n) > 2 else ' et ') + ROM[ROM.index(bornes[i + 1]) - 1]})" for i, (n, m) in enumerate(METIERS.items()))
+o.append(f"""
 **Comment une zone vit**
 1. Le joueur trace la zone. Il ne pose plus ces bâtiments un par un.
-2. Des habitants sans travail viennent y bâtir et y travailler seuls. Ils quittent alors le contrôle direct.
-3. Les bâtiments d'une zone ont l'aspect de l'âge et changent avec lui.
-4. Ce qui a été posé à la main reste.
+2. Des travailleurs s'y installent, sur ordre du joueur ou seuls. Ils quittent alors le contrôle direct.
+3. À chaque âge, ses rues se transforment une par une.
+4. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.
+
+**« S'installer » : le travailleur devient habitant**
+1. Le joueur sélectionne des travailleurs, puis fait un clic droit sur la zone.
+2. Chacun marche jusqu'à sa parcelle, prend ses matériaux dans la réserve, bâtit, puis change de tenue.
+3. Il est alors habitant. Il garde son nom, son âge et sa famille. Il gagne un logement, un métier et, dès que la monnaie existe, un salaire.
+4. Le joueur ne le dirige plus, mais peut cliquer dessus pour suivre sa vie.
+
+- **Où il habite :** le paysan dans sa ferme, l'artisan et le marchand au-dessus de leur boutique. Avec la zone résidentielle, les gens habitent un quartier et vont travailler ailleurs.
+- **Tout seul :** un travailleur sans rien à faire s'installe de lui-même après une demi-journée ({nb(SEUL_APRES * 2)} minute). Ces départs s'arrêtent quand il ne reste que {TOUJOURS_DIRIGES} travailleurs dirigés ★ : il reste toujours quelqu'un pour le bois et la pierre.
+- **Pas d'erreur définitive ★ :** tant que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
+- **{AIDE[0]} ★ (Âges {ZONES[0][1]} à {avant_equipes}) :** {AIDE[1]} habitants reviennent sous les ordres du joueur pendant {AIDE[2]} jours, pour un chantier ou une attaque. Leur travail s'arrête pendant ce temps.
+- **À l'Âge {EQUIPES_AGE} ★ :** les derniers travailleurs dirigés deviennent les ouvriers des travaux publics.
+- **Reste à décider :** ce que chaque zone verse au joueur, en nature ou en argent.
+
+**La transformation rue par rue, à chaque passage d'âge à partir de l'Âge {ROM[debut_rues]}**
+1. Elle part du monument de chaque zone, même s'il a encore son ancienne forme, et avance rue par rue jusqu'au bord.
+2. Chaque rue est refaite dans les matériaux du nouvel âge, par ses habitants. Ils restent chez eux et gardent leur travail pendant ce temps.
+3. Toute la ville est refaite en {TRANSFORMATION} jours ★ ({TRANSFORMATION * 2} minutes), quelle que soit sa taille.
+4. Quand sa rue est refaite, l'habitant apprend le métier du nouvel âge : {APPRENDRE[0]} jours, ou {APPRENDRE[1]} seul avec une école publique (Âge {ECOLE[0]}) ★.
+
+- **Le métier le plus courant :** {metiers}.
+- **Les bras libérés :** à chaque âge, il faut moins de monde aux champs (partie 3). Les paysans en trop partent travailler dans la zone la plus récente, et déménagent si besoin.
+- **Ce que cela coûte ★ :** un peu du compteur Matériaux par rue. S'il est vide, la rue suivante attend. Le joueur peut aussi mettre la transformation en pause pour garder ses matériaux.
+- **Jamais bloquant ★ :** aucun passage d'âge ne demande une ville entièrement refaite. Une rue en retard saute directement à l'aspect le plus récent.
+- **L'aspect change, pas le nombre d'habitants :** loger plus de monde vient des évolutions.
 
 **Qui le joueur dirige**
 - Âges I et II : tout le monde, un par un, comme dans Age of Empires.
-- Âges III à V : ceux dont la zone n'est pas encore ouverte.
+- Âges III à V : ceux qui ne se sont pas encore installés dans une zone.
 - À partir de l'Âge VI et des bureaux : les civils sont autonomes. Le joueur dirige les six équipes de la ville, ci-dessous.
 - À tous les âges : les soldats.
 
-**Les équipes de la ville, à partir de l'Âge VI** (validées par le propriétaire le 24 décembre 2026)
+**Les équipes de la ville, à partir de l'Âge VI**
 
 | Équipe | Clic droit sur | Résultat | Départ |
 |---|---|---|---|
@@ -359,7 +398,7 @@ o.append("""
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 
-**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à """ + ", ".join(mil(x) for x in SEUILS_NOUVEAU_MONDE[:-1]) + f" puis {mil(SEUILS_NOUVEAU_MONDE[-1])} habitants ★.")
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les colons s'installent avec le même geste. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à """ + ", ".join(mil(x) for x in SEUILS_NOUVEAU_MONDE[:-1]) + f" puis {mil(SEUILS_NOUVEAU_MONDE[-1])} habitants ★.")
 o.append("\n## 5. Les bâtiments qui se transforment\n\nLe joueur n'a pas à les reconstruire. S'il n'a pas l'ancien, il peut bâtir le nouveau directement.\n")
 debuts = [c for c in dict.fromkeys(VIENT.values()) if c not in VIENT and c in BAT]
 for c in sorted(debuts, key=lambda c: ROM.index(c[0])):

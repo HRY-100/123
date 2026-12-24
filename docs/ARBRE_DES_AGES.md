@@ -876,7 +876,7 @@ L'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils pr
 
 ## 4. Du contrôle individuel au zonage
 
-Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs. Les nombres restent à essayer.
+Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs, les équipes, le geste « S'installer » et la transformation rue par rue. Les nombres restent à essayer.
 
 **Quand chaque zone s'ouvre**
 
@@ -938,17 +938,42 @@ Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII
 
 **Comment une zone vit**
 1. Le joueur trace la zone. Il ne pose plus ces bâtiments un par un.
-2. Des habitants sans travail viennent y bâtir et y travailler seuls. Ils quittent alors le contrôle direct.
-3. Les bâtiments d'une zone ont l'aspect de l'âge et changent avec lui.
-4. Ce qui a été posé à la main reste.
+2. Des travailleurs s'y installent, sur ordre du joueur ou seuls. Ils quittent alors le contrôle direct.
+3. À chaque âge, ses rues se transforment une par une.
+4. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.
+
+**« S'installer » : le travailleur devient habitant**
+1. Le joueur sélectionne des travailleurs, puis fait un clic droit sur la zone.
+2. Chacun marche jusqu'à sa parcelle, prend ses matériaux dans la réserve, bâtit, puis change de tenue.
+3. Il est alors habitant. Il garde son nom, son âge et sa famille. Il gagne un logement, un métier et, dès que la monnaie existe, un salaire.
+4. Le joueur ne le dirige plus, mais peut cliquer dessus pour suivre sa vie.
+
+- **Où il habite :** le paysan dans sa ferme, l'artisan et le marchand au-dessus de leur boutique. Avec la zone résidentielle, les gens habitent un quartier et vont travailler ailleurs.
+- **Tout seul :** un travailleur sans rien à faire s'installe de lui-même après une demi-journée (1 minute). Ces départs s'arrêtent quand il ne reste que 8 travailleurs dirigés ★ : il reste toujours quelqu'un pour le bois et la pierre.
+- **Pas d'erreur définitive ★ :** tant que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
+- **Coup de main ★ (Âges III à V) :** 10 habitants reviennent sous les ordres du joueur pendant 2 jours, pour un chantier ou une attaque. Leur travail s'arrête pendant ce temps.
+- **À l'Âge VI ★ :** les derniers travailleurs dirigés deviennent les ouvriers des travaux publics.
+- **Reste à décider :** ce que chaque zone verse au joueur, en nature ou en argent.
+
+**La transformation rue par rue, à chaque passage d'âge à partir de l'Âge IV**
+1. Elle part du monument de chaque zone, même s'il a encore son ancienne forme, et avance rue par rue jusqu'au bord.
+2. Chaque rue est refaite dans les matériaux du nouvel âge, par ses habitants. Ils restent chez eux et gardent leur travail pendant ce temps.
+3. Toute la ville est refaite en 4 jours ★ (8 minutes), quelle que soit sa taille.
+4. Quand sa rue est refaite, l'habitant apprend le métier du nouvel âge : 2 jours, ou 1 seul avec une école publique (Âge VI) ★.
+
+- **Le métier le plus courant :** paysan (III à V) → ouvrier (VI et VII) → technicien (VIII) → opérateur de robots (IX).
+- **Les bras libérés :** à chaque âge, il faut moins de monde aux champs (partie 3). Les paysans en trop partent travailler dans la zone la plus récente, et déménagent si besoin.
+- **Ce que cela coûte ★ :** un peu du compteur Matériaux par rue. S'il est vide, la rue suivante attend. Le joueur peut aussi mettre la transformation en pause pour garder ses matériaux.
+- **Jamais bloquant ★ :** aucun passage d'âge ne demande une ville entièrement refaite. Une rue en retard saute directement à l'aspect le plus récent.
+- **L'aspect change, pas le nombre d'habitants :** loger plus de monde vient des évolutions.
 
 **Qui le joueur dirige**
 - Âges I et II : tout le monde, un par un, comme dans Age of Empires.
-- Âges III à V : ceux dont la zone n'est pas encore ouverte.
+- Âges III à V : ceux qui ne se sont pas encore installés dans une zone.
 - À partir de l'Âge VI et des bureaux : les civils sont autonomes. Le joueur dirige les six équipes de la ville, ci-dessous.
 - À tous les âges : les soldats.
 
-**Les équipes de la ville, à partir de l'Âge VI** (validées par le propriétaire le 24 décembre 2026)
+**Les équipes de la ville, à partir de l'Âge VI**
 
 | Équipe | Clic droit sur | Résultat | Départ |
 |---|---|---|---|
@@ -970,7 +995,7 @@ Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 
-**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à 30, 60, 100, 200 puis 350 habitants ★.
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les colons s'installent avec le même geste. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à 30, 60, 100, 200 puis 350 habitants ★.
 
 ## 5. Les bâtiments qui se transforment
 

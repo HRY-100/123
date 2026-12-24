@@ -57,6 +57,9 @@ Les zones s'ouvrent une par une : agricole et résidentielle (Âge III), commerc
 monument unique qui se transforme à chaque âge et donne un pouvoir au joueur. Détail : `docs/ARBRE_DES_AGES.md`, partie 4.
 À partir de l'Âge VI, les civils sont autonomes et le joueur dirige six équipes, automatiques par défaut : pompiers, police, hôpital,
 éboueurs, militaires, ouvriers des travaux publics.
+« S'installer » : le joueur sélectionne des travailleurs, puis clic droit sur une zone ; ils y bâtissent leur maison et deviennent des
+habitants autonomes. À chaque passage d'âge, la ville se transforme rue par rue en partant des monuments, et les métiers changent avec elle.
+Reste à décider : ce que chaque zone verse au joueur.
 Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le zonage actuel du jeu est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)

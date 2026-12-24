@@ -455,6 +455,17 @@ MONUMENTS_NOUVEAU_MONDE = {
 EN_ORBITE = {"Habitat orbital", "Port orbital", "Chantier naval orbital", "Station orbitale interstellaire", "Module médical"}
 ATTENTE = 15   # jours entre deux pouvoirs d'un même monument
 
+# « S'installer » : un travailleur dirigé devient habitant d'une zone. Durées en jours.
+SEUL_APRES = .5                      # sans rien à faire, il y va seul après ce temps
+TOUJOURS_DIRIGES = 8                 # ★ ce départ tout seul s'arrête quand il ne reste que ce nombre de travailleurs dirigés
+AIDE = ("Coup de main", 10, 2)       # ★ nom, habitants rendus au joueur, durée ; avant l'âge des équipes seulement
+
+# Transformation rue par rue : durée pour toute la ville ★, quelle que soit sa taille ; métier le plus courant à partir de chaque âge.
+TRANSFORMATION = 4
+METIERS = {"III": "paysan", "VI": "ouvrier", "VIII": "technicien", "IX": "opérateur de robots"}
+ECOLE = ("VI", "École publique")
+APPRENDRE = (2, 1)                   # ★ jours pour changer de métier, sans puis avec l'école
+
 # Équipes dirigées par le joueur à partir de l'Âge VI : (nom, clic droit sur, résultat, bâtiment de départ, où est ce bâtiment)
 # « arbre » = bâtiment de l'Âge VI ; « jeu » = service déjà dans le jeu, absent de l'arbre ; « base » = bâtiment principal de l'âge ★
 EQUIPES = [
