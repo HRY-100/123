@@ -59,7 +59,9 @@ monument unique qui se transforme à chaque âge et donne un pouvoir au joueur. 
 éboueurs, militaires, ouvriers des travaux publics.
 « S'installer » : le joueur sélectionne des travailleurs, puis clic droit sur une zone ; ils y bâtissent leur maison et deviennent des
 habitants autonomes. À chaque passage d'âge, la ville se transforme rue par rue en partant des monuments, et les métiers changent avec elle.
-Reste à décider : ce que chaque zone verse au joueur.
+Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 10, 20 ou 30 % de ce que produisent les zones, et gagne une
+fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
+Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
 Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le zonage actuel du jeu est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)

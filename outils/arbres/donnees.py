@@ -94,7 +94,7 @@ AGES = [
    ("Grenier", [], "Le grenier communautaire, agrandi", "GRENIER"),
    ("Forge", [], "Fait le fer, les outils et les armes", "FORGE"),
    ("Rempart", ["A2"], "Mur de pierre autour de la cité", "REMPART"),
-   ("Marché", ["A4"], "Achat et vente de ressources", "MARCHE"),
+   ("Marché", ["A4"], "Nourrit la ville, verse la part du joueur, achète et vend", "MARCHE"),
    ("Bâtiment civique", ["B1"], "Lois, impôts, diplomatie", "BATIMENT_CIVIQUE"),
    ("Village", ["C1"], "Centre d'une zone agricole éloignée : dépôt et réserves", "VILLAGE"),
    ("Temple", ["A2"], "Rassemble la population", "TEMPLE"),
@@ -131,7 +131,7 @@ AGES = [
    ("Forge", [], "Fait le fer, les outils et les armes", "FORGE"),
    ("Domaine seigneurial", [], "Recherches agricoles ; dirige la zone agricole qui l'entoure", "DOMAINE_SEIGNEURIAL"),
    ("Atelier", ["A1"], "Transforme les matières en biens à vendre", "ATELIER"),
-   ("Grande Halle", ["Marché", "A2"], "Monument du commerce, un seul par ville : foires et zone commerciale", "HALLE"),
+   ("Grande Halle", ["Marché", "A2"], "Monument du commerce, un seul par ville : foires, commandes et zone commerciale", "HALLE"),
    ("Moulin", ["B2"], "Eau ou vent à la place des bras ; monument de la zone agricole", "MOULIN"),
    ("Atelier d'imprimerie", ["B3"], "Produit des livres", ""),
    ("Chantier naval", ["A4"], "Navires de mer et de fleuve", "CHANTIER_NAVAL"),
@@ -187,7 +187,7 @@ AGES = [
    ("E2", "Artillerie", "Fonderie d'artillerie", ["IV.C2"], "M", K, "Ouvre le canon mobile, 2 fois plus rapide à déplacer que la bombarde", ["E1"], "ARTILLERIE"),
    ("E3", "Fortification bastionnée", "Hôtel de ville", ["E2"], "G", K, "Ouvre la forteresse : 3 fois plus résistante au canon qu'un château", ["E2"], "")],
   oblig=["A1", "A2", "A3", "Manufacture royale", "Fonderie royale"],
-  regles=[("Sciences, mécanismes et production manufacturière connus.", ["A1", "A2", "A3"]), ("Manufacture royale, fer produit et gisement de charbon trouvé.", ["Manufacture royale", "Fonderie royale", "A1"]),
+  regles=[("Sciences, mécanismes et production manufacturière connus.", ["A1", "A2", "A3"]), ("Manufacture royale, fer produit et charbon assuré : un gisement trouvé, ou un contrat signé à la Bourse.", ["Manufacture royale", "Fonderie royale", "A1"]),
    ("Moins de la moitié des travailleurs aux champs ★ (A4 aide beaucoup).", [])],
   choix=2, voies=[("Trésor de 12 mois de dépenses ★", ["Banque"]), ("Cartographie, galion et commerce lointain", ["B2"]),
    ("Administration et fiscalité", ["C2"]), ("Production régulière de tissus", ["B3"])]),
@@ -196,15 +196,18 @@ AGES = [
   depart="Le charbon est là, les manufactures aussi. Il manque la force pour les faire tourner.",
   bats=[
    ("Préfecture", [], "Bâtiment principal", ""),
-   ("Mine de charbon", ["A1"], "Alimente les machines", "MINE_CHARBON"),
+   ("Mine de charbon", ["A1"], "Alimente les machines ; se bâtit sur un gisement, ou devient un dépôt livré par contrat", "MINE_CHARBON"),
    ("Centrale électrique", ["A1", "Mine de charbon"], "Éclaire la ville et fait tourner les usines", ""),
    ("Usine sidérurgique", ["A1", "Mine de charbon"], "Un haut fourneau qui fait la fonte, puis l'acier avec A2", "USINE_SIDERURGIQUE"),
    ("Usine mécanique", ["A1"], "Machines et recherches", "USINE_MECANIQUE"),
-   ("Puits de pétrole", ["A5"], "Carburant", ""),
+   ("Puits de pétrole", ["A5"], "Carburant ; se bâtit sur un gisement, ou devient un dépôt livré par contrat", ""),
    ("Gare", ["A1", "A2"], "Trains de marchandises et de voyageurs", "GARE"),
    ("Centre de transmissions", [], "Télégraphe et téléphone", "CENTRE_TRANSMISSIONS"),
    ("Hôpital", [], "Soigne la population et les blessés", "HOPITAL"),
    ("École publique", [], "Forme les travailleurs", ""),
+   ("Commissariat", [], "Départ de la police : arrête les voleurs, patrouille", ""),
+   ("Caserne de pompiers", [], "Départ des pompiers : éteint les incendies", ""),
+   ("Décharge", [], "Départ des éboueurs : reçoit les ordures de la ville", ""),
    ("Fort moderne", ["A2"], "Défend la région", "FORT_MODERNE"),
    ("Manufacture d'armes", ["A2"], "Fusils et canons", "MANUFACTURE_ARMES")],
   evos=[
@@ -259,7 +262,7 @@ AGES = [
    ("E2", "Sous-marins", "Port militaire", [], "M", K, "Ouvre le sous-marin, invisible sans radar", ["A2"], "SOUS_MARINS")],
   oblig=["A1", "A2", "A3", "A5", "Poste radar", "Usine de moteurs", "Hôpital"],
   regles=[("Radio, radar et logistique à grande échelle connus.", ["A1", "A2", "A3"]), ("Poste radar, usine de moteurs et hôpital.", ["Poste radar", "Usine de moteurs", "Hôpital"]),
-   ("Programme de recherche nucléaire ★ et accès à l'uranium. Aucune arme n'est demandée.", ["A5"])],
+   ("Programme de recherche nucléaire ★ et uranium assuré, par un gisement ou par un contrat. Aucune arme n'est demandée.", ["A5"])],
   choix=2, voies=[("Production standardisée et usine d'avions", ["Usine d'avions"]), ("Transmissions et centre radio", ["C1"]),
    ("Antibiotiques à l'hôpital ★", ["D3"]), ("Un port militaire et ses sous-marins", ["E2"])]),
 
@@ -270,7 +273,7 @@ AGES = [
    ("Centre de recherche informatique", [], "Électronique et calcul", ""),
    ("Centrale électrique", [], "Passe du charbon au pétrole et au gaz", ""),
    ("Centrale nucléaire civile", ["B1"], "Remplace 5 centrales classiques", "CENTRALE_NUCLEAIRE_CIVILE"),
-   ("Usine de semi-conducteurs", ["A2"], "Produit le silicium ; demande un gisement de terres rares", ""),
+   ("Usine de semi-conducteurs", ["A2"], "Produit le silicium ; demande des terres rares, par gisement ou par contrat", ""),
    ("Base de lancement", ["C1"], "Fusées et satellites", ""),
    ("Coopérative agricole", [], "Recherches agricoles", ""),
    ("Centre radar", [], "Surveille tout le territoire", "CENTRE_RADAR"),
@@ -295,7 +298,7 @@ AGES = [
   regles=[("Transistors, circuits intégrés et microprocesseurs connus.", ["A1", "A2", "A3"]), ("Centre de recherche informatique ★ et usine de semi-conducteurs.", ["Centre de recherche informatique", "Usine de semi-conducteurs"]),
    ("Aucune coupure d'électricité pendant la recherche de passage (A4 aide beaucoup).", ["Centrale électrique"])],
   choix=2, voies=[("Réseaux expérimentaux", ["C3"]), ("Un satellite en orbite ★", ["C2"]),
-   ("Une centrale nucléaire civile sans incident", ["Centrale nucléaire civile"]), ("Silicium et terres rares livrés régulièrement", ["B3"])]),
+   ("Une centrale nucléaire civile sans incident", ["Centrale nucléaire civile"]), ("Silicium et terres rares livrés régulièrement, par gisement ou par contrat", ["B3"])]),
 
  dict(n="IX", nom="Ère numérique", base="Centre de gestion urbaine", unite="2 000 billets + 800 silicium", jours=6, pop="20 000",
   depart="Tout est relié. La ville produit des données autant que des objets.",
@@ -307,7 +310,7 @@ AGES = [
    ("Usine robotisée", ["A2"], "Produit jour et nuit", "USINE_ROBOTISEE"),
    ("Centre de lancement", [], "Lanceurs lourds", ""),
    ("Laboratoire de cybersécurité", [], "Protège les réseaux", "LABORATOIRE_CYBERSECURITE"),
-   ("Usine de batteries", [], "Batteries ; demande des gisements de lithium, cobalt et nickel", ""),
+   ("Usine de batteries", [], "Batteries ; demande lithium, cobalt et nickel, par gisement ou par contrat", ""),
    ("Agence spatiale commune", ["C2"], "Programme partagé avec un allié", ""),
    ("Centre de cyberdéfense", [], "Opérations militaires", "CENTRE_CYBERDEFENSE")],
   evos=[
@@ -330,7 +333,7 @@ AGES = [
   regles=[("IA industrielle et IA embarquée connues.", ["A1", "A2"]), ("Centre de robotique, usine robotisée et centre de données.", ["Centre de robotique", "Usine robotisée", "Centre de données"]),
    ("Trois lancements réussis avec un lanceur réutilisable ★.", ["A3"])],
   choix=2, voies=[("Une cyberattaque repoussée ★ (exercice lancé par le joueur)", ["B1"]), ("Un système de positionnement", ["B2"]),
-   ("Un accord spatial avec une autre civilisation ★", ["Agence spatiale commune"]), ("Gisements de lithium, cobalt et nickel exploités", ["C1"])]),
+   ("Un accord spatial avec une autre civilisation ★", ["Agence spatiale commune"]), ("Lithium, cobalt et nickel livrés, par gisement ou par contrat", ["C1"])]),
 
  dict(n="X", nom="Exploitation spatiale", base="Centre spatial", unite="3 000 crédits + 1 000 silicium", jours=6, pop="22 000",
   depart="Aller dans l'espace ne coûte plus une fortune. Il faut maintenant y travailler. Technologies plausibles.",
@@ -455,6 +458,19 @@ MONUMENTS_NOUVEAU_MONDE = {
 EN_ORBITE = {"Habitat orbital", "Port orbital", "Chantier naval orbital", "Station orbitale interstellaire", "Module médical"}
 ATTENTE = 15   # jours entre deux pouvoirs d'un même monument
 
+# Le marché : chaque forme ajoute une fonction et garde les précédentes. (forme, nom de la fonction, ce qui se passe, gain)
+MARCHE = {
+ "III": ("Marché", "La part", "Les paysans y apportent leurs récoltes, les habitants viennent s'y nourrir", "Votre part : {parts} %, au choix"),
+ "IV": ("Grande Halle", "Commandes", "Un marchand demande par exemple 200 pains en 5 jours", "Payé 2 fois le prix"),
+ "V": ("Bourse", "Contrats", "Une livraison chaque jour, à prix fixe", "Ce que votre terre n'a pas arrive quand même"),
+ "VI": ("Grand magasin", "Rayons", "Les habitants achètent les produits de vos usines", "Ville plus contente, arrivées + 25 %"),
+ "VII": ("Palais des expositions", "Exposition universelle", "Une fois par âge, la ville présente ses inventions", "Une recherche à moitié prix, sauf le passage d'âge"),
+ "VIII": ("Centre commercial", "Visiteurs", "Des voyageurs et les habitants de vos autres villes viennent dépenser", "De l'argent sans vendre vos ressources"),
+ "IX": ("Marché numérique", "Achat automatique", "Le marché achète seul quand un compteur passe sous votre seuil", "0 rupture de stock tant qu'il reste de l'argent"),
+ "X": ("Marché colonial", "Échanges entre mondes", "Vos mondes s'envoient ce qu'ils ont en trop", "Le surplus d'un monde nourrit l'autre")}
+PARTS = [(10, "habitants contents"), (20, "ni contents ni mécontents"), (30, "habitants mécontents")]   # % versés au joueur
+CONTRATS = ("V", 1.5)                # âge de la fonction ; ★ prix d'une matière sous contrat, par rapport au marché
+
 # « S'installer » : un travailleur dirigé devient habitant d'une zone. Durées en jours.
 SEUL_APRES = .5                      # sans rien à faire, il y va seul après ce temps
 TOUJOURS_DIRIGES = 8                 # ★ ce départ tout seul s'arrête quand il ne reste que ce nombre de travailleurs dirigés
@@ -467,12 +483,12 @@ ECOLE = ("VI", "École publique")
 APPRENDRE = (2, 1)                   # ★ jours pour changer de métier, sans puis avec l'école
 
 # Équipes dirigées par le joueur à partir de l'Âge VI : (nom, clic droit sur, résultat, bâtiment de départ, où est ce bâtiment)
-# « arbre » = bâtiment de l'Âge VI ; « jeu » = service déjà dans le jeu, absent de l'arbre ; « base » = bâtiment principal de l'âge ★
+# « arbre » = bâtiment de l'Âge VI ; « base » = bâtiment principal de l'âge ★
 EQUIPES = [
- ("Pompiers", "Un incendie", "Ils l'éteignent", "Caserne de pompiers", "jeu"),
- ("Police", "Un cambriolage, une rue", "Elle arrête les voleurs ou patrouille", "Commissariat", "jeu"),
+ ("Pompiers", "Un incendie", "Ils l'éteignent", "Caserne de pompiers", "arbre"),
+ ("Police", "Un cambriolage, une rue", "Elle arrête les voleurs ou patrouille", "Commissariat", "arbre"),
  ("Hôpital", "Un malade, un accident", "L'ambulance soigne et ramène", "Hôpital", "arbre"),
- ("Éboueurs", "Un quartier entier", "Ils y font leur tournée", "Décharge", "jeu"),
+ ("Éboueurs", "Un quartier entier", "Ils y font leur tournée", "Décharge", "arbre"),
  ("Militaires", "Un ennemi, un lieu", "Ils attaquent ou défendent", "Fort moderne", "arbre"),
  ("Ouvriers des travaux publics", "Un chantier, un bâtiment abîmé", "Ils bâtissent ou réparent", "Préfecture", "base")]
 EQUIPES_AGE = "VI"
@@ -494,6 +510,8 @@ RESSOURCES = {
  "XI": [("Produits des fermes verticales", "champs"), ("Réacteur", "Réacteur nucléaire spatial"), ("Composants", "Complexe industriel"), ("Crédits", "ventes")],
  "XII": [("Écosystèmes fermés", "champs"), ("Fusion", "Commandement de système"), ("Composants", "Usine de structures"), ("Crédits", "ventes")]}
 GISEMENTS = "terres rares, uranium, lithium, cobalt et nickel"
+# Ce qu'une carte peut ne pas avoir : (matière, premier âge qui en a besoin)
+MANQUES = [("charbon", "V"), ("pétrole", "VI"), ("uranium", "VII"), ("terres rares", "VIII"), ("lithium", "IX"), ("cobalt", "IX"), ("nickel", "IX")]
 
 # Part des travailleurs aux champs visée ★, et ce que chaque évolution fait gagner par paysan (elles se multiplient).
 AUX_CHAMPS = {"III": 8 / 10, "IV": 6 / 10, "V": 5 / 10, "VI": 3 / 10, "VII": 1 / 10, "VIII": 1 / 20, "IX": 1 / 40}

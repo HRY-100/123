@@ -1,6 +1,6 @@
 # Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept. Rien n'est programmé.** 171 évolutions, 130 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
+**Statut : concept. Rien n'est programmé.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.
@@ -51,7 +51,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 
 Les onze recherches de passage durent 54 jours, soit 1 h 48 à vitesse normale.
 
-**Entre deux âges, des générations passent ★.** Une année de vie dure 3 jours de jeu : sans ce bond, les 8 premières personnes pourraient voir l'ère interstellaire. À chaque passage, la date saute et chaque habitant est remplacé par un descendant : même famille, même maison, même métier.
+**Entre deux âges, des générations passent.** Validé par le propriétaire le 24 décembre 2026. Une année de vie dure 3 jours de jeu : sans ce bond, les 8 premières personnes pourraient voir l'ère interstellaire. À chaque passage, la date saute et chaque habitant est remplacé par un descendant : même famille, même maison, même métier.
 
 ## 3. Quatre ressources, du début à la fin
 
@@ -90,7 +90,7 @@ Validé par le propriétaire le 24 décembre 2026. Le joueur voit toujours quatr
 | XII | Commandement de système | Usine de structures |
 
 - **L'ancien stock n'est pas perdu.** Le compteur garde ce qu'il contient, et l'ancienne forme sert encore à construire. Un coût de 500 acier se paie donc avec le compteur Matériaux.
-- **Le reste, ce sont des gisements** (terres rares, uranium, lithium, cobalt et nickel) : on les a ou on ne les a pas. Ils ne sont pas comptés.
+- **Le reste, ce sont des gisements** (terres rares, uranium, lithium, cobalt et nickel) : on les a ou on ne les a pas. Ils ne sont pas comptés. Ce qui manque s'achète par contrat à partir de l'Âge V (partie 4).
 - **Travailleurs aux champs.** À chaque âge, il faut moins de monde pour nourrir la ville. Les bras libérés remplissent la zone suivante.
 
 | Âge | Aux champs ★ | Un paysan doit produire | Avec toutes les évolutions |
@@ -259,7 +259,7 @@ Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
 | Grenier | Grenier communautaire (II) | rien | Le grenier communautaire, agrandi |
 | Forge | Atelier de métallurgie primitive (II) | rien | Fait le fer, les outils et les armes |
 | Rempart | Palissade (II) | A2 | Mur de pierre autour de la cité |
-| Marché | neuf | A4 | Achat et vente de ressources |
+| Marché | neuf | A4 | Nourrit la ville, verse la part du joueur, achète et vend |
 | Bâtiment civique | neuf | B1 | Lois, impôts, diplomatie |
 | Village | neuf | C1 | Centre d'une zone agricole éloignée : dépôt et réserves |
 | Temple | neuf | A2 | Rassemble la population |
@@ -319,7 +319,7 @@ Les grandes routes de l'Antiquité sont coupées. Les villes font revivre le com
 | Forge | Âge III | rien | Fait le fer, les outils et les armes |
 | Domaine seigneurial | neuf | rien | Recherches agricoles ; dirige la zone agricole qui l'entoure |
 | Atelier | neuf | A1 | Transforme les matières en biens à vendre |
-| Grande Halle | neuf | Marché + A2 | Monument du commerce, un seul par ville : foires et zone commerciale |
+| Grande Halle | neuf | Marché + A2 | Monument du commerce, un seul par ville : foires, commandes et zone commerciale |
 | Moulin | Grenier (III) | B2 | Eau ou vent à la place des bras ; monument de la zone agricole |
 | Atelier d'imprimerie ★ | neuf | B3 | Produit des livres |
 | Chantier naval | neuf | A4 | Navires de mer et de fleuve |
@@ -331,7 +331,7 @@ Les grandes routes de l'Antiquité sont coupées. Les villes font revivre le com
 
 - **Agricole :** Moulin.
 - **Résidentielle :** Bâtiment administratif.
-- **Commerciale :** Grande Halle. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Grande Halle.
+- **Commerciale :** Grande Halle. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Grande Halle. Fonction nouvelle : commandes.
 
 ### Passage à l'Âge V
 
@@ -394,14 +394,14 @@ Les villes sont riches, les livres circulent, les navires partent au loin.
 
 - **Agricole :** Ferme royale ★.
 - **Résidentielle :** Hôtel de ville.
-- **Commerciale :** Bourse ★.
+- **Commerciale :** Bourse ★. Fonction nouvelle : contrats.
 - **Industrielle :** Manufacture royale. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Manufacture royale.
 
 ### Passage à l'Âge VI
 
 **Obligatoire**
 - Sciences, mécanismes et production manufacturière connus.
-- Manufacture royale, fer produit et gisement de charbon trouvé.
+- Manufacture royale, fer produit et charbon assuré : un gisement trouvé, ou un contrat signé à la Bourse.
 - Moins de la moitié des travailleurs aux champs ★ (A4 aide beaucoup).
 - 3 500 habitants.
 
@@ -443,15 +443,18 @@ Le charbon est là, les manufactures aussi. Il manque la force pour les faire to
 | Bâtiment | Vient de | Demande | À quoi il sert |
 |---|---|---|---|
 | Préfecture ★ | Hôtel de ville (V) | rien | Bâtiment principal |
-| Mine de charbon | neuf | A1 | Alimente les machines |
+| Mine de charbon | neuf | A1 | Alimente les machines ; se bâtit sur un gisement, ou devient un dépôt livré par contrat |
 | Centrale électrique ★ | neuf | A1 + Mine de charbon | Éclaire la ville et fait tourner les usines |
 | Usine sidérurgique | Manufacture royale (V) | A1 + Mine de charbon | Un haut fourneau qui fait la fonte, puis l'acier avec A2 |
 | Usine mécanique | neuf | A1 | Machines et recherches |
-| Puits de pétrole ★ | neuf | A5 | Carburant |
+| Puits de pétrole ★ | neuf | A5 | Carburant ; se bâtit sur un gisement, ou devient un dépôt livré par contrat |
 | Gare | neuf | A1 + A2 | Trains de marchandises et de voyageurs |
 | Centre de transmissions | neuf | rien | Télégraphe et téléphone |
 | Hôpital | neuf | rien | Soigne la population et les blessés |
 | École publique ★ | neuf | rien | Forme les travailleurs |
+| Commissariat ★ | neuf | rien | Départ de la police : arrête les voleurs, patrouille |
+| Caserne de pompiers ★ | neuf | rien | Départ des pompiers : éteint les incendies |
+| Décharge ★ | neuf | rien | Départ des éboueurs : reçoit les ordures de la ville |
 | Fort moderne | Forteresse bastionnée (V) | A2 | Défend la région |
 | Manufacture d'armes | Âge V | A2 | Fusils et canons |
 
@@ -459,7 +462,7 @@ Le charbon est là, les manufactures aussi. Il manque la force pour les faire to
 
 - **Agricole :** Halle aux grains ★.
 - **Résidentielle :** Préfecture.
-- **Commerciale :** Grand magasin ★.
+- **Commerciale :** Grand magasin ★. Fonction nouvelle : rayons.
 - **Industrielle :** Usine sidérurgique.
 - **Bureaux :** Centre de transmissions. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Centre de transmissions + B2.
 
@@ -528,7 +531,7 @@ Moteurs, acier et pétrole ont changé la ville. Il faut maintenant tout coordon
 
 - **Agricole :** Ferme mécanisée ★.
 - **Résidentielle :** Centre de contrôle.
-- **Commerciale :** Palais des expositions ★.
+- **Commerciale :** Palais des expositions ★. Fonction nouvelle : exposition universelle.
 - **Industrielle :** Usine de moteurs.
 - **Bureaux :** Centre radio.
 
@@ -537,7 +540,7 @@ Moteurs, acier et pétrole ont changé la ville. Il faut maintenant tout coordon
 **Obligatoire**
 - Radio, radar et logistique à grande échelle connus.
 - Poste radar, usine de moteurs et hôpital.
-- Programme de recherche nucléaire ★ et accès à l'uranium. Aucune arme n'est demandée.
+- Programme de recherche nucléaire ★ et uranium assuré, par un gisement ou par un contrat. Aucune arme n'est demandée.
 - 12 000 habitants.
 
 **Au choix, 2 sur 4**
@@ -582,7 +585,7 @@ L'atome est compris, l'électronique arrive. Deux courses commencent : l'énergi
 | Centre de recherche informatique ★ | Centre radio (VII) | rien | Électronique et calcul |
 | Centrale électrique ★ | Âge VI | rien | Passe du charbon au pétrole et au gaz |
 | Centrale nucléaire civile | neuf | B1 | Remplace 5 centrales classiques |
-| Usine de semi-conducteurs ★ | Usine de moteurs (VII) | A2 | Produit le silicium ; demande un gisement de terres rares |
+| Usine de semi-conducteurs ★ | Usine de moteurs (VII) | A2 | Produit le silicium ; demande des terres rares, par gisement ou par contrat |
 | Base de lancement ★ | neuf | C1 | Fusées et satellites |
 | Coopérative agricole ★ | Ferme mécanisée (VII) | rien | Recherches agricoles |
 | Centre radar | Poste radar (VII) | rien | Surveille tout le territoire |
@@ -592,7 +595,7 @@ L'atome est compris, l'électronique arrive. Deux courses commencent : l'énergi
 
 - **Agricole :** Coopérative agricole.
 - **Résidentielle :** Centre de gouvernement.
-- **Commerciale :** Centre commercial ★.
+- **Commerciale :** Centre commercial ★. Fonction nouvelle : visiteurs.
 - **Industrielle :** Usine de semi-conducteurs.
 - **Bureaux :** Centre de recherche informatique.
 
@@ -608,7 +611,7 @@ L'atome est compris, l'électronique arrive. Deux courses commencent : l'énergi
 - Réseaux expérimentaux.
 - Un satellite en orbite ★.
 - Une centrale nucléaire civile sans incident.
-- Silicium et terres rares livrés régulièrement.
+- Silicium et terres rares livrés régulièrement, par gisement ou par contrat.
 
 **Recherche de passage :** 8 unités, 5 jours, à : Centre de gouvernement.
 
@@ -649,7 +652,7 @@ Tout est relié. La ville produit des données autant que des objets.
 | Usine robotisée | Usine de semi-conducteurs (VIII) | A2 | Produit jour et nuit |
 | Centre de lancement ★ | Base de lancement (VIII) | rien | Lanceurs lourds |
 | Laboratoire de cybersécurité | neuf | rien | Protège les réseaux |
-| Usine de batteries ★ | neuf | rien | Batteries ; demande des gisements de lithium, cobalt et nickel |
+| Usine de batteries ★ | neuf | rien | Batteries ; demande lithium, cobalt et nickel, par gisement ou par contrat |
 | Agence spatiale commune ★ ◆ | neuf | C2 | Programme partagé avec un allié |
 | Centre de cyberdéfense | neuf | rien | Opérations militaires |
 
@@ -657,7 +660,7 @@ Tout est relié. La ville produit des données autant que des objets.
 
 - **Agricole :** Ferme verticale ★.
 - **Résidentielle :** Centre de gestion urbaine.
-- **Commerciale :** Marché numérique ★.
+- **Commerciale :** Marché numérique ★. Fonction nouvelle : achat automatique.
 - **Industrielle :** Usine robotisée.
 - **Bureaux :** Centre de données.
 
@@ -674,7 +677,7 @@ Tout est relié. La ville produit des données autant que des objets.
 - Une cyberattaque repoussée ★ (exercice lancé par le joueur).
 - Un système de positionnement.
 - Un accord spatial avec une autre civilisation ★ ◆.
-- Gisements de lithium, cobalt et nickel exploités.
+- Lithium, cobalt et nickel livrés, par gisement ou par contrat.
 
 **Recherche de passage :** 8 unités, 6 jours, à : Centre de gestion urbaine.
 
@@ -724,7 +727,7 @@ La ville de départ garde ses monuments de l'Âge IX.
 
 - **Agricole :** Serre.
 - **Résidentielle :** Base lunaire.
-- **Commerciale :** Marché colonial ★.
+- **Commerciale :** Marché colonial ★. Fonction nouvelle : échanges entre mondes.
 - **Industrielle :** Usine de composants.
 - **Bureaux :** Contrôle de mission ★.
 
@@ -876,7 +879,7 @@ L'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils pr
 
 ## 4. Du contrôle individuel au zonage
 
-Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs, les équipes, le geste « S'installer » et la transformation rue par rue. Les nombres restent à essayer.
+Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs, les équipes, le geste « S'installer », la transformation rue par rue et les fonctions du marché. Les nombres restent à essayer.
 
 **Quand chaque zone s'ouvre**
 
@@ -953,7 +956,30 @@ Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII
 - **Pas d'erreur définitive ★ :** tant que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
 - **Coup de main ★ (Âges III à V) :** 10 habitants reviennent sous les ordres du joueur pendant 2 jours, pour un chantier ou une attaque. Leur travail s'arrête pendant ce temps.
 - **À l'Âge VI ★ :** les derniers travailleurs dirigés deviennent les ouvriers des travaux publics.
-- **Reste à décider :** ce que chaque zone verse au joueur, en nature ou en argent.
+
+**Le marché, cœur de la ville**
+
+Chaque forme ajoute une fonction et garde toutes les précédentes. Acheter et vendre reste possible à tous les âges.
+
+| Âge | Forme | Fonction nouvelle | Ce qui se passe | Ce que vous y gagnez |
+|---|---|---|---|---|
+| III | Marché | La part | Les paysans y apportent leurs récoltes, les habitants viennent s'y nourrir | Votre part : 10, 20 ou 30 %, au choix |
+| IV | Grande Halle | Commandes | Un marchand demande par exemple 200 pains en 5 jours | Payé 2 fois le prix |
+| V | Bourse | Contrats | Une livraison chaque jour, à prix fixe | Ce que votre terre n'a pas arrive quand même |
+| VI | Grand magasin | Rayons | Les habitants achètent les produits de vos usines | Ville plus contente, arrivées + 25 % |
+| VII | Palais des expositions | Exposition universelle | Une fois par âge, la ville présente ses inventions | Une recherche à moitié prix, sauf le passage d'âge |
+| VIII | Centre commercial | Visiteurs | Des voyageurs et les habitants de vos autres villes viennent dépenser | De l'argent sans vendre vos ressources |
+| IX | Marché numérique | Achat automatique | Le marché achète seul quand un compteur passe sous votre seuil | 0 rupture de stock tant qu'il reste de l'argent |
+| X à XII | Marché colonial | Échanges entre mondes | Vos mondes s'envoient ce qu'ils ont en trop | Le surplus d'un monde nourrit l'autre |
+
+- **La part du joueur :** 10 % (habitants contents), 20 % (ni contents ni mécontents), 30 % (habitants mécontents). Elle se règle à tout moment. Avant le marché, les paysans installés déposent tout au stock commun, comme à l'Âge II ★.
+- **En nature, puis en argent :** une part des récoltes et des ventes aux Âges III à V, de l'argent à partir de l'Âge VI. Toutes les zones la versent. L'impôt (Lois et fiscalité, Âge III) s'y ajoute.
+- **Les ouvrages posés à la main** (mines, fonderies, centrales) ne versent pas une part : ils donnent tout au joueur.
+- **L'emplacement compte :** les maisons proches du marché sont mieux nourries et plus contentes. À partir de l'Âge IV, les boutiques de la zone commerciale étendent cet effet ★.
+- **Les prix bougent :** plus vous vendez une ressource, moins elle vaut. Plus vous en achetez, plus elle est chère. Le prix revient en 5 jours ★.
+- **Un contrat remplace un gisement absent.** Matières concernées : charbon (V), pétrole (VI), uranium (VII), terres rares (VIII), lithium (IX), cobalt (IX), nickel (IX). Il compte partout comme le gisement : conditions de passage, bâtiments, recherches. La matière coûte 1,5 fois son prix ★, donc un vrai gisement reste une chance.
+- **Avant les contrats,** le fer et le cuivre qui manquent s'achètent au marché, dès l'Âge III.
+- **Sans adversaire :** des marchands neutres passent toujours ★. Aucune fonction du marché ne demande une autre civilisation.
 
 **La transformation rue par rue, à chaque passage d'âge à partir de l'Âge IV**
 1. Elle part du monument de chaque zone, même s'il a encore son ancienne forme, et avance rue par rue jusqu'au bord.
@@ -977,14 +1003,14 @@ Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII
 
 | Équipe | Clic droit sur | Résultat | Départ |
 |---|---|---|---|
-| Pompiers | Un incendie | Ils l'éteignent | Caserne de pompiers (jeu) |
-| Police | Un cambriolage, une rue | Elle arrête les voleurs ou patrouille | Commissariat (jeu) |
+| Pompiers | Un incendie | Ils l'éteignent | Caserne de pompiers |
+| Police | Un cambriolage, une rue | Elle arrête les voleurs ou patrouille | Commissariat |
 | Hôpital | Un malade, un accident | L'ambulance soigne et ramène | Hôpital |
-| Éboueurs | Un quartier entier | Ils y font leur tournée | Décharge (jeu) |
+| Éboueurs | Un quartier entier | Ils y font leur tournée | Décharge |
 | Militaires | Un ennemi, un lieu | Ils attaquent ou défendent | Fort moderne |
 | Ouvriers des travaux publics | Un chantier, un bâtiment abîmé | Ils bâtissent ou réparent | Préfecture ★ |
 
-(jeu) = service déjà dans le jeu, à ajouter à l'arbre. ★ = ma proposition.
+★ = proposition.
 
 - **Automatiques par défaut.** Les équipes travaillent seules. Dès que le joueur leur donne un ordre, elles lui obéissent. L'ordre fini, elles reprennent leur service.
 - **Pourquoi automatiques :** dans le jeu actuel, un malaise doit être soigné en 25 secondes et un incendie atteint en 40 secondes.
@@ -1029,6 +1055,8 @@ Le joueur n'a pas à les reconstruire. S'il n'a pas l'ancien, il peut bâtir le 
 - **Conditions remises entre les mains du joueur :** la crise de l'Âge III commence quand il lance le passage, la cyberattaque de l'Âge IX est un exercice. Plus de guerre supposée aux Âges VII et VIII, et plus d'alliance à l'Âge VII.
 - **Bonus ramenés à ce qu'il faut :** un paysan de l'Âge VII produit 9 fois plus qu'au début de l'Âge III, au lieu de 40. Les recherches vont au plus 3,5 fois plus vite, au lieu de 16.
 - **Monuments :** ceux de la ville de départ s'arrêtent à l'Âge IX, chaque nouveau monde a les siens.
+- **Carte sans gisement :** charbon, pétrole, uranium ou terres rares absents ne bloquent plus la partie, un contrat les remplace.
+- **Ajoutés à l'Âge VI :** commissariat, caserne de pompiers et décharge, d'où partent trois des six équipes.
 
 Les fiches civ-1 regroupées avec une autre :
 

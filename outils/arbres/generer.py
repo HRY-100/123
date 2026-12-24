@@ -171,9 +171,8 @@ for n, x in BAT:
 # 6. Équipes : elles arrivent avec la dernière zone, et leur bâtiment existe là où on le dit
 if EQUIPES_AGE != ZONES[-1][1]: faute("équipes : elles n'arrivent pas avec la dernière zone")
 if len({q[0] for q in EQUIPES}) != len(EQUIPES): faute("équipes : doublon")
-JEU = open(os.path.join(ICI, "../../bench/city_data.gd"), encoding="utf-8").read()
 for q in EQUIPES:
-    ici = {"arbre": (EQUIPES_AGE, q[3]) in BAT, "jeu": f'"full": "{q[3]}"' in JEU, "base": q[3] == PAR[EQUIPES_AGE]["base"]}
+    ici = {"arbre": (EQUIPES_AGE, q[3]) in BAT, "base": q[3] == PAR[EQUIPES_AGE]["base"]}
     if not all(q): faute(f"équipe {q[0]} : case vide")
     if not ici.get(q[4]): faute(f"équipe {q[0]} : bâtiment « {q[3]} » introuvable ({q[4]})")
 # 7. « S'installer » et transformation rue par rue
@@ -187,6 +186,28 @@ for a in AGES[debut_rues:-1]:
 if [ROM.index(n) for n in METIERS] != sorted(ROM.index(n) for n in METIERS) or list(METIERS)[0] != ZONES[0][1]: faute("métiers : ordre")
 if ECOLE not in BAT: faute("métiers : école introuvable")
 if not APPRENDRE[1] < APPRENDRE[0]: faute("métiers : l'école ne sert à rien")
+# 8. Marché : une fonction nouvelle par forme, la part, et des contrats avant le premier manque possible
+i = [z[0] for z in ZONES].index("Commerciale")
+formes = {n: f[i].lstrip("*") for t in (MONUMENTS, MONUMENTS_NOUVEAU_MONDE) for n, f in t.items() if len(f) > i}
+if list(MARCHE) != ["III"] + list(formes)[:-2]: faute("marché : un âge sans fonction nouvelle")
+for n, m in MARCHE.items():
+    if m[0] != formes.get(n, "Marché"): faute(f"{n} : le marché s'appelle « {m[0]} » ici et « {formes.get(n)} » dans les monuments")
+    if not all(m): faute(f"{n} : marché, case vide")
+for j in (1, 3):
+    if len({m[j] for m in MARCHE.values()}) != len(MARCHE): faute("marché : deux fonctions identiques")
+if noms & {m[1] for m in MARCHE.values()}: faute(f"marché : nom déjà pris {noms & {m[1] for m in MARCHE.values()}}")
+if ("III", "Marché") not in ACQUIS["III"]: faute("marché : facultatif, la zone agricole ne verserait rien")
+if [p[0] for p in PARTS] != sorted({p[0] for p in PARTS}) or len({p[1] for p in PARTS}) < 3: faute("marché : les parts ne donnent pas de choix")
+if MARCHE.get(CONTRATS[0], ("", ""))[1] != "Contrats": faute("contrats : mauvais âge")
+if CONTRATS[1] <= 1: faute("contrats : un gisement ne servirait plus à rien")
+for m, n in MANQUES:
+    if ROM.index(n) < ROM.index(CONTRATS[0]): faute(f"{n} : {m} demandé avant les contrats")
+for a in AGES[:9]:
+    for t in [r[0] for r in a["regles"]] + [w[0] for w in a["voies"]] + [b[2] for b in a["bats"] if re.search("demande|gisement", b[2])]:
+        manque = [m for m, _ in MANQUES if m in t.lower()]
+        if ("gisement" in t.lower() or manque and "livrés sans" not in t) and "contrat" not in t: faute(f"{a['n']} : « {t} » bloque une carte sans gisement")
+        for m in manque:
+            if ROM.index(a["n"]) < ROM.index(dict(MANQUES)[m]): faute(f"{a['n']} : {m} demandé plus tôt que prévu")
 for n, genre, i, _ in REGROUPES:
     fiche(n, genre, i)
     if i in [b[3] for b in PAR[n]["bats"]] + [e[8] for e in PAR[n]["evos"]]: faute(f"{n} : fiche {i} regroupée mais encore présente")
@@ -194,7 +215,7 @@ if fautes:
     print("\n".join(fautes)); sys.exit(1)
 
 # ---------------------------------------------------------------- document
-OU = {"arbre": "", "jeu": " (jeu)", "base": " ★"}
+OU = {"arbre": "", "base": " ★"}
 mil = lambda x: f"{x:,}".replace(",", " ")
 nb = lambda x: ("%.3g" % x).replace(".", ",")
 date = lambda n: f"{mil(-DATES[n])} av. J.-C." if DATES[n] < 0 else str(DATES[n])
@@ -252,7 +273,7 @@ for a in AGES:
 o.append(f"""
 Les onze recherches de passage durent {tj} jours, soit {tj*2//60} h {tj*2%60:02d} à vitesse normale.
 
-**Entre deux âges, des générations passent ★.** Une année de vie dure 3 jours de jeu : sans ce bond, les 8 premières personnes pourraient voir l'ère interstellaire. À chaque passage, la date saute et chaque habitant est remplacé par un descendant : même famille, même maison, même métier.
+**Entre deux âges, des générations passent.** Validé par le propriétaire le 24 décembre 2026. Une année de vie dure 3 jours de jeu : sans ce bond, les 8 premières personnes pourraient voir l'ère interstellaire. À chaque passage, la date saute et chaque habitant est remplacé par un descendant : même famille, même maison, même métier.
 
 ## 3. Quatre ressources, du début à la fin
 
@@ -265,7 +286,7 @@ o.append("\n**D'où viennent l'énergie et les matériaux**\n\n| Âge | Énergie
 o += [f"| {n} | " + " | ".join(SOURCES.get(s, s) for f, s in r[1:3]) + " |" for n, r in RESSOURCES.items()]
 o.append(f"""
 - **L'ancien stock n'est pas perdu.** Le compteur garde ce qu'il contient, et l'ancienne forme sert encore à construire. Un coût de 500 acier se paie donc avec le compteur Matériaux.
-- **Le reste, ce sont des gisements** ({GISEMENTS}) : on les a ou on ne les a pas. Ils ne sont pas comptés.
+- **Le reste, ce sont des gisements** ({GISEMENTS}) : on les a ou on ne les a pas. Ils ne sont pas comptés. Ce qui manque s'achète par contrat à partir de l'Âge {CONTRATS[0]} (partie 4).
 - **Travailleurs aux champs.** À chaque âge, il faut moins de monde pour nourrir la ville. Les bras libérés remplissent la zone suivante.
 
 | Âge | Aux champs ★ | Un paysan doit produire | Avec toutes les évolutions |
@@ -287,10 +308,12 @@ for k, a in enumerate(AGES):
         for z, m in zip(ZONES, MONUMENTS[n]):
             t = f"- **{z[0]} :** {etoile(m)}"
             if z[1] == n: t += f". **Cette zone s'ouvre ici**, {'à ' + mil(z[3]) + ' habitants' if z[3] else 'dès l’entrée dans l’âge'.replace('’', chr(39))}. Demande : {' + '.join(z[4])}"
+            if z[0] == "Commerciale": t += f". Fonction nouvelle : {MARCHE[n][1][0].lower() + MARCHE[n][1][1:]}"
             o.append(t + ".")
     if n in MONUMENTS_NOUVEAU_MONDE:
         o.append("\n### Monuments d'un nouveau monde\n\nLa ville de départ garde ses monuments de l'Âge IX.\n")
-        o += [f"- **{z[0]} :** {etoile(m)}." for z, m in zip(ZONES, MONUMENTS_NOUVEAU_MONDE[n])]
+        neuf = lambda z: f" Fonction nouvelle : {MARCHE[n][1][0].lower() + MARCHE[n][1][1:]}." if z[0] == "Commerciale" and n in MARCHE else ""
+        o += [f"- **{z[0]} :** {etoile(m)}.{neuf(z)}" for z, m in zip(ZONES, MONUMENTS_NOUVEAU_MONDE[n])]
     if n == EQUIPES_AGE:
         o.append(f"\n### Équipes dirigées\n\nLes civils sont autonomes. Le joueur dirige : {', '.join(q[0].lower() for q in EQUIPES)}. Détail en partie 4.")
     if a["choix"]:
@@ -304,7 +327,7 @@ o += [f"| {x}{civ('fin', x)} | {y} |" for x, y in VICTOIRES]
 o.append("""
 ## 4. Du contrôle individuel au zonage
 
-Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs, les équipes, le geste « S'installer » et la transformation rue par rue. Les nombres restent à essayer.
+Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monuments et leurs pouvoirs, les équipes, le geste « S'installer », la transformation rue par rue et les fonctions du marché. Les nombres restent à essayer.
 
 **Quand chaque zone s'ouvre**
 
@@ -340,6 +363,9 @@ o.append(f"""
 | Zone | Pouvoir | Effet |
 |---|---|---|""")
 o += [f"| {z[0]} | {z[6]} | {z[7]} |" for z in ZONES]
+marche = "\n".join(f"| {n if n != 'X' else 'X à XII'} | {m[0]} | {m[1]} | {m[2]} | {m[3].format(parts=', '.join(str(p[0]) for p in PARTS[:-1]) + ' ou ' + str(PARTS[-1][0]))} |" for n, m in MARCHE.items())
+parts = ", ".join(f"{p} % ({t})" for p, t in PARTS)
+manques = "Matières concernées : " + ", ".join(f"{m} ({n})" for m, n in MANQUES)
 avant_equipes = ROM[ROM.index(EQUIPES_AGE) - 1]
 bornes = list(METIERS) + ["X"]
 metiers = " → ".join(f"{m} ({n if ROM[ROM.index(bornes[i + 1]) - 1] == n else n + (' à ' if ROM.index(bornes[i + 1]) - ROM.index(n) > 2 else ' et ') + ROM[ROM.index(bornes[i + 1]) - 1]})" for i, (n, m) in enumerate(METIERS.items()))
@@ -361,7 +387,23 @@ o.append(f"""
 - **Pas d'erreur définitive ★ :** tant que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
 - **{AIDE[0]} ★ (Âges {ZONES[0][1]} à {avant_equipes}) :** {AIDE[1]} habitants reviennent sous les ordres du joueur pendant {AIDE[2]} jours, pour un chantier ou une attaque. Leur travail s'arrête pendant ce temps.
 - **À l'Âge {EQUIPES_AGE} ★ :** les derniers travailleurs dirigés deviennent les ouvriers des travaux publics.
-- **Reste à décider :** ce que chaque zone verse au joueur, en nature ou en argent.
+
+**Le marché, cœur de la ville**
+
+Chaque forme ajoute une fonction et garde toutes les précédentes. Acheter et vendre reste possible à tous les âges.
+
+| Âge | Forme | Fonction nouvelle | Ce qui se passe | Ce que vous y gagnez |
+|---|---|---|---|---|
+{marche}
+
+- **La part du joueur :** {parts}. Elle se règle à tout moment. Avant le marché, les paysans installés déposent tout au stock commun, comme à l'Âge II ★.
+- **En nature, puis en argent :** une part des récoltes et des ventes aux Âges {ZONES[0][1]} à {avant_equipes}, de l'argent à partir de l'Âge {EQUIPES_AGE}. Toutes les zones la versent. L'impôt (Lois et fiscalité, Âge III) s'y ajoute.
+- **Les ouvrages posés à la main** (mines, fonderies, centrales) ne versent pas une part : ils donnent tout au joueur.
+- **L'emplacement compte :** les maisons proches du marché sont mieux nourries et plus contentes. À partir de l'Âge IV, les boutiques de la zone commerciale étendent cet effet ★.
+- **Les prix bougent :** plus vous vendez une ressource, moins elle vaut. Plus vous en achetez, plus elle est chère. Le prix revient en 5 jours ★.
+- **Un contrat remplace un gisement absent.** {manques}. Il compte partout comme le gisement : conditions de passage, bâtiments, recherches. La matière coûte {nb(CONTRATS[1])} fois son prix ★, donc un vrai gisement reste une chance.
+- **Avant les contrats,** le fer et le cuivre qui manquent s'achètent au marché, dès l'Âge III.
+- **Sans adversaire :** des marchands neutres passent toujours ★. Aucune fonction du marché ne demande une autre civilisation.
 
 **La transformation rue par rue, à chaque passage d'âge à partir de l'Âge {ROM[debut_rues]}**
 1. Elle part du monument de chaque zone, même s'il a encore son ancienne forme, et avance rue par rue jusqu'au bord.
@@ -387,7 +429,7 @@ o.append(f"""
 |---|---|---|---|
 """ + "\n".join(f"| {q[0]} | {q[1]} | {q[2]} | {q[3]}{OU[q[4]]} |" for q in EQUIPES) + """
 
-(jeu) = service déjà dans le jeu, à ajouter à l'arbre. ★ = ma proposition.
+★ = proposition.
 
 - **Automatiques par défaut.** Les équipes travaillent seules. Dès que le joueur leur donne un ordre, elles lui obéissent. L'ordre fini, elles reprennent leur service.
 - **Pourquoi automatiques :** dans le jeu actuel, un malaise doit être soigné en 25 secondes et un incendie atteint en 40 secondes.
@@ -415,6 +457,8 @@ o.append("""
 - **Conditions remises entre les mains du joueur :** la crise de l'Âge III commence quand il lance le passage, la cyberattaque de l'Âge IX est un exercice. Plus de guerre supposée aux Âges VII et VIII, et plus d'alliance à l'Âge VII.
 - **Bonus ramenés à ce qu'il faut :** un paysan de l'Âge VII produit 9 fois plus qu'au début de l'Âge III, au lieu de 40. Les recherches vont au plus 3,5 fois plus vite, au lieu de 16.
 - **Monuments :** ceux de la ville de départ s'arrêtent à l'Âge IX, chaque nouveau monde a les siens.
+- **Carte sans gisement :** charbon, pétrole, uranium ou terres rares absents ne bloquent plus la partie, un contrat les remplace.
+- **Ajoutés à l'Âge VI :** commissariat, caserne de pompiers et décharge, d'où partent trois des six équipes.
 
 Les fiches civ-1 regroupées avec une autre :
 
