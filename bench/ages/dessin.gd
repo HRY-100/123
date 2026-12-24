@@ -8,6 +8,7 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
 const TOMBE_A := 10                  # unités coupées avant que l'arbre tombe [PI]
@@ -82,6 +83,7 @@ const BATEAU := "age_02/AGE02_BATEAU"
 const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les roues font 1 m
 
 var camp
+var routes: Chemins                  # les routes, sur le sol
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -118,6 +120,9 @@ var _cible: MeshInstance3D           # ce que la souris vise, ou la chose choisi
 func preparer(c) -> void:
 	camp = c
 	name = "Dessin"
+	routes = Chemins.new()
+	add_child(routes)
+	routes.preparer(c)
 	_camp()
 	_ressources()
 	for info in Age2.BATIMENTS.values() + Age2.FORMES.values() + [Age2.PORTE]:   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
@@ -379,8 +384,8 @@ func _pousser(b: Dictionary) -> void:
 	v.epi.multimesh.visible_instance_count = ceili(v.epi.multimesh.instance_count * (b.grain / b.plein if b.phase == "mure" and b.plein > 0.0 else 1.0))
 
 
-## Le bâtiment suit la souris ; rouge si l'endroit ne convient pas.
-func projeter(type: String, p: Vector2, bon: bool) -> void:
+## Le bâtiment suit la souris ; rouge si l'endroit ne convient pas, orange si aucune route n'y touche.
+func projeter(type: String, p: Vector2, bon: bool, sans_route := false) -> void:
 	if _projet == null:
 		_projet = MeshInstance3D.new()
 		_projet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -398,7 +403,7 @@ func projeter(type: String, p: Vector2, bon: bool) -> void:
 		_projet.mesh = _maille(camp.village.forme(type).modele)
 	_projet.position = Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.05, p.y)
 	_projet.rotation.y = camp.village.orienter(type, p)
-	_projet_voile.albedo_color = Color(ALLER if bon else REFUS, 0.45)
+	_projet_voile.albedo_color = Color(REFUS if not bon else (AGIR if sans_route else ALLER), 0.45)
 
 
 ## La palissade que l'on trace : [place, tour, étirement, porte, convient] ; en rouge, ce qui ne se posera pas.
@@ -538,6 +543,15 @@ func tondre(c: Vector2, demi: float) -> void:
 			_a_tondre[Vector2i(x, z)] = true
 
 
+## À l'ouverture : sous tout ce qui est déjà bâti et sur toutes les routes.
+func tout_tondre() -> void:
+	for b in camp.village.batiments.values():
+		if b.n > 0:
+			tondre(b.pos, camp.village.infos(b).demi)
+	for c in camp.village.routes.mailles:
+		tondre(camp.monde.centre(c), Monde.PAS * 1.5)
+
+
 func _tondre_carre(ici: Vector2i) -> void:
 	var carre: Array = _carres.get(ici, [])
 	if carre.is_empty():
@@ -549,12 +563,17 @@ func _tondre_carre(ici: Vector2i) -> void:
 		if e.n > 0 and maxf(d.x, d.y) < PRE * 0.5 + 9.0:
 			var plein: bool = e.type in ["parcelles", "prairie", "palissade"]   # tout le carré du terrain, pas le rond
 			sous.append([e.pos, float(Age2.BATIMENTS[e.type].demi) * (0.95 if plein else 0.9), plein])
+	var terre: Dictionary = routes.sans_herbe(coin, PRE)
 	for k in 2:
 		if carre[k] == null:
 			continue
 		var places: PackedFloat32Array = carre[2 + k].duplicate()
 		for i in range(0, places.size(), 16):
 			var q := coin + Vector2(places[i + 3], places[i + 11])
+			if terre.has(Vector2i((q * Chemins.FIN).floor())):
+				for j in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+					places[i + j] = 0.0
+				continue
 			for e in sous:
 				var d: Vector2 = (q - e[0]).abs()
 				if (maxf(d.x, d.y) if e[2] else d.length()) < e[1]:
@@ -743,8 +762,13 @@ static func rayon(genre: String) -> float:
 
 func evenement(quoi: String, d: Dictionary) -> void:
 	match quoi:
+		"route":
+			routes.changer(d.mailles)
+			for c in d.mailles:
+				tondre(camp.monde.centre(c), Monde.PAS * 1.5)
 		"chantier":
 			_edifier(d.b)
+			routes.autour_de(d.b)
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"bati":
 			_edifier(d.b)
@@ -752,6 +776,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			if _batis.has(d.b.n):
 				_batis[d.b.n].noeud.queue_free()
 				_batis.erase(d.b.n)
+			routes.autour_de(d.b)
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
 			for b in camp.village.batiments.values():
@@ -789,6 +814,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 func montrer(dt: float) -> void:
 	_t += dt
 	_nouveaux()
+	routes.montrer()
 	for ici in _a_tondre:
 		_tondre_carre(ici)
 	_a_tondre.clear()

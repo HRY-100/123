@@ -173,6 +173,9 @@ func _depart(p: Personne, ajouter: bool) -> Vector2:
 func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 	if not b.fini:
 		_au_batiment("batir", qui, b, ajouter)
+	elif not village.en_service(b):   # rien à y faire : on va seulement devant
+		_dire("inactif", {"b": b})
+		aller(qui, b.pos + Vector2(0.0, village.infos(b).demi + 1.0), ajouter)
 	elif METIERS.has(b.type):
 		_au_batiment(METIERS[b.type], qui, b, ajouter)
 	elif b.type == "menuiserie" and (b.chariots > 0 or qui.any(func(p): return p.chariot)):
@@ -259,7 +262,7 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 	p.place = Vector2.INF
 	p.temps = 0.0
 	p.embarque = 0
-	if p.bateau > 0 and not (o.type == "recolter" and o.genre == "poisson" and village.batiments.has(p.bateau)):
+	if p.bateau > 0 and not (o.type == "recolter" and o.genre == "poisson" and village.ouvert(p.bateau)):
 		_accoster(p)   # d'abord rendre le bateau
 		return
 	match o.type:
@@ -286,7 +289,9 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 			_rentrer(p)
 		"batir", "cultiver", "elever", "fabriquer", "chariot":
 			var b: Dictionary = village.batiments.get(o.b, {})
-			if b.is_empty() or (o.type == "batir") == b.fini:
+			if b.is_empty() or (o.type == "batir") == b.fini or (b.fini and not village.en_service(b)):
+				if not b.is_empty() and b.fini and o.type != "batir":
+					_dire("inactif", {"b": b})
 				_suivant(p)
 				return
 			_approcher_batiment(p, b)
@@ -340,7 +345,7 @@ func _autre_batiment(p: Personne, sauf: Dictionary) -> void:
 	for b in village.batiments.values():
 		if b.n == sauf.n or b.pos.distance_to(sauf.pos) > CHERCHE:
 			continue
-		var bon: bool = not b.fini if type == "batir" else b.fini and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type)
+		var bon: bool = not b.fini if type == "batir" else village.en_service(b) and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type)
 		if bon and (mieux.is_empty() or b.pos.distance_to(p.pos) < mieux.pos.distance_to(p.pos)):
 			mieux = b
 	if mieux.is_empty():
@@ -587,7 +592,7 @@ func _marcher(p: Personne, dt: float) -> bool:
 
 func _au_travail(p: Personne) -> void:
 	if p.embarque > 0:   # la voilà à bord, si le camp de pêche est toujours là
-		if village.batiments.has(p.embarque):
+		if village.ouvert(p.embarque):
 			p.bateau = p.embarque
 			p.quai = p.pos
 		_commencer(p, p.ordre)
@@ -615,7 +620,7 @@ func _au_travail(p: Personne) -> void:
 
 ## À la menuiserie : elle rend son chariot, ou en prend un.
 func _au_chariot(p: Personne, b: Dictionary) -> void:
-	if b.is_empty():
+	if b.is_empty() or not village.en_service(b):
 		return
 	if p.chariot or b.chariots > 0:
 		b.chariots += 1 if p.chariot else -1
@@ -668,6 +673,10 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		if b.fini:
 			_apres_le_chantier(p, b)
 		return
+	if not village.en_service(b):   # la route a été effacée
+		_dire("inactif", {"b": b})
+		_suivant(p)
+		return
 	if p.ordre.type == "fabriquer":
 		_regarder(p, b.pos, dt)
 		p.temps = minf(p.temps + dt / Age2.FABRIQUER_S, 1.0)
@@ -709,7 +718,10 @@ func _apres_le_chantier(p: Personne, b: Dictionary) -> void:
 		_au_batiment("batir", [p], mieux, false)
 		return
 	if METIERS.has(b.type):
-		employer([p], b)
+		if village.en_service(b):
+			employer([p], b)
+		else:
+			_repos(p)
 		return
 	var proche := {}
 	for g in monde.pres(b.pos, 22.0):
@@ -846,7 +858,7 @@ func _retirer_le_piege(a: Dictionary) -> void:
 func _mener(p: Personne) -> void:
 	var a := monde.animal(int(p.ordre.a))
 	var e: Dictionary = village.batiments.get(p.bat(), {})
-	if e.is_empty() or not e.fini:
+	if e.is_empty() or not village.en_service(e):
 		e = village.enclos_libre(p.pos)
 	if a.is_empty() or a.mort or e.is_empty():
 		_dire("sans_enclos", {"p": p})
@@ -867,7 +879,7 @@ func _mener(p: Personne) -> void:
 func _conduire(p: Personne, dt: float) -> void:
 	var a := monde.animal(int(p.ordre.a))
 	var e: Dictionary = village.batiments.get(p.bat(), {})
-	if e.is_empty():
+	if e.is_empty() or not village.en_service(e):
 		_mener(p)
 		return
 	var fini := _marcher(p, dt)

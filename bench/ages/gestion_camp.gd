@@ -222,9 +222,9 @@ func par_lieu() -> Dictionary:
 			o[k][q] = x + (0.0 if is_nan(o[k][q]) else o[k][q])
 	for b in camp.village.batiments.values():
 		plus.call("bati", b.pos, 1.0)
-		if b.fini and int(camp.village.infos(b).loge) > 0:
+		if camp.village.en_service(b) and int(camp.village.infos(b).loge) > 0:
 			plus.call("logement", b.pos, float(camp.village.infos(b).loge))
-		if b.fini and b.type == "parcelles":
+		if camp.village.en_service(b) and b.type == "parcelles":
 			plus.call("champs", b.pos, 1.0)
 	for g in camp.monde.gisements.values():
 		plus.call(Monde.GENRES[g.genre].res, g.pos, float(g.reste))
@@ -325,6 +325,8 @@ func legende() -> Array:
 	var l: Array = c.leg.duplicate()
 	if calque == "champs" and camp.village.sait("C1"):
 		l.append(["Terre fertile", Color("#8fbf4d")])
+	if camp.village.batiments.values().any(func(b): return b.fini and not camp.village.en_service(b)):
+		l.append(["Sans route : inactif", Kit.MAUVAIS])
 	return [c.nom, l]
 
 
@@ -383,7 +385,7 @@ func detail() -> Array:
 		if p != null:
 			return ["p%d" % objet, _personne(p)]
 	elif objet >= 0 and camp.village.batiments.has(objet):
-		return ["b%d %s" % [objet, camp.village.batiments[objet].fini], _batiment(camp.village.batiments[objet])]
+		return ["b%d %s" % [objet, camp.village.en_service(camp.village.batiments[objet])], _batiment(camp.village.batiments[objet])]
 	objet = -1
 	if quartier >= 0:
 		return ["q%d %d" % [quartier, vu], _lieu()]
@@ -642,7 +644,7 @@ func _evolutions() -> Array:
 		if v.sait(code) or v.en_recherche(code) or v.verrou(code) != "":
 			continue
 		var e: Array = v.evos()[code]
-		var lieu: Dictionary = v.finis(e[1])[0]
+		var lieu: Dictionary = v.actifs(e[1])[0]
 		if v.empeche(lieu, code) == "" and boutons.size() < 3:
 			if boutons.is_empty():
 				dit = "%s : %s." % [e[0], str(e[4]).left(1).to_lower() + str(e[4]).substr(1)]
@@ -662,7 +664,7 @@ func _evolutions() -> Array:
 
 
 func _rechercher(code: String) -> void:
-	var lieux: Array = camp.village.finis("tente" if code == Age2.PASSAGE else camp.village.evos()[code][1])
+	var lieux: Array = camp.village.actifs("tente" if code == Age2.PASSAGE else camp.village.evos()[code][1])
 	if not lieux.is_empty() and camp.village.lancer(lieux[0], code):
 		dire("%s : recherche lancée.%s" % [camp.village.nom(code), " Relancez le temps pour qu'elle avance." if camp.pause else ""])
 	montrer()

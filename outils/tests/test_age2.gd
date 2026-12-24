@@ -160,6 +160,7 @@ func _voies() -> void:
 	# On peut bâtir la nouvelle forme directement, et le village grandit encore.
 	riche()
 	var neuf: Dictionary = v.fonder("parcelles", endroit("parcelles", c.monde.fertiles[1].pos))
+	v.routes.desservir(neuf)
 	v.batir(neuf, 1, 10000.0)
 	await images(3)
 	check("un champ se bâtit directement", v.infos(neuf).nom == "Champ" and c.dessin._batis[neuf.n].epi.multimesh.instance_count == 14 * 17)

@@ -1,14 +1,16 @@
 extends Control
 ## Souris et clavier du camp, avec les gestes d'Age of Empires. Clic gauche : choisir, ou poser le
-## bâtiment préparé. Clic droit : donner un ordre. Dessine aussi le rectangle de sélection, les
+## bâtiment préparé, ou tracer une route. Clic droit : donner un ordre. Dessine aussi le rectangle de sélection, les
 ## jauges et la file d'ordres.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Dessin := preload("res://bench/ages/dessin.gd")
 const Age := preload("res://bench/ages/age1.gd")
+const Village := preload("res://bench/ages/village.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 
+const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
 const SEUIL := 7.0               # px : au-delà, le clic devient un rectangle
 const DOUBLE_MS := 350
 const BORD := 10.0               # px du bord de l'image où la vue glisse
@@ -19,11 +21,14 @@ var choix: Array = []            # personnes choisies
 var objet := {}                  # chose choisie : {genre, n} (arbre, tente, cerf…)
 var survol := {}                 # sous la souris : {personne} ou {genre, n}
 var groupes := {}                # chiffre → personnes
-var pose := ""                   # bâtiment que l'on s'apprête à poser
+var pose := ""                   # bâtiment que l'on s'apprête à poser, ou l'un des gestes de VOIRIE
 var grille := false              # B : la touche suivante prend une case des ordres
 var _pose_suite := false         # un premier a été posé avec Maj : les suivants viennent après
-var _trace := Vector2.INF        # palissade : la ligne part d'ici
+var _trace := Vector2.INF        # palissade et route : la ligne part d'ici
 var _ligne: Array = []           # ses longueurs : [place, tour, étirement, porte, convient]
+var _troncon: Array = []         # mailles de route que l'on trace ou que l'on efface
+var _troncon_dit := ""
+var _troncon_vu := ""            # ce pour quoi elles ont été cherchées
 var _peche := [0, -10000, ""]    # banc visé, quand on l'a regardé, ce que l'on y ferait
 var _debut := Vector2.INF        # bouton gauche enfoncé ici
 var _rectangle := false
@@ -137,8 +142,14 @@ func place_objet(o: Dictionary) -> Vector2:
 func intention() -> String:
 	if pose == "palissade" and not _ligne.is_empty():
 		return _dire_ligne()
+	if pose in VOIRIE:
+		return _troncon_dit if camp.sol_vise(_souris) != Vector2.INF else ""
 	if pose != "":
-		return _pourquoi_pas(pose, camp.village.caler(camp.sol_vise(_souris))) if camp.sol_vise(_souris) != Vector2.INF else ""
+		var sol: Vector2 = camp.sol_vise(_souris)
+		if sol == Vector2.INF:
+			return ""
+		var raison := _pourquoi_pas(pose, camp.village.caler(sol))
+		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route ne touche cet endroit : il faudra en tracer une pour qu'il serve"
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
 	match survol.genre:
@@ -153,6 +164,8 @@ func intention() -> String:
 				return "Bâtir : %s" % camp.village.infos(b).nom
 			if b.type == "piege":
 				return "Prendre la chèvre" if _dans_le_piege(b) > 0 else "Aller au piège"
+			if not camp.village.en_service(b):
+				return "Inactif : aucune route ne le touche"
 			if Gens.METIERS.has(b.type):
 				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser"}[b.type]
 			if b.type == "menuiserie" and (b.chariots > 0 or choix.any(func(p): return p.chariot)):
@@ -247,6 +260,11 @@ func _pourquoi_pas(type: String, p: Vector2) -> String:
 	return r if r != "" else camp.village.refus(type, p)
 
 
+## Ce bâtiment, posé là, ne serait touché par aucune route.
+func _loin_des_routes(type: String, p: Vector2) -> bool:
+	return not type in Village.SANS_ROUTE and not camp.village.routes.toucherait(type, camp.village.caler(p))
+
+
 func _poser(e: Vector2, maj: bool) -> void:
 	var p: Vector2 = camp.sol_vise(e)
 	if p == Vector2.INF:
@@ -284,10 +302,54 @@ func _dire_ligne() -> String:
 		+ (", avec une porte" if _ligne.any(func(e): return e[3] and e[4]) else "") + ("  ·  en rouge : %d sans place ou sans bois" % (_ligne.size() - n) if n < _ligne.size() else "")
 
 
+## Route : ce qui sera tracé ou effacé si l'on relâche ici, et ce que cela change pour les bâtiments.
+func _tendre_route(p: Vector2) -> void:
+	var r = camp.village.routes
+	var de := _trace if _trace != Vector2.INF else p
+	var vu := "%s %s %s %d %d" % [pose, camp.monde.maille(de), camp.monde.maille(p), r.mailles.size(), camp.village.batiments.size()]
+	if vu == _troncon_vu:
+		return
+	_troncon_vu = vu
+	var trace: bool = pose == "route"
+	_troncon = r.trace(de, p) if trace else r.sous(de, p)
+	if _troncon.is_empty():
+		_troncon_dit = "Aucune route ne peut aller là" if trace else ("Appuyer, puis glisser sur une route pour l'effacer" if _trace == Vector2.INF else "Rien à effacer ici")
+		return
+	var apres: Dictionary = r.mailles.duplicate()
+	for c in _troncon:
+		if trace:
+			apres[c] = true
+		else:
+			apres.erase(c)
+	var l: Array = camp.village.batiments.values().filter(func(b): return not b.type in Village.SANS_ROUTE and b.route != trace and r.touche(b, apres) == trace)
+	_troncon_dit = ("Appuyer, puis glisser" if trace else "Effacer") if _trace == Vector2.INF else ("%d m de route" if trace else "%d m à effacer") % (_troncon.size() * 2)
+	if not l.is_empty():
+		_troncon_dit += ("  ·  touche " if trace else "  ·  ne touchera plus ") + camp.village.liste(l)
+
+
+## Fin du tracé d'une route : elle est là, ou n'est plus là, aussitôt.
+func _tracer_route(p: Vector2) -> void:
+	var r = camp.village.routes
+	var l: Array = r.trace(_trace, p) if pose == "route" else r.sous(_trace, p)
+	_trace = Vector2.INF
+	_troncon_vu = ""
+	if pose == "effacer":
+		if l.is_empty() and r.mailles.has(camp.monde.maille(p)):
+			camp.hud.dire("%s garde toujours sa route." % camp.village.infos(camp.village.batiments[0]).nom)
+		r.effacer(l)
+	elif l.is_empty():
+		camp.hud.dire("Aucune route ne peut aller là.")
+	else:
+		r.poser(l)
+
+
 ## Fin du tracé : les personnes choisies se partagent la ligne.
 func _tracer(e: Vector2, maj: bool) -> void:
 	var p: Vector2 = camp.sol_vise(e)
 	var de := _trace
+	if pose in VOIRIE and p != Vector2.INF:
+		_tracer_route(p)
+		return
 	_trace = Vector2.INF
 	if p == Vector2.INF:
 		return
@@ -423,6 +485,13 @@ func tente() -> void:
 	camp.centrer(camp.monde.site)
 
 
+## Prend ou repose l'outil Route.
+func tracer_des_routes(oui := true, geste := "route") -> void:
+	pose = geste if oui else ""
+	_trace = Vector2.INF
+	_troncon_vu = ""
+
+
 func centrer_choix() -> void:
 	if choix.is_empty():
 		camp.centrer(place_objet(objet) if not objet.is_empty() else camp.monde.site)
@@ -492,9 +561,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 				if _trace != Vector2.INF and not ev.pressed:
 					_tracer(ev.position, ev.shift_pressed)
 				elif pose != "":
-					if ev.pressed and pose == "palissade" and camp.sol_vise(ev.position) != Vector2.INF:
+					if ev.pressed and (pose == "palissade" or pose in VOIRIE) and camp.sol_vise(ev.position) != Vector2.INF:
 						_trace = camp.village.caler(camp.sol_vise(ev.position))
-					elif ev.pressed:
+					elif ev.pressed and not pose in VOIRIE:
 						_poser(ev.position, ev.shift_pressed)
 				elif ev.pressed:
 					_debut = ev.position
@@ -578,6 +647,8 @@ func _touche(ev: InputEventKey) -> bool:
 			agir({"genre": "tente", "n": -1})
 	elif c == KEY_B:
 		grille = camp.hud.ordres.lettrer()
+	elif c == KEY_C:
+		tracer_des_routes(pose != "route")
 	elif c == KEY_T:
 		camp.hud.ouvrir_arbre()
 	elif c == KEY_G:
@@ -605,21 +676,28 @@ func suivre(dt: float) -> void:
 	if not objet.is_empty() and (place_objet(objet) == Vector2.INF or (objet.genre == "cerf" and camp.monde.animal(objet.n).mort)):
 		var a: Dictionary = camp.monde.animal(objet.n) if objet.genre == "cerf" else {}
 		objet = {"genre": "viande", "n": a.gisement} if not a.is_empty() and camp.monde.gisements.has(a.gisement) else {}
-	if choix.is_empty():
+	if choix.is_empty() and not pose in VOIRIE:
 		pose = ""
-	if pose != "palissade":
+	if pose != "palissade" and not pose in VOIRIE:
 		_trace = Vector2.INF
 	_ligne = []
 	var ici: Vector2 = camp.sol_vise(_souris) if pose != "" and _actif() else Vector2.INF
+	if ici == Vector2.INF or not pose in VOIRIE:
+		_troncon = []
+		_troncon_vu = ""
 	if ici == Vector2.INF:
+		camp.dessin.projeter("", Vector2.ZERO, false)
+	elif pose in VOIRIE:
+		_tendre_route(ici)
 		camp.dessin.projeter("", Vector2.ZERO, false)
 	elif pose == "palissade":
 		_tendre(camp.village.caler(ici))
 		camp.dessin.projeter("", Vector2.ZERO, false)
 	else:
 		ici = camp.village.caler(ici)
-		camp.dessin.projeter(pose, ici, _pourquoi_pas(pose, ici) == "")
+		camp.dessin.projeter(pose, ici, _pourquoi_pas(pose, ici) == "", _loin_des_routes(pose, ici))
 	camp.dessin.projeter_ligne(_ligne)
+	camp.dessin.routes.projeter(_troncon, pose == "effacer")
 	queue_redraw()
 	if not _actif():
 		survol = {}
@@ -655,6 +733,9 @@ func _draw() -> void:
 		if not b.fini:
 			if b.type != "palissade" or b.fait > 0.0:   # une ligne en a des dizaines : seulement celles où l'on travaille
 				_barre(b, b.fait, Kit.IVOIRE)
+			continue
+		if not camp.village.en_service(b):
+			_inactif(b)
 			continue
 		var rangs: Array = camp.village.en_cours(b)
 		for k in rangs.size():
@@ -694,6 +775,23 @@ func _barre(b: Dictionary, part: float, col: Color, rang := 0) -> void:
 	var r := Rect2(e - Vector2(l * 0.5, 4.0 + 14.0 * rang), Vector2(l, 8.0))
 	draw_rect(r.grow(2.0), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(r.position, Vector2(l * clampf(part, 0.0, 1.0), 8.0)), col)
+
+
+## Aucune route ne touche ce bâtiment : une route barrée au-dessus de lui.
+func _inactif(b: Dictionary) -> void:
+	var c: Vector2 = camp.village.centre(b)
+	var m := Vector3(c.x, camp.hauteur(c) + camp.village.infos(b).haut + 1.0, c.y)
+	if camp._cam.is_position_behind(m):
+		return
+	var e: Vector2 = camp._cam.unproject_position(m)
+	var r := clampf(1100.0 / camp.dist, 11.0, 24.0)
+	draw_circle(e, r, Color(0.09, 0.07, 0.06, 0.88), true, -1.0, true)
+	draw_circle(e, r, Kit.MAUVAIS, false, maxf(r * 0.13, 2.0), true)
+	var cote := roundi(r * 1.15)
+	var ic: Texture2D = camp._fx.icon("road", cote, Kit.IVOIRE)
+	if ic:
+		draw_texture(ic, e - Vector2.ONE * cote * 0.5)
+	draw_line(e + Vector2(-0.68, 0.68) * r, e + Vector2(0.68, -0.68) * r, Kit.MAUVAIS, maxf(r * 0.13, 2.0), true)
 
 
 ## Ordres à la suite : une ligne d'étape en étape.

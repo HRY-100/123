@@ -103,11 +103,14 @@ func _evolution(code: String) -> Control:
 func _batiment(type: String) -> Control:
 	var v = camp.village
 	var info: Dictionary = v.forme(type)
-	var n: int = v.finis(type).size()
+	var n: int = v.actifs(type).size()
+	var inactifs: int = v.finis(type).size() - n
 	var etat := "acquis" if n > 0 else ("possible" if v.verrou(type) == "" else "verrou")
 	var bas: String = Ordres.prix_texte(v.prix_bat(type)) if etat == "possible" else v.verrou(type)
 	if n > 0:
-		bas = "En service : %d" % n
+		bas = "En service : %d" % n + (" · sans route : %d" % inactifs if inactifs > 0 else "")
+	elif inactifs > 0:
+		bas = "Sans route, inactif : %d" % inactifs
 	elif v.age > 1 and type in ["abri", "hutte"]:   # le menu propose la maison à leur place
 		etat = "verrou"
 		bas = "Remplacé par la maison" if type == "abri" else "Remplacée par la maison"

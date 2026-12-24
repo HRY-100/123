@@ -312,6 +312,7 @@ func _bateaux() -> void:
 			break
 	riche()
 	var camp_p: Dictionary = v.fonder("camp_peche", ici)
+	v.routes.desservir(camp_p)
 	v.batir(camp_p, 1, 10000.0)
 	check("un bateau peut accoster devant le camp de pêche", v.quai(camp_p) != Vector2.INF)
 	riche()
@@ -653,6 +654,7 @@ func _sauver() -> void:
 			break
 	riche()
 	var pe: Dictionary = v.fonder("camp_peche", ici)
+	v.routes.desservir(pe)
 	v.batir(pe, 1, 10000.0)
 	riche(3000)
 	v.lancer(me, "chariot")

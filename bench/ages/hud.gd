@@ -339,7 +339,7 @@ func dire(t: String, duree := 0.0) -> void:
 
 
 func accueillir() -> void:
-	dire("Quatre hommes, quatre femmes et une grande tente.\nChoisissez-les au clic gauche ou au rectangle, puis clic droit sur un arbre, un buisson, une pierre, un cerf ou l'eau.\nLes premières recherches se lancent dans la grande tente (H).", 14.0)
+	dire("Quatre hommes, quatre femmes et une grande tente.\nChoisissez-les au clic gauche ou au rectangle, puis clic droit sur un arbre, un buisson, une pierre, un cerf ou l'eau.\nLes premières recherches se lancent dans la grande tente (H). Un bâtiment ne sert que si une route le touche (C).", 16.0)
 
 
 ## Le même message ne revient pas sans arrêt.
@@ -365,7 +365,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s : il n'y a plus de place pour y travailler." % camp.village.infos(d.b).nom)
 		"plein":
 			var v = camp.village
-			var conseil := "Bâtissez un grenier." if v.finis("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
+			var conseil := "Bâtissez un grenier." if v.finis("grenier").is_empty() else "Menez une route au grenier." if v.actifs("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
 			_dire_une_fois("Le %s ne sait garder que %d de nourriture. %s" % [v.lieu(), v.plafond(), conseil])
 		"sans_enclos":
 			dire("Il n'y a plus de place dans un enclos.")
@@ -384,8 +384,15 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"arrivee":
 			dire("%s rejoint le %s." % [d.p.nom, camp.village.lieu()])
 		"bati":
-			dire("%s : terminé." % camp.village.infos(d.b).nom)
+			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car aucune route ne le touche (C)"])
 			_montre = ""
+		"route":
+			if not d.perdus.is_empty():
+				dire("Plus aucune route : %s. %s." % [camp.village.liste(d.perdus), "Inactif" if d.perdus.size() == 1 else "Inactifs"])
+			elif not d.gagnes.is_empty():
+				dire("En service : %s." % camp.village.liste(d.gagnes))
+		"inactif":
+			_dire_une_fois("%s : inactif, aucune route ne le touche (C)." % camp.village.infos(d.b).nom, 8.0)
 		"acquis":
 			var note: String = Age2.NOTES.get(d.code, "")
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
@@ -475,10 +482,12 @@ func _dessiner_carte() -> void:
 	if camp.village.sait("C1"):
 		for f in camp.monde.fertiles:
 			_carte.draw_circle(_vers_carte(f.pos), f.r / camp.monde.cote * _carte.size.x, Color(0.62, 0.86, 0.3, 0.45))
+	for m in camp.village.routes.mailles:
+		_carte.draw_rect(Rect2(_vers_carte(camp.monde.centre(m)) - Vector2(0.8, 0.8), Vector2(1.6, 1.6)), Color(0.72, 0.58, 0.4))
 	for b in camp.village.batiments.values():
 		if b.n > 0:
 			var c := _vers_carte(b.pos)
-			_carte.draw_rect(Rect2(c - Vector2(2.5, 2.5), Vector2(5, 5)), OCRE if b.fini else Color(OCRE, 0.5))
+			_carte.draw_rect(Rect2(c - Vector2(2.5, 2.5), Vector2(5, 5)), Color(OCRE, 0.5) if not b.fini else (OCRE if camp.village.en_service(b) else Kit.MAUVAIS))
 	var t := _vers_carte(camp.monde.site)
 	_carte.draw_rect(Rect2(t - Vector2(4, 4), Vector2(8, 8)), OCRE)
 	for p in camp.gens.gens:
@@ -717,6 +726,8 @@ func _etat_batiment(b: Dictionary) -> String:
 	if not b.fini:
 		var n: int = v.occupes_au(b)
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
+	if not v.en_service(b):
+		return "Inactif : aucune route ne le touche.\nTracez-en une jusqu'à lui (C)."
 	match b.type:
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage":
@@ -811,7 +822,7 @@ func _remplir_vite(dt: float) -> void:
 	_population.add_theme_color_override("font_color", Kit.TEXTE if camp.gens.gens.size() < loge or loge == 8 else Kit.LIMBE)
 	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus %s" % [camp.gens.gens.size(), loge, camp.village.population_max(), "à l'Âge I" if camp.village.age == 1 else "pour l'instant"]
 	var plein: int = camp.village.plafond()
-	var mieux: String = " ; le double avec un grenier" if camp.village.finis("grenier").is_empty() else ""
+	var mieux: String = " ; le double avec un grenier" if camp.village.actifs("grenier").is_empty() else ""
 	if camp.village.age > 1 and not camp.village.sait("2A3"):
 		mieux += " ; 3 fois plus avec les techniques de stockage"
 	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\nLe %s sait en garder %d%s" % [camp.village.lieu(), plein, mieux]

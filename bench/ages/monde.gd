@@ -267,6 +267,21 @@ func chemin(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return _tendre(a, b, _grille.get_id_path(ca, cb), vue_libre)
 
 
+## Mailles de ca à cb en évitant aussi celles-ci : le tracé d'une route.
+func trajet(ca: Vector2i, cb: Vector2i, non: Array) -> Array:
+	for c in non:
+		_grille.set_point_solid(c, true)
+	var l := _grille.get_id_path(ca, cb)
+	for c in non:
+		_grille.set_point_solid(c, not libre(c))
+	return l
+
+
+## Le morceau de terre dont cette maille fait partie.
+func morceau(c: Vector2i) -> int:
+	return _racine(_zone[c.y * _cotes + c.x])
+
+
 ## Chemin tendu : de chaque point, on va au plus loin que l'on voit en ligne droite.
 func _tendre(a: Vector2, b: Vector2, ids: Array[Vector2i], vue: Callable) -> PackedVector2Array:
 	if ids.is_empty():

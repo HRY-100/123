@@ -44,7 +44,7 @@ AGES = [
    ("F2", "Arc", "Atelier de fabrication", ["F1"], "M", K, "Ouvre l'archer ; chasse + 50 %", ["A2"], ""),
    ("A5", "Transmission des savoirs", "Grande tente communautaire", ["A4"], "M", S, "Recherches 25 % plus rapides", ["A1"], "")],
   oblig=["Garde-manger communautaire", "Abri familial rudimentaire"],
-  regles=[("Un garde-manger en service.", ["Garde-manger communautaire"]), ("Une habitation construite, abri ou hutte.", ["Abri familial rudimentaire"]),
+  regles=[("Un garde-manger en service.", ["Garde-manger communautaire"]), ("Une habitation en service, abri ou hutte.", ["Abri familial rudimentaire"]),
    ("Assez de logements pour toute la population.", [])],
   choix=1, voies=[
    ("Agricole : parcelles en service et C3", ["Parcelles agricoles primitives", "C3"]),
@@ -111,7 +111,7 @@ AGES = [
    ("C1", "Réseaux de production", "Centre administratif", ["A1"], "M", T, "Ouvre le village : trajets 2 fois plus courts pour les champs et les forêts éloignés", ["A1", "C2"], "RESEAUX_PRODUCTION"),
    ("C2", "Domaines autonomes", "Village", [], "M", N, "Chaque village nourrit seul 100 habitants", ["C1"], ""),
    ("C3", "Cultes communs", "Temple", [], "M", S, "Production + 25 % autour du temple", ["A2"], ""),
-   ("D1", "Ingénierie civile", "Centre administratif", ["A2"], "M", T, "Ouvre routes et ponts : déplacements + 50 % sur la route", ["B3"], "INGENIERIE_CIVILE"),
+   ("D1", "Ingénierie civile", "Centre administratif", ["A2"], "M", T, "Pave les routes et ouvre les ponts : déplacements + 50 % sur la route", ["B3"], "INGENIERIE_CIVILE"),
    ("D2", "Conduites d'eau", "Centre administratif", ["A2"], "G", C, "Ouvre l'aqueduc : habitants par logement + 50 %", ["A2"], ""),
    ("D3", "Diplomatie", "Bâtiment civique", [], "M", E, "Ouvre l'alliance : un voisin envoie des renforts et commerce sans taxe", ["B3"], "DIPLOMATIE"),
    ("D4", "Araire", "Forge", ["A3", "II.D3"], "M", N, "Le bœuf tire l'outil : 4 paysans font le travail de 5", ["A3"], ""),

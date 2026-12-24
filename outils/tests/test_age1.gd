@@ -57,13 +57,25 @@ func endroit(type: String, pres: Vector2, mini := 0.0) -> Vector2:
 	return Vector2.INF
 
 
-## Bâtiment posé et terminé sans attendre.
+## Endroit libre pour ce bâtiment, contre une route.
+func au_bord(type: String) -> Vector2:
+	for m in v.routes.mailles:
+		for r in range(4, 14):
+			for k in 16:
+				var q: Vector2 = v.caler(c.monde.centre(m) + Vector2.from_angle(TAU * k / 16.0) * r)
+				if v.refus(type, q) == "" and v.routes.toucherait(type, q):
+					return q
+	return Vector2.INF
+
+
+## Bâtiment posé, relié à une route et terminé sans attendre.
 func poser(type: String, pres: Vector2, mini := 0.0) -> Dictionary:
 	riche()
 	var b: Dictionary = v.fonder(type, endroit(type, pres, mini))
 	if b.is_empty():
 		check("poser %s" % type, false, v.verrou(type))
 		return b
+	v.routes.desservir(b)
 	v.batir(b, 1, 10000.0)
 	return b
 
@@ -217,7 +229,15 @@ func _gestes() -> void:
 	check("un clic là ne pose rien et ne paie rien", v.batiments.size() == 1 and c.gens.stock.bois == 550 and cmd.pose == "hutte")
 	await bouger(ecran(ici))
 	await images(2)
-	check("sur l'herbe : vert", c.dessin._projet_voile.albedo_color.g > 0.8 and c.dessin._projet_voile.albedo_color.r < 0.7)
+	check("sur l'herbe, loin des routes : orange, et l'on dit pourquoi", c.dessin._projet_voile.albedo_color.r > 0.9 and c.dessin._projet_voile.albedo_color.g > 0.5 and c.hud._indice_texte.text.begins_with("Aucune route ne touche cet endroit"), "%s %s" % [c.dessin._projet_voile.albedo_color, c.hud._indice_texte.text])
+	var bord := au_bord("hutte")
+	await voir(bord, 55.0)
+	await bouger(ecran(bord))
+	await images(2)
+	check("contre la route : vert", c.dessin._projet_voile.albedo_color.g > 0.8 and c.dessin._projet_voile.albedo_color.r < 0.7 and not c.hud._indice.visible, c.hud._indice_texte.text)
+	await voir((ici + c.monde.site) * 0.5, 55.0)
+	await bouger(ecran(ici))
+	await images(2)
 	await clic(ecran(ici))
 	var hutte: Dictionary = v.batiments.get(1, {})
 	check("clic gauche : le chantier est posé là et payé 25 % de moins", hutte.get("type", "") == "hutte" and hutte.pos.distance_to(ici) < 2.1 and c.gens.stock.bois == 550 - 68 and c.gens.stock.pierre == 550 - 15 and cmd.pose == "", str(c.gens.stock))
@@ -232,7 +252,10 @@ func _gestes() -> void:
 	check("la charpente se voit à mi-chantier", c.dessin._batis[1].etape == 1)
 	attendre(func(): return hutte.fini, 90.0)
 	await create_timer(0.3).timeout
-	check("terminée : 16 logements, affichés", hutte.fini and v.logements() == 16 and c.dessin._batis[1].etape == 2 and c.hud._population.text == "8 / 16", c.hud._population.text)
+	check("terminée sans route : inactive, elle ne loge personne", hutte.fini and v.logements() == 8 and message().contains("mais inactif car aucune route ne le touche"), "%d %s" % [v.logements(), message()])
+	v.routes.desservir(hutte)
+	await create_timer(0.3).timeout
+	check("une route la touche : 16 logements, affichés", hutte.fini and v.logements() == 16 and c.dessin._batis[1].etape == 2 and c.hud._population.text == "8 / 16", c.hud._population.text)
 	# Renoncer.
 	cmd.choisir([g[0]])
 	for quoi in ["clic droit", "Échap"]:
@@ -257,6 +280,8 @@ func _gestes() -> void:
 	check("Maj : deux abris posés à la suite, dans l'ordre", v.batiments.size() == 4 and cmd.pose == "" and g[0].ordre.get("type", "") == "batir" and g[0].bat() == 2 and g[0].file.size() == 1, "%d %s" % [v.batiments.size(), g[0].file])
 	attendre(func(): return v.batiments[2].fini and v.batiments[3].fini, 200.0)
 	check("il bâtit l'un puis l'autre", v.batiments[2].fini and v.batiments[3].fini)
+	for n in [2, 3]:
+		v.routes.desservir(v.batiments[n])
 	# Au clavier.
 	var vue: Vector2 = c.vise_but
 	await touche(KEY_B)

@@ -8,11 +8,13 @@ const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Commandes := preload("res://bench/ages/commandes.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
 const TOURNER := -1                  # page de la case qui change de page : toutes
-enum {CHOISIR, BATIR, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
+enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
 ## Nom, icône, explication.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
+	["Route", "road", "Tracer ou effacer une route (C) : un bâtiment qu'aucune route ne touche est inactif"],
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"]]
 const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu"}
@@ -23,6 +25,7 @@ var cadran
 var cases: Array = []                # celles que l'on voit : {bouton, nom, action, etat, aide, prix, code, page, lettre, bas, vu}
 var _toutes: Array = []              # avec celles de l'autre page
 var _batir: Array = []               # les cases des constructions, faites une fois
+var _voirie: Array = []              # tracer et effacer une route, de même
 var _page := 0
 var _feuille := ""                   # ce que l'orbite montre déjà
 var _montre := ""
@@ -53,7 +56,7 @@ func monter() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
 		cadran.ajouter_outil(b, OUTILS[i][1])
-	for t in [[BATIR, 58.0, 15.0], [RECHERCHER, 76.0, 14.0]]:
+	for t in [[BATIR, 58.0, 15.0], [ROUTE, 76.0, 14.0], [RECHERCHER, 76.0, 14.0]]:
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
@@ -65,10 +68,18 @@ func monter() -> void:
 		_tourner(BATIR, pages.map(func(x): return x[0]))
 	_batir = _toutes
 	_toutes = []
+	for g in [["route", "Tracer\nune route", "Appuyer, glisser, relâcher : la route contourne les arbres, l'eau et les bâtiments.\nElle ne coûte rien. Terminée sur un bâtiment, elle le touche.", "road"],
+			["effacer", "Effacer\nune route", "Appuyer, glisser, relâcher : les routes sous le trait disparaissent.", "eraser"]]:
+		_case(ROUTE, func(): return g[1], func(): camp.commandes.tracer_des_routes(true, g[0]), func(): return "choisi" if camp.commandes.pose == g[0] else "", func(): return g[2], func(): return {})
+		_toutes[-1].signe = g[3]
+	_voirie = _toutes
+	_toutes = []
 	cadran.range_.connect(_ranger)
 
 
 func _outil(i: int) -> void:
+	if i != ROUTE and camp.commandes.pose in Commandes.VOIRIE:
+		camp.commandes.tracer_des_routes(false)
 	match i:
 		CHOISIR:
 			fermer()
@@ -80,6 +91,8 @@ func _outil(i: int) -> void:
 			_page = 0
 			if not _bati:
 				camp.commandes.pose = ""
+		ROUTE:
+			camp.commandes.tracer_des_routes(not camp.commandes.pose in Commandes.VOIRIE)
 		RECHERCHER:
 			if not camp.commandes.objet.get("genre", "") in ["batiment", "tente"]:
 				camp.commandes.choisir([])
@@ -95,12 +108,14 @@ func _outil(i: int) -> void:
 func suivre() -> void:
 	var cmd = camp.commandes
 	var cle := ""
-	if not cmd.choix.is_empty():
+	if cmd.pose in Commandes.VOIRIE:
+		cle = "voirie"
+	elif not cmd.choix.is_empty():
 		cle = "gens"
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
-			cle = "%d %s %s" % [b.n, b.fini, b.type == "tente" and _d_avant().is_empty()]
+			cle = "%d %s %s" % [b.n, camp.village.en_service(b), b.type == "tente" and _d_avant().is_empty()]
 	if cle != _montre:
 		_montre = cle
 		if cle != "gens":
@@ -110,6 +125,8 @@ func suivre() -> void:
 	var outil := CHOISIR
 	if cle == "gens":
 		outil = BATIR if _bati else CHOISIR
+	elif cle == "voirie":
+		outil = ROUTE
 	elif not cases.is_empty():
 		outil = RECHERCHER
 	if cadran.outil != outil:
@@ -165,15 +182,15 @@ func _d_avant() -> Array:
 func _refaire(cle: String) -> void:
 	_page = 0
 	cases = []
-	if cle == "gens":
-		_toutes = _batir
+	if cle in ["gens", "voirie"]:
+		_toutes = _batir if cle == "gens" else _voirie
 		return
 	_toutes = []
 	if cle == "":
 		return
 	Kit.vider(cadran.orbites[RECHERCHER])
 	var b: Dictionary = camp.village.batiments[int(cle)]
-	if not b.fini:
+	if not camp.village.en_service(b):
 		return
 	if b.type == "tente":
 		_recherche(b, "personne", "Faire venir\nune personne")
@@ -228,12 +245,12 @@ func _case(orbite: int, nom: Callable, action: Callable, etat: Callable, aide: C
 	l.visible = false
 	b.add_child(l)
 	cadran.orbites[orbite].add_child(b)
-	_toutes.append({"bouton": b, "nom": nom, "page": page, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?"})
+	_toutes.append({"bouton": b, "nom": nom, "page": page, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?", "signe": "cycle" if page == TOURNER else ""})
 
 
 ## Le prix se pose sur la dernière ligne du bouton.
 func _ranger() -> void:
-	for c in _batir + (_toutes if _toutes != _batir else []):
+	for c in _batir + _voirie + (_toutes if not _toutes in [_batir, _voirie] else []):
 		var b: Button = c.bouton
 		if not is_instance_valid(b):
 			continue
@@ -263,11 +280,11 @@ func _peindre(c: Dictionary) -> void:
 	c.vu = vu
 	b.modulate.a = 0.5 if etat == "verrou" else 1.0
 	Kit.vider(c.bas)
-	if c.page == TOURNER:
-		c.bas.add_child(hud._icone("cycle", int(b.get_theme_font_size("font_size") * 1.1), Kit.LIMBE))
-		return
 	var taille: int = b.get_theme_font_size("font_size")
 	var encre := Kit.ENCRE if etat == "choisi" else Kit.LIMBE
+	if c.signe != "":   # pas de prix : un signe
+		c.bas.add_child(hud._icone(c.signe, int(taille * 1.1), encre))
+		return
 	if etat in ["acquis", "cours"]:
 		if etat == "acquis":
 			c.bas.add_child(hud._icone("acquis", int(taille * 0.9), Kit.BON))

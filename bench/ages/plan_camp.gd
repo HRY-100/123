@@ -127,7 +127,7 @@ func loin_de(p: Vector2, genre: String) -> float:
 	var v = camp.village
 	var d := INF
 	for b in v.batiments.values():
-		if b.fini and genre in v.infos(b).depots:
+		if v.en_service(b) and genre in v.infos(b).depots:
 			d = minf(d, p.distance_to(v.centre(b)) - v.rayon_depot(b))
 	return maxf(d, 0.0)
 
@@ -138,6 +138,8 @@ func _couleur_loin(p: Vector2, genre: String) -> Color:
 
 func _couleur_bat(b: Dictionary) -> Color:
 	var info: Dictionary = camp.village.infos(b)
+	if libre and b.fini and not camp.village.en_service(b):   # aucune route ne le touche
+		return Kit.MAUVAIS
 	match calque:
 		"logement":
 			if info.loge > 0:
@@ -176,7 +178,7 @@ func _faire_sol() -> void:
 ## Les arbres, en un seul maillage, refait quand l'un d'eux disparaît ou que ce qu'il montre change.
 func _planter_arbres() -> void:
 	var montre := calque == "bois" and libre
-	var cle := "%d|%s|%s" % [camp.monde.gisements.size(), montre, camp.village.batiments.values().filter(func(b): return b.fini and "arbre" in camp.village.infos(b).depots).map(func(b): return b.n) if montre else ""]
+	var cle := "%d|%s|%s" % [camp.monde.gisements.size(), montre, camp.village.batiments.values().filter(func(b): return camp.village.en_service(b) and "arbre" in camp.village.infos(b).depots).map(func(b): return b.n) if montre else ""]
 	if cle == _cle_arbres:
 		return
 	_cle_arbres = cle
@@ -213,6 +215,9 @@ func _peindre() -> void:
 	if libre and calque == "champs" and camp.village.sait("C1"):
 		for f in camp.monde.fertiles:
 			_fond.draw_circle(f.pos, f.r, Color("#8fbf4d", 0.34))
+	if libre:
+		for m in camp.village.routes.mailles:
+			_fond.draw_rect(Rect2(camp.monde.centre(m) - Vector2.ONE * Monde.PAS * 0.5, Vector2.ONE * Monde.PAS), Kit.FOND.lerp(Kit.TEXTE, 0.36))
 	if not libre:   # ce que valait chaque lieu ce jour-là
 		var v: PackedFloat32Array = _d.valeurs
 		for q in v.size():

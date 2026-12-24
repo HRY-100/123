@@ -133,6 +133,7 @@ func _ready() -> void:
 	if terrain_grass:
 		for bande in await Fils.tous(self, Fils.bandes(int(monde.cote / Dessin.PRE), _calcul_prairie)):
 			dessin.semer(bande)
+		dessin.tout_tondre()
 	gens.sur = _evenement
 	village.sur = _evenement
 	_monter_interface()
@@ -298,6 +299,7 @@ func _peupler() -> void:
 	else:
 		village.creer()
 	monde.calculer_zones()
+	village.ouvrir_routes()
 	if _repris.is_empty():
 		monde.peupler()
 		gens.creer()

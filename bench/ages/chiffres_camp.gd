@@ -64,7 +64,7 @@ func valeur(id: String) -> float:
 		"nourriture", "bois", "pierre": return camp.gens.stock[id]
 		"distance": return camp.gestion.distance_moyenne()
 		"betes": return camp.monde.animaux.filter(func(a): return a.lieu != 0 and not a.mort).size()
-		"champs": return v.finis("parcelles").size()
+		"champs": return v.actifs("parcelles").size()
 		"evolutions": return v.combien_acquises()
 		"passage": return passage()
 	return 0.0

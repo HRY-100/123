@@ -1,15 +1,23 @@
 extends RefCounted
 ## Ce que le camp, puis le village, bâtit et apprend : chantiers, recherches, logements, dépôts, enclos,
 ## élevage, champs, pièges, le passage à l'Âge II, ses ateliers, ses bateaux, ses chariots et sa palissade.
+## Dès l'Âge I, un bâtiment qu'aucune route ne touche est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, les textes et les nombres dans age1.gd et
 ## age2.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Monde := preload("res://bench/ages/monde.gd")
+const Routes := preload("res://bench/ages/routes.gd")
+const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 
-var monde: Monde
+var monde: Monde:
+	set(m):
+		monde = m
+		routes.monde = m
+		routes.village = self
 var gens                               # gens.gd
+var routes := Routes.new()
 var age := 1
 var acquis := {}                       # évolutions connues : code → true
 var batiments := {}                    # n° → {n, type, pos, tour, fait, fini, file, …} ; 0 : la grande tente
@@ -28,7 +36,7 @@ func creer() -> void:
 
 
 func _neuf(n: int, type: String, pos: Vector2, tour: float) -> Dictionary:
-	var b := {"n": n, "type": type, "pos": pos, "tour": tour, "fait": 0.0, "fini": false, "file": [], "ralliement": {}, "paye": {}}
+	var b := {"n": n, "type": type, "pos": pos, "tour": tour, "fait": 0.0, "fini": false, "route": false, "file": [], "ralliement": {}, "paye": {}}
 	match type:
 		"parcelles": b.merge({"phase": "preparer", "travail": 0.0, "grain": 0.0, "plein": 0.0, "fertile": monde.fertile(pos)})
 		"ferme": b.merge({"reserve": 0.0, "naissance": 0.0})
@@ -85,6 +93,59 @@ func finis(type: String) -> Array:
 	return batiments.values().filter(func(b): return b.type == type and b.fini)
 
 
+# --- Routes et bâtiments en service -----------------------------------------------------------
+
+## Terminé, et touché par une route : sinon le bâtiment ne sert à rien.
+func en_service(b: Dictionary) -> bool:
+	return b.fini and (b.route or b.type in SANS_ROUTE)
+
+
+## Bâtiments en service de ce type.
+func actifs(type: String) -> Array:
+	return finis(type).filter(en_service)
+
+
+## « Hutte, Abri et 2 autres »
+func liste(l: Array) -> String:
+	var noms := l.map(func(b): return infos(b).nom)
+	return ", ".join(noms) if noms.size() <= 3 else "%s et %d autres" % [", ".join(noms.slice(0, 2)), noms.size() - 2]
+
+
+## Ce bâtiment existe et il est en service.
+func ouvert(n: int) -> bool:
+	return batiments.has(n) and en_service(batiments[n])
+
+
+## Des mailles de route ont changé : des bâtiments se mettent en service, d'autres s'arrêtent.
+func relier(changees := []) -> void:
+	var gagnes := []
+	var perdus := []
+	for b in batiments.values():
+		var r := routes.touche(b)
+		if r == b.route or b.type in SANS_ROUTE:
+			continue
+		b.route = r
+		if b.fini:
+			(gagnes if r else perdus).append(b)
+	for b in perdus:
+		if b.type == "camp_peche":
+			gens.sans_bateau(b.n)
+	_dire("route", {"mailles": changees, "gagnes": gagnes, "perdus": perdus})
+
+
+## À l'ouverture, une fois les chemins calculés. Au premier jour, un bout de route part de la grande tente ;
+## une partie commencée avant les routes en reçoit une jusqu'à chaque bâtiment : rien ne s'y arrête.
+func ouvrir_routes() -> void:
+	if routes.mailles.is_empty():
+		var devant := monde.site + Vector2(0.5, float(infos(batiments[0]).demi) + 0.5)
+		routes.poser(routes.trace(devant, devant + Vector2(0.0, (Routes.DEPART - 1) * Monde.PAS)))
+		var l := batiments.values().filter(func(b): return not b.type in SANS_ROUTE)
+		l.sort_custom(func(a, b): return a.pos.distance_squared_to(monde.site) < b.pos.distance_squared_to(monde.site))
+		for b in l:
+			routes.desservir(b)
+	relier()
+
+
 # --- Savoir et payer -----------------------------------------------------------------------
 
 func sait(code: String) -> bool:
@@ -92,7 +153,7 @@ func sait(code: String) -> bool:
 
 
 func _rempli(x: String) -> bool:
-	return sait(x) if Age2.EVOLUTIONS.has(x) else not finis(x).is_empty()
+	return sait(x) if Age2.EVOLUTIONS.has(x) else not actifs(x).is_empty()
 
 
 ## Demandes qui manquent pour ce bâtiment ou cette évolution ; le lieu d'une évolution en fait partie.
@@ -113,7 +174,7 @@ func manque(x: String) -> Array:
 ## « Demande : Outils de construction, Contenants » ; vide si rien ne manque.
 func verrou(x: String) -> String:
 	var l := manque(x)
-	return "Demande : " + ", ".join(l.map(nom)) if not l.is_empty() else ""
+	return "Demande : " + ", ".join(l.map(func(d): return nom(d) + ("" if Age2.EVOLUTIONS.has(d) or finis(d).is_empty() else " (à relier à une route)"))) if not l.is_empty() else ""
 
 
 ## Nom d'une évolution, d'un bâtiment dans sa forme du moment, ou du passage.
@@ -201,6 +262,8 @@ func refus(type: String, p: Vector2) -> String:
 		for x in range(-k, k + 1):
 			var m := c + Vector2i(x, z)
 			var q := monde.centre(m)
+			if routes.mailles.has(m) and type != "palissade":
+				return "Une route passe ici"
 			if not monde.libre(m):
 				return "Il y a un obstacle" if monde.terre_ferme(q) else "Le terrain ne convient pas"
 			var h: float = monde.sol.call(q.x, q.y)
@@ -249,6 +312,7 @@ func fonder(type: String, p: Vector2, plus := {}) -> Dictionary:
 	b.merge(plus, true)
 	if type == "prairie":
 		b.ferme = _ferme_pour(p).n
+	b.route = routes.touche(b)
 	batiments[_suivant] = b
 	_suivant += 1
 	if infos(b).barre > 0.0:
@@ -262,7 +326,8 @@ func fonder(type: String, p: Vector2, plus := {}) -> Dictionary:
 
 
 ## Longueurs de palissade pour aller de a vers b, dans l'une des huit directions : [place, tour, étirement,
-## porte]. Une porte s'ouvre au milieu d'une ligne assez longue : le village n'est jamais fermé aux siens.
+## porte]. Une porte s'ouvre au milieu d'une ligne assez longue, et là où passe une route : le village n'est
+## jamais fermé aux siens.
 func ligne(a: Vector2, b: Vector2) -> Array:
 	var ca := monde.maille(a)
 	var d := Vector2(monde.maille(b) - ca)
@@ -272,7 +337,7 @@ func ligne(a: Vector2, b: Vector2) -> Array:
 	var l := []
 	for k in n:
 		@warning_ignore("integer_division")
-		l.append([monde.centre(ca + pas * k), -sens, Vector2(pas).length(), n >= Age2.PORTE_DES and k == n / 2])
+		l.append([monde.centre(ca + pas * k), -sens, Vector2(pas).length(), (n >= Age2.PORTE_DES and k == n / 2) or routes.mailles.has(ca + pas * k)])
 	return l
 
 
@@ -364,6 +429,8 @@ func population_max() -> int:
 func empeche(b: Dictionary, quoi: String) -> String:
 	if not b.fini:
 		return "Le bâtiment n'est pas terminé"
+	if not en_service(b):
+		return "Inactif : aucune route ne le touche"
 	if quoi == "personne":
 		if gens.gens.size() + _attendus("personne") >= population_max():
 			return "%d personnes au plus %s" % [population_max(), "à l'Âge I" if age == 1 else "pour l'instant"]
@@ -422,14 +489,14 @@ func annuler(b: Dictionary, i: int) -> void:
 func logements() -> int:
 	var n := 0
 	for b in batiments.values():
-		if b.fini:
+		if en_service(b):
 			n += int(infos(b).loge)
 	return n
 
 
 ## Nourriture que le camp sait garder.
 func plafond() -> int:
-	return Age.RESERVE_NOURRITURE * (2 if not finis("grenier").is_empty() else 1) * (Age2.RESERVE if sait("2A3") else 1)
+	return Age.RESERVE_NOURRITURE * (2 if not actifs("grenier").is_empty() else 1) * (Age2.RESERVE if sait("2A3") else 1)
 
 
 ## Range ce que l'on rapporte ou reçoit ; rend ce qui a pu être gardé.
@@ -501,7 +568,7 @@ func depot(p: Vector2, genre: String, voulu := -1) -> Array:
 	var mieux: Dictionary = batiments[0]
 	var dmin := INF
 	for b in batiments.values():
-		if not b.fini or not genre in infos(b).depots:
+		if not en_service(b) or not genre in infos(b).depots:
 			continue
 		var d := p.distance_to(centre(b)) - rayon_depot(b)
 		if b.n == voulu:
@@ -554,7 +621,7 @@ func place(b: Dictionary, de: Vector2, pris: Array, z: int, dedans := false) -> 
 
 func avancer(dt: float) -> void:
 	for b in batiments.values():
-		if not b.fini:
+		if not en_service(b):
 			continue
 		if not b.file.is_empty():
 			_avancer_file(b, dt)
@@ -569,7 +636,7 @@ func avancer(dt: float) -> void:
 
 ## Bêtes d'élevage qui donnent de la laine.
 func tondues() -> int:
-	return finis("ferme").reduce(func(n, f): return n + betes(f).filter(func(a): return adulte(a) and privee(a)).size(), 0)
+	return actifs("ferme").reduce(func(n, f): return n + betes(f).filter(func(a): return adulte(a) and privee(a)).size(), 0)
 
 
 # --- Ateliers ------------------------------------------------------------------------------------
@@ -617,6 +684,8 @@ func en_cours(b: Dictionary) -> Array:
 func attend(b: Dictionary, rang := 0) -> String:
 	if rang >= b.file.size():
 		return ""
+	if not en_service(b):
+		return "une route"
 	match b.file[rang].quoi:
 		"personne": return "une place libre" if gens.gens.size() >= logements() else ""   # l'abri a été démoli
 		"bateau": return "une place dans un camp de pêche" if _places_a_quai() == 0 else ""
@@ -678,7 +747,7 @@ func _places_a_quai() -> int:
 
 ## Camps de pêche où un bateau peut accoster.
 func _ports() -> Array:
-	return finis("camp_peche").filter(func(c): return quai(c) != Vector2.INF)
+	return actifs("camp_peche").filter(func(c): return quai(c) != Vector2.INF)
 
 
 ## Où ses bateaux accostent ; Vector2.INF si l'eau est trop basse devant ce camp.
@@ -705,7 +774,7 @@ func a_quai(b: Dictionary) -> int:
 
 ## Bêtes que l'on peut atteler, celles de l'enclos le plus rempli d'abord.
 func _a_atteler() -> Array:
-	var l: Array = monde.animaux.filter(func(a): return a.lieu > 0 and not a.mort and adulte(a) and privee(a))
+	var l: Array = monde.animaux.filter(func(a): return a.lieu > 0 and not a.mort and adulte(a) and privee(a) and ouvert(a.lieu))
 	var combien := {}
 	for a in l:
 		combien[a.lieu] = int(combien.get(a.lieu, 0)) + 1
@@ -738,7 +807,7 @@ func _apprivoiser(b: Dictionary, dt: float) -> void:
 			if privee(a):
 				_dire("apprivoisee", {"a": a, "b": b})
 		elif b.type == "enclos":   # une ferme a de la place : elle y va
-			for f in finis("ferme"):
+			for f in actifs("ferme"):
 				if betes(f).size() < Age.FERME_PLACES:
 					_loger_bete(a, f)
 					break
@@ -756,7 +825,7 @@ func _place_libre(a: Dictionary) -> Dictionary:
 func enclos_libre(p: Vector2) -> Dictionary:
 	var mieux := {}
 	for t in ["enclos", "ferme"] if sait("2A2") else ["enclos"]:
-		for e in finis(t):
+		for e in actifs(t):
 			var n: int = betes(e).size() + monde.animaux.filter(func(a): return a.mene > 0 and gens.but_de(a.mene) == e.n).size()
 			if n < (Age.ENCLOS_PLACES if t == "enclos" else Age.FERME_PLACES) and (mieux.is_empty() or e.pos.distance_to(p) < mieux.pos.distance_to(p)):
 				mieux = e
@@ -795,7 +864,7 @@ func entrer(a: Dictionary, b: Dictionary) -> void:
 
 
 func prairie_de(f: Dictionary) -> Dictionary:
-	for p in finis("prairie"):
+	for p in actifs("prairie"):
 		if p.ferme == f.n:
 			return p
 	return {}
@@ -847,7 +916,7 @@ func recolte(b: Dictionary) -> float:
 
 ## Un point d'eau en service est assez près de ce champ. Deux ne donnent pas plus qu'un.
 func arrose(b: Dictionary) -> bool:
-	return finis("point_eau").any(func(e): return e.pos.distance_to(b.pos) <= Age2.ARROSE_R)
+	return actifs("point_eau").any(func(e): return e.pos.distance_to(b.pos) <= Age2.ARROSE_R)
 
 
 ## Travail d'une personne dans le champ à préparer.
@@ -909,10 +978,10 @@ func _guetter(b: Dictionary) -> void:
 
 ## Conditions du passage : [texte, remplie]. Les trois premières sont obligatoires ; une voie suffit.
 func conditions() -> Array:
-	var agricole := not finis("parcelles").is_empty() and sait("C3")
-	var pastorale := not finis("ferme").is_empty()
-	return [["Un garde-manger en service", not finis("garde_manger").is_empty()],
-		["Une habitation construite, abri ou hutte", not (finis("abri") + finis("hutte")).is_empty()],
+	var agricole := not actifs("parcelles").is_empty() and sait("C3")
+	var pastorale := not actifs("ferme").is_empty()
+	return [["Un garde-manger en service", not actifs("garde_manger").is_empty()],
+		["Une habitation en service, abri ou hutte", not (actifs("abri") + actifs("hutte")).is_empty()],
 		["Assez de logements pour tous", gens.gens.size() <= logements()],
 		["Voie agricole : parcelles et outils agricoles primitifs", agricole],
 		["Voie pastorale : ferme d'élevage en service", pastorale]]
@@ -951,16 +1020,18 @@ func ecrire() -> Dictionary:
 	for b in batiments.values():
 		var d: Dictionary = b.duplicate(true)
 		d.pos = [b.pos.x, b.pos.y]
+		d.erase("route")
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine}
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "routes": routes.ecrire()}
 
 
 ## Relit les bâtiments ; pose leurs obstacles. À appeler après monde.poser_grille et avant les chemins.
 func lire(d: Dictionary) -> void:
 	age = int(d.get("age", 1))
 	laine = float(d.get("laine", 0.0))
+	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	for c in d.acquis:
 		acquis[str(c)] = true
 	_former()

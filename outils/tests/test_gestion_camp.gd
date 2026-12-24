@@ -146,6 +146,7 @@ func _lieux() -> void:
 	riche()
 	savoir(["A1", "A3", "A4"])
 	var hutte: Dictionary = v.fonder("hutte", endroit("hutte", c.monde.site, 14.0))
+	v.routes.desservir(hutte)
 	v.batir(hutte, 1, 1000.0)
 	au_travail(0, "pierre")
 	await touche(KEY_G)
@@ -268,6 +269,7 @@ func _jours() -> void:
 		if k == 2:
 			riche(300)
 			hutte = v.fonder("hutte", endroit("hutte", c.monde.site, 14.0))
+			v.routes.desservir(hutte)
 			v.batir(hutte, 1, 1000.0)
 		tenu.append([c.jour(), c.gens.stock.nourriture, v.logements()])
 		c._time = (float(c.jour()) - c.start_time_of_day) * c.day_cycle_s - 0.05   # à la veille de minuit

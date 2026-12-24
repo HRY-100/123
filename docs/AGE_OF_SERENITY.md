@@ -315,3 +315,50 @@ Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/
 **Pas encore là** : le défenseur, le frondeur, les raids et tout combat. La palissade ne fait que barrer le chemin, le tissage protège de coups que
 personne ne donne. Personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
 l'Âge III n'est pas programmé. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 16. Pas de route, pas de service (24 décembre 2026, demandé par le propriétaire, à valider en jeu)
+
+Dès l'Âge I, tout bâtiment qu'aucune route ne touche est inactif. La règle vaut pour tous les âges de `docs/ARBRE_DES_AGES.md`.
+
+![Quatre bâtiments inactifs](ages/routes_inactifs.jpg)
+![Tracer une route](ages/routes_trace.jpg)
+![Les mêmes, en service](ages/routes_relies.jpg)
+![Un village et ses routes](ages/routes_village.jpg)
+
+| Un bâtiment inactif | |
+|---|---|
+| Habitation | ne loge personne ; ceux qui y logeaient restent, mais personne d'autre ne peut venir |
+| Dépôt | ne reçoit rien : on rapporte au dépôt en service le plus proche |
+| Atelier, champ, élevage, piège, point d'eau, grenier, camp de pêche | s'arrête ; personne n'y travaille, rien n'y pousse, aucune bête ne s'y apprivoise |
+| Recherche en cours | attend une route, puis reprend où elle en était |
+| Ce qui le demande | reste verrouillé, avec « à relier à une route » |
+| Passage à l'Âge II | il ne compte pas |
+
+| Geste | Effet |
+|---|---|
+| Outil « Route » du Cadran, ou C | tracer ou effacer ; personne n'a besoin d'être choisi |
+| Presser, tirer, relâcher | la route contourne les arbres, l'eau et les bâtiments ; terminée sur un bâtiment, elle le touche. La longueur et les bâtiments touchés s'affichent avant de relâcher |
+| Effacer une route, puis presser, tirer, relâcher | les routes sous le trait disparaissent ; les bâtiments qui s'arrêteront sont nommés avant |
+| Échap ; clic droit | abandonner le trait ; reposer l'outil |
+
+- Un bâtiment inactif porte une route barrée au-dessus de lui ; il est rouge sur la petite carte et dans la Gestion, et sa fiche dit quoi faire.
+- Un bâtiment que l'on va poser est orange si aucune route ne touche l'endroit : on peut quand même le bâtir, puis tracer.
+- On ne bâtit pas sur une route, on marche dessus. Une palissade y ouvre une porte.
+- Une partie commencée avant les routes se rouvre avec une route jusqu'à chaque bâtiment : rien ne s'y arrête. Une partie de cette version ne
+  s'ouvre pas dans une version plus ancienne.
+
+| Choix proposé [PI] | |
+|---|---|
+| Prix et durée | une route ne coûte rien et se fait aussitôt |
+| Au premier jour | un bout de route de 8 m part de la grande tente ; son dernier morceau ne s'efface pas |
+| Palissade | elle n'a pas besoin de route |
+| Lien avec la grande tente | pas demandé : il suffit qu'une route touche le bâtiment, même si elle ne mène pas à la grande tente |
+| Vitesse | on ne marche pas plus vite sur la route |
+
+L'Âge III disait « Ouvre routes et ponts » pour l'Ingénierie civile. Les routes existant dès l'Âge I, elle pave maintenant les routes et ouvre
+les ponts ; son gain ne change pas.
+
+- Fichiers : `bench/ages/routes.gd` (règle et tracé), `dessin_routes.gd` (terre tassée au sol), `village.gd` (ce qui est en service), `gens.gd`,
+  `commandes.gd`, `ordres.gd`, `hud.gd`. Essai : `outils/tests/test_route.gd`, en quatre parties (inactif, trace, neolithique, reprise).
+
+**Pas encore là** : routes payantes ou bâties par les personnes, routes pavées, ponts. La fluidité n'a pas été mesurée sur le PC du propriétaire.

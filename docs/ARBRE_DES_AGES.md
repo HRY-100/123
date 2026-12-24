@@ -1,6 +1,6 @@
 # Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept. Programmés : l'Âge I sans l'archer (le camp, ses 19 évolutions et ses 12 bâtiments) et l'Âge II sans le défenseur ni le frondeur (le passage, ses 14 évolutions et ses 12 bâtiments) ; `docs/AGE_OF_SERENITY.md`, parties 8, 9, 14 et 15.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
+**Statut : concept. Programmés : l'Âge I sans l'archer (le camp, ses 19 évolutions et ses 12 bâtiments) et l'Âge II sans le défenseur ni le frondeur (le passage, ses 14 évolutions et ses 12 bâtiments) ; `docs/AGE_OF_SERENITY.md`, parties 8, 9, 14, 15 et 16.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.
@@ -20,6 +20,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 7. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
 8. **Rien ne disparaît.** Les bâtiments restent et se transforment sur place (partie 5). La nouvelle forme garde tout ce que l'ancienne savait faire. On ne revient pas à l'âge précédent.
 9. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 4).
+10. **Pas de route, pas de service.** Dès l'Âge I et à tous les âges, un bâtiment qu'aucune route ne touche est inactif : il ne loge, ne reçoit, ne cherche et ne produit rien, et ne compte pas pour passer à l'âge suivant. Demandé par le propriétaire le 24 décembre 2026.
 
 **Coûts.** Chaque âge a une unité de coût.
 
@@ -156,7 +157,7 @@ Les recherches ne deviennent jamais plus de 3,54 fois plus rapides, toutes évol
 
 **Obligatoire**
 - Un garde-manger en service.
-- Une habitation construite, abri ou hutte.
+- Une habitation en service, abri ou hutte.
 - Assez de logements pour toute la population.
 
 **Au choix, 1 sur 3**
@@ -244,7 +245,7 @@ Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
 | C1 | Réseaux de production | Centre administratif | A1 | moyenne | Ouvre le village : trajets 2 fois plus courts pour les champs et les forêts éloignés | A1, C2 |
 | C2 | Domaines autonomes ★ | Village | rien | moyenne | Chaque village nourrit seul 100 habitants | C1 |
 | C3 | Cultes communs ★ | Temple | rien | moyenne | Production + 25 % autour du temple | A2 |
-| D1 | Ingénierie civile | Centre administratif | A2 | moyenne | Ouvre routes et ponts : déplacements + 50 % sur la route | B3 |
+| D1 | Ingénierie civile | Centre administratif | A2 | moyenne | Pave les routes et ouvre les ponts : déplacements + 50 % sur la route | B3 |
 | D2 | Conduites d'eau ★ | Centre administratif | A2 | grande | Ouvre l'aqueduc : habitants par logement + 50 % | A2 |
 | D3 | Diplomatie ◆ | Bâtiment civique | rien | moyenne | Ouvre l'alliance : un voisin envoie des renforts et commerce sans taxe | B3 |
 | D4 | Araire ★ | Forge | A3, Animaux de trait (Âge II) | moyenne | Le bœuf tire l'outil : 4 paysans font le travail de 5 | A3 |
