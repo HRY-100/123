@@ -1,10 +1,12 @@
 extends Control
-## Souris et clavier du camp, avec les gestes d'Age of Empires. Clic gauche : choisir. Clic droit :
-## donner un ordre. Dessine aussi le rectangle de sélection, les jauges et la file d'ordres.
+## Souris et clavier du camp, avec les gestes d'Age of Empires. Clic gauche : choisir, ou poser le
+## bâtiment préparé. Clic droit : donner un ordre. Dessine aussi le rectangle de sélection, les
+## jauges et la file d'ordres.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Dessin := preload("res://bench/ages/dessin.gd")
+const Age := preload("res://bench/ages/age1.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 
 const SEUIL := 7.0               # px : au-delà, le clic devient un rectangle
@@ -17,6 +19,9 @@ var choix: Array = []            # personnes choisies
 var objet := {}                  # chose choisie : {genre, n} (arbre, tente, cerf…)
 var survol := {}                 # sous la souris : {personne} ou {genre, n}
 var groupes := {}                # chiffre → personnes
+var pose := ""                   # bâtiment que l'on s'apprête à poser
+var grille := false              # B : la touche suivante prend une case de la grille des ordres
+var _pose_suite := false         # un premier a été posé avec Maj : les suivants viennent après
 var _debut := Vector2.INF        # bouton gauche enfoncé ici
 var _rectangle := false
 var _dernier_clic := -10000
@@ -42,7 +47,8 @@ func _actif() -> bool:
 func _boite(p: Vector2, haut := 1.8, large := 0.45, marge := 5.0) -> Rect2:
 	var y: float = camp.hauteur(p)
 	var a := Vector3(p.x, y, p.y)
-	if camp._cam.is_position_behind(a):
+	# Sous la caméra ou derrière elle, la projection donne un rectangle immense : on ne vise pas cela.
+	if (camp._cam.global_transform.affine_inverse() * (a + Vector3.UP * haut)).z > -camp.dist * 0.2 or camp._cam.is_position_behind(a):
 		return Rect2(-9999, -9999, 0, 0)
 	var bas: Vector2 = camp._cam.unproject_position(a)
 	var tete: Vector2 = camp._cam.unproject_position(a + Vector3.UP * haut)
@@ -61,12 +67,14 @@ func personne_sous(e: Vector2) -> Gens.Personne:
 	return mieux
 
 
-## Personne, cerf, ressource ou tente sous ce point de l'écran ; vide sinon.
+## Personne, bête, ressource, bâtiment ou tente sous ce point de l'écran ; vide sinon.
 func sous(e: Vector2) -> Dictionary:
 	var p := personne_sous(e)
 	if p:
 		return {"personne": p}
 	for a in camp.monde.animaux:
+		if a.lieu > 0 and not choix.is_empty():   # dans l'enclos : l'ordre s'adresse au bâtiment
+			continue
 		if not a.mort and a.pos.distance_to(camp.vise) < camp.dist * 3.0 and _boite(a.pos, 1.5, 0.75).has_point(e):
 			return {"genre": "cerf", "n": a.n}
 	var sol: Vector2 = camp.sol_vise(e)
@@ -90,6 +98,9 @@ func sous(e: Vector2) -> Dictionary:
 			tmin = de.distance_to(pts[0]) + ecart
 			mieux = {"genre": g.genre, "n": g.n}
 	if mieux.is_empty():
+		for b in camp.village.batiments.values():
+			if b.n > 0 and _touche_batiment(b, sol, de, dir):
+				return {"genre": "batiment", "n": b.n}
 		var c: Vector2 = camp.monde.site + Monde.TENTE
 		var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(c.x, 0.0, c.y), Vector3(c.x, 6.0, c.y))
 		if pts[0].distance_to(pts[1]) < lerpf(4.4, 0.6, clampf(pts[1].y / 6.6, 0.0, 1.0)):
@@ -97,8 +108,23 @@ func sous(e: Vector2) -> Dictionary:
 	return mieux
 
 
+## Le terrain du bâtiment, ou ce qui dépasse au-dessus.
+func _touche_batiment(b: Dictionary, sol: Vector2, de: Vector3, dir: Vector3) -> bool:
+	var info: Dictionary = camp.village.infos(b)
+	if info.barre == 0.0:
+		return maxf(absf(sol.x - b.pos.x), absf(sol.y - b.pos.y)) < info.demi * 0.96
+	if sol.distance_to(b.pos) < info.barre + 0.5:
+		return true
+	if info.haut < 1.5 or info.barre > 5.0:   # enclos et ferme : bas et larges
+		return false
+	var y: float = camp.hauteur(b.pos)
+	var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(b.pos.x, y, b.pos.y), Vector3(b.pos.x, y + info.haut, b.pos.y))
+	return pts[0].distance_to(pts[1]) < info.barre * lerpf(1.0, 0.45, clampf((pts[1].y - y) / info.haut, 0.0, 1.0))
+
+
 func place_objet(o: Dictionary) -> Vector2:
 	match o.genre:
+		"batiment": return camp.village.batiments[o.n].pos if camp.village.batiments.has(o.n) else Vector2.INF
 		"tente": return camp.monde.site + Monde.TENTE
 		"cerf": return camp.monde.animal(o.n).pos
 	return camp.monde.gisements[o.n].pos if camp.monde.gisements.has(o.n) else Vector2.INF
@@ -106,11 +132,25 @@ func place_objet(o: Dictionary) -> Vector2:
 
 ## Ce que ferait un clic droit ici, en clair ; vide si personne n'est choisi.
 func intention() -> String:
+	if pose != "":
+		return _pourquoi_pas(pose, camp.village.caler(camp.sol_vise(_souris))) if camp.sol_vise(_souris) != Vector2.INF else ""
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
 	match survol.genre:
 		"tente": return "Rapporter à la grande tente" if choix.any(func(p): return p.charge > 0) else "Aller à la grande tente"
-		"cerf": return "Chasser le cerf"
+		"cerf":
+			if camp.monde.animal(survol.n).espece == "cerf":
+				return "Chasser le cerf"
+			return "Capturer la chèvre (Ctrl : la chasser)" if _capturable(survol.n) else "Chasser la chèvre"
+		"batiment":
+			var b: Dictionary = camp.village.batiments[survol.n]
+			if not b.fini:
+				return "Bâtir : %s" % camp.village.infos(b).nom
+			if b.type == "piege":
+				return "Prendre la chèvre" if _dans_le_piege(b) > 0 else "Aller au piège"
+			if b.type in ["parcelles", "ferme"]:
+				return "Cultiver" if b.type == "parcelles" else "Soigner les bêtes"
+			return "Rapporter ici" if choix.any(func(p): return p.charge > 0 and p.porte in camp.village.infos(b).depots) else "Aller là"
 	return Monde.GENRES[survol.genre].faire
 
 
@@ -165,10 +205,89 @@ func _rect(maj: bool) -> void:
 		choisir(dedans)
 
 
+# --- Bâtir -----------------------------------------------------------------------------------
+
+## Le bâtiment suit la souris jusqu'au clic gauche ; clic droit ou Échap : renoncer.
+func preparer(type: String) -> void:
+	var raison := _ce_qui_manque(type)
+	if raison != "":
+		camp.hud.dire(raison)
+		return
+	pose = type
+	_pose_suite = false
+
+
+func _ce_qui_manque(type: String) -> String:
+	var v: String = camp.village.verrou(type)
+	return v if v != "" else camp.village.manque_pour(camp.village.prix_bat(type))
+
+
+func _pourquoi_pas(type: String, p: Vector2) -> String:
+	var r := _ce_qui_manque(type)
+	return r if r != "" else camp.village.refus(type, p)
+
+
+func _poser(e: Vector2, maj: bool) -> void:
+	var p: Vector2 = camp.sol_vise(e)
+	if p == Vector2.INF:
+		return
+	p = camp.village.caler(p)
+	var raison := _pourquoi_pas(pose, p)
+	if raison != "":
+		camp.hud.dire(raison)
+		return
+	camp.gens.employer(choix, camp.village.fonder(pose, p), _pose_suite)
+	_pose_suite = maj
+	if not maj:
+		pose = ""
+
+
+## Bâtiment choisi : chantier annulé, ou démolition.
+func retirer() -> void:
+	if objet.get("genre", "") == "batiment" and camp.village.batiments.has(objet.n):
+		camp.village.retirer(camp.village.batiments[objet.n])
+		objet = {}
+
+
+## Une chèvre se capture vivante si l'on sait le faire et si un enclos a de la place.
+func _capturable(n: int) -> bool:
+	return camp.monde.animal(n).espece == "chevre" and camp.village.sait("B2") and not camp.village.enclos_libre(camp.monde.animal(n).pos).is_empty()
+
+
+func _dans_le_piege(b: Dictionary) -> int:
+	for a in camp.monde.animaux:
+		if a.piege == b.n:
+			return a.n
+	return 0
+
+
+## Grande tente choisie, clic droit : les personnes qui arrivent iront là, et s'y mettront au travail.
+func rallier(e: Vector2) -> void:
+	var s := sous(e)
+	var p: Vector2 = camp.sol_vise(e)
+	var b: Dictionary = camp.village.batiments[0]
+	if s.get("genre", "") == "tente":
+		b.ralliement = {}
+		return
+	if p == Vector2.INF:
+		return
+	b.ralliement = {"pos": p}
+	if s.get("genre", "") == "batiment":
+		b.ralliement = {"pos": place_objet(s), "b": s.n}
+	elif Monde.GENRES.has(s.get("genre", "")):
+		b.ralliement = {"pos": place_objet(s), "g": s.n, "genre": s.genre}
+	camp.dessin.reperer(b.ralliement.pos, 1.2, true)
+
+
 # --- Ordonner --------------------------------------------------------------------------------
 
-func ordre_ici(e: Vector2, maj: bool) -> void:
+func ordre_ici(e: Vector2, maj: bool, ctrl := false) -> void:
+	if pose != "":
+		pose = ""
+		return
 	if choix.is_empty():
+		if objet.get("genre", "") == "tente":
+			rallier(e)
 		return
 	var s := sous(e)
 	if s.is_empty() or s.has("personne"):
@@ -176,7 +295,7 @@ func ordre_ici(e: Vector2, maj: bool) -> void:
 		if p != Vector2.INF:
 			aller(p, maj)
 		return
-	agir(s, maj)
+	agir(s, maj, ctrl)
 
 
 func aller(p: Vector2, maj: bool) -> void:
@@ -186,20 +305,31 @@ func aller(p: Vector2, maj: bool) -> void:
 	camp.dessin.reperer(p)
 
 
-## Ordre sur une chose : récolter, chasser, rapporter.
-func agir(s: Dictionary, maj := false) -> void:
+## Ordre sur une chose : récolter, chasser, capturer, bâtir, cultiver, rapporter. Tente n° −1 : au
+## dépôt le plus proche. chasse : la bête, même si l'on pourrait la capturer.
+func agir(s: Dictionary, maj := false, chasse := false) -> void:
 	match s.genre:
 		"tente":
 			var charges := choix.filter(func(p): return p.charge > 0)
 			var vides := choix.filter(func(p): return p.charge == 0)
-			camp.gens.deposer(charges, maj)
+			camp.gens.deposer(charges, maj, s.n)
 			if not vides.is_empty():
 				camp.gens.aller(vides, camp.monde.site + Monde.FEU + Vector2(0.0, 5.0), maj)
 		"cerf":
-			camp.gens.chasser(choix, camp.monde.animal(s.n), maj)
+			if _capturable(s.n) and not chasse:
+				camp.gens.capturer(choix, camp.monde.animal(s.n), maj)
+			else:
+				camp.gens.chasser(choix, camp.monde.animal(s.n), maj)
+		"batiment":
+			var b: Dictionary = camp.village.batiments[s.n]
+			var prise := _dans_le_piege(b) if b.type == "piege" else 0
+			if prise > 0 and _capturable(prise):
+				camp.gens.capturer(choix.slice(0, 1), camp.monde.animal(prise), maj)
+			else:
+				camp.gens.employer(choix, b, maj)
 		_:
 			camp.gens.recolter(choix, camp.monde.gisements[s.n], maj)
-	camp.dessin.reperer(place_objet(s), Dessin.rayon(s.genre), true)
+	camp.dessin.reperer(place_objet(s), camp.village.infos(camp.village.batiments[s.n]).demi if s.genre == "batiment" else Dessin.rayon(s.genre), true)
 
 
 func arreter() -> void:
@@ -294,14 +424,17 @@ func _unhandled_input(ev: InputEvent) -> void:
 		_souris = ev.position
 		match ev.button_index:
 			MOUSE_BUTTON_LEFT:
-				if ev.pressed:
+				if pose != "":
+					if ev.pressed:
+						_poser(ev.position, ev.shift_pressed)
+				elif ev.pressed:
 					_debut = ev.position
 					_rectangle = false
 				elif _debut != Vector2.INF:
 					_relacher(ev.shift_pressed, ev.ctrl_pressed)
 			MOUSE_BUTTON_RIGHT:
 				if ev.pressed:
-					ordre_ici(ev.position, ev.shift_pressed)
+					ordre_ici(ev.position, ev.shift_pressed, ev.ctrl_pressed)
 			MOUSE_BUTTON_MIDDLE:
 				_glisse_molette = ev.pressed
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
@@ -337,6 +470,10 @@ func _input(ev: InputEvent) -> void:
 func _touche(ev: InputEventKey) -> bool:
 	var ph := ev.physical_keycode
 	var c := ev.keycode
+	if grille:   # la touche suivante prend une case, ou renonce
+		grille = false
+		if camp.hud.ordres.prendre(ph) or c == KEY_ESCAPE or c == KEY_B:
+			return true
 	if ph >= KEY_0 and ph <= KEY_9:
 		_groupe(ph - KEY_0, ev.ctrl_pressed, ev.shift_pressed)
 	elif ev.ctrl_pressed or ev.alt_pressed:
@@ -349,6 +486,8 @@ func _touche(ev: InputEventKey) -> bool:
 		if _debut != Vector2.INF:
 			_debut = Vector2.INF
 			_rectangle = false
+		elif pose != "":
+			pose = ""
 		elif choix.is_empty() and objet.is_empty():
 			camp.hud.ouvrir_pause()
 		else:
@@ -357,7 +496,14 @@ func _touche(ev: InputEventKey) -> bool:
 	elif c == KEY_X:
 		arreter()
 	elif c == KEY_R:
-		agir({"genre": "tente", "n": 0})
+		if not choix.is_empty():
+			agir({"genre": "tente", "n": -1})
+	elif c == KEY_B:
+		grille = not camp.hud.ordres.cases.is_empty()
+	elif c == KEY_T:
+		camp.hud.ouvrir_arbre()
+	elif c == KEY_DELETE:
+		retirer()
 	elif c == KEY_H:
 		tente()
 	elif c == KEY_SPACE:
@@ -379,14 +525,23 @@ func suivre(dt: float) -> void:
 	if not objet.is_empty() and (place_objet(objet) == Vector2.INF or (objet.genre == "cerf" and camp.monde.animal(objet.n).mort)):
 		var a: Dictionary = camp.monde.animal(objet.n) if objet.genre == "cerf" else {}
 		objet = {"genre": "viande", "n": a.gisement} if not a.is_empty() and camp.monde.gisements.has(a.gisement) else {}
+	if choix.is_empty():
+		pose = ""
+	var ici: Vector2 = camp.sol_vise(_souris) if pose != "" and _actif() else Vector2.INF
+	if ici == Vector2.INF:
+		camp.dessin.projeter("", Vector2.ZERO, false)
+	else:
+		ici = camp.village.caler(ici)
+		camp.dessin.projeter(pose, ici, _pourquoi_pas(pose, ici) == "")
 	queue_redraw()
 	if not _actif():
 		survol = {}
+		grille = false
 		_glisse_molette = false
 		return
 	var d := Vector2.ZERO
 	for e in [[KEY_LEFT, KEY_A, Vector2.LEFT], [KEY_RIGHT, KEY_D, Vector2.RIGHT], [KEY_UP, KEY_W, Vector2.UP], [KEY_DOWN, KEY_S, Vector2.DOWN]]:
-		if (Input.is_physical_key_pressed(e[0]) or Input.is_physical_key_pressed(e[1])) and not Input.is_key_pressed(KEY_CTRL):
+		if (Input.is_physical_key_pressed(e[0]) or (Input.is_physical_key_pressed(e[1]) and not grille)) and not Input.is_key_pressed(KEY_CTRL):
 			d += e[2]
 	var vue := get_viewport_rect().size
 	var m := get_viewport().get_mouse_position()
@@ -396,7 +551,7 @@ func suivre(dt: float) -> void:
 		camp.glisser(d.limit_length(1.0) * GLISSE, dt)
 	var tour := float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
 	camp.lacet_but += tour * 1.6 * dt
-	survol = {} if get_viewport().gui_get_hovered_control() != null or _rectangle else sous(_souris)
+	survol = {} if get_viewport().gui_get_hovered_control() != null or _rectangle or pose != "" else sous(_souris)
 
 
 # --- Dessin ------------------------------------------------------------------------------------
@@ -409,6 +564,13 @@ func _draw() -> void:
 			_jauge(p)
 		if p in choix and not p.file.is_empty():
 			_file(p)
+	for b in camp.village.batiments.values():
+		if not b.fini:
+			_barre(b, b.fait, Kit.IVOIRE)
+		elif not b.file.is_empty():
+			_barre(b, b.file[0].t / camp.village.duree(b.file[0].quoi), Kit.LIMBE)
+	if objet.get("genre", "") == "tente" and camp.village.batiments[0].ralliement.has("pos"):
+		_trait([camp.monde.site + Monde.TENTE, camp.village.batiments[0].ralliement.pos])
 	if _rectangle:
 		var r := Rect2(_debut, Vector2.ZERO).expand(_souris).abs()
 		draw_rect(r, Color(Kit.LIMBE, 0.1))
@@ -431,12 +593,29 @@ func _jauge(p) -> void:
 		draw_string(Kit.police("fort"), r.position + Vector2(l + 6.0, 9.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.IVOIRE)
 
 
+## Avancement d'un chantier ou d'une recherche, au-dessus du bâtiment.
+func _barre(b: Dictionary, part: float, col: Color) -> void:
+	var c: Vector2 = camp.village.centre(b)
+	var m := Vector3(c.x, camp.hauteur(c) + camp.village.infos(b).haut + 1.2, c.y)
+	if camp._cam.is_position_behind(m):
+		return
+	var e: Vector2 = camp._cam.unproject_position(m)
+	var l := clampf(5200.0 / camp.dist, 44.0, 130.0)
+	var r := Rect2(e - Vector2(l * 0.5, 4.0), Vector2(l, 8.0))
+	draw_rect(r.grow(2.0), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(r.position, Vector2(l * clampf(part, 0.0, 1.0), 8.0)), col)
+
+
 ## Ordres à la suite : une ligne d'étape en étape.
 func _file(p) -> void:
 	var pts := [p.pos]
 	for o in [p.ordre] + p.file:
 		if o.has("pos"):
 			pts.append(o.pos)
+	_trait(pts)
+
+
+func _trait(pts: Array) -> void:
 	var avant := Vector2.INF
 	for q in pts:
 		var m := Vector3(q.x, maxf(camp.hauteur(q), camp.WATER_Y) + 0.1, q.y)

@@ -22,7 +22,7 @@ Un outil pas encore débloqué est grisé ; le palier demandé est dans son info
 
 ## 2. Écran d'accueil
 
-Scène de départ : `bench/accueil/accueil.tscn`. Sept boutons dans Age Of Serenity : Continuer, Âge I : le camp (`docs/AGE_OF_SERENITY.md`, partie 8), Nouvelle partie, Charger une partie, Paramètres, Crédits, Quitter. Chaque fenêtre se ferme avec Échap.
+Scène de départ : `bench/accueil/accueil.tscn`. Sept boutons dans Age Of Serenity : Continuer, Âge I : le camp (`docs/AGE_OF_SERENITY.md`, parties 8 et 9), Nouvelle partie, Charger une partie, Paramètres, Crédits, Quitter. Chaque fenêtre se ferme avec Échap.
 
 - **Continuer** reprend la partie enregistrée en dernier, à l'endroit quitté : une ville, un lieu d'une planète ou la vue d'ensemble. Grisé s'il n'y a aucune partie.
 - **Nouvelle partie** : 1) Système solaire ou Système aléatoire (Annuler, Suivant) ; 2) Facile, Normale ou Difficile (Précédent, Suivant). Une planète, sa lune et la lumière de la fenêtre changent avec la difficulté : planète presque pleine et lumière d'aube, croissant bleu, éclipse totale à l'anneau rouge. « Suivant » ouvre la vue d'ensemble.

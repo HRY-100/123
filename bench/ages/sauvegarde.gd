@@ -2,7 +2,7 @@ extends RefCounted
 ## Fichier du camp (Âge I) : un seul, à part des villes. Écrit à côté puis renommé : une coupure
 ## pendant l'écriture ne perd jamais l'ancien.
 
-const VERSION := 1
+const VERSION := 2                        # 2 : évolutions et bâtiments ; un camp de la version 1 se rouvre
 static var chemin := "user://camp.json"   # les tests écrivent ailleurs
 
 

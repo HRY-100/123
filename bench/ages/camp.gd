@@ -1,11 +1,12 @@
 extends "res://bench/city_build.gd"
-## Âge I, première étape : le camp de 8 personnes, dirigées comme dans Age of Empires.
+## Âge I : le camp de 8 personnes, dirigées comme dans Age of Empires, ses évolutions et ses bâtiments.
 ## Même terrain, même lumière et même interface que la ville, sans ses systèmes. La scène fait le
-## monde, la caméra, le temps et la sauvegarde ; les règles sont dans monde.gd et gens.gd,
-## l'image dans dessin.gd, la souris et le clavier dans commandes.gd, les panneaux dans hud.gd.
+## monde, la caméra, le temps et la sauvegarde ; les règles sont dans monde.gd, gens.gd et
+## village.gd (textes et nombres : age1.gd), l'image dans dessin.gd, la souris et le clavier dans commandes.gd, les panneaux dans hud.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
+const Village := preload("res://bench/ages/village.gd")
 const Dessin := preload("res://bench/ages/dessin.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
 const Hud := preload("res://bench/ages/hud.gd")
@@ -25,6 +26,7 @@ const PAS_MAX := 0.1            # s : le temps du jeu avance par petits pas, à 
 
 var monde := Monde.new()
 var gens := Gens.new()
+var village := Village.new()
 var dessin: Dessin
 var commandes: Commandes
 var hud: Hud
@@ -118,6 +120,7 @@ func _ready() -> void:
 		for bande in await Fils.tous(self, Fils.bandes(int(monde.cote / Dessin.PRE), _calcul_prairie)):
 			dessin.semer(bande)
 	gens.sur = _evenement
+	village.sur = _evenement
 	_monter_interface()
 	_diag = Mesures.new()
 	add_child(_diag)
@@ -251,6 +254,9 @@ func _peupler() -> void:
 	monde.poser_grille(await Fils.tous(self, Fils.bandes(n, monde.calcul_terre)))
 	monde.barrer_camp()
 	gens.monde = monde
+	gens.village = village
+	village.monde = monde
+	village.gens = gens
 	if _repris.is_empty():
 		for e in _semis:
 			var ech := monde.alea.randf_range(0.8, 1.45) if e[0] == "arbre" else monde.alea.randf_range(0.85, 1.12)
@@ -262,26 +268,44 @@ func _peupler() -> void:
 	_collines = []
 	for g in monde.gisements.values():
 		monde.barrer(g)
+	if _repris.has("village"):
+		_numeroter([], _repris.village.batiments)
+		village.lire(_repris.village)
+	else:
+		village.creer()
 	monde.calculer_zones()
 	if _repris.is_empty():
 		monde.peupler()
 		gens.creer()
 	else:
 		for a in _repris.animaux:
-			monde.ajouter_cerf(Vector2(a[0], a[1]), bool(a[2]), int(a[3]))
-			var b: Dictionary = monde.animaux[-1]
+			var b := monde.ajouter_bete(str(a[6]) if a.size() > 6 else "cerf", Vector2(a[0], a[1]), bool(a[2]), int(a[3]))
 			b.vie = int(a[4])
 			b.mort = b.vie <= 0
 			b.cap = float(a[5])
+			if a.size() > 6:
+				b.mene = int(a[8])
+				b.piege = int(a[9])
+				b.dom = float(a[10])
+				b.age = float(a[11])
+				if village.batiments.has(int(a[7])) and int(a[7]) > 0:
+					village.parquer(b, village.batiments[int(a[7])])
 		for g in monde.gisements.values():   # la viande retrouve sa bête
 			if int(g.get("animal", 0)) > 0:
 				monde.animal(int(g.animal)).gisement = g.n
 		_time = float(_repris.temps)
-		gens.lire({"gens": _numeroter(_repris.gens), "stock": _repris.stock})
+		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
+	if _repris.has("fertiles"):
+		for f in _repris.fertiles:
+			monde.fertiles.append({"pos": Vector2(f[0], f[1]), "r": float(f[2])})
+	else:   # nouveau camp, ou camp d'avant les évolutions
+		if not _repris.is_empty():
+			monde.peupler_chevres()
+		monde.semer_fertiles()
 
 
-## Les ressources sont renumérotées à la lecture : les ordres enregistrés suivent.
-func _numeroter(liste: Array) -> Array:
+## Les ressources sont renumérotées à la lecture : les ordres et les ralliements enregistrés suivent.
+func _numeroter(liste: Array, batis: Array) -> Array:
 	var nouveau := {}
 	var n := 1
 	for e in _repris.ressources:
@@ -296,6 +320,8 @@ func _numeroter(liste: Array) -> Array:
 		suivre.call(p.ordre, suivre)
 		for o in p.file:
 			suivre.call(o, suivre)
+	for b in batis:
+		suivre.call(b.ralliement, suivre)
 	return liste
 
 
@@ -325,6 +351,7 @@ func avancer(t: float) -> void:
 		var p := minf(t, PAS_MAX)
 		monde.avancer_animaux(p)
 		gens.avancer(p)
+		village.avancer(p)
 		t -= p
 
 
@@ -470,9 +497,11 @@ func etat() -> Dictionary:
 			snappedf(g.get("rot", 0.0), 0.01), snappedf(g.get("ton", 1.0), 0.01), int(g.get("animal", 0)), g.n])
 	var betes := []
 	for a in monde.animaux:
-		betes.append([snappedf(a.pos.x, 0.01), snappedf(a.pos.y, 0.01), a.male, a.troupeau, a.vie, snappedf(a.cap, 0.01)])
+		betes.append([snappedf(a.pos.x, 0.01), snappedf(a.pos.y, 0.01), a.male, a.troupeau, a.vie, snappedf(a.cap, 0.01),
+			a.espece, a.lieu, a.mene, a.piege, snappedf(a.dom, 0.1), snappedf(a.age, 0.1)])
 	var d := gens.ecrire()
 	d.merge({"graine": _map_seed, "temps": _time, "jour": jour(), "ressources": res, "animaux": betes,
+		"village": village.ecrire(), "fertiles": monde.fertiles.map(func(f): return [snappedf(f.pos.x, 0.01), snappedf(f.pos.y, 0.01), f.r]),
 		"vue": [vise_but.x, vise_but.y, dist_but], "groupes": commandes.groupes_a_ecrire()})
 	return d
 

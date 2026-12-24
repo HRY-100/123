@@ -1,10 +1,12 @@
 extends Node3D
-## Image du camp (Âge I) : tente, feu, arbres, buissons, pierre, poissons, personnes, cerfs,
-## anneaux de sélection. Lit monde.gd et gens.gd ; n'y change rien.
+## Image du camp (Âge I) : tente, feu, arbres, buissons, pierre, poissons, personnes, bêtes,
+## bâtiments et chantiers, cultures, anneaux de sélection. Lit monde.gd, gens.gd et village.gd ;
+## n'y change rien.
 
 const Corps := preload("res://bench/ages/corps.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
+const Age := preload("res://bench/ages/age1.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
 const TOMBE_A := 10                  # unités coupées avant que l'arbre tombe [PI]
@@ -67,6 +69,10 @@ void fragment() {
 const CHOIX := Color(0.93, 0.98, 1.0)
 const ALLER := Color(0.55, 0.95, 0.62)
 const AGIR := Color(1.0, 0.76, 0.36)
+const REFUS := Color(1.0, 0.3, 0.24)
+const FERTILE := Color(0.62, 0.86, 0.3)
+const SILLONS := 10                  # plants d'une parcelle : rangs, plants par rang
+const PAR_SILLON := 15
 
 var camp
 var _t := 0.0
@@ -81,6 +87,15 @@ var _feuilles: ShaderMaterial
 var _arbre0: Mesh                    # arbre de près, puis de loin
 var _arbre1: Mesh
 var _lances: Array[MeshInstance3D] = []
+var _batis := {}                     # bâtiment → {noeud, etape, pousse, epi}
+var _mailles := {}                   # modèles déjà lus
+var _carres := {}                    # herbe : coin du carré → [touffes, fleurs, leurs places d'origine]
+var _cordes := {}                    # personne → corde de la bête qu'elle mène
+var _zones: Array[MeshInstance3D] = []     # terres fertiles, montrées avec C1
+var _marques: Array[MeshInstance3D] = []   # chèvres à capturer, montrées avec B1
+var _projet: MeshInstance3D          # bâtiment que l'on s'apprête à poser
+var _projet_type := ""
+var _projet_voile: StandardMaterial3D
 var _feu: OmniLight3D
 var _repere: MeshInstance3D          # là où l'ordre a été donné
 var _repere_t := 1.0
@@ -93,23 +108,46 @@ func preparer(c) -> void:
 	name = "Dessin"
 	_camp()
 	_ressources()
+	for info in Age.BATS.values():   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
+		_maille(info.modele)
+		if ResourceLoader.exists(MODELES % (info.modele + "_OS")):
+			_maille(info.modele + "_OS")
+	for b in camp.village.batiments.values():
+		_edifier(b)
+	_nouveaux()
+	for f in camp.monde.fertiles:
+		var z := _anneau(f.r - 0.35, 0.35, Color(FERTILE, 0.55))
+		z.position = Vector3(f.pos.x, camp.hauteur(f.pos) + 0.09, f.pos.y)
+		_zones.append(z)
+	_repere = _anneau(1.0, 0.13, ALLER)
+	_cible = _anneau(1.0, 0.05, CHOIX)
+
+
+## Personnes et bêtes qui n'ont pas encore de corps.
+func _nouveaux() -> void:
 	for p in camp.gens.gens:
-		var f := Corps.Figure.new(p.femme, p.n)
-		add_child(f)
-		_figures[p.n] = f
-		_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
-	for a in camp.monde.animaux:
-		var k := Corps.Cerf.new(a.male, a.n)
+		if not _figures.has(p.n):
+			var f := Corps.Figure.new(p.femme, p.n)
+			add_child(f)
+			_figures[p.n] = f
+			_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
+	while _cerfs.size() < camp.monde.animaux.size():
+		var a: Dictionary = camp.monde.animaux[_cerfs.size()]
+		var k := Corps.Cerf.new(a.espece, a.male, a.n)
 		add_child(k)
 		if a.mort:
 			k.poser(0.0, 0.0, false, true, 10.0)
 			k.visible = camp.monde.gisements.has(a.gisement)
 		_cerfs.append(k)
-	_repere = _anneau(1.0, 0.13, ALLER)
-	_cible = _anneau(1.0, 0.05, CHOIX)
 
 
 func _maille(nom: String) -> Mesh:
+	if not _mailles.has(nom):
+		_mailles[nom] = _lire_maille(nom)
+	return _mailles[nom]
+
+
+func _lire_maille(nom: String) -> Mesh:
 	var n: Node = load(MODELES % nom).instantiate()
 	var m: Mesh = null
 	for e in n.find_children("*", "MeshInstance3D", true, false):
@@ -135,7 +173,6 @@ func _poser(maille: Mesh, p: Vector2, tour := 0.0, ech := 1.0) -> MeshInstance3D
 # --- Le camp -----------------------------------------------------------------------------
 
 func _camp() -> void:
-	_poser(_maille("GRANDE_TENTE"), camp.monde.site)
 	var f := Node3D.new()
 	var p: Vector2 = camp.monde.site + Monde.FEU
 	f.position = Vector3(p.x, 0.22, p.y)
@@ -205,6 +242,117 @@ func _particules(nb: int, duree: float, vitesse: float, taille: float, couleurs:
 	return g
 
 
+# --- Bâtiments ------------------------------------------------------------------------------
+
+## Un chantier se voit en trois temps : le terrain et les matériaux, la charpente, puis l'ouvrage.
+static func etape(b: Dictionary) -> int:
+	return 2 if b.fini else (1 if b.fait >= 0.35 else 0)
+
+
+func _edifier(b: Dictionary) -> void:
+	var info: Dictionary = camp.village.infos(b)
+	if not _batis.has(b.n):
+		var n := Node3D.new()
+		n.position = Vector3(b.pos.x, camp.hauteur(b.pos), b.pos.y)
+		n.rotation.y = b.tour
+		add_child(n)
+		_batis[b.n] = {"noeud": n, "etape": -1}
+	var v: Dictionary = _batis[b.n]
+	if v.etape == etape(b):
+		return
+	v.etape = etape(b)
+	for c in v.noeud.get_children():
+		c.queue_free()
+	v.erase("pousse")
+	var mi := MeshInstance3D.new()
+	if v.etape == 0 and b.type != "piege":
+		mi.mesh = _maille("CHANTIER")
+		mi.scale = Vector3(info.demi / 5.0, 1.0, info.demi / 5.0)
+	elif v.etape == 1 and ResourceLoader.exists(MODELES % (info.modele + "_OS")):
+		mi.mesh = _maille(info.modele + "_OS")
+	else:
+		mi.mesh = _maille(info.modele)
+	v.noeud.add_child(mi)
+	if b.type == "parcelles" and v.etape == 2:
+		v.pousse = _semis("POUSSE")
+		v.epi = _semis("EPI")
+		v.noeud.add_child(v.pousse)
+		v.noeud.add_child(v.epi)
+	elif b.type == "prairie" and v.etape == 2:
+		v.noeud.add_child(_herbe_haute())
+
+
+## Plants d'une parcelle, un par un le long des sillons.
+func _semis(modele: String) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _maille(modele)
+	mm.instance_count = SILLONS * PAR_SILLON
+	for k in mm.instance_count:
+		@warning_ignore("integer_division")
+		var r := k / PAR_SILLON
+		var h := fposmod(sin(k * 12.9898) * 43758.5453, 1.0)
+		var q := Vector3(-4.05 + 0.9 * r + (h - 0.5) * 0.14, 0.12, lerpf(-4.1, 4.1, (k % PAR_SILLON) / (PAR_SILLON - 1.0)) + (fposmod(h * 7.0, 1.0) - 0.5) * 0.2)
+		mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, h * TAU).scaled(Vector3.ONE * (0.85 + 0.35 * fposmod(h * 13.0, 1.0))), q))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.visible = false
+	return mi
+
+
+func _herbe_haute() -> MultiMeshInstance3D:
+	_preparer_herbe()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _herbe[0]
+	mm.instance_count = 1100
+	var al := RandomNumberGenerator.new()
+	al.seed = 7
+	for k in mm.instance_count:
+		mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, al.randf() * TAU).scaled(Vector3.ONE * al.randf_range(1.3, 2.3)), Vector3(al.randf_range(-6.5, 6.5), 0.0, al.randf_range(-6.5, 6.5))))
+		mm.set_instance_color(k, Color(0.95, 1.12, 0.85) * al.randf_range(0.9, 1.15))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## Le blé sauvage sort de terre, blondit, puis disparaît rang par rang à la récolte.
+func _pousser(b: Dictionary) -> void:
+	var v: Dictionary = _batis[b.n]
+	if not v.has("pousse"):
+		return
+	var t: float = b.travail if b.phase == "pousse" else 0.0
+	v.pousse.visible = b.phase == "pousse" and t < 0.75
+	v.pousse.scale.y = 0.15 + t * 1.2
+	v.epi.visible = b.phase == "mure" or (b.phase == "pousse" and t >= 0.75)
+	v.epi.scale.y = 0.75 + (t - 0.75) if b.phase == "pousse" else 1.0
+	v.epi.multimesh.visible_instance_count = ceili(SILLONS * PAR_SILLON * (b.grain / b.plein if b.phase == "mure" and b.plein > 0.0 else 1.0))
+
+
+## Le bâtiment suit la souris ; rouge si l'endroit ne convient pas.
+func projeter(type: String, p: Vector2, bon: bool) -> void:
+	if _projet == null:
+		_projet = MeshInstance3D.new()
+		_projet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_projet_voile = StandardMaterial3D.new()
+		_projet_voile.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_projet_voile.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_projet.material_overlay = _projet_voile
+		_projet.transparency = 0.25
+		add_child(_projet)
+	_projet.visible = type != ""
+	if type == "":
+		return
+	if type != _projet_type:
+		_projet_type = type
+		_projet.mesh = _maille(Age.BATS[type].modele)
+	_projet.position = Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.05, p.y)
+	_projet.rotation.y = camp.village.orienter(type, p)
+	_projet_voile.albedo_color = Color(ALLER if bon else REFUS, 0.45)
+
+
 # --- Herbe et feuillages -------------------------------------------------------------------
 
 ## Vert d'un arbre, plus profond que dans la ville : une forêt que personne n'a taillée [PI].
@@ -260,8 +408,7 @@ func _touffe(fleur: bool) -> ArrayMesh:
 	return st.commit()
 
 
-## Pose les carrés d'herbe calculés par camp._calcul_prairie.
-func semer(bande: Array) -> void:
+func _preparer_herbe() -> void:
 	if _herbe.is_empty():
 		var sh := Shader.new()
 		sh.code = HERBE
@@ -271,7 +418,13 @@ func semer(bande: Array) -> void:
 			var me := _touffe(f)
 			me.surface_set_material(0, m)
 			_herbe.append(me)
+
+
+## Pose les carrés d'herbe calculés par camp._calcul_prairie.
+func semer(bande: Array) -> void:
+	_preparer_herbe()
 	for c in bande:
+		_carres[Vector2i(floori(c[0].x / PRE), floori(c[0].y / PRE))] = [null, null, c[1], c[2]]
 		for k in 2:
 			var b: PackedFloat32Array = c[1 + k]
 			if b.is_empty():
@@ -283,6 +436,7 @@ func semer(bande: Array) -> void:
 			@warning_ignore("integer_division")
 			mm.instance_count = b.size() / 16
 			mm.buffer = b
+			_carres[Vector2i(floori(c[0].x / PRE), floori(c[0].y / PRE))][k] = mm
 			var mi := MultiMeshInstance3D.new()
 			mi.multimesh = mm
 			mi.position = Vector3(c[0].x, 0.0, c[0].y)
@@ -292,6 +446,33 @@ func semer(bande: Array) -> void:
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 			mi.add_to_group("herbe_pente")   # suit le réglage « Herbe » et la qualité automatique
 			add_child(mi)
+
+
+## L'herbe s'efface sous les bâtiments ; elle revient s'ils disparaissent. c, demi : terrain changé.
+func tondre(c: Vector2, demi: float) -> void:
+	var a := (c - Vector2.ONE * demi) / PRE
+	var b := (c + Vector2.ONE * demi) / PRE
+	for z in range(floori(a.y), floori(b.y) + 1):
+		for x in range(floori(a.x), floori(b.x) + 1):
+			var carre: Array = _carres.get(Vector2i(x, z), [])
+			if carre.is_empty():
+				continue
+			var coin := Vector2(x, z) * PRE
+			var sous: Array = camp.village.batiments.values().filter(func(e): return e.n > 0 and (e.pos - coin - Vector2.ONE * PRE * 0.5).abs().x < PRE * 0.5 + 9.0 and (e.pos - coin - Vector2.ONE * PRE * 0.5).abs().y < PRE * 0.5 + 9.0)
+			for k in 2:
+				if carre[k] == null:
+					continue
+				var places: PackedFloat32Array = carre[2 + k].duplicate()
+				for i in range(0, places.size(), 16):
+					var q := coin + Vector2(places[i + 3], places[i + 11])
+					for e in sous:
+						var r: float = Age.BATS[e.type].demi * (0.95 if e.type in ["parcelles", "prairie"] else 0.9)
+						var d: Vector2 = (q - e.pos).abs()
+						if (maxf(d.x, d.y) if e.type in ["parcelles", "prairie"] else d.length()) < r:
+							for j in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
+								places[i + j] = 0.0
+							break
+				carre[k].buffer = places
 
 
 # --- Ressources --------------------------------------------------------------------------
@@ -468,11 +649,21 @@ func reperer(p: Vector2, rayon := 0.75, agir := false) -> void:
 
 ## Rayon au sol de ce que l'on vise.
 static func rayon(genre: String) -> float:
-	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3}.get(genre, 1.0)
+	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "batiment": 5.0}.get(genre, 1.0)
 
 
 func evenement(quoi: String, d: Dictionary) -> void:
 	match quoi:
+		"chantier":
+			_edifier(d.b)
+			tondre(d.b.pos, camp.village.infos(d.b).demi)
+		"bati":
+			_edifier(d.b)
+		"retire":
+			if _batis.has(d.b.n):
+				_batis[d.b.n].noeud.queue_free()
+				_batis.erase(d.b.n)
+			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"pris":
 			if d.g.genre == "arbre" and d.g.reste <= d.g.max - TOMBE_A:
 				_abattre(d.g)
@@ -499,8 +690,14 @@ func evenement(quoi: String, d: Dictionary) -> void:
 
 func montrer(dt: float) -> void:
 	_t += dt
+	_nouveaux()
 	for p in camp.gens.gens:
 		_personne(p, dt)
+	for b in camp.village.batiments.values():
+		if not b.fini:
+			_edifier(b)
+		elif b.type == "parcelles":
+			_pousser(b)
 	var pres: float = camp.dist * 2.2 + 60.0
 	for k in _cerfs.size():
 		var a: Dictionary = camp.monde.animaux[k]
@@ -510,11 +707,14 @@ func montrer(dt: float) -> void:
 		c.position = Vector3(a.pos.x, camp.hauteur(a.pos), a.pos.y)
 		c.rotation.y = a.cap
 		c.poser(_t, a.vitesse, fposmod(_t * 0.07 + k * 0.31, 1.0) < 0.7, a.mort, dt)
+		if a.age >= 0.0:
+			c.grandir(clampf(a.age / Age.GRANDIR_S, 0.0, 1.0))
 	for n in _objets:
 		var g: Dictionary = camp.monde.gisements.get(n, {})
 		if g.get("genre", "") == "poisson" and g.pos.distance_to(camp.vise) < pres:
 			_nager(g, _objets[n])
 	_voler()
+	_corder()
 	_feu.light_energy = lerpf(0.9, 3.4, camp._night) * (1.0 + 0.12 * sin(_t * 11.0) + 0.1 * sin(_t * 17.3))
 	_montrer_choix()
 
@@ -528,17 +728,33 @@ func _personne(p, dt: float) -> void:
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
 	match p.etat:
-		"travail":
-			geste = info.geste
-			outil = "" if p.genre() == "viande" else info.outil
-		"vers":
-			outil = "" if p.genre() == "viande" else info.outil
-		"chasse":
-			outil = "lance"
-			if p.vitesse <= 0.4 and p.temps > 0.0:   # le jet part à la fin du temps d'attente
+		"travail", "vers":
+			var la: bool = p.etat == "travail"
+			match p.ordre.type:
+				"batir":
+					outil = "hache"
+					geste = "pic" if la else geste
+				"cultiver":
+					var b: Dictionary = camp.village.batiments.get(p.bat(), {"phase": ""})
+					if b.phase == "preparer":
+						outil = "houe"
+						geste = "pic" if la else geste
+					elif la and b.phase == "mure":
+						geste = "cueillir"
+				_:
+					outil = "" if p.genre() == "viande" else info.outil
+					geste = info.geste if la else geste
+		"capture":
+			if p.vitesse <= 0.4 and p.temps > 0.0:
 				geste = "lance"
-				t = (p.temps / Gens.JET_S + 0.6) / 0.8 - f._phase
-				if p.temps < 0.35:
+				t = (p.temps / Age.CAPTURE_S + 0.6) / 0.8 - f._phase
+		"chasse":
+			var arc: bool = camp.village.sait("F2")
+			outil = "arc" if arc else "lance"
+			if p.vitesse <= 0.4 and p.temps > 0.0:   # le jet part à la fin du temps d'attente
+				geste = outil
+				t = (p.temps / camp.village.tir_s() + 0.6) / 0.8 - f._phase
+				if p.temps < 0.35 and not arc:
 					outil = ""
 	f.tenir(outil)
 	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and p.etat in ["retour", "marche", "repos"] else "")
@@ -557,6 +773,7 @@ func _voler() -> void:
 		_lances[k].visible = k < en_l_air.size()
 		if k >= en_l_air.size():
 			continue
+		_lances[k].mesh = Corps._objet("fleche" if camp.village.sait("F2") else "lance")
 		var l: Dictionary = en_l_air[k]
 		var but: Vector2 = camp.monde.animal(l.animal).pos
 		var x := clampf(l.t / Gens.VOL_S, 0.0, 1.0)
@@ -570,10 +787,65 @@ func _voler() -> void:
 			_lances[k].look_at_from_position(ici, ici * 2.0 - apres)   # pointe vers +Z
 
 
+## Corde entre la main de la personne et le cou de la bête qu'elle mène.
+func _corder() -> void:
+	for p in camp.gens.gens:
+		var mene: bool = p.etat == "mene"
+		if not _cordes.has(p.n):
+			if not mene:
+				continue
+			var cy := CylinderMesh.new()
+			cy.top_radius = 0.012
+			cy.bottom_radius = 0.012
+			cy.height = 1.0
+			cy.radial_segments = 5
+			cy.rings = 1
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.62, 0.5, 0.33)
+			Corps.sans_silhouette(m)
+			cy.material = m
+			var mi := MeshInstance3D.new()
+			mi.mesh = cy
+			add_child(mi)
+			_cordes[p.n] = mi
+		var c: MeshInstance3D = _cordes[p.n]
+		c.visible = mene
+		if not mene:
+			continue
+		var a: Dictionary = camp.monde.animal(p.ordre.a)
+		var de: Vector3 = _figures[p.n].position + Vector3(0, 0.95, 0)
+		var q: Vector2 = a.pos + Vector2(sin(a.cap), cos(a.cap)) * 0.4
+		var vers := Vector3(q.x, camp.hauteur(q) + 0.85, q.y)
+		var axe := vers - de
+		c.position = (de + vers) * 0.5
+		if axe.length() > 0.05:
+			c.basis = Basis(Quaternion(Vector3.UP, axe.normalized())).scaled_local(Vector3(1.0, axe.length(), 1.0))
+
+
+## Terres fertiles (C1), bêtes à capturer (B1).
+func _signaler() -> void:
+	var vues: bool = camp.village.sait("C1")
+	for z in _zones:
+		z.visible = vues
+	var k := 0
+	if camp.village.sait("B1"):
+		for a in camp.monde.animaux:
+			if a.espece != "chevre" or not Monde.sauvage(a):
+				continue
+			if k >= _marques.size():
+				_marques.append(_anneau(0.62, 0.05, Color(AGIR, 0.75)))
+			_marques[k].visible = true
+			_marques[k].position = Vector3(a.pos.x, camp.hauteur(a.pos) + 0.08, a.pos.y)
+			k += 1
+	for j in range(k, _marques.size()):
+		_marques[j].visible = false
+
+
 func _montrer_choix() -> void:
 	var cmd = camp.commandes
 	if cmd == null:
 		return
+	_signaler()
 	for p in camp.gens.gens:
 		var a: MeshInstance3D = _anneaux[p.n]
 		var choisi: bool = p in cmd.choix
@@ -581,10 +853,12 @@ func _montrer_choix() -> void:
 		a.transparency = 0.0 if choisi else 0.55
 		a.position = _figures[p.n].position + Vector3(0, 0.07, 0)
 	var o: Dictionary = cmd.objet if not cmd.objet.is_empty() else (cmd.survol if cmd.survol.has("genre") else {})
-	_cible.visible = not o.is_empty()
-	if not o.is_empty():
-		var q: Vector2 = cmd.place_objet(o)
+	var q: Vector2 = cmd.place_objet(o) if not o.is_empty() else Vector2.INF
+	_cible.visible = q != Vector2.INF   # rien : cueilli, abattu ou démoli à l'instant
+	if q != Vector2.INF:
 		var r := rayon(o.genre)
+		if o.genre == "batiment":
+			r = camp.village.infos(camp.village.batiments[o.n]).demi * 0.98
 		_cible.position = Vector3(q.x, maxf(camp.hauteur(q), camp.WATER_Y) + 0.1, q.y)
 		_cible.scale = Vector3(r, 1.0, r)
 		_cible.transparency = 0.0 if o == cmd.objet else 0.5
@@ -597,13 +871,13 @@ func _montrer_choix() -> void:
 
 # --- Portraits ----------------------------------------------------------------------------
 
-## Visage de chaque personne, photographié une fois. Rend n° → texture (rien sans écran).
-func portraits() -> Dictionary:
+## Visage de ces personnes, photographié une fois. Rend n° → texture (rien sans écran).
+func portraits(qui: Array) -> Dictionary:
 	var out := {}
 	if DisplayServer.get_name() == "headless":
 		return out
 	var vues := []
-	for p in camp.gens.gens:
+	for p in qui:
 		var v := SubViewport.new()
 		v.size = Vector2i(192, 192)
 		v.own_world_3d = true

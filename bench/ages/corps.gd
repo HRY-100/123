@@ -1,5 +1,5 @@
 extends RefCounted
-## Corps animés du camp (Âge I) : personnes vêtues de peaux et cerfs. Chaque corps est un seul
+## Corps animés du camp (Âge I) : personnes vêtues de peaux, cerfs et chèvres. Chaque corps est un seul
 ## maillage souple posé sur un squelette ; les gestes (marche, coupe, cueillette…) sont calculés.
 ## Mètres, debout sur l'origine, tourné vers +Z.
 
@@ -46,7 +46,16 @@ static func matiere() -> StandardMaterial3D:
 		_matiere.roughness = 0.82
 		_matiere.rim_enabled = true
 		_matiere.rim = 0.12
+		sans_silhouette(_matiere)
 	return _matiere
+
+
+## Bêtes, outils et corde : devant une personne, ils ne font pas paraître sa silhouette.
+static func sans_silhouette(m: StandardMaterial3D) -> void:
+	m.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM
+	m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE
+	m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS
+	m.stencil_reference = 1   # le même numéro que la silhouette des personnes
 
 
 ## Comme les autres corps, avec une silhouette ocre à travers les arbres : on ne perd personne de vue.
@@ -225,13 +234,15 @@ static func maille_personne(femme: bool, k: int) -> ArrayMesh:
 	return _mailles[cle]
 
 
-static func maille_cerf(male: bool) -> ArrayMesh:
-	var cle := "cerf%s" % male
+## Cerf ou biche ; ou chèvre sauvage : même charpente, poil gris-brun, cornes en arrière, barbiche.
+static func maille_bete(espece: String, male: bool) -> ArrayMesh:
+	var cle := "%s%s" % [espece, male]
 	if _mailles.has(cle):
 		return _mailles[cle]
 	var m := Mailleur.new()
-	var robe := Color(0.47, 0.3, 0.17)
-	var ventre := Color(0.66, 0.53, 0.38)
+	var chevre := espece == "chevre"
+	var robe := Color(0.47, 0.3, 0.17) if not chevre else (Color(0.36, 0.28, 0.21) if male else Color(0.55, 0.46, 0.36))
+	var ventre := Color(0.66, 0.53, 0.38) if not chevre else Color(0.8, 0.75, 0.66)
 	var noir := Color(0.12, 0.09, 0.07)
 	var c := [[0, 1.0]]
 	m.tube([[Vector3(0, 1.02, -0.68), 0.09, 0.11, ventre, c], [Vector3(0, 1.0, -0.58), 0.17, 0.19, robe, c], [Vector3(0, 0.98, -0.36), 0.2, 0.22, robe, c], [Vector3(0, 0.95, -0.05), 0.19, 0.215, robe, c],
@@ -251,12 +262,21 @@ static func maille_cerf(male: bool) -> ArrayMesh:
 			m.tube([[Vector3(s * 0.11, 0.98, z), e, e * 1.35, robe, [[0, 0.5], [h, 0.5]]], [Vector3(s * 0.125, 0.78, z), e * 0.75, e * 0.95, robe, [[h, 1.0]]], [Vector3(s * 0.13, 0.6, (z + z2) * 0.5), 0.042, 0.05, robe, [[h, 1.0]]],
 				[Vector3(s * 0.13, 0.47, z2), 0.033, 0.038, robe, [[h, 0.5], [h + 1, 0.5]]], [Vector3(s * 0.13, 0.26, z2 + 0.01), 0.022, 0.025, robe.darkened(0.15), [[h + 1, 1.0]]],
 				[Vector3(s * 0.13, 0.08, z2 + 0.01), 0.024, 0.028, robe.darkened(0.25), [[h + 1, 1.0]]], [Vector3(s * 0.13, 0.0, z2 + 0.03), 0.032, 0.042, noir, [[h + 1, 1.0]]]], 7)
-		if male:
+		var tete := [[2, 1.0]]
+		if chevre:
+			var corne := Color(0.3, 0.26, 0.22)
+			var l := 1.0 if male else 0.55
+			m.tube([[Vector3(s * 0.035, 1.61, 0.75), 0.028, 0.032, corne, tete], [Vector3(s * 0.06, 1.61 + 0.2 * l, 0.7), 0.024, 0.028, corne, tete, 0.1], [Vector3(s * 0.1, 1.61 + 0.32 * l, 0.72 - 0.2 * l), 0.017, 0.02, corne, tete, 0.1],
+				[Vector3(s * 0.15, 1.61 + 0.28 * l, 0.72 - 0.42 * l), 0.005, 0.006, corne, tete]], 6, Vector3.BACK)
+		elif male:
 			var bois := Color(0.6, 0.48, 0.33)
-			var tete := [[2, 1.0]]
 			m.tube([[Vector3(s * 0.035, 1.63, 0.74), 0.016, 0.016, bois, tete], [Vector3(s * 0.12, 1.78, 0.66), 0.014, 0.014, bois, tete], [Vector3(s * 0.24, 1.95, 0.6), 0.011, 0.011, bois, tete], [Vector3(s * 0.25, 2.13, 0.68), 0.004, 0.004, bois, tete]], 5, Vector3.BACK)
 			for a in [[Vector3(s * 0.06, 1.68, 0.72), Vector3(s * 0.09, 1.76, 0.86)], [Vector3(s * 0.15, 1.83, 0.64), Vector3(s * 0.2, 1.92, 0.79)], [Vector3(s * 0.24, 1.95, 0.6), Vector3(s * 0.36, 2.07, 0.55)]]:
 				m.tube([[a[0], 0.011, 0.011, bois, tete], [a[1], 0.003, 0.003, bois, tete]], 5, Vector3.BACK)
+	if chevre:   # barbiche, poil long sur l'échine et le poitrail
+		m.tube([[Vector3(0, 1.47, 0.92), 0.03, 0.025, robe.darkened(0.3), [[2, 1.0]]], [Vector3(0, 1.36, 0.9), 0.02, 0.016, robe.darkened(0.4), [[2, 1.0]], 0.2], [Vector3(0, 1.28, 0.89), 0.004, 0.004, robe.darkened(0.4), [[2, 1.0]]]], 6)
+		m.tube([[Vector3(0, 1.1, -0.6), 0.07, 0.11, robe.darkened(0.25), c, 0.2], [Vector3(0, 0.99, -0.3), 0.23, 0.25, robe, c, 0.16], [Vector3(0, 0.95, 0.0), 0.225, 0.26, robe, c, 0.16], [Vector3(0, 0.97, 0.3), 0.215, 0.27, robe.darkened(0.12), c, 0.16],
+			[Vector3(0, 1.05, 0.52), 0.13, 0.19, robe.darkened(0.2), [[0, 0.6], [1, 0.4]], 0.16]], 12)
 	m.tube([[Vector3(0, 1.08, -0.7), 0.03, 0.02, robe, c], [Vector3(0, 1.0, -0.78), 0.035, 0.02, Color(0.85, 0.8, 0.7), c], [Vector3(0, 0.93, -0.79), 0.01, 0.01, ventre, c]], 6)
 	_mailles[cle] = m.finir(matiere())
 	return _mailles[cle]
@@ -307,6 +327,28 @@ static func _objet(cle: String) -> ArrayMesh:
 			m.tube([[Vector3(0, 0, -0.85), 0.012, 0.012, bois, s], [Vector3(0, 0, 0.0), 0.016, 0.016, bois, s], [Vector3(0, 0, 0.95), 0.012, 0.012, bois, s]], 6)
 			m.tube([[Vector3(0, 0, 0.92), 0.018, 0.012, CUIR[1], s, 0.1], [Vector3(0, 0, 0.98), 0.03, 0.009, silex, s], [Vector3(0, 0, 1.13), 0.003, 0.002, silex.lightened(0.2), s]], 6)
 			m.tube([[Vector3(0, 0, 0.72), 0.02, 0.02, OCRE, s], [Vector3(0, 0, 0.8), 0.02, 0.02, OCRE, s]], 6)
+		"houe":    # manche, lame de bois de cerf en travers
+			m.tube([[Vector3(0, 0, -0.2), 0.014, 0.016, bois, s], [Vector3(0, 0, 0.72), 0.013, 0.015, bois, s]], 6)
+			m.tube([[Vector3(0, 0.05, 0.7), 0.03, 0.022, Color(0.75, 0.68, 0.55), s], [Vector3(0, -0.1, 0.68), 0.045, 0.014, Color(0.7, 0.62, 0.48), s], [Vector3(0, -0.24, 0.62), 0.028, 0.006, Color(0.8, 0.74, 0.62), s]], 7)
+		"arc":     # bois courbé dans le plan vertical, corde
+			var pts := []
+			for k in 9:
+				var a := lerpf(-1.15, 1.15, k / 8.0)
+				pts.append([Vector3(0, sin(a) * 0.62, cos(a) * 0.62 - 0.56), 0.013 + 0.006 * cos(a), 0.014 + 0.006 * cos(a), bois, s])
+			m.tube(pts, 6, Vector3.RIGHT)
+			m.tube([[Vector3(0, -0.565, -0.307), 0.003, 0.003, Color(0.85, 0.8, 0.7), s], [Vector3(0, 0.565, -0.307), 0.003, 0.003, Color(0.85, 0.8, 0.7), s]], 4)
+		"fleche":
+			m.tube([[Vector3(0, 0, -0.35), 0.007, 0.007, bois, s], [Vector3(0, 0, 0.35), 0.006, 0.006, bois, s]], 5)
+			m.tube([[Vector3(0, 0, 0.33), 0.014, 0.006, silex, s], [Vector3(0, 0, 0.42), 0.002, 0.002, silex, s]], 5)
+			m.tube([[Vector3(0, 0, -0.35), 0.025, 0.003, Color(0.85, 0.82, 0.76), s], [Vector3(0, 0, -0.22), 0.012, 0.002, Color(0.6, 0.55, 0.48), s]], 5)
+		"grain":   # panier d'épis
+			m.tube([[Vector3(0, -0.12, 0), 0.13, 0.13, Color(0.5, 0.38, 0.22), s, 0.05], [Vector3(0, 0.02, 0), 0.18, 0.18, Color(0.58, 0.45, 0.27), s, 0.05], [Vector3(0, 0.05, 0), 0.17, 0.17, Color(0.45, 0.33, 0.18), s, 0.05]], 10)
+			for k in 14:
+				var d := Vector3(cos(k * 2.4), 0, sin(k * 2.4)) * 0.036 * sqrt(k)
+				m.tube([[d + Vector3(0, 0.02, 0), 0.008, 0.008, Color(0.7, 0.55, 0.25), s], [d * 1.4 + Vector3(0, 0.17, 0), 0.016, 0.016, Color(0.83, 0.65, 0.28), s], [d * 1.6 + Vector3(0, 0.27, 0), 0.004, 0.004, Color(0.88, 0.72, 0.36), s]], 5)
+		"lait":    # outre de peau, bouchée de blanc
+			m.boule(Vector3(0, -0.02, 0), Vector3(0.17, 0.13, 0.14), Color(0.55, 0.4, 0.26), s, 10, 6, 0.08)
+			m.tube([[Vector3(0, 0.08, 0), 0.05, 0.05, Color(0.45, 0.32, 0.2), s], [Vector3(0, 0.15, 0), 0.04, 0.04, Color(0.4, 0.28, 0.18), s], [Vector3(0, 0.165, 0), 0.036, 0.036, Color(0.93, 0.9, 0.83), s]], 8)
 		"baies":   # panier porté devant soi
 			m.tube([[Vector3(0, -0.11, 0), 0.12, 0.12, Color(0.5, 0.38, 0.22), s, 0.05], [Vector3(0, 0.02, 0), 0.17, 0.17, Color(0.58, 0.45, 0.27), s, 0.05], [Vector3(0, 0.06, 0), 0.165, 0.165, Color(0.45, 0.33, 0.18), s, 0.05]], 10)
 			for k in 11:
@@ -345,6 +387,7 @@ static func _objet(cle: String) -> ArrayMesh:
 class Figure extends Node3D:
 	const Corps := preload("res://bench/ages/corps.gd")
 	var sk: Skeleton3D
+	var _main: BoneAttachment3D
 	var _outil: MeshInstance3D
 	var _charge: MeshInstance3D
 	var _tenu := ""
@@ -359,6 +402,7 @@ class Figure extends Node3D:
 		var main := BoneAttachment3D.new()
 		sk.add_child(main)
 		main.bone_name = "avant_d"
+		_main = main
 		_outil = MeshInstance3D.new()
 		_outil.position = Vector3(-0.005, -0.285, 0.02)
 		main.add_child(_outil)
@@ -370,6 +414,7 @@ class Figure extends Node3D:
 		if outil != _tenu:
 			_tenu = outil
 			_outil.mesh = Corps._objet(outil) if outil != "" else null
+			_main.bone_name = "avant_g" if outil == "arc" else "avant_d"   # l'arc se tient à gauche
 
 	func porter(quoi: String) -> void:
 		if quoi != _porte:
@@ -384,7 +429,7 @@ class Figure extends Node3D:
 		_angles[o] = a
 		sk.set_bone_pose_rotation(o, Quaternion.from_euler(a))
 
-	## geste : "" (debout), "marche", "hache", "pic", "cueillir", "lance", "pecher". t : secondes.
+	## geste : "" (debout), "marche", "hache", "pic", "cueillir", "lance", "arc", "pecher". t : secondes.
 	func poser(geste: String, t: float, vitesse: float, dt: float) -> void:
 		var k := 1.0 - exp(-14.0 * dt)
 		var haut := 0.0
@@ -451,6 +496,16 @@ class Figure extends Node3D:
 					_os(Corps.AVANT_D, -0.25 - coup * 1.35, 0.0, 0.0, k)
 					_os(Corps.AVANT_G, -0.3, 0.0, 0.0, k)
 					j = 0.25
+				"arc":        # de profil, l'arc tendu devant, la main droite tire la corde
+					var f := fposmod(c * 0.8, 1.0)
+					var tire := smoothstep(0.0, 0.5, f) - smoothstep(0.6, 0.64, f)
+					_os(Corps.TORSE, 0.02, -0.75, 0.0, k)
+					_os(Corps.TETE, 0.0, 0.7, 0.0, k)
+					_os(Corps.BRAS_G, -1.5, 0.75, 0.0, k)
+					_os(Corps.AVANT_G, -0.05, 0.0, 0.0, k)
+					_os(Corps.BRAS_D, -1.45 + tire * 0.15, 0.55 - tire * 1.1, 0.0, k)
+					_os(Corps.AVANT_D, -0.7 - tire * 1.5, 0.0, 0.0, k)
+					j = 0.12
 				"pecher":     # lance pointée vers l'eau, coup bref
 					var f := fposmod(c * 0.42, 1.0)
 					var coup := smoothstep(0.7, 0.78, f) - smoothstep(0.84, 1.0, f)
@@ -482,7 +537,9 @@ class Figure extends Node3D:
 		sk.set_bone_pose_position(Corps.BASSIN, Vector3(0, lerpf(b.y, 0.93 + haut, k), 0))
 		# La lance se tient couchée vers l'avant ; les outils prolongent l'avant-bras.
 		_outil.rotation = Vector3(PI * 0.5 if _tenu == "lance" and geste in ["lance", "pecher"] else 0.0, 0.0, 0.0) if _tenu == "lance" else Vector3(0.35, 0.0, 0.0)
-		if _tenu == "lance":
+		if _tenu == "arc":
+			_outil.rotation.x = PI * 0.5 if geste == "arc" else 0.2
+		elif _tenu == "lance":
 			_outil.rotation.x = {"lance": 0.0, "pecher": 0.95}.get(geste, 0.25)
 
 	func _bras_charges(k: float) -> void:
@@ -492,7 +549,7 @@ class Figure extends Node3D:
 		_os(Corps.AVANT_D, -1.15, 0.0, 0.32, k)
 
 
-## Un cerf : marche, court, broute, tombe.
+## Un cerf ou une chèvre : marche, court, broute, tombe.
 class Cerf extends Node3D:
 	const Corps := preload("res://bench/ages/corps.gd")
 	var sk: Skeleton3D
@@ -500,11 +557,18 @@ class Cerf extends Node3D:
 	var _cou := 0.0
 	var _chute := 0.0
 
-	func _init(male: bool, k: int) -> void:
-		sk = Corps.squelette(Corps.maille_cerf(male), Corps.SQUELETTE_CERF)
-		sk.scale = Vector3.ONE * (1.0 if male else 0.86)
+	var _taille := 1.0
+
+	func _init(espece: String, male: bool, k: int) -> void:
+		sk = Corps.squelette(Corps.maille_bete(espece, male), Corps.SQUELETTE_CERF)
+		_taille = (1.0 if male else 0.86) * (0.72 if espece == "chevre" else 1.0)
+		sk.scale = Vector3.ONE * _taille
 		add_child(sk)
 		_phase = k * 1.7
+
+	## part : 0 à la naissance, 1 adulte.
+	func grandir(part: float) -> void:
+		sk.scale = Vector3.ONE * _taille * lerpf(0.5, 1.0, part)
 
 	func _tourner(o: int, x: float, y := 0.0) -> void:
 		sk.set_bone_pose_rotation(o, Quaternion.from_euler(Vector3(x, y, 0.0)))

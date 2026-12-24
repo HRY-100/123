@@ -2,7 +2,7 @@
 
 Version stratégie en temps réel de CITÉ. Première nouveauté : la catégorie « Défense » (touche B), sept bâtiments
 militaires posés comme des services ; le zonage ne change pas. Deuxième : « Âge I : le camp », sur l'écran d'accueil, huit personnes
-dirigées comme dans Age of Empires. Pas de combat pour l'instant.
+dirigées comme dans Age of Empires, dix-neuf évolutions et douze bâtiments. Pas de combat ni de passage à l'Âge II pour l'instant.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

@@ -1,5 +1,6 @@
-# Modèles du camp jouable de l'Âge I : grande tente communautaire, buisson à baies, affleurement de
-# pierre, souche. Mêmes pièces et mêmes matières que les autres modèles des âges.
+# Modèles du camp jouable de l'Âge I : grande tente communautaire, ressources, bâtiments à construire,
+# cultures. Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--sortie DOSSIER]      (Blender comme module, ou blender -b -P …)
 #   python outils/blender/ages/camp_jeu.py --images [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
@@ -42,6 +43,7 @@ import bpy         # noqa: E402,F401
 import commun      # noqa: E402
 import textures    # noqa: E402
 import matieres    # noqa: E402,F401
+import age01       # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -105,8 +107,292 @@ def souche(m, d, r):
         m.barre((0, 0, 0.12), (x, y, -0.03), 0.09, "bois_brut", 5, 0.04)
 
 
-MODELES = [("GRANDE_TENTE", grande_tente), ("BUISSON_BAIES", buisson), ("BUISSON_VIDE", buisson_vide), ("PIERRE", pierre),
-           ("SOUCHE", souche)]
+# --- Bâtiments. Façade vers -Y ; le terrain (demi-côté) est dans bench/ages/age1.gd ---------------
+
+def abri(m, d, r):
+    """Abri familial (terrain de 6 m) : la hutte d'os et de peaux du référentiel, ramenée à quatre personnes."""
+    age01.abri_prehistorique(m, d, r)
+    for v in m.bm.verts:
+        v.co *= 0.70
+        v.co.z *= 1.12
+
+
+def _toit_feuilles(m, r, R, z0, h, rangs=4, n=16):
+    """Toit rond de feuilles en rangs qui se recouvrent, sur ses perches."""
+    for i in range(10):
+        a = 36 * i
+        m.barre((*p.pol(0, 0, R * 0.96, a), z0 + 0.02), (*p.pol(0, 0, 0.16, a + 8), z0 + h + 0.25), 0.05, "bois_brut", 5, 0.03)
+    for k in range(rangs):
+        t0, t1 = k / rangs, min(1.0, (k + 1.35) / rangs)
+        ond = [r.uniform(-0.035, 0.035) for _ in range(n)]
+        def rang(t, plus):
+            q = R * (1 - t) + 0.12
+            return [(*p.pol(0, 0, q * (1 + ond[i]) + plus, 360 * (i + 0.5 * (k % 2)) / n), z0 + h * t + 0.05 + plus * 0.4 + 0.5 * ond[(i * 3) % n]) for i in range(n)]
+        m.loft([rang(t0, 0.13), rang(t0, 0.03), rang(t1, 0.02)], "feuille_seche", False, k == rangs - 1)
+        if k == 0:                                   # dessous du bord
+            m.loft([[(x, y, z - 0.07) for (x, y, z) in rang(t0, 0.02)], [(x * 0.7, y * 0.7, z0 + h * 0.2) for (x, y, _z) in rang(t0, 0.0)]], "ombre", False, False)
+
+
+def hutte(m, d, r):
+    """Hutte ronde : poteaux, claies tressées, toit de feuilles. Huit personnes."""
+    p.sol(m, r, 4.5, 4.4)
+    n = 14
+    for i in range(n):
+        a = 14 + 332 * i / (n - 1)
+        x, y = p.pol(0, 0, 2.78, a)
+        m.barre((x, y, 0), (x, y, 1.72), 0.085, "bois_brut", 6, 0.07)
+    m.loft([[(*p.pol(0, 0, R, 16 + 328 * i / 20), z) for i in range(21)] + [(*p.pol(0, 0, R - 0.14, 16 + 328 * i / 20), z) for i in range(20, -1, -1)]
+            for (R, z) in ((2.72, 0.0), (2.76, 0.8), (2.70, 1.62))], "vannerie")
+    for s in (-1, 1):
+        m.barre((s * 0.78, -2.72, 0), (s * 0.70, -2.70, 1.75), 0.1, "bois_brut", 7, 0.08)
+    m.barre((-0.95, -2.74, 1.66), (0.95, -2.74, 1.66), 0.085, "bois_brut", 6)
+    m.face([(-0.72, -2.56, 0.02), (0.72, -2.56, 0.02), (0.66, -2.56, 1.6), (-0.66, -2.56, 1.6)], "ombre", (0, -1, 0))
+    m.loft([[(-0.72, -2.66, 0.0), (-0.28, -2.80, 0.0), (-0.26, -2.76, 1.6), (-0.68, -2.62, 1.6)], [(-0.72, -2.60, 0.0), (-0.28, -2.74, 0.0), (-0.26, -2.70, 1.6), (-0.68, -2.56, 1.6)]], "peau")
+    _toit_feuilles(m, r, 3.45, 1.55, 2.0)
+    p.fanions(m, (-0.85, -2.95, 1.62), (0.85, -2.95, 1.62), 5, 0.34)
+    p.tas_bois(m, r, 3.3, -1.9, 1.2, True, 60)
+    p.tronc_assis(m, (-2.9, -3.0), (-1.7, -3.6), 0.16, d)
+    p.panier(m, 1.35, -3.2, 0.3, 0.36, "baie")
+    for (x, y, q) in ((-3.9, 0.9, 0.4), (3.7, 1.7, 0.5), (-3.2, 2.7, 0.3)):
+        p.rocher(m, r, (x, y, q * 0.45), q)
+
+
+def reserve(m, d, r):
+    """Réserve de matériaux : abri ouvert, rondins empilés, pierres triées."""
+    p.sol(m, r, 4.6, 4.4)
+    p.auvent(m, r, 0.0, 1.9, 6.0, 2.7, 2.3, d, "feuille_seche")
+    for (x, y, a, L) in ((-1.9, 1.7, 0, 2.4), (-2.1, -1.6, 4, 2.6)):
+        for rang, nb in enumerate((5, 4, 3, 2)):
+            for k in range(nb):
+                yy = y + (k - (nb - 1) / 2) * 0.36
+                zz = 0.18 + rang * 0.3
+                j = r.uniform(-0.12, 0.12)
+                m.barre((x - L / 2 + j, yy, zz), (x + L / 2 + j, yy + math.radians(a), zz), 0.17, "bois_brut", 7, 0.15)
+    for s in (-1, 1):                                # piquets qui tiennent la pile
+        for yy in (-2.7, -0.55):
+            m.barre((-2.1 + s * 0.9, yy, 0), (-2.1 + s * 0.9, yy, 1.35), 0.06, "bois_brut", 5)
+    for (cx, cy, nb) in ((1.7, 1.7, 13), (1.9, -1.7, 17)):
+        for _ in range(nb):
+            a, q = r.uniform(0, 360), r.uniform(0.0, 0.95)
+            x, y = p.pol(cx, cy, q, a)
+            p.rocher(m, r, (x, y, 0.16 + (0.95 - q) * 0.5), r.uniform(0.24, 0.38), "silex" if r.random() < 0.2 else "roche", (1.1, 0.95, 0.75), False)
+    p.panier(m, 0.1, -2.8, 0.34, 0.42)
+    p.panier(m, 0.7, -3.2, 0.3, 0.36)
+    p.fanions(m, (-2.6, 0.38, 2.12), (2.6, 0.38, 2.12), 9, 0.3)
+
+
+def _cloture(m, r, R, rangs, trou=16, n=22, h=1.15):
+    """Clôture ronde de pieux et de branches ; ouverture devant, fermée de deux perches."""
+    pts = [p.pol(0, 0, R * r.uniform(0.985, 1.015), trou + (360 - 2 * trou) * i / (n - 1)) for i in range(n)]
+    for (x, y) in pts:
+        m.barre((x, y, -0.1), (x + r.uniform(-0.05, 0.05), y + r.uniform(-0.05, 0.05), h * r.uniform(0.95, 1.2)), 0.07, "bois_brut", 6, 0.05)
+    for k in range(rangs):
+        z = 0.28 + (h - 0.4) * k / max(1, rangs - 1)
+        for (a, b) in zip(pts, pts[1:]):
+            p.perche(m, (a[0], a[1], z + r.uniform(-0.07, 0.07)), (b[0], b[1], z + r.uniform(-0.07, 0.07)), 0.045, n=5)
+    a, b = pts[0], pts[-1]
+    for z in (0.45, 0.9):
+        p.perche(m, (a[0] + 0.25, a[1] - 0.06, z), (b[0] - 0.25, b[1] - 0.06, z), 0.04, n=5)
+    p.fanions(m, (a[0], a[1] - 0.1, 1.12), (b[0], b[1] - 0.1, 1.12), 7, 0.28)
+
+
+def _auge(m, x, y, L=1.7, rot=0.0):
+    """Tronc creusé, plein d'eau."""
+    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    def P(u, v, z):
+        return (x + c * u - s * v, y + s * u + c * v, z)
+    ext = [[P(u, v, z) for (v, z) in ((-0.3, 0.42), (-0.26, 0.12), (0.26, 0.12), (0.3, 0.42), (0.2, 0.42), (0.16, 0.24), (-0.16, 0.24), (-0.2, 0.42))]
+           for u in (-L / 2, L / 2)]
+    m.loft(ext, "bois_brut")
+    m.face([P(-L / 2 + 0.1, -0.18, 0.36), P(L / 2 - 0.1, -0.18, 0.36), P(L / 2 - 0.1, 0.18, 0.36), P(-L / 2 + 0.1, 0.18, 0.36)], "eau", (0, 0, 1))
+    for u in (-L / 2 + 0.06, L / 2 - 0.06):
+        m.boite(P(u, 0, 0.3), (0.12, 0.4, 0.24), "bois_brut", 0.0, math.radians(rot))
+
+
+def _meule(m, r, x, y, R=0.9, h=1.3):
+    """Tas d'herbe sèche autour d'un piquet."""
+    m.revolution([(R * 0.92, 0.0), (R, h * 0.25), (R * 0.72, h * 0.62), (R * 0.25, h * 0.95), (0.0, h)], (x, y, 0), "feuille_seche", 11)
+    m.barre((x, y, h * 0.8), (x + 0.03, y, h * 1.25), 0.035, "bois_brut", 4)
+
+
+def enclos(m, d, r):
+    """Enclos rudimentaire : clôture de branches, auge, herbe sèche. Les bêtes sont animées par le jeu."""
+    p.sol(m, r, 5.7, 5.7, irreg=0.04)
+    _cloture(m, r, 5.2, 3)
+    _auge(m, -2.9, 2.7, 1.8, 40)
+    _meule(m, r, 3.3, 2.7, 0.75, 0.95)
+    for (x, y, q) in ((-6.0, -1.4, 0.35), (5.9, 1.2, 0.45)):
+        p.rocher(m, r, (x, y, q * 0.4), q)
+
+
+def ferme(m, d, r):
+    """Ferme d'élevage : clôture, grand abri pour les bêtes, deux auges, réserve d'herbe, peaux et paniers."""
+    p.sol(m, r, 6.4, 6.3, irreg=0.05)
+    _cloture(m, r, 5.7, 3, 13, 26, 1.2)
+    p.auvent(m, r, 0.0, 3.1, 6.6, 2.7, 2.2, d, "feuille_seche", 0, False)
+    _auge(m, -3.6, -0.6, 2.0, 75)
+    _auge(m, 3.7, -0.4, 2.0, 100)
+    _meule(m, r, -2.6, 3.0, 0.8, 1.15)
+    _meule(m, r, 4.0, -6.2, 0.7, 1.0)
+    p.panier(m, -2.0, -6.3, 0.32, 0.4, "feuille_seche")
+    p.panier(m, -2.7, -6.1, 0.28, 0.34)
+    p.peau_tendue(m, -4.6, -5.3, 1.3, 1.6, -30)
+
+
+def parcelles(m, d, r):
+    """Parcelles agricoles : dix sillons buttés, bordure de branches et de pierres. Les plants viennent du jeu."""
+    n = 26
+    p.sol(m, r, 5.6, 5.5, z=0.04, n=40, irreg=0.035)
+    for k in range(10):
+        x = -4.05 + 0.9 * k
+        secs = []
+        for i in range(n + 1):
+            y = -4.4 + 8.8 * i / n
+            e = 0.0 if i in (0, n) else 1.0
+            w, h = 0.33 * (0.6 + 0.4 * e) * r.uniform(0.9, 1.1), 0.04 + 0.17 * e * r.uniform(0.8, 1.2)
+            j = r.uniform(-0.04, 0.04)
+            secs.append([(x - w + j, y, 0.02), (x - w * 0.45 + j, y, h * 0.85), (x + w * 0.1 + j, y, h), (x + w * 0.55 + j, y, h * 0.8), (x + w + j, y, 0.02)])
+        m.loft(secs, "terre_battue")
+    for s in (-1, 1):
+        for i in range(6):
+            y0 = -4.6 + 1.55 * i
+            p.perche(m, (s * 4.75, y0, 0.12), (s * 4.75 + r.uniform(-0.1, 0.1), y0 + 1.5, 0.13), 0.055, n=5)
+        for y in (-4.7, 4.7):
+            m.barre((s * 4.75, y, 0), (s * 4.75, y, 0.85), 0.055, "bois_brut", 5)
+            m.cylindre((s * 4.75, y, 0.72), 0.07, 0.14, "camp", 6)
+    for i in range(9):
+        q = r.uniform(0.12, 0.24)
+        p.rocher(m, r, (-4.2 + 1.05 * i, 4.85 + r.uniform(-0.1, 0.1), q * 0.4), q, detail=False)
+
+
+def prairie(m, d, r):
+    """Prairie d'élevage : haies de branches aux coins, auge ; l'herbe haute vient du jeu. On y entre de tous côtés."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            pts = [(sx * 6.7, sy * (6.7 - 1.35 * i)) for i in range(3, 0, -1)] + [(sx * 6.7, sy * 6.7)] + [(sx * (6.7 - 1.35 * i), sy * 6.7) for i in range(1, 4)]
+            for (x, y) in pts:
+                m.barre((x, y, -0.1), (x, y, r.uniform(0.95, 1.15)), 0.06, "bois_brut", 5, 0.045)
+            for z in (0.4, 0.82):
+                for (a, b) in zip(pts, pts[1:]):
+                    p.perche(m, (*a, z + r.uniform(-0.05, 0.05)), (*b, z + r.uniform(-0.05, 0.05)), 0.04, n=5)
+            m.cylindre((sx * 6.7, sy * 6.7, 0.95), 0.075, 0.16, "camp", 6)
+    _auge(m, 3.9, 3.7, 2.0, 25)
+
+
+def grenier(m, d, r):
+    """Grenier : grande corbeille tressée sur pilotis, toit de feuilles, échelle ; les rongeurs n'y montent pas."""
+    p.sol(m, r, 4.4, 4.2)
+    for i in range(7):
+        x, y = p.pol(0, 0, 1.75, 360 * i / 7 + 25)
+        p.rocher(m, r, (x, y, 0.12), 0.3, detail=False)
+        m.barre((x, y, 0.1), (x * 0.97, y * 0.97, 1.05), 0.12, "bois_brut", 7, 0.1)
+    for k in range(9):
+        x = -1.92 + 0.48 * k
+        L = math.sqrt(max(0.05, 2.1 ** 2 - x * x))
+        m.barre((x, -L, 1.1), (x, L, 1.1), 0.09, "bois_brut", 6)
+    m.revolution([(1.72, 1.18), (2.02, 1.75), (2.0, 2.35), (1.78, 2.62), (1.55, 2.62)], (0, 0, 0), "vannerie", 20)
+    for z in (1.5, 2.05):
+        for i in range(20):
+            a, b = p.pol(0, 0, 2.05, 18 * i), p.pol(0, 0, 2.05, 18 * (i + 1))
+            m.barre((*a, z), (*b, z), 0.04, "corde", 4)
+    _toit_feuilles(m, r, 2.5, 2.5, 1.35, 3, 14)
+    m.face([(-0.36, -2.045, 1.62), (0.36, -2.045, 1.62), (0.33, -2.04, 2.28), (-0.33, -2.04, 2.28)], "ombre", (0, -1, 0))
+    for s in (-1, 1):                                # échelle
+        p.perche(m, (s * 0.3, -3.25, 0), (s * 0.24, -2.1, 1.75), 0.05, n=5)
+    for k in range(5):
+        t = 0.14 + 0.18 * k
+        m.barre((-0.32, -3.25 + 1.15 * t, 1.75 * t), (0.32, -3.25 + 1.15 * t, 1.75 * t), 0.035, "bois_taille", 4)
+    for (x, y, q) in ((1.7, -2.6, 0.36), (2.3, -2.1, 0.3), (-1.9, -2.6, 0.34)):
+        p.panier(m, x, y, q, 0.42, "feuille_seche")
+    m.boule((-2.7, -1.6, 0.14), 0.45, "roche", 1, (1.2, 0.8, 0.45), 0.06, r)      # meule et sa molette
+    m.boule((-2.65, -1.6, 0.38), 0.13, "roche", 0, (1.5, 1.0, 0.7))
+    p.fanions(m, (-1.2, -2.5, 2.5), (1.2, -2.5, 2.5), 6, 0.3)
+
+
+def piege(m, d, r):
+    """Piège : fosse couverte de branches, collet de corde pendu à une perche pliée."""
+    m.cylindre((0, 0, 0.03), 0.95, 0.05, "ombre", 14)
+    for i in range(22):
+        a, L = r.uniform(0, 180), r.uniform(0.75, 1.15)
+        x, y = r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3)
+        dx, dy = p.pol(0, 0, L, a)
+        m.barre((x - dx, y - dy, 0.08 + 0.004 * i), (x + dx, y + dy, 0.08 + 0.004 * i), 0.028, "bois_brut", 4, 0.015)
+    for i in range(30):
+        x, y = p.pol(0, 0, r.uniform(0.1, 1.0), r.uniform(0, 360))
+        t, s = r.uniform(0, 6.28), r.uniform(0.12, 0.2)
+        m.face([(x + s * math.cos(t + k * 1.57), y + s * math.sin(t + k * 1.57), 0.19 + 0.03 * (k % 2)) for k in range(4)], "feuille_seche", (0, 0, 1))
+    pts = [(1.25, 0.2, 0.0), (1.28, 0.17, 0.7), (1.05, 0.12, 1.25), (0.55, 0.05, 1.45), (0.15, 0.0, 1.3)]
+    for k, (a, b) in enumerate(zip(pts, pts[1:])):
+        m.barre(a, b, 0.05 - 0.008 * k, "bois_brut", 5, 0.043 - 0.008 * k)
+    m.barre(pts[-1], (0.1, 0, 0.75), 0.015, "corde", 4)
+    for i in range(10):
+        a, b = 2 * math.pi * i / 10, 2 * math.pi * (i + 1) / 10
+        m.barre((0.1 + 0.26 * math.cos(a), 0, 0.49 + 0.26 * math.sin(a)), (0.1 + 0.26 * math.cos(b), 0, 0.49 + 0.26 * math.sin(b)), 0.016, "corde", 4)
+    m.face([(1.27, 0.15, 0.95), (1.27, -0.2, 0.85), (1.27, 0.15, 0.7)], "camp", (1, 0, 0))
+    m.face([(1.25, 0.15, 0.95), (1.25, -0.2, 0.85), (1.25, 0.15, 0.7)], "camp", (-1, 0, 0))
+
+
+def chantier(m, d, r):
+    """Début d'un chantier de 10 m : le terrain nettoyé, les piquets, le bois et les peaux apportés."""
+    p.sol(m, r, 4.7, 4.6, irreg=0.05)
+    for k in range(8):
+        a = 45 * k + 22.5
+        x, y = p.pol(0, 0, 3.7, a)
+        m.barre((x, y, 0), (x, y, r.uniform(0.7, 1.0)), 0.06, "bois_brut", 5, 0.04)
+        x1, y1 = p.pol(0, 0, 3.7, a + 45)
+        m.barre((x, y, 0.55), (x1, y1, 0.55), 0.014, "corde", 3)
+    p.tas_bois(m, r, -1.4, -0.9, 2.2, True, 12)
+    p.tas_bois(m, r, 1.5, 1.2, 1.8, True, -30)
+    for k in range(3):
+        m.barre((1.0, -1.9 + 0.42 * k, 0.2), (2.4, -1.7 + 0.42 * k, 0.2), 0.2, ("peau", "fourrure", "peau_claire")[k], 8)
+    for i in range(7):
+        x, y = p.pol(-1.7, 1.7, r.uniform(0, 0.6), r.uniform(0, 360))
+        p.rocher(m, r, (x, y, 0.18), r.uniform(0.18, 0.3), detail=False)
+
+
+def _plant(m, r, tige, tete, h, nb, epi):
+    for i in range(nb):
+        x, y = p.pol(0, 0, r.uniform(0.02, 0.17), 360 * i / nb + r.uniform(-20, 20))
+        k = 1.9 + r.uniform(-0.2, 0.3)
+        hh = h * r.uniform(0.85, 1.1)
+        a = r.uniform(0, 6.28)
+        dx, dy = 0.02 * math.cos(a), 0.02 * math.sin(a)
+        haut = (x * k, y * k, hh)
+        m.face([(x - dx, y - dy, 0), (x + dx, y + dy, 0), haut], tige, (0, 0, 1))
+        if epi:
+            m.barre((x * k, y * k, hh * 0.94), (x * k * 1.22, y * k * 1.22, hh * 1.13), 0.03, tete, 4, 0.012)
+        else:
+            m.face([(x * k * 0.6, y * k * 0.6, hh * 0.5), (x * k * 1.6 + dy * 3, y * k * 1.6 - dx * 3, hh * 0.72), (x * k * 2.0, y * k * 2.0, hh * 0.6)], tete, (0, 0, 1))
+
+
+def pousse(m, d, r):
+    """Jeune plant ; le jeu en pose des centaines et les fait grandir."""
+    _plant(m, r, "feuillage_clair", "feuillage_clair", 0.62, 9, False)
+
+
+def epi(m, d, r):
+    """Le même, mûr."""
+    _plant(m, r, "chaume", "chaume", 0.86, 9, True)
+
+
+CHARPENTE = {"bois_brut", "bois_taille", "terre_battue", "roche", "os", "corde", "herbe"}
+SIMPLES = [("GRANDE_TENTE", grande_tente), ("BUISSON_BAIES", buisson), ("BUISSON_VIDE", buisson_vide), ("PIERRE", pierre),
+           ("SOUCHE", souche), ("PIEGE", piege), ("CHANTIER", chantier), ("POUSSE", pousse), ("EPI", epi)]
+BATIMENTS = [("ABRI", abri), ("HUTTE", hutte), ("GARDE_MANGER", age01.sechage), ("RESERVE", reserve), ("ATELIER", age01.atelier_lithique),
+             ("ENCLOS", enclos), ("FERME", ferme), ("PARCELLES", parcelles), ("PRAIRIE", prairie), ("GRENIER", grenier), ("CAMP_PECHE", age01.camp_peche)]
+
+
+def garder(m, bon) -> None:
+    """Ne garde que les faces des matières voulues."""
+    import bmesh
+    bmesh.ops.delete(m.bm, geom=[f for f in m.bm.faces if not bon(m.mats[f.material_index])], context="FACES")
+
+
+MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
+    [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
+if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER
+    _v = sys.argv[sys.argv.index("--seulement") + 1].split(",")
+    MODELES = [e for e in MODELES if e[0] in _v]
 
 
 def main() -> None:
@@ -114,13 +400,16 @@ def main() -> None:
     textures.N = 512
     textures.dossier_textures(SORTIE)
     col = commun.collection("AOS_export")
-    for (nom, fab) in MODELES:      # les niveaux de détail sont faits par Godot à l'import
+    for (nom, fab, os_) in MODELES:      # les niveaux de détail sont faits par Godot à l'import
         ident = "AGE01_" + nom
         m = p.MaillageAge(ident)
-        fab(m, True, p.alea(nom))
+        fab(m, True, p.alea(nom.removesuffix("_OS")))
+        if os_:                         # ce qui se monte d'abord : le sol, les bois, les pierres
+            garder(m, lambda x: x in CHARPENTE)
+        garder(m, lambda x: x != "flamme")   # les feux sont animés par le jeu
         ob = m.objet(col)
         commun.exporter([ob], os.path.join(SORTIE, ident), "gltf")
-        print("%-28s %5d triangles, %s" % (ident, commun.triangles(ob), sorted(m.mats)))
+        print("%-28s %5d triangles" % (ident, commun.triangles(ob)))
         commun.nettoyer([ob])
 
 

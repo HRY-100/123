@@ -58,7 +58,7 @@ pas versionné. Fichiers : `matieres.py` (matières et palettes), `pieces.py` (t
 
 ## 5. Reste à faire
 
-- **Brancher les modèles dans le jeu.** Fait pour le camp de l'Âge I seulement (`modeles/age_01/`). Un modèle a 8 à 18 matières ; le jeu dessine chaque matière à part. Il faudra donc
+- **Brancher les modèles dans le jeu.** Fait pour les douze bâtiments de l'Âge I seulement (`modeles/age_01/`), avec un état de chantier et une charpente. Un modèle a 8 à 18 matières ; le jeu dessine chaque matière à part. Il faudra donc
   les regrouper dans une seule grande image par âge avant de poser des centaines de bâtiments, puis mesurer sur le PC du
   propriétaire. Le coût réel n'a pas été mesuré.
 - **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; l'Âge I est le seul complet.

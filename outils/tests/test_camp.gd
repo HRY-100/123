@@ -123,6 +123,16 @@ func proche(genre: String, sauf := []) -> Dictionary:
 	return mieux
 
 
+## Les bêtes ne passent pas devant ce que l'essai vise.
+func eloigner(p: Vector2) -> void:
+	for a in c.monde.animaux:
+		if a.lieu == 0 and a.pos.distance_to(p) < 22.0:
+			a.pos = c.monde.point_libre(p + (a.pos - p).normalized() * 30.0)
+			a.foyer = a.pos
+			a.but = a.pos
+			a.vitesse = 0.0
+
+
 func noms(l: Array) -> String:
 	return " ".join(l.map(func(p): return p.nom))
 
@@ -248,6 +258,7 @@ func _ordonner() -> void:
 	# Récolter au clic droit : arbre, buisson, pierre.
 	for e in [["arbre", "Couper du bois", 5.0], ["baies", "Cueillir des baies", 0.8], ["pierre", "Ramasser de la pierre", 0.7]]:
 		var r := proche(e[0])
+		eloigner(r.pos)
 		await voir(r.pos, 34.0)
 		cmd.choisir([g[5]])
 		await bouger(ecran(r.pos, e[2]))

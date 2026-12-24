@@ -68,9 +68,9 @@ Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le z
 
 Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
 Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
-Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp de l'Âge I a déjà ces quatre compteurs (partie 8). **Pas encore là** : dépenses et changements de forme.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp de l'Âge I a déjà ces quatre compteurs et les dépenses (parties 8 et 9). **Pas encore là** : les changements de forme.
 
-## 8. Âge I, première étape : le camp (24 décembre 2026, à valider)
+## 8. Âge I, première étape : le camp (24 décembre 2026, envoyé sur GitHub, à valider)
 
 Écran d'accueil › « Âge I : le camp ». Quatre hommes, quatre femmes, une grande tente, une carte sauvage avec une rivière ; ni champ,
 ni bétail, ni maison. Chaque personne se dirige comme dans Age of Empires.
@@ -108,5 +108,55 @@ minute quand la ressource est à 30 m ; nourriture (viande, poisson, baies), én
 - Fichiers : `bench/ages/` (monde, gens, commandes, dessin, corps, hud, fenetres, camp, sauvegarde, attente), modèles
   `modeles/age_01/` faits par `outils/blender/ages/camp_jeu.py`. Essai : `outils/tests/test_camp.gd`.
 
-**Pas encore là** : évolutions et bâtiments de l'Âge I, naissances, dangers, combat, brouillard de guerre, sons, passage à l'Âge II. Les
+**Pas encore là** : naissances, dangers, combat, brouillard de guerre, sons, passage à l'Âge II. Les
 rives gardent les angles de la carte de CITÉ. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 9. Âge I, deuxième étape : évolutions et bâtiments (24 décembre 2026, à valider)
+
+Le camp part toujours de huit personnes et d'une tente ; il devient un village. Les 19 évolutions et les 12 bâtiments ont les noms, les
+lieux, les demandes, les tailles et les effets de `docs/ARBRE_DES_AGES.md` : le test compare le jeu et le document.
+
+![Le village](ages/age1_village.jpg)
+![Ferme, enclos et prairie](ages/age1_elevage.jpg)
+![La fenêtre de l'arbre](ages/age1_arbre.jpg)
+
+| Geste | Effet |
+|---|---|
+| Des personnes choisies, puis B et une lettre, ou une case en bas à gauche | Choisir un bâtiment à poser |
+| Clic gauche ; Maj + clic | Poser et y envoyer les personnes ; en poser plusieurs à la suite |
+| Clic droit ou Échap | Renoncer. Fantôme rouge : la raison est écrite |
+| Clic droit sur un chantier, un champ ou la ferme | Bâtir, cultiver, élever |
+| Clic droit sur une chèvre ; Ctrl + clic droit | La capturer vivante ; la chasser |
+| Un bâtiment choisi, puis une case | Lancer une recherche ou faire venir une personne ; cliquer dans l'attente l'annule et rend tout |
+| La tente choisie, clic droit | Lieu où vont les nouvelles personnes (sur un arbre : elles coupent du bois) |
+| Suppr | Démolir ; un chantier rend ce qui n'est pas bâti |
+| T | Arbre de l'Âge I et conditions vers l'Âge II |
+
+**Élevage** : on capture des chèvres à la corde ou au piège ; elles s'apprivoisent dans l'enclos, passent à la ferme, donnent du lait et des
+petits. **Agriculture** : une parcelle se prépare, pousse, se récolte, puis recommence ; elle rend deux fois plus en terre fertile. Une seule
+des deux voies suffit pour l'Âge II.
+
+| Valeur [PI], à essayer | |
+|---|---|
+| Recherche petite, moyenne, grande | 50, 100, 200 de nourriture et autant de bois ; 1, 2, 4 minutes |
+| Nouvelle personne ★ | 50 nourriture, 25 s, s'il reste un logement ; 60 personnes au plus |
+| Réserve de nourriture ★ | 600, doublée par un grenier |
+| Bâtiments | 50 à 160 bois, 0 à 60 pierre, 25 à 75 s pour une personne |
+| Piège ★ | 15 bois ; retient la chèvre qui passe |
+| Enclos ; ferme ; apprivoiser | 8 bêtes ; 20 bêtes ; 2 jours du jeu, 1 avec Apprivoisement |
+| Lait ; fourrage ; naissance | 4 par bête et par minute ; 1 à rendre ; 1 par couple toutes les 8 minutes |
+| Parcelle | 20 s de préparation, 40 s de pousse, 40 de grain |
+| Terrain | 0,4 m de pente au plus |
+
+★ : ajouts faits pour que l'âge soit jouable, absents de l'arbre validé.
+
+- Un joueur simple, joué par le programme sans rien recevoir, remplit les conditions de l'Âge II en 12 à 15 minutes sur trois cartes, par la voie
+  agricole (12,5 et 12,7 min) ou pastorale (14,7 et 14,9 min).
+- Un camp enregistré avec la version précédente se rouvre à l'identique ; il reçoit les chèvres et les terres fertiles.
+- Entre des bâtiments serrés peuvent rester des coins fermés : personne n'y est envoyé, et qui s'y trouve en sort.
+- Fichiers : `bench/ages/age1.gd` (données), `village.gd` (règles), `ordres.gd` (cases d'ordres), `arbre.gd` (fenêtre). Essai :
+  `outils/tests/test_age1.gd`, en cinq parties (donnees, gestes, regles, elevage, sauver).
+
+**Pas encore là** : le passage à l'Âge II (la fenêtre montre les conditions, rien ne se déclenche), l'archer et le combat (« Arc » ne sert qu'à la
+chasse), naissances de personnes, dangers, sons. Les modèles sont ceux du lot d'essai, pas encore les versions ultra réalistes. La fluidité
+n'a pas été mesurée sur le PC du propriétaire.
