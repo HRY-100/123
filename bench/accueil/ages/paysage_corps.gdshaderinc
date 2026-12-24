@@ -1,4 +1,6 @@
 // Suite de paysage.gdshaderinc : assemble les planches, l'eau, le ciel et ce qui passe devant.
+// Au choix de l'âge : REFLET (fonction reflet(couleur, place), ce qui passe et se reflète) et SOLI
+// (force du soleil sur l'eau, avec SOLC sa couleur, SOLX sa place, SOLW sa largeur).
 
 vec3 lire(vec2 q, vec3 W) {
 	vec2 u = uvP(q);
@@ -44,8 +46,14 @@ void fragment() {
 		if (textureLod(tD, uvP(r), 0.0).g < 0.5) { r = q + vec2(s.x * 0.3, 0.0) * EAUA * 0.2; }
 		if (textureLod(tD, uvP(r), 0.0).g < 0.5) { r = q; }
 		vec3 ref = lire(r, W) + (1.0 - textureLod(tA, uvP(r), 0.0).a) * ciel(vec2(r.x, -abs(r.y) * 0.92 - 0.004));
+#ifdef REFLET
+		ref = reflet(ref, r);
+#endif
 		float cs = clamp(q.y / length(vec3(q, F)) + s.y * 0.22, 0.0, 1.0);
 		k = mix(EAUC * (0.8 + 0.6 * s.x), ref, 0.03 + 0.97 * pow(1.0 - cs, 4.0));
+#ifdef SOLI
+		k += SOLC * pow(max(0.0, 1.0 - abs(q.x - SOLX) / (SOLW * (0.35 + q.y))), 2.0) * smoothstep(0.10, 0.34, s.y * at * 1.6 + s.x * 0.5) * SOLI;
+#endif
 		k = air(k, 1.0, Zw, vec3(w.x, 0.0, w.y), q);
 		a = 1.0;
 	} else {

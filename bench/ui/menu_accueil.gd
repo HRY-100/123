@@ -23,7 +23,7 @@ const JEU := "res://bench/game_scene.tscn"
 const CAMP := "res://bench/ages/camp.tscn"
 ## Mise en place par âge, en px à 1080 : [titre, bouton, pas des boutons, marge, haut du titre,
 ## haut de la liste en part de la hauteur (0 : la liste est posée sur la ligne du bas)].
-const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 9: [54, 40, 68, 56, 36, 0.0]}
+const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 2: [66, 32, 66, 104, 64, 0.29], 9: [54, 40, 68, 56, 36, 0.0]}
 
 signal depart                        # une partie s'ouvre : l'accueil va disparaître
 signal vise_change(i: int)           # le bouton visé
@@ -145,7 +145,7 @@ func _bouton(nom: String, action: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_ALL
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, 10, Kit.RIEN, 6))
-	b.add_theme_font_override("font", Kit.police("titre" if Kit.age == 1 else "texte"))
+	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 3 else "texte"))
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.offset_transform_pivot_ratio = Vector2(0.0, 0.5)
 	b.mouse_entered.connect(_viser.bind(b))
@@ -204,6 +204,15 @@ func place(i: int) -> Rect2:
 	return Rect2(_colonne.position + _liste.position + b.position, b.size)
 
 
+## Place du titre et du nom de l'âge ; place de la ligne du bas.
+func entete() -> Rect2:
+	return Rect2(_titre.position, _titre.size).merge(Rect2(_devise.position, _devise.size))
+
+
+func pied() -> Rect2:
+	return Rect2(_info.position, Vector2(minf(_info.size.x, 620.0), _info.size.y))
+
+
 ## Place de la fenêtre ouverte, ou rien.
 func dalle() -> Rect2:
 	for f in _fenetres():
@@ -212,13 +221,15 @@ func dalle() -> Rect2:
 	return Rect2()
 
 
-## Le décor grave le titre et les mots : les siens se cachent, les fenêtres laissent voir sa pierre.
-func peindre() -> void:
+## Le décor grave le titre et les mots : les siens se cachent ; sur_pierre : les fenêtres laissent
+## voir la dalle que porte le décor.
+func peindre(sur_pierre := true) -> void:
 	peint = true
 	_voile.visible = false
 	_colorer()
-	for f in _fenetres():
-		f.poser_sur_pierre()
+	if sur_pierre:
+		for f in _fenetres():
+			f.poser_sur_pierre()
 	pose.emit()
 
 
@@ -289,21 +300,22 @@ func _adapter() -> void:
 	pose.emit()
 
 
-## La partie la plus récente : ville, planète ou camp de l'Âge I ; {} sans partie.
+## La partie la plus récente : ville, planète, camp ou village ; {} sans partie.
 static func reprise() -> Dictionary:
 	var d := Parties.derniere()
 	var t := int(d.partie.maj) if d.has("partie") else (int(d.sauvegarde.maj) if d.has("sauvegarde") else -1)
 	if FileAccess.file_exists(Camp.chemin) and int(FileAccess.get_modified_time(Camp.chemin)) >= t:
 		var c := Camp.lire()
 		if not c.is_empty():
-			return {"camp": true, "texte": "le camp, jour %d, %d personnes" % [int(c.get("jour", 1)), (c.gens as Array).size()]}
+			var age := Camp.age(c)
+			return {"camp": true, "age": age, "texte": "%s, jour %d, %d personnes" % ["le camp" if age == 1 else "le village de l'Âge " + Kit.ROMAINS[age], int(c.get("jour", 1)), (c.gens as Array).size()]}
 	return d
 
 
 ## Âge de l'accueil : celui de la dernière partie ; sans partie, le jeu commence à l'Âge I.
 static func age_en_cours() -> int:
 	var d := reprise()
-	return 1 if d.is_empty() or d.has("camp") else Kit.AGE_VILLE
+	return 1 if d.is_empty() else int(d.get("age", Kit.AGE_VILLE))
 
 
 ## La ligne du bas dit ce que « Continuer » reprend ; sans partie enregistrée, il est grisé.

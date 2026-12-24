@@ -1,18 +1,21 @@
 extends RefCounted
-## Ce que le camp bâtit et apprend à l'Âge I : chantiers, recherches, logements, dépôts, enclos,
-## ferme d'élevage, parcelles, pièges, conditions de passage. Sans affichage ; les gestes des
-## personnes sont dans gens.gd, les textes et les nombres dans age1.gd.
+## Ce que le camp bâtit et apprend : chantiers, recherches, logements, dépôts, enclos, ferme
+## d'élevage, parcelles, pièges, puis le passage à l'Âge II. Sans affichage ; les gestes des personnes
+## sont dans gens.gd, les textes et les nombres dans age1.gd et age2.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const NOMS_RES := {"nourriture": "nourriture", "bois": "bois", "pierre": "pierre"}
 
 var monde: Monde
 var gens                               # gens.gd
+var age := 1
 var acquis := {}                       # évolutions connues : code → true
 var batiments := {}                    # n° → {n, type, pos, tour, fait, fini, file, …} ; 0 : la grande tente
 var sur := Callable()                  # (événement, données) : affichage et interface
 var _suivant := 1
+var _formes := {}                      # type → bâtiment dans sa forme de l'Âge II
 
 
 func creer() -> void:
@@ -36,7 +39,30 @@ func _dire(quoi: String, d := {}) -> void:
 
 
 func infos(b: Dictionary) -> Dictionary:
-	return Age.BATS[b.type]
+	return forme(b.type)
+
+
+## Ce type de bâtiment, tel qu'il est à l'âge en cours.
+func forme(type: String) -> Dictionary:
+	return _formes.get(type, Age.BATS[type])
+
+
+func _former() -> void:
+	_formes = {}
+	for type in Age2.FORMES:
+		var f: Dictionary = Age2.FORMES[type]
+		if age >= 2 and (f.demande2 == "" or sait(f.demande2)):
+			_formes[type] = (Age.BATS[type] as Dictionary).merged(f, true)
+
+
+## Le camp devient un village à l'Âge II.
+func lieu() -> String:
+	return "camp" if age == 1 else "village"
+
+
+## Le bâtiment principal, comme on le dit dans une phrase.
+func maison() -> String:
+	return "la grande tente" if age == 1 else "la maison communautaire"
 
 
 ## Bâtiments terminés de ce type.
@@ -63,7 +89,34 @@ func manque(x: String) -> Array:
 ## « Demande : Outils de construction, Contenants » ; vide si rien ne manque.
 func verrou(x: String) -> String:
 	var l := manque(x)
-	return "Demande : " + ", ".join(l.map(func(d): return Age.nom(d))) if not l.is_empty() else ""
+	return "Demande : " + ", ".join(l.map(nom)) if not l.is_empty() else ""
+
+
+## Nom d'une évolution, d'un bâtiment dans sa forme du moment, ou du passage.
+func nom(x: String) -> String:
+	if x == Age2.PASSAGE:
+		return "Passage à l'Âge II"
+	if Age2.EVOS.has(x):
+		return Age2.EVOS[x][0]
+	return Age.EVOS[x][0] if Age.EVOS.has(x) else forme(x).nom
+
+
+func icone(x: String) -> String:
+	if x == Age2.PASSAGE:
+		return "evolutions"
+	if Age2.EVOS.has(x):
+		return Age2.EVOS[x][2]
+	return Age.EVOS[x][5] if Age.EVOS.has(x) else forme(x).icone
+
+
+## Prix d'une recherche ou d'une arrivée.
+func prix_de(quoi: String) -> Dictionary:
+	return Age.PERSONNE if quoi == "personne" else (Age2.prix() if quoi == Age2.PASSAGE else Age.prix_evo(quoi))
+
+
+## Évolutions connues de l'Âge I.
+func combien_acquises() -> int:
+	return acquis.keys().filter(func(c): return Age.EVOS.has(c)).size()
 
 
 func prix_bat(type: String) -> Dictionary:
@@ -78,7 +131,7 @@ func prix_bat(type: String) -> Dictionary:
 func duree(quoi: String) -> float:
 	if quoi == "personne":
 		return Age.PERSONNE_S
-	return Age.TAILLES[Age.EVOS[quoi][3]][1] * Age.JOUR * (0.75 if sait("A5") else 1.0)
+	return (Age2.JOURS if quoi == Age2.PASSAGE else Age.TAILLES[Age.EVOS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0)
 
 
 ## Ce qui manque en réserve pour payer : « Il manque 30 bois et 10 pierre. » ; vide si tout y est.
@@ -235,9 +288,16 @@ func empeche(b: Dictionary, quoi: String) -> String:
 		return "Le bâtiment n'est pas terminé"
 	if quoi == "personne":
 		if gens.gens.size() + _attendus() >= Age.POPULATION_MAX:
-			return "%d personnes au plus à l'Âge I" % Age.POPULATION_MAX
+			return "%d personnes au plus %s" % [Age.POPULATION_MAX, "à l'Âge I" if age == 1 else "pour l'instant"]
 		if gens.gens.size() + _attendus() >= logements():
 			return "Il n'y a plus de place : bâtissez un abri ou une hutte"
+	elif quoi == Age2.PASSAGE:
+		if age > 1:
+			return "Déjà à l'Âge II"
+		if en_recherche(quoi):
+			return "Recherche en cours"
+		if attend_passage() != "":
+			return "Il manque : " + attend_passage()
 	else:
 		if sait(quoi):
 			return "Déjà acquis"
@@ -247,7 +307,7 @@ func empeche(b: Dictionary, quoi: String) -> String:
 			return verrou(quoi)
 	if b.file.size() >= Age.FILE_MAX:
 		return "La file d'attente est pleine"
-	return manque_pour(Age.PERSONNE if quoi == "personne" else Age.prix_evo(quoi))
+	return manque_pour(prix_de(quoi))
 
 
 func _attendus() -> int:
@@ -261,7 +321,7 @@ func _attendus() -> int:
 func lancer(b: Dictionary, quoi: String) -> bool:
 	if empeche(b, quoi) != "":
 		return false
-	var prix: Dictionary = Age.PERSONNE if quoi == "personne" else Age.prix_evo(quoi)
+	var prix := prix_de(quoi)
 	_payer(prix)
 	b.file.append({"quoi": quoi, "t": 0.0, "paye": prix.duplicate()})
 	return true
@@ -399,10 +459,19 @@ func avancer(dt: float) -> void:
 			"piege": _guetter(b)
 
 
+## Ce que la première de la file attend pour avancer ; vide si rien ne l'arrête.
+func attend(b: Dictionary) -> String:
+	if b.file.is_empty():
+		return ""
+	if b.file[0].quoi == "personne" and gens.gens.size() >= logements():
+		return "une place libre"   # l'abri a été démoli
+	return attend_passage() if b.file[0].quoi == Age2.PASSAGE else ""
+
+
 func _avancer_file(b: Dictionary, dt: float) -> void:
 	var e: Dictionary = b.file[0]
-	if e.quoi == "personne" and gens.gens.size() >= logements():
-		return   # l'abri a été démoli : elle attend
+	if attend(b) != "":
+		return
 	e.t += dt
 	if e.t < duree(e.quoi):
 		return
@@ -410,6 +479,9 @@ func _avancer_file(b: Dictionary, dt: float) -> void:
 	if e.quoi == "personne":
 		var p = gens.accueillir(b)
 		_dire("arrivee", {"p": p, "b": b})
+		return
+	if e.quoi == Age2.PASSAGE:
+		_passer()
 		return
 	acquis[e.quoi] = true
 	_dire("acquis", {"code": e.quoi, "b": b})
@@ -501,7 +573,7 @@ func prairie_de(f: Dictionary) -> Dictionary:
 func rendement_ferme(f: Dictionary, eleveurs: int) -> Array:
 	var n: int = mini(betes(f).filter(adulte).size(), eleveurs * par_eleveur())
 	var fourrage := 0.0 if not prairie_de(f).is_empty() else Age.FOURRAGE_MIN * (0.5 if sait("D2") else 1.0)
-	return [n * Age.LAIT_MIN, n * fourrage]
+	return [n * Age.LAIT_MIN * (Age2.ELEVAGE if sait("2A2") else 1.0), n * fourrage]
 
 
 func _elever(b: Dictionary, dt: float) -> void:
@@ -536,7 +608,7 @@ func _elever(b: Dictionary, dt: float) -> void:
 # --- Parcelles ---------------------------------------------------------------------------------
 
 func recolte(b: Dictionary) -> float:
-	return Age.RECOLTE * (1.0 if b.fertile else Age.TERRE_PAUVRE) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0)
+	return Age.RECOLTE * (1.0 if b.fertile else Age.TERRE_PAUVRE) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0) * (Age2.CHAMP if sait("2A1") else 1.0)
 
 
 ## Travail d'une personne dans le champ à préparer.
@@ -608,8 +680,29 @@ func conditions() -> Array:
 
 
 func pret_pour_l_age_ii() -> bool:
+	return attend_passage() == ""
+
+
+## La première condition qui manque au passage, en clair ; vide si tout est rempli.
+func attend_passage() -> String:
 	var c := conditions()
-	return c[0][1] and c[1][1] and c[2][1] and (c[3][1] or c[4][1])
+	for i in 3:
+		if not c[i][1]:
+			return str(c[i][0]).left(1).to_lower() + str(c[i][0]).substr(1)
+	return "" if c[3][1] or c[4][1] else "une voie, les champs ou l'élevage"
+
+
+## Des générations ont passé : la voie suivie donne son évolution de l'Âge II, les bâtiments changent
+## de forme sur place, chaque personne laisse la suite à quelqu'un de sa famille.
+func _passer() -> void:
+	var c := conditions()
+	age = 2
+	for i in 2:
+		if c[3 + i][1]:
+			acquis[["2A1", "2A2"][i]] = true
+	_former()
+	gens.generations()
+	_dire("passage", {})
 
 
 # --- Sauvegarde ------------------------------------------------------------------------------------
@@ -622,13 +715,15 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"acquis": acquis.keys(), "batiments": l}
+	return {"age": age, "acquis": acquis.keys(), "batiments": l}
 
 
 ## Relit les bâtiments ; pose leurs obstacles. À appeler après monde.poser_grille et avant les chemins.
 func lire(d: Dictionary) -> void:
+	age = int(d.get("age", 1))
 	for c in d.acquis:
 		acquis[str(c)] = true
+	_former()
 	batiments = {}
 	for e in d.batiments:
 		var b := _neuf(int(e.n), str(e.type), Vector2(e.pos[0], e.pos[1]), float(e.tour))

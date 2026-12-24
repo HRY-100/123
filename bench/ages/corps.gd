@@ -1,13 +1,15 @@
 extends RefCounted
-## Corps animés du camp (Âge I) : personnes vêtues de peaux, cerfs et chèvres. Chaque corps est un seul
+## Corps animés du camp : personnes vêtues de peaux à l'Âge I, de tissu à l'Âge II, cerfs et chèvres. Chaque corps est un seul
 ## maillage souple posé sur un squelette ; les gestes (marche, coupe, cueillette…) sont calculés.
 ## Mètres, debout sur l'origine, tourné vers +Z.
 
 const PEAU := [Color(0.62, 0.43, 0.31), Color(0.53, 0.35, 0.24), Color(0.68, 0.49, 0.36), Color(0.45, 0.29, 0.2)]
 const CHEVEUX := [Color(0.13, 0.08, 0.05), Color(0.2, 0.12, 0.07), Color(0.08, 0.06, 0.05), Color(0.33, 0.19, 0.1)]
 const CUIR := [Color(0.42, 0.28, 0.17), Color(0.5, 0.36, 0.23), Color(0.35, 0.22, 0.14), Color(0.56, 0.43, 0.29)]
+const LIN := [Color(0.6, 0.52, 0.38), Color(0.68, 0.61, 0.48), Color(0.5, 0.4, 0.28), Color(0.56, 0.5, 0.42)]
 const OCRE := Color(0.62, 0.16, 0.09)       # la marque du joueur
 const FOURRURE := Color(0.3, 0.21, 0.14)
+const LAINE := Color(0.7, 0.65, 0.55)
 
 # Squelette humain : [nom, parent, position au repos].
 const SQUELETTE := [["bassin", -1, Vector3(0, 0.93, 0)], ["torse", 0, Vector3(0, 1.08, 0)], ["tete", 1, Vector3(0, 1.5, 0)],
@@ -154,15 +156,18 @@ class Mailleur:
 
 
 ## Maillage d'une personne ; k choisit la peau, les cheveux et le vêtement.
-static func maille_personne(femme: bool, k: int) -> ArrayMesh:
-	var cle := "p%d%s" % [k, femme]
+static func maille_personne(femme: bool, k: int, age := 1) -> ArrayMesh:
+	var cle := "p%d%s%d" % [k, femme, age]
 	if _mailles.has(cle):
 		return _mailles[cle]
 	var m := Mailleur.new()
 	var peau: Color = PEAU[k % PEAU.size()]
 	var poil: Color = CHEVEUX[(k * 3 + 1) % CHEVEUX.size()]
-	var cuir: Color = CUIR[(k * 5 + int(femme)) % CUIR.size()]
-	var sombre := cuir.darkened(0.25)
+	var tisse := age > 1                 # Néolithique : longue tunique, sandales, châle de laine pour certains
+	var cuir: Color = (LIN if tisse else CUIR)[(k * 5 + int(femme)) % CUIR.size()]
+	var sombre := Color(0.34, 0.23, 0.15) if tisse else cuir.darkened(0.25)
+	var mollet := peau if tisse else sombre
+	var pli := 0.0 if tisse else 1.0
 	var l := 0.92 if femme else 1.0      # carrure
 	# Jambes, guêtres de cuir, pieds.
 	for s in [1.0, -1.0]:
@@ -172,9 +177,9 @@ static func maille_personne(femme: bool, k: int) -> ArrayMesh:
 			[Vector3(s * 0.095, 0.8, 0.005), 0.082, 0.088, peau, [[c, 1.0]]],
 			[Vector3(s * 0.098, 0.62, 0.005), 0.066, 0.07, peau, [[c, 1.0]]],
 			[Vector3(s * 0.1, 0.5, 0.008), 0.053, 0.058, peau, [[c, 0.5], [j, 0.5]]],
-			[Vector3(s * 0.1, 0.42, 0.0), 0.06, 0.064, sombre, [[j, 1.0]], 0.12],
-			[Vector3(s * 0.1, 0.33, -0.012), 0.062, 0.07, sombre, [[j, 1.0]], 0.1],
-			[Vector3(s * 0.1, 0.18, -0.005), 0.047, 0.05, sombre, [[j, 1.0]], 0.1],
+			[Vector3(s * 0.1, 0.42, 0.0), 0.06, 0.064, mollet, [[j, 1.0]], 0.12 * pli],
+			[Vector3(s * 0.1, 0.33, -0.012), 0.062, 0.07, mollet, [[j, 1.0]], 0.1 * pli],
+			[Vector3(s * 0.1, 0.18, -0.005), 0.047, 0.05, mollet, [[j, 1.0]], 0.1 * pli],
 			[Vector3(s * 0.1, 0.07, 0.0), 0.043, 0.048, sombre, [[j, 1.0]]]], 9)
 		m.tube([[Vector3(s * 0.1, 0.05, -0.07), 0.035, 0.035, sombre, [[j, 1.0]]], [Vector3(s * 0.1, 0.055, -0.02), 0.045, 0.05, sombre, [[j, 1.0]]],
 			[Vector3(s * 0.105, 0.045, 0.07), 0.048, 0.04, sombre, [[j, 1.0]]], [Vector3(s * 0.11, 0.03, 0.15), 0.04, 0.026, sombre, [[j, 1.0]]]], 8)
@@ -183,20 +188,23 @@ static func maille_personne(femme: bool, k: int) -> ArrayMesh:
 		[Vector3(0, 1.12, 0.004), 0.125 * l, 0.092, peau, [[TORSE, 1.0]]], [Vector3(0, 1.28, 0.012), 0.16 * l, 0.115, peau, [[TORSE, 1.0]]],
 		[Vector3(0, 1.39, 0.004), 0.172 * l, 0.1, peau, [[TORSE, 1.0]]], [Vector3(0, 1.45, -0.004), 0.105, 0.075, peau, [[TORSE, 1.0]]],
 		[Vector3(0, 1.49, 0), 0.052, 0.055, peau, [[TORSE, 0.5], [TETE, 0.5]]], [Vector3(0, 1.56, 0.008), 0.05, 0.054, peau, [[TETE, 1.0]]]], 12)
-	var bas := 0.58 if femme else 0.66
+	var bas := (0.58 if femme else 0.66) - (0.12 if tisse else 0.0)
 	var jupe := []
 	for t in 5:
 		var y := lerpf(bas, 1.0, t / 4.0)
 		var e := lerpf(0.215, 0.158 * l, pow(t / 4.0, 0.7))
 		jupe.append([Vector3(0, y, 0.004), e, e * 0.78, cuir if t > 0 else cuir.darkened(0.15), [[BASSIN, 1.0]] if t > 2 else [[BASSIN, 0.5], [CUISSE_G, 0.25], [CUISSE_D, 0.25]], 0.16 if t == 0 else 0.05])
 	jupe.append([Vector3(0, 1.05, 0.004), 0.15 * l, 0.108, cuir, [[TORSE, 0.6], [BASSIN, 0.4]], 0.03])
-	if femme or k % 2 == 0:   # tunique jusqu'aux épaules ; sinon torse nu et peau de bête sur l'épaule
+	if femme or tisse or k % 2 == 0:   # tunique jusqu'aux épaules ; sinon torse nu et peau de bête sur l'épaule
 		jupe.append_array([[Vector3(0, 1.14, 0.006), 0.142 * l, 0.106, cuir, [[TORSE, 1.0]], 0.03], [Vector3(0, 1.28, 0.016), 0.176 * l, 0.13 if femme else 0.126, cuir, [[TORSE, 1.0]], 0.03],
 			[Vector3(0, 1.38, 0.006), 0.184 * l, 0.115, cuir, [[TORSE, 1.0]], 0.04], [Vector3(0, 1.435, 0.0), 0.14, 0.096, cuir, [[TORSE, 1.0]], 0.08]])
 	m.tube(jupe, 14, Vector3.RIGHT, false)
 	m.tube([[Vector3(0, 1.0, 0.004), 0.164 * l, 0.118, OCRE, [[BASSIN, 0.7], [TORSE, 0.3]]], [Vector3(0, 1.035, 0.004), 0.166 * l, 0.12, OCRE, [[BASSIN, 0.6], [TORSE, 0.4]]]], 14, Vector3.RIGHT, false)
-	m.tube([[Vector3(0, 1.46, -0.03), 0.11, 0.09, FOURRURE, [[TORSE, 1.0]], 0.3], [Vector3(0, 1.415, -0.03), 0.205 * l, 0.135, FOURRURE, [[TORSE, 1.0]], 0.3],
-		[Vector3(0, 1.34 if femme else 1.29, -0.035), 0.225 * l, 0.15, FOURRURE, [[TORSE, 1.0]], 0.34]], 16, Vector3.RIGHT, false)
+	if not tisse or k % 3 == 0:
+		var col := LAINE if tisse else FOURRURE
+		var poils := 0.05 if tisse else 0.3
+		m.tube([[Vector3(0, 1.46, -0.03), 0.11, 0.09, col, [[TORSE, 1.0]], poils], [Vector3(0, 1.415, -0.03), 0.205 * l, 0.135, col, [[TORSE, 1.0]], poils],
+			[Vector3(0, 1.34 if femme else 1.29, -0.035), 0.225 * l, 0.15, col, [[TORSE, 1.0]], poils + 0.04]], 16, Vector3.RIGHT, false)
 	# Bras nus, bracelets de cuir, mains.
 	for s in [1.0, -1.0]:
 		var b := BRAS_G if s > 0.0 else BRAS_D
@@ -395,8 +403,8 @@ class Figure extends Node3D:
 	var _phase := 0.0
 	var _angles := {}          # os → angles actuels : le geste change sans à-coup
 
-	func _init(femme: bool, k: int) -> void:
-		sk = Corps.squelette(Corps.maille_personne(femme, k), Corps.SQUELETTE)
+	func _init(femme: bool, k: int, age := 1) -> void:
+		sk = Corps.squelette(Corps.maille_personne(femme, k, age), Corps.SQUELETTE)
 		sk.scale = Vector3.ONE * (0.95 if femme else 1.0 + 0.012 * (k % 4))
 		add_child(sk)
 		var main := BoneAttachment3D.new()

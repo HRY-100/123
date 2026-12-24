@@ -1,11 +1,11 @@
-# Modèles du camp jouable de l'Âge I : grande tente communautaire, ressources, bâtiments à construire,
-# cultures. Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# Modèles du camp jouable. Âge I : grande tente communautaire, ressources, bâtiments à construire,
+# cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
-#   python outils/blender/ages/camp_jeu.py -- [--sortie DOSSIER]      (Blender comme module, ou blender -b -P …)
-#   python outils/blender/ages/camp_jeu.py --images [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
+#   python outils/blender/ages/camp_jeu.py -- [--age 2] [--sortie DOSSIER]      (Blender comme module, ou blender -b -P …)
+#   python outils/blender/ages/camp_jeu.py --images [--age 2] [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
 #
-# Sortie par défaut : modeles/age_01 (versionné : le jeu en a besoin). La seconde commande passe les
+# Sortie par défaut : modeles/age_01 ou modeles/age_02 (versionnés : le jeu en a besoin). La seconde commande passe les
 # images en JPEG, quatre fois plus légères, et corrige les fichiers .gltf.
 
 import glob
@@ -14,7 +14,8 @@ import os
 import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-SORTIE = os.path.normpath(os.path.join(ICI, "..", "..", "..", "modeles", "age_01"))
+AGE = int(sys.argv[sys.argv.index("--age") + 1]) if "--age" in sys.argv else 1
+SORTIE = os.path.normpath(os.path.join(ICI, "..", "..", "..", "modeles", "age_%02d" % AGE))
 if "--sortie" in sys.argv:
     SORTIE = os.path.abspath(sys.argv[sys.argv.index("--sortie") + 1])
 
@@ -44,6 +45,7 @@ import commun      # noqa: E402
 import textures    # noqa: E402
 import matieres    # noqa: E402,F401
 import age01       # noqa: E402
+import age02       # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -181,46 +183,12 @@ def reserve(m, d, r):
     p.fanions(m, (-2.6, 0.38, 2.12), (2.6, 0.38, 2.12), 9, 0.3)
 
 
-def _cloture(m, r, R, rangs, trou=16, n=22, h=1.15):
-    """Clôture ronde de pieux et de branches ; ouverture devant, fermée de deux perches."""
-    pts = [p.pol(0, 0, R * r.uniform(0.985, 1.015), trou + (360 - 2 * trou) * i / (n - 1)) for i in range(n)]
-    for (x, y) in pts:
-        m.barre((x, y, -0.1), (x + r.uniform(-0.05, 0.05), y + r.uniform(-0.05, 0.05), h * r.uniform(0.95, 1.2)), 0.07, "bois_brut", 6, 0.05)
-    for k in range(rangs):
-        z = 0.28 + (h - 0.4) * k / max(1, rangs - 1)
-        for (a, b) in zip(pts, pts[1:]):
-            p.perche(m, (a[0], a[1], z + r.uniform(-0.07, 0.07)), (b[0], b[1], z + r.uniform(-0.07, 0.07)), 0.045, n=5)
-    a, b = pts[0], pts[-1]
-    for z in (0.45, 0.9):
-        p.perche(m, (a[0] + 0.25, a[1] - 0.06, z), (b[0] - 0.25, b[1] - 0.06, z), 0.04, n=5)
-    p.fanions(m, (a[0], a[1] - 0.1, 1.12), (b[0], b[1] - 0.1, 1.12), 7, 0.28)
-
-
-def _auge(m, x, y, L=1.7, rot=0.0):
-    """Tronc creusé, plein d'eau."""
-    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-    def P(u, v, z):
-        return (x + c * u - s * v, y + s * u + c * v, z)
-    ext = [[P(u, v, z) for (v, z) in ((-0.3, 0.42), (-0.26, 0.12), (0.26, 0.12), (0.3, 0.42), (0.2, 0.42), (0.16, 0.24), (-0.16, 0.24), (-0.2, 0.42))]
-           for u in (-L / 2, L / 2)]
-    m.loft(ext, "bois_brut")
-    m.face([P(-L / 2 + 0.1, -0.18, 0.36), P(L / 2 - 0.1, -0.18, 0.36), P(L / 2 - 0.1, 0.18, 0.36), P(-L / 2 + 0.1, 0.18, 0.36)], "eau", (0, 0, 1))
-    for u in (-L / 2 + 0.06, L / 2 - 0.06):
-        m.boite(P(u, 0, 0.3), (0.12, 0.4, 0.24), "bois_brut", 0.0, math.radians(rot))
-
-
-def _meule(m, r, x, y, R=0.9, h=1.3):
-    """Tas d'herbe sèche autour d'un piquet."""
-    m.revolution([(R * 0.92, 0.0), (R, h * 0.25), (R * 0.72, h * 0.62), (R * 0.25, h * 0.95), (0.0, h)], (x, y, 0), "feuille_seche", 11)
-    m.barre((x, y, h * 0.8), (x + 0.03, y, h * 1.25), 0.035, "bois_brut", 4)
-
-
 def enclos(m, d, r):
     """Enclos rudimentaire : clôture de branches, auge, herbe sèche. Les bêtes sont animées par le jeu."""
     p.sol(m, r, 5.7, 5.7, irreg=0.04)
-    _cloture(m, r, 5.2, 3)
-    _auge(m, -2.9, 2.7, 1.8, 40)
-    _meule(m, r, 3.3, 2.7, 0.75, 0.95)
+    p.cloture(m, r, 5.2, 3)
+    p.auge(m, -2.9, 2.7, 1.8, 40)
+    p.meule(m, r, 3.3, 2.7, 0.75, 0.95)
     for (x, y, q) in ((-6.0, -1.4, 0.35), (5.9, 1.2, 0.45)):
         p.rocher(m, r, (x, y, q * 0.4), q)
 
@@ -228,12 +196,12 @@ def enclos(m, d, r):
 def ferme(m, d, r):
     """Ferme d'élevage : clôture, grand abri pour les bêtes, deux auges, réserve d'herbe, peaux et paniers."""
     p.sol(m, r, 6.4, 6.3, irreg=0.05)
-    _cloture(m, r, 5.7, 3, 13, 26, 1.2)
+    p.cloture(m, r, 5.7, 3, 13, 26, 1.2)
     p.auvent(m, r, 0.0, 3.1, 6.6, 2.7, 2.2, d, "feuille_seche", 0, False)
-    _auge(m, -3.6, -0.6, 2.0, 75)
-    _auge(m, 3.7, -0.4, 2.0, 100)
-    _meule(m, r, -2.6, 3.0, 0.8, 1.15)
-    _meule(m, r, 4.0, -6.2, 0.7, 1.0)
+    p.auge(m, -3.6, -0.6, 2.0, 75)
+    p.auge(m, 3.7, -0.4, 2.0, 100)
+    p.meule(m, r, -2.6, 3.0, 0.8, 1.15)
+    p.meule(m, r, 4.0, -6.2, 0.7, 1.0)
     p.panier(m, -2.0, -6.3, 0.32, 0.4, "feuille_seche")
     p.panier(m, -2.7, -6.1, 0.28, 0.34)
     p.peau_tendue(m, -4.6, -5.3, 1.3, 1.6, -30)
@@ -276,7 +244,7 @@ def prairie(m, d, r):
                 for (a, b) in zip(pts, pts[1:]):
                     p.perche(m, (*a, z + r.uniform(-0.05, 0.05)), (*b, z + r.uniform(-0.05, 0.05)), 0.04, n=5)
             m.cylindre((sx * 6.7, sy * 6.7, 0.95), 0.075, 0.16, "camp", 6)
-    _auge(m, 3.9, 3.7, 2.0, 25)
+    p.auge(m, 3.9, 3.7, 2.0, 25)
 
 
 def grenier(m, d, r):
@@ -388,6 +356,8 @@ def garder(m, bon) -> None:
     bmesh.ops.delete(m.bm, geom=[f for f in m.bm.faces if not bon(m.mats[f.material_index])], context="FACES")
 
 
+if AGE == 2:
+    SIMPLES, BATIMENTS = [("MAISON_COMMUNAUTAIRE", age02.maison_communautaire), ("CHAMP", age02.champ)], [("ENCLOS_ELEVAGE", age02.enclos_elevage)]
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER
@@ -401,7 +371,7 @@ def main() -> None:
     textures.dossier_textures(SORTIE)
     col = commun.collection("AOS_export")
     for (nom, fab, os_) in MODELES:      # les niveaux de détail sont faits par Godot à l'import
-        ident = "AGE01_" + nom
+        ident = "AGE%02d_%s" % (AGE, nom)
         m = p.MaillageAge(ident)
         fab(m, True, p.alea(nom.removesuffix("_OS")))
         if os_:                         # ce qui se monte d'abord : le sol, les bois, les pierres

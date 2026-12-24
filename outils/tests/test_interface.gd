@@ -377,6 +377,16 @@ func _camp() -> void:
 		c.hud.get(f).ouvrir()
 		await tailles("camp : " + f, c.hud.get(f), [ECRANS[0], ECRANS[1], ECRANS[5]])
 		c.hud.get(f).fermer()
+	c._fx.reduce = true
+	c.village._passer()
+	while c.passage == null:
+		await process_frame
+	while c.passage != null:
+		await process_frame
+	await tailles("village : ce qui a changé", c.hud.nouvel_age, courts)
+	c.hud.nouvel_age.fermer()
+	c.commandes.tente()
+	await tailles("village : la maison communautaire", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
 	c.queue_free()
 
 

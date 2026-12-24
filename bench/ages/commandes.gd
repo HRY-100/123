@@ -137,7 +137,7 @@ func intention() -> String:
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
 	match survol.genre:
-		"tente": return "Rapporter à la grande tente" if choix.any(func(p): return p.charge > 0) else "Aller à la grande tente"
+		"tente": return ("Rapporter à " if choix.any(func(p): return p.charge > 0) else "Aller à ") + camp.village.maison()
 		"cerf":
 			if camp.monde.animal(survol.n).espece == "cerf":
 				return "Chasser le cerf"

@@ -193,6 +193,8 @@ _NOUVEAUX = {
     "flamme": ((0.5, 0.16, 0.02), 0.9, 0.0, (1.0, 0.27, 0.03), None, 1.0),
     "lumiere_chaude": ((1.0, 0.78, 0.45), 0.4, 0.0, (1.0, 0.70, 0.36), None, 1.0),
     "lumiere_froide": ((0.45, 0.85, 1.0), 0.3, 0.0, (0.35, 0.80, 1.0), None, 1.0),
+    "lin": ((0.62, 0.55, 0.42), 0.95, 0.0, None, "fourrure", 1.0),   # Âge II : laine et toile écrues ; en dernier, car la graine suit le rang
+    "labour": ((0.105, 0.062, 0.032), 0.97, 0.0, None, "sol_nu", 3.0),   # Âge II : terre retournée, plus sombre : le blé s'y détache
 }
 for _k, (_nom, (_c, _r, _m, _e, _motif, _pave)) in enumerate(_NOUVEAUX.items()):
     commun.MATERIAUX[_nom] = (_c, _r, _m, _e)
@@ -212,7 +214,7 @@ PALETTES = {
     1: ("Préhistoire", {"peau", "peau_claire", "fourrure", "os", "bois_brut", "roche", "silex", "terre_battue",
                         "vannerie", "feuille_seche", "bois_taille"}),
     2: ("Néolithique", {"torchis", "chaume", "bois_brut", "bois_taille", "vannerie", "terre_battue", "roche",
-                        "argile"}),
+                        "argile", "lin", "labour"}),
     3: ("Antiquité", {"marbre", "enduit_ocre", "enduit_rouge", "tuile_ocre", "bois_taille", "sol", "bronze", "pierre_taille",
                       "argile"}),
     4: ("Moyen Âge", {"moellons", "enduit_chaux", "bois_sombre", "ardoise", "tuile_ocre", "vitre", "bois_taille",

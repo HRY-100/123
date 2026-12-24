@@ -296,6 +296,40 @@ def fanions(m, a, b, n, h=0.34, mat="camp"):
     m.barre(tuple(a), tuple(b), 0.018, "corde", 3)
 
 
+def cloture(m, r, R, rangs, trou=16, n=22, h=1.15):
+    """Clôture ronde de pieux et de branches ; ouverture devant, fermée de deux perches."""
+    pts = [pol(0, 0, R * r.uniform(0.985, 1.015), trou + (360 - 2 * trou) * i / (n - 1)) for i in range(n)]
+    for (x, y) in pts:
+        m.barre((x, y, -0.1), (x + r.uniform(-0.05, 0.05), y + r.uniform(-0.05, 0.05), h * r.uniform(0.95, 1.2)), 0.07, "bois_brut", 6, 0.05)
+    for k in range(rangs):
+        z = 0.28 + (h - 0.4) * k / max(1, rangs - 1)
+        for (a, b) in zip(pts, pts[1:]):
+            perche(m, (a[0], a[1], z + r.uniform(-0.07, 0.07)), (b[0], b[1], z + r.uniform(-0.07, 0.07)), 0.045, n=5)
+    a, b = pts[0], pts[-1]
+    for z in (0.45, 0.9):
+        perche(m, (a[0] + 0.25, a[1] - 0.06, z), (b[0] - 0.25, b[1] - 0.06, z), 0.04, n=5)
+    fanions(m, (a[0], a[1] - 0.1, 1.12), (b[0], b[1] - 0.1, 1.12), 7, 0.28)
+
+
+def auge(m, x, y, L=1.7, rot=0.0):
+    """Tronc creusé, plein d'eau."""
+    c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+    def P(u, v, z):
+        return (x + c * u - s * v, y + s * u + c * v, z)
+    ext = [[P(u, v, z) for (v, z) in ((-0.3, 0.42), (-0.26, 0.12), (0.26, 0.12), (0.3, 0.42), (0.2, 0.42), (0.16, 0.24), (-0.16, 0.24), (-0.2, 0.42))]
+           for u in (-L / 2, L / 2)]
+    m.loft(ext, "bois_brut")
+    m.face([P(-L / 2 + 0.1, -0.18, 0.36), P(L / 2 - 0.1, -0.18, 0.36), P(L / 2 - 0.1, 0.18, 0.36), P(-L / 2 + 0.1, 0.18, 0.36)], "eau", (0, 0, 1))
+    for u in (-L / 2 + 0.06, L / 2 - 0.06):
+        m.boite(P(u, 0, 0.3), (0.12, 0.4, 0.24), "bois_brut", 0.0, math.radians(rot))
+
+
+def meule(m, r, x, y, R=0.9, h=1.3):
+    """Tas d'herbe sèche autour d'un piquet."""
+    m.revolution([(R * 0.92, 0.0), (R, h * 0.25), (R * 0.72, h * 0.62), (R * 0.25, h * 0.95), (0.0, h)], (x, y, 0), "feuille_seche", 11)
+    m.barre((x, y, h * 0.8), (x + 0.03, y, h * 1.25), 0.035, "bois_brut", 4)
+
+
 def toit(m, cx, cy, w, d, z, h, mat, deb=0.45, ep=0.18, axe="X", croupe=0.0, pignon=None):
     """Toit à deux pans (ou à croupes : croupe = recul du faîtage aux deux bouts), épais, sans zinc."""
     A, B = (w * 0.5, d * 0.5) if axe == "X" else (d * 0.5, w * 0.5)

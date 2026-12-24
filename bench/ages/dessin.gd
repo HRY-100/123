@@ -1,5 +1,5 @@
 extends Node3D
-## Image du camp (Âge I) : tente, feu, arbres, buissons, pierre, poissons, personnes, bêtes,
+## Image du camp, puis du village de l'Âge II : tente, feu, arbres, buissons, pierre, poissons, personnes, bêtes,
 ## bâtiments et chantiers, cultures, anneaux de sélection. Lit monde.gd, gens.gd et village.gd ;
 ## n'y change rien.
 
@@ -7,6 +7,7 @@ const Corps := preload("res://bench/ages/corps.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
 const TOMBE_A := 10                  # unités coupées avant que l'arbre tombe [PI]
@@ -71,8 +72,9 @@ const ALLER := Color(0.55, 0.95, 0.62)
 const AGIR := Color(1.0, 0.76, 0.36)
 const REFUS := Color(1.0, 0.3, 0.24)
 const FERTILE := Color(0.62, 0.86, 0.3)
-const SILLONS := 10                  # plants d'une parcelle : rangs, plants par rang
-const PAR_SILLON := 15
+## Plants : rangs, plants par rang, premier rang, écart entre les rangs, demi-longueur, hauteur du sillon.
+const PARCELLE := [10, 15, -4.05, 0.9, 4.1, 0.12]
+const CHAMP := [14, 17, -4.225, 0.65, 4.2, 0.2]
 
 var camp
 var _t := 0.0
@@ -108,9 +110,9 @@ func preparer(c) -> void:
 	name = "Dessin"
 	_camp()
 	_ressources()
-	for info in Age.BATS.values():   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
+	for info in Age.BATS.values() + Age2.FORMES.values():   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
 		_maille(info.modele)
-		if ResourceLoader.exists(MODELES % (info.modele + "_OS")):
+		if ResourceLoader.exists(_chemin(info.modele + "_OS")):
 			_maille(info.modele + "_OS")
 	for b in camp.village.batiments.values():
 		_edifier(b)
@@ -127,7 +129,7 @@ func preparer(c) -> void:
 func _nouveaux() -> void:
 	for p in camp.gens.gens:
 		if not _figures.has(p.n):
-			var f := Corps.Figure.new(p.femme, p.n)
+			var f := Corps.Figure.new(p.femme, p.n, camp.village.age)
 			add_child(f)
 			_figures[p.n] = f
 			_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
@@ -141,6 +143,25 @@ func _nouveaux() -> void:
 		_cerfs.append(k)
 
 
+## Âge II : chaque personne laisse la place à son descendant, les bâtiments prennent leur nouvelle forme.
+func changer_d_age() -> void:
+	for l in [_figures, _anneaux]:
+		for n in l:
+			l[n].queue_free()
+		l.clear()
+	_nouveaux()
+	for b in camp.village.batiments.values():
+		if Age2.FORMES.has(b.type):
+			_batis[b.n].etape = -1
+			_edifier(b)
+	_projet_type = ""
+
+
+## Un nom avec son dossier est celui d'un modèle d'un autre âge.
+static func _chemin(nom: String) -> String:
+	return "res://modeles/%s.gltf" % nom if "/" in nom else MODELES % nom
+
+
 func _maille(nom: String) -> Mesh:
 	if not _mailles.has(nom):
 		_mailles[nom] = _lire_maille(nom)
@@ -148,7 +169,7 @@ func _maille(nom: String) -> Mesh:
 
 
 func _lire_maille(nom: String) -> Mesh:
-	var n: Node = load(MODELES % nom).instantiate()
+	var n: Node = load(_chemin(nom)).instantiate()
 	var m: Mesh = null
 	for e in n.find_children("*", "MeshInstance3D", true, false):
 		m = e.mesh
@@ -268,31 +289,32 @@ func _edifier(b: Dictionary) -> void:
 	if v.etape == 0 and b.type != "piege":
 		mi.mesh = _maille("CHANTIER")
 		mi.scale = Vector3(info.demi / 5.0, 1.0, info.demi / 5.0)
-	elif v.etape == 1 and ResourceLoader.exists(MODELES % (info.modele + "_OS")):
+	elif v.etape == 1 and ResourceLoader.exists(_chemin(info.modele + "_OS")):
 		mi.mesh = _maille(info.modele + "_OS")
 	else:
 		mi.mesh = _maille(info.modele)
 	v.noeud.add_child(mi)
 	if b.type == "parcelles" and v.etape == 2:
-		v.pousse = _semis("POUSSE")
-		v.epi = _semis("EPI")
+		var rangs: Array = CHAMP if camp.village.sait("2A1") else PARCELLE
+		v.pousse = _semis("POUSSE", rangs)
+		v.epi = _semis("EPI", rangs)
 		v.noeud.add_child(v.pousse)
 		v.noeud.add_child(v.epi)
 	elif b.type == "prairie" and v.etape == 2:
 		v.noeud.add_child(_herbe_haute())
 
 
-## Plants d'une parcelle, un par un le long des sillons.
-func _semis(modele: String) -> MultiMeshInstance3D:
+## Plants d'une parcelle ou d'un champ, un par un le long des sillons.
+func _semis(modele: String, s: Array) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _maille(modele)
-	mm.instance_count = SILLONS * PAR_SILLON
+	mm.instance_count = s[0] * s[1]
 	for k in mm.instance_count:
 		@warning_ignore("integer_division")
-		var r := k / PAR_SILLON
+		var r: int = k / int(s[1])
 		var h := fposmod(sin(k * 12.9898) * 43758.5453, 1.0)
-		var q := Vector3(-4.05 + 0.9 * r + (h - 0.5) * 0.14, 0.12, lerpf(-4.1, 4.1, (k % PAR_SILLON) / (PAR_SILLON - 1.0)) + (fposmod(h * 7.0, 1.0) - 0.5) * 0.2)
+		var q := Vector3(s[2] + s[3] * r + (h - 0.5) * 0.14, s[5], lerpf(-s[4], s[4], (k % int(s[1])) / (s[1] - 1.0)) + (fposmod(h * 7.0, 1.0) - 0.5) * 0.2)
 		mm.set_instance_transform(k, Transform3D(Basis(Vector3.UP, h * TAU).scaled(Vector3.ONE * (0.85 + 0.35 * fposmod(h * 13.0, 1.0))), q))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
@@ -328,7 +350,7 @@ func _pousser(b: Dictionary) -> void:
 	v.pousse.scale.y = 0.15 + t * 1.2
 	v.epi.visible = b.phase == "mure" or (b.phase == "pousse" and t >= 0.75)
 	v.epi.scale.y = 0.75 + (t - 0.75) if b.phase == "pousse" else 1.0
-	v.epi.multimesh.visible_instance_count = ceili(SILLONS * PAR_SILLON * (b.grain / b.plein if b.phase == "mure" and b.plein > 0.0 else 1.0))
+	v.epi.multimesh.visible_instance_count = ceili(v.epi.multimesh.instance_count * (b.grain / b.plein if b.phase == "mure" and b.plein > 0.0 else 1.0))
 
 
 ## Le bâtiment suit la souris ; rouge si l'endroit ne convient pas.
@@ -347,7 +369,7 @@ func projeter(type: String, p: Vector2, bon: bool) -> void:
 		return
 	if type != _projet_type:
 		_projet_type = type
-		_projet.mesh = _maille(Age.BATS[type].modele)
+		_projet.mesh = _maille(camp.village.forme(type).modele)
 	_projet.position = Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.05, p.y)
 	_projet.rotation.y = camp.village.orienter(type, p)
 	_projet_voile.albedo_color = Color(ALLER if bon else REFUS, 0.45)
@@ -884,7 +906,7 @@ func portraits(qui: Array) -> Dictionary:
 		v.transparent_bg = true
 		v.msaa_3d = Viewport.MSAA_4X
 		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		var f := Corps.Figure.new(p.femme, p.n)
+		var f := Corps.Figure.new(p.femme, p.n, camp.village.age)
 		v.add_child(f)
 		f.poser("", 0.0, 0.0, 1.0)
 		f.sk.set_bone_pose_rotation(Corps.TETE, Quaternion.IDENTITY)

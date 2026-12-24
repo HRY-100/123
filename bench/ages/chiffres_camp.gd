@@ -8,8 +8,8 @@ const Lieux := preload("res://bench/gestion/memoire_lieux.gd")
 const JOURS := 400        # jours gardés [PI]
 
 ## Les seuils sont proposés [PI] ; 30 m est la distance de la règle de l'arbre des âges.
-const F := {
-	"personnes": ["", "Personnes au camp", "n", [], true, "", "Le camp compte 60 personnes au plus à l'Âge I.", ""],
+const FICHES := {
+	"personnes": ["", "Personnes au camp", "n", [], true, "", "Le camp compte 60 personnes au plus, pour l'instant.", ""],
 	"oisifs": ["", "Personnes sans ouvrage", "n", [0, 2], false, "", "Une personne sans ouvrage ne rapporte rien.", ""],
 	"places": ["", "Places libres pour dormir", "n", [1, 0], true, "", "Sans place libre, personne ne peut rejoindre le camp.", ""],
 	"nourriture": ["", "Nourriture en réserve", "n", [], true, "", "Elle sert à faire venir des personnes et à rechercher des évolutions.", ""],
@@ -23,6 +23,7 @@ const F := {
 }
 
 var camp
+var F := {}                # FICHES, avec les mots de l'âge en cours
 var lieux := Lieux.new()
 var hist := {}             # chiffre → une valeur par jour fini, la dernière au jour _fini
 var rapporte := {}         # ressource → rapporté aujourd'hui
@@ -33,6 +34,11 @@ var _actes: Array = []     # [jour, type de bâtiment, nombre]
 
 func _init(c) -> void:
 	camp = c
+	F = FICHES.duplicate(true)
+	if camp.village.age > 1:
+		for id in F:
+			for i in [1, 6]:
+				F[id][i] = str(F[id][i]).replace(" camp", " village").replace("une ferme leur fait", "un enclos d'élevage leur fait")
 	fiches = F
 	_remettre()
 
@@ -56,7 +62,7 @@ func valeur(id: String) -> float:
 		"distance": return camp.gestion.distance_moyenne()
 		"betes": return camp.monde.animaux.filter(func(a): return a.lieu > 0 and not a.mort).size()
 		"champs": return v.finis("parcelles").size()
-		"evolutions": return v.acquis.size()
+		"evolutions": return v.combien_acquises()
 		"passage": return passage()
 	return 0.0
 
@@ -78,7 +84,7 @@ func actes() -> Array:
 
 
 func nom_acte(quoi: Variant) -> String:
-	return Age.BATS[quoi].nom
+	return camp.village.forme(quoi).nom
 
 
 ## Le jour j vient de finir.

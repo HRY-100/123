@@ -5,6 +5,7 @@ extends ColorRect
 const IMAGES := "res://bench/accueil/ages/images/%s"
 const PLANCHES := {   # âge → [soleil ou lune, ciel, feux, profondeur, lutins]
 	1: ["m1a.webp", "m1b.webp", "m1c.webp", "m1d.jpg", "l1.webp"],
+	2: ["m2a.webp", "m2b.webp", "", "m2d.jpg", "l2.webp"],
 	9: ["m9a.webp", "m9b.webp", "m9c.webp", "m9d.jpg", ""],
 }
 

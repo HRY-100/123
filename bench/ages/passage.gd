@@ -1,0 +1,150 @@
+extends CanvasLayer
+## Le passage à un autre âge, à l'écran : l'image se couvre, les cernes d'un arbre s'ajoutent pendant que
+## la date court, le nouvel âge s'annonce, puis l'image revient. Tout le jeu change dessous. Un clic ou
+## une touche abrège ; sans animations, seule l'annonce reste.
+
+const Kit := preload("res://bench/ui/kit.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
+const VITE := 8.0                    # un clic : le temps qui reste passe … fois plus vite
+const CERNES := """
+shader_type canvas_item;
+uniform float cours = 0.0;
+uniform float ratio = 1.78;
+uniform vec4 fond : source_color;
+uniform vec4 cerne : source_color;
+void fragment() {
+	vec2 p = (UV - 0.5) * vec2(ratio, 1.0);
+	float a = atan(p.y, p.x);
+	float d = length(p) * (1.0 + 0.035 * sin(a * 3.0 + 1.0) + 0.018 * sin(a * 7.0));
+	float k = d * 24.0;
+	float loin = abs(fract(k) - 0.5 - 0.24 * sin(floor(k) * 12.9));   // du cerne de cet anneau, jamais au milieu
+	float trait = (1.0 - smoothstep(0.02, 0.13, loin)) * (0.45 + 0.55 * fract(sin(floor(k) * 7.3) * 91.7));
+	float vu = 1.0 - smoothstep(cours * 1.3 - 0.1, cours * 1.3, d);
+	COLOR = vec4(mix(fond.rgb * (1.06 - 0.3 * d), cerne.rgb, trait * vu * 0.34 * smoothstep(0.1, 0.34, d)), 1.0);
+}
+"""
+
+var reduit := false
+var _tout: Control
+var _fond: ColorRect
+var _pages: CenterContainer
+var _presse := false
+
+
+func _init(sans_animations: bool) -> void:
+	reduit = sans_animations
+	layer = 126
+
+
+func _ready() -> void:
+	_tout = Control.new()
+	_tout.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_tout.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tout.modulate.a = 0.0
+	add_child(_tout)
+	_fond = _toile()
+	_pages = CenterContainer.new()
+	_pages.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pages.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tout.add_child(_pages)
+
+
+func _exit_tree() -> void:
+	get_viewport().disable_3d = false
+
+
+## Rien ne passe au jeu pendant ce temps ; un clic ou une touche abrège.
+func _input(ev: InputEvent) -> void:
+	if (ev is InputEventMouseButton or ev is InputEventKey) and ev.is_pressed() and not ev.is_echo():
+		_presse = true
+	if ev is InputEventMouse or ev is InputEventKey:
+		get_viewport().set_input_as_handled()
+
+
+## changer() est appelé quand plus rien du jeu ne se voit ; ensuite, Kit est celui du nouvel âge.
+func jouer(changer: Callable) -> void:
+	var avant := Kit.age
+	var date := Kit.titre(74, Age2.DATES[avant])
+	var page := _page([Kit.texte(26, "Des générations passent", Kit.DOUX), date])
+	await _passer(0.13 if reduit else 0.9, func(x: float): _tout.modulate.a = x)
+	await changer.call()
+	get_viewport().disable_3d = true     # rien n'en est visible : la carte graphique se repose
+	if not reduit:
+		await _passer(3.6, func(x: float):
+			var e := smoothstep(0.0, 1.0, x)
+			_fond.material.set_shader_parameter("cours", e)
+			date.text = "%s av. J.-C." % Kit.nombre(roundi(-lerpf(Age2.ANNEES[avant], Age2.ANNEES[Kit.age], e) / 10.0) * 10))
+	var ancien := _fond
+	_fond = _toile(1.0)
+	_tout.move_child(_fond, 1)
+	_fond.modulate.a = 0.0
+	var neuve := _page([Kit.titre(92, "Âge " + Kit.ROMAINS[Kit.age]), Kit.texte(38, Kit.NOMS[Kit.age], Kit.LIMBE), Kit.texte(25, "Vers " + Age2.DATES[Kit.age], Kit.DOUX)])
+	neuve.modulate.a = 0.0
+	await _passer(0.1 if reduit else 0.8, func(x: float):
+		_fond.modulate.a = x
+		page.modulate.a = 1.0 - minf(1.0, x * 2.0)
+		neuve.modulate.a = maxf(0.0, x * 2.0 - 1.0))
+	ancien.queue_free()
+	await _passer(1.5, func(_x: float): pass)
+	get_viewport().disable_3d = false
+	await _passer(0.13 if reduit else 1.1, func(x: float): _tout.modulate.a = 1.0 - x)
+	queue_free()
+
+
+## Avance f de 0 à 1 en tant de secondes ; une image longue ne fait pas de saut.
+func _passer(duree: float, f: Callable) -> void:
+	var t := 0.0
+	while t < duree:
+		await get_tree().process_frame
+		t += minf(get_process_delta_time(), 0.05) * (VITE if _presse else 1.0)
+		f.call(minf(1.0, t / duree))
+
+
+func _toile(cours := 0.0) -> ColorRect:
+	var c := ColorRect.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = CERNES
+	m.set_shader_parameter("fond", Kit.FOND.darkened(0.4) if Kit.age == 1 else Kit.FOND)
+	m.set_shader_parameter("cerne", Kit.LIMBE)
+	m.set_shader_parameter("cours", cours)
+	c.material = m
+	var tailler := func(): m.set_shader_parameter("ratio", c.size.x / maxf(1.0, c.size.y))
+	c.resized.connect(tailler)
+	_tout.add_child(c)
+	tailler.call()
+	return c
+
+
+func _page(lignes: Array) -> VBoxContainer:
+	var v := Kit.pile(10)
+	v.theme = Kit.theme()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for l in lignes:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+	_pages.add_child(v)
+	return v
+
+
+## Ce que le passage a changé, pour la fenêtre qui suit : [icône, titre, phrase].
+static func changements(village, gens: Array) -> Array:
+	var o := [["home", "La maison communautaire", "Elle a remplacé la grande tente, au même endroit : le village se dirige d'ici."]]
+	if village.sait("2A1"):
+		var n: int = village.finis("parcelles").size()
+		var quoi: String = ["Le champ remplace les parcelles", "Vos parcelles sont devenues un champ"][n] if n < 2 else "Vos %d parcelles sont devenues des champs" % n
+		o.append(["epi", "Agriculture", quoi + " : deux fois plus de grain à chaque récolte."])
+	if village.sait("2A2"):
+		var n: int = village.finis("ferme").size()
+		var quoi: String = ["L'enclos d'élevage remplace la ferme", "Votre ferme est devenue un enclos d'élevage"][n] if n < 2 else "Vos %d fermes sont devenues des enclos d'élevage" % n
+		o.append(["troupeau", "Domestication animale", quoi + " : viande, lait et laine, deux fois plus de nourriture par bête."])
+	o.append(["groupe", "Les descendants", "Chacun a laissé sa place à quelqu'un de sa famille, dans la même maison et au même travail.%s" % (" %s descend %s." % [gens[0].nom, de(gens[0].ancetre)] if not gens.is_empty() else "")])
+	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	return o
+
+
+## « d'Aro », « de Kia »
+static func de(nom: String) -> String:
+	return ("d'" if nom.left(1).to_upper() in "AEIOUYÂÉÈÊÎÔ" else "de ") + nom

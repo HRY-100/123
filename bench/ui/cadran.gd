@@ -445,6 +445,7 @@ func poser_panneau(p: PanelContainer, defil: ScrollContainer, contenu: Control, 
 	p.offset_bottom = z.end.y - size.y
 	var autres := p.get_combined_minimum_size().y - defil.custom_minimum_size.y
 	defil.custom_minimum_size.y = clampf(contenu.get_combined_minimum_size().y, 0.0, maxf(z.size.y - autres, 60.0))
+	p.offset_top = p.offset_bottom - 1.0   # une marge inchangée ne referait pas la taille du cadre
 	p.offset_top = p.offset_bottom
 
 

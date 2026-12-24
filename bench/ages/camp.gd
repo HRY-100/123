@@ -1,8 +1,9 @@
 extends "res://bench/city_build.gd"
-## Âge I : le camp de 8 personnes, dirigées comme dans Age of Empires, ses évolutions et ses bâtiments.
+## Âge I : le camp de 8 personnes, dirigées comme dans Age of Empires, ses évolutions et ses bâtiments ;
+## puis le village de l'Âge II, au même endroit.
 ## Même terrain, même lumière et même interface que la ville, sans ses systèmes. La scène fait le
 ## monde, la caméra, le temps et la sauvegarde ; les règles sont dans monde.gd, gens.gd et
-## village.gd (textes et nombres : age1.gd), l'image dans dessin.gd, la souris et le clavier dans commandes.gd, les panneaux dans hud.gd.
+## village.gd (textes et nombres : age1.gd et age2.gd), l'image dans dessin.gd, la souris et le clavier dans commandes.gd, les panneaux dans hud.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
@@ -12,6 +13,8 @@ const Commandes := preload("res://bench/ages/commandes.gd")
 const Hud := preload("res://bench/ages/hud.gd")
 const Gestion := preload("res://bench/ages/gestion_camp.gd")
 const Attente := preload("res://bench/ages/attente.gd")
+const Passage := preload("res://bench/ages/passage.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const Fichier := preload("res://bench/ages/sauvegarde.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
 const Musique := preload("res://bench/ui/musique.gd")
@@ -48,6 +51,8 @@ var _semis := []                 # ressources au départ : [genre, position]
 var _collines := []              # arbres des collines de la carte : [position, échelle]
 var _jour_vu := 0
 var _parti := false
+var passage: Passage             # l'écran du passage d'âge, tant qu'il dure
+var _a_passer := false
 
 
 ## Réglages lus par diagnostics.gd (qualité automatique), comme le fait game_ui.gd pour la ville.
@@ -73,15 +78,16 @@ func _ready() -> void:
 	PlaneteLien.demande = {}
 	cfg = Preferences.charger()
 	Preferences.appliquer(cfg, get_tree().root)
-	Musique.jouer_age(get_tree().root, 1)
+	if demande.get("action", "") == "reprendre":
+		_repris = Fichier.lire()
+	Charte.prendre(Fichier.age(_repris))
+	Musique.jouer_age(get_tree().root, Charte.age)
 	get_tree().root.size_changed.connect(_fenetre_changee)
 	_loading = Attente.new()
 	add_child(_loading)
 	_loading.step("Préparation…", 0.02)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if demande.get("action", "") == "reprendre":
-		_repris = Fichier.lire()
 	N = 64
 	_map_type = 1   # une rivière : il faut des poissons
 	_map_seed = int(_repris.get("graine", demande.get("graine", randi() % 1000000)))
@@ -113,7 +119,7 @@ func _ready() -> void:
 	await _generate_terrain()
 	if not is_inside_tree():
 		return
-	_loading.step("Installation du camp…", 0.96)
+	_loading.step("Installation du %s…" % ("camp" if Charte.age == 1 else "village"), 0.96)
 	await _peupler()
 	_setup_render()
 	_probe.visible = false
@@ -163,11 +169,16 @@ func _monter_interface() -> void:
 	commandes = Commandes.new()
 	commandes.camp = self
 	_ui_layer.add_child(commandes)
+	_monter_panneaux(_repris.get("gestion", {}))
+
+
+## Le Cadran, les fenêtres et Gestion, aux couleurs de l'âge en cours.
+func _monter_panneaux(suivi: Variant) -> void:
 	hud = Hud.new()
 	hud.camp = self
 	hud.fx = _fx
 	gestion = Gestion.new(self, _fx)
-	gestion.ch.relire(_repris.get("gestion", {}))
+	gestion.ch.relire(suivi)
 	hud.gestion = gestion
 	_ui_layer.add_child(hud)
 	_theme = hud.theme
@@ -341,6 +352,9 @@ func _numeroter(liste: Array, batis: Array) -> Array:
 func _process(delta: float) -> void:
 	if not _booted:
 		return
+	if _a_passer:
+		_a_passer = false
+		_changer_d_age()
 	var dt := minf(delta, 0.1)
 	var t := 0.0 if arrete() else dt * vitesse
 	_time += t
@@ -368,7 +382,7 @@ func avancer(t: float) -> void:
 
 
 func arrete() -> bool:
-	return pause or (hud.fenetre_ouverte() and not gestion.ouverte())   # Gestion a ses propres boutons de temps
+	return pause or passage != null or (hud.fenetre_ouverte() and not gestion.ouverte())   # Gestion a ses propres boutons de temps
 
 
 func jour() -> int:
@@ -401,6 +415,35 @@ func _evenement(quoi: String, d: Dictionary) -> void:
 	dessin.evenement(quoi, d)
 	hud.evenement(quoi, d)
 	gestion.ch.evenement(quoi, d)
+	if quoi == "passage":
+		_a_passer = true   # l'écran suit à l'image suivante : on est au milieu d'un pas de temps
+
+
+## Tout ce qui se voit change pendant que l'image est couverte ; une fenêtre dit ensuite quoi.
+func _changer_d_age() -> void:
+	commandes.pose = ""
+	gestion.fermer()
+	passage = Passage.new(_fx.reduce)
+	add_child(passage)
+	await passage.jouer(_habiller)
+	passage = null
+	hud.nouvel_age.annoncer(Age2.DATES[village.age], Passage.changements(village, gens.gens), "Les autres évolutions et les autres bâtiments de l'Âge II ne sont pas encore dans le jeu.")
+	if _auto():
+		enregistrer()
+
+
+## Couleurs, musique, corps, bâtiments et panneaux du nouvel âge.
+func _habiller() -> void:
+	while hud._photo:   # des portraits sont en train d'être pris
+		await get_tree().process_frame
+	Charte.prendre(village.age)
+	Musique.jouer_age(get_tree().root, village.age)
+	dessin.changer_d_age()
+	var suivi: Variant = JSON.parse_string(JSON.stringify(gestion.ch.garder()))   # comme relu d'un fichier
+	hud.queue_free()
+	_monter_panneaux(suivi)
+	for _k in 3:
+		await get_tree().process_frame
 
 
 func _show_toast(t: String) -> void:

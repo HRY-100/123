@@ -1,10 +1,11 @@
 extends RefCounted
-## Les personnes du camp (Âge I) et leurs ordres, comme dans Age of Empires : elles vont où on leur
+## Les personnes du camp et leurs ordres, comme dans Age of Empires : elles vont où on leur
 ## dit, récoltent, bâtissent, cultivent, élèvent, capturent, rapportent au dépôt le plus proche et
 ## reprennent d'elles-mêmes. Sans affichage. Ce que les évolutions changent est dans village.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 
 const VITESSE := 3.0          # m/s [PI] : 20 par minute quand la ressource est à 30 m (règle de l'arbre)
 const VOL_S := 0.45           # vol de la lance
@@ -20,6 +21,7 @@ class Personne extends RefCounted:
 	var n := 0
 	var nom := ""
 	var femme := false
+	var ancetre := ""                   # Âge II : de qui elle descend, au camp de l'Âge I
 	var pos := Vector2.ZERO
 	var cap := 0.0                      # vers où elle regarde (0 = +Z)
 	var etat := "repos"                 # repos, marche, vers, travail, retour, chasse, capture, mene
@@ -60,18 +62,33 @@ func creer() -> void:
 
 func _nouvelle() -> Personne:
 	var p := Personne.new()
-	var k := gens.size()
-	p.n = k + 1
-	if k < NOMS.size():
-		p.nom = NOMS[k][0]
-		p.femme = NOMS[k][1]
-	else:
-		k -= NOMS.size()
-		p.femme = k % 2 == 0
-		@warning_ignore("integer_division")
-		p.nom = RACINES[(k / 2) % RACINES.size()] + ("a" if p.femme else "o")
+	p.n = gens.size() + 1
+	_nommer(p)
 	gens.append(p)
 	return p
+
+
+## Prénom et sexe de la n-ième personne, selon l'âge. Jamais deux fois le même prénom jusqu'à 60.
+func _nommer(p: Personne) -> void:
+	var k := p.n - 1
+	if village.age == 1 and k < NOMS.size():
+		p.nom = NOMS[k][0]
+		p.femme = NOMS[k][1]
+		return
+	if village.age == 1:
+		k -= NOMS.size()
+	p.femme = k % 2 == 0
+	var racines: Array = RACINES if village.age == 1 else Age2.RACINES
+	@warning_ignore("integer_division")
+	p.nom = racines[(k / 2) % racines.size()] + (["a", "o"] if village.age == 1 else ["ila", "un"])[int(not p.femme)]
+
+
+## Passage d'âge : chacun est remplacé par un descendant, à la même place et au même travail.
+func generations() -> void:
+	for p in gens:
+		p.ancetre = p.nom
+		p.vie = VIE
+		_nommer(p)
 
 
 ## Une personne nomade rejoint le camp devant ce bâtiment, puis va au point de ralliement.
@@ -817,7 +834,7 @@ func activite(p: Personne) -> String:
 		"chasse": return "Chasse la chèvre" if p.ordre.get("espece", "") == "chevre" else "Chasse le cerf"
 		"capture": return "Capture une chèvre"
 		"mene": return "Mène une chèvre à l'enclos"
-		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre au camp"
+		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre au " + village.lieu()
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:
@@ -861,7 +878,7 @@ static func _lire_ordre(d: Dictionary) -> Dictionary:
 func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
-		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": p.vie,
+		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": p.vie,
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
 
@@ -873,6 +890,7 @@ func lire(d: Dictionary) -> void:
 		p.n = int(e.n)
 		p.nom = str(e.nom)
 		p.femme = bool(e.femme)
+		p.ancetre = str(e.get("ancetre", ""))
 		p.pos = Vector2(e.pos[0], e.pos[1])
 		p.cap = float(e.cap)
 		p.charge = int(e.charge)

@@ -1,8 +1,9 @@
 extends RefCounted
-## Fichier du camp (Âge I) : un seul, à part des villes. Écrit à côté puis renommé : une coupure
+## Fichier du camp, puis du village : un seul, à part des villes. Écrit à côté puis renommé : une coupure
 ## pendant l'écriture ne perd jamais l'ancien.
 
-const VERSION := 2                        # 2 : évolutions et bâtiments ; un camp de la version 1 se rouvre
+const VERSION := 3                        # 2 : évolutions et bâtiments ; 3 : Âge II. Les versions 1 et 2 se rouvrent.
+const AGES := 2                           # âges programmés
 static var chemin := "user://camp.json"   # les tests écrivent ailleurs
 
 
@@ -30,3 +31,9 @@ static func lire() -> Dictionary:
 			return d
 	DirAccess.copy_absolute(ProjectSettings.globalize_path(chemin), ProjectSettings.globalize_path(chemin + ".illisible"))
 	return {}
+
+
+## L'âge de cette partie, sans la rouvrir.
+static func age(d: Dictionary) -> int:
+	var v: Variant = d.get("village")
+	return clampi(int(v.get("age", 1)), 1, AGES) if v is Dictionary else 1

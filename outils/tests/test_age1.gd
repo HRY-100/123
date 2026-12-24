@@ -181,7 +181,7 @@ func _gestes() -> void:
 	# Rechercher.
 	await touche(KEY_H)
 	await images(3)
-	check("grande tente choisie : arrivées et 9 recherches, ouvertes d'elles-mêmes", c.hud.ordres.cases.size() == 10 and c.hud.cadran.ouvert == Ordres.RECHERCHER and c.hud.cadran.orbites[Ordres.RECHERCHER].visible, str(c.hud.ordres.cases.size()))
+	check("grande tente choisie : arrivées, 9 recherches et le passage, ouverts d'eux-mêmes", c.hud.ordres.cases.size() == 11 and c.hud.cadran.ouvert == Ordres.RECHERCHER and c.hud.cadran.orbites[Ordres.RECHERCHER].visible, str(c.hud.ordres.cases.size()))
 	await appuyer(case_de("A1"))
 	check("sans réserve : la recherche est refusée, avec ce qui manque", v.batiments[0].file.is_empty() and message().begins_with("Il manque 50 nourriture et 50 bois"), message())
 	riche(100)

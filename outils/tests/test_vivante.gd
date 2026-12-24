@@ -261,8 +261,12 @@ func _plan() -> void:
 	for k in Plan.CALQUES:
 		await clic(ligne(c._liste, c.ligne(k).nom))
 		var i: Array = Plan.CALQUES[k]
-		if c.calque != k or c._titre_plan.text != i[0] or titre() != i[0] or grand() != ch.ecrire(ch.F[i[2]][2], ch.valeur(i[2])) or c.plan.calque != k:
-			faux.append([k, c.calque, c._titre_plan.text, titre(), grand()])
+		var juste := func() -> bool: return grand() == ch.ecrire(ch.F[i[2]][2], ch.valeur(i[2]))
+		var fin := Time.get_ticks_msec() + 1500   # la ville bouge encore : Gestion suit en une demi-seconde
+		while not juste.call() and Time.get_ticks_msec() < fin:
+			await process_frame
+		if c.calque != k or c._titre_plan.text != i[0] or titre() != i[0] or not juste.call() or c.plan.calque != k:
+			faux.append([k, c.calque, c._titre_plan.text, titre(), grand(), ch.valeur(i[2])])
 	check("les seize informations : un clic colore le plan et ouvre leur volet", faux.is_empty() and Plan.CALQUES.size() == 16, str(faux))
 	c.choisir("moral")
 	await images(2)

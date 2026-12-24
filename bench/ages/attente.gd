@@ -4,7 +4,7 @@ extends CanvasLayer
 const Kit := preload("res://bench/ui/kit.gd")
 const PHRASES := ["Clic gauche : choisir une personne. Glisser : en choisir plusieurs.",
 	"Clic droit : aller là, ou récolter ce qui est visé.",
-	"Une personne chargée rapporte à la grande tente, puis repart d'elle-même.",
+	"Une personne chargée rapporte au dépôt le plus proche, puis repart d'elle-même.",
 	"Maj + clic droit : donner plusieurs ordres à la suite.",
 	"Ctrl + chiffre : former un groupe. Le chiffre seul le rappelle."]
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 	_fond.add_child(c)
 	var v := Kit.pile(26)
 	c.add_child(v)
-	for l in [Kit.titre(66, "Âge I"), Kit.texte(32, "Préhistoire", Kit.LIMBE)]:
+	for l in [Kit.titre(66, "Âge " + Kit.ROMAINS[Kit.age]), Kit.texte(32, Kit.NOMS[Kit.age], Kit.LIMBE)]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 	_barre = ProgressBar.new()

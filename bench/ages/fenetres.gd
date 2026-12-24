@@ -1,8 +1,10 @@
 extends RefCounted
-## Fenêtres du camp : pause, commandes, et choix « reprendre ou recommencer » de l'accueil.
+## Fenêtres du camp : pause, commandes, ce qu'un nouvel âge a changé, et choix « reprendre ou
+## recommencer » de l'accueil.
 
 const Fenetre := preload("res://bench/ui/fenetre.gd")
 const Kit := preload("res://bench/ui/kit.gd")
+const Fichier := preload("res://bench/ages/sauvegarde.gd")
 
 const TOUCHES := [
 	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes les personnes à l'écran"],
@@ -20,10 +22,19 @@ const TOUCHES := [
 ]
 
 
+## Les mêmes phrases, avec les mots de l'âge en cours.
+static func dire_age(t: String) -> String:
+	if Kit.age == 1:
+		return t
+	for m in [["a grande tente", "a maison communautaire"], ["rbre de l'Âge I", "rbre des évolutions"], ["tout le camp", "tout le village"], ["une ferme", "un enclos d'élevage"], ["des parcelles", "un champ"]]:
+		t = t.replace(m[0], m[1])
+	return t
+
+
 class Pause extends Fenetre:
 	func _init(actions: Array) -> void:
 		super(620.0)
-		titrer("Pause", "Âge I · Préhistoire")
+		titrer("Pause", "Âge %s · %s" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age]])
 		for a in actions:
 			var b := Kit.bouton(a[0], a[1], 0.0, 70.0)
 			if a[0] == "Reprendre":
@@ -32,6 +43,8 @@ class Pause extends Fenetre:
 
 
 class Aide extends Fenetre:
+	const Textes := preload("res://bench/ages/fenetres.gd")
+
 	func _init() -> void:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
@@ -39,15 +52,44 @@ class Aide extends Fenetre:
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:
 				var r := Kit.rangee(24)
-				var a := Kit.texte(22, l[0], Kit.TEXTE, true)
+				var a := Kit.texte(22, Textes.dire_age(l[0]), Kit.TEXTE, true)
 				a.custom_minimum_size.x = 520.0
-				var b := Kit.texte(22, l[1], Kit.DISCRET, true)
+				var b := Kit.texte(22, Textes.dire_age(l[1]), Kit.DISCRET, true)
 				b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				r.add_child(a)
 				r.add_child(b)
 				corps.add_child(r)
 		pied.add_child(Kit.vide_extensible())
 		pied.add_child(Kit.principal(Kit.bouton("Fermer", fermer, 220.0, 66.0)))
+
+
+## Ce que le passage a changé : [icône, titre, phrase].
+class NouvelAge extends Fenetre:
+	func _init() -> void:
+		super(1040.0)
+		pied.add_child(Kit.vide_extensible())
+		pied.add_child(Kit.principal(Kit.bouton("Continuer", fermer, 260.0, 66.0)))
+
+	func annoncer(date: String, changements: Array, note: String) -> void:
+		titrer("Âge %s · %s" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age]], "Vers %s Des générations ont passé." % (date if date.ends_with(".") else date + "."))
+		Kit.vider(corps)
+		for c in changements:
+			var r := Kit.rangee(18)
+			var t := TextureRect.new()
+			t.texture = fx.icon(c[0], 40, Kit.LIMBE)
+			t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			t.custom_minimum_size.x = 48.0
+			r.add_child(t)
+			var v := Kit.pile(2)
+			v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var n := Kit.texte(23, c[1], Kit.TEXTE, true)
+			n.add_theme_font_override("font", Kit.police("fort"))
+			v.add_child(n)
+			v.add_child(Kit.texte(21, c[2], Kit.DOUX, true))
+			r.add_child(v)
+			corps.add_child(r)
+		corps.add_child(Kit.texte(20, note, Kit.DISCRET, true))
+		ouvrir()
 
 
 ## Écran d'accueil : un camp est déjà enregistré.
@@ -70,5 +112,6 @@ class Ouverture extends Fenetre:
 			pied.add_child(b)
 
 	func proposer(d: Dictionary) -> void:
-		_texte.text = "Un camp est enregistré, au jour %d. Un nouveau camp le remplacera." % int(d.get("jour", 1))
+		var age := Fichier.age(d)
+		_texte.text = "%s est enregistré, au jour %d. Un nouveau camp le remplacera." % ["Un camp" if age == 1 else "Un village de l'Âge " + Kit.ROMAINS[age], int(d.get("jour", 1))]
 		ouvrir()

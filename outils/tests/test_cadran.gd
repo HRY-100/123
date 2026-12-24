@@ -160,6 +160,21 @@ func _coins() -> void:
 	check("nombre de conseils sur son bouton", l.visible and l.text == "3")
 	c.pastille(g._advice_button, 0)
 	check("pas de zéro affiché", not l.visible)
+	# un texte refait réclame un instant beaucoup de place, puis la même qu'avant, dans la même image
+	var p: Dictionary = c.panneau("Essai", false)
+	c.add_child(p.cadre)
+	p.boite.custom_minimum_size.y = 40
+	p.cadre.visible = true
+	await images()
+	p.boite.custom_minimum_size.y = 300
+	c.poser_panneau(p.cadre, p.defil, p.boite, false, 420.0)
+	var haut: float = p.cadre.size.y
+	var pied: float = p.cadre.get_rect().end.y
+	p.boite.custom_minimum_size.y = 40
+	c.poser_panneau(p.cadre, p.defil, p.boite, false, 420.0)
+	await images()
+	check("un panneau reprend la taille de son contenu", haut > 300.0 and p.cadre.size.y < 160.0 and absf(p.cadre.get_rect().end.y - pied) < 1.0, "%d puis %d" % [haut, p.cadre.size.y])
+	p.cadre.visible = false
 
 
 func _fiche() -> void:
@@ -217,8 +232,10 @@ func _fiche() -> void:
 	ui.show_info(id)
 	await images(2)
 	check("« Tout voir » montre le détail", not ui._info_label.visible)
-	await clic(milieu(f.tout))
-	check("détail déplié", ui._info_label.visible and ui._info_label.text.contains("Ménages") and f.tout.text == "Réduire")
+	var ou := milieu(f.tout)
+	await clic(ou)
+	check("détail déplié", ui._info_label.visible and ui._info_label.text.contains("Ménages") and f.tout.text == "Réduire",
+		"clic en %s, bouton en %s, texte %s" % [ou, milieu(f.tout), f.tout.text])
 	await clic(milieu(f.tout))
 	ui.hide_info()
 	check("fermer la fiche efface le trait", not f._fil.visible)

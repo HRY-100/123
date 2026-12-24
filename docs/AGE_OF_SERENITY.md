@@ -48,7 +48,7 @@ cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
-Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). Programmé : le départ de l'Âge I (partie 8). **Pas encore là** : évolutions, bâtiments et passages.
+Conditions des onze passages et rôle de l'Âge XII : `docs/PASSAGE_DES_AGES.md`. Arbre de l'Âge I fourni par le propriétaire : `docs/ARBRE_AGE_01.md`. Arbre complet des douze âges : `docs/ARBRE_DES_AGES.md` (produit par `outils/arbres/generer.py`). Programmés : l'Âge I (parties 8 et 9) et l'entrée dans l'Âge II (partie 14). **Pas encore là** : la suite de l'Âge II et les autres passages.
 
 ## 6. Zonage par âge (validé par le propriétaire le 24 décembre 2026)
 
@@ -67,7 +67,7 @@ Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le z
 
 Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
 Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
-Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp de l'Âge I a déjà ces quatre compteurs et les dépenses (parties 8 et 9). **Pas encore là** : les changements de forme.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9 et 14). **Pas encore là** : les changements de forme.
 
 ## 8. Âge I, première étape : le camp (24 décembre 2026, envoyé sur GitHub, à valider)
 
@@ -109,7 +109,7 @@ minute quand la ressource est à 30 m ; nourriture (viande, poisson, baies), én
 - Fichiers : `bench/ages/` (monde, gens, commandes, dessin, corps, hud, fenetres, camp, sauvegarde, attente), modèles
   `modeles/age_01/` faits par `outils/blender/ages/camp_jeu.py`. Essai : `outils/tests/test_camp.gd`.
 
-**Pas encore là** : naissances, dangers, combat, brouillard de guerre, sons, passage à l'Âge II. Les
+**Pas encore là** : naissances, dangers, combat, brouillard de guerre, sons. Les
 rives gardent les angles de la carte de CITÉ. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 9. Âge I, deuxième étape : évolutions et bâtiments (24 décembre 2026, à valider)
@@ -131,7 +131,7 @@ lieux, les demandes, les tailles et les effets de `docs/ARBRE_DES_AGES.md` : le 
 | Un bâtiment choisi, puis « Rechercher » | Lancer une recherche ou faire venir une personne ; cliquer dans l'attente l'annule et rend tout |
 | La tente choisie, clic droit | Lieu où vont les nouvelles personnes (sur un arbre : elles coupent du bois) |
 | Suppr | Démolir ; un chantier rend ce qui n'est pas bâti |
-| T | Arbre de l'Âge I et conditions vers l'Âge II |
+| T | Arbre de l'Âge I et passage à l'Âge II (partie 14) |
 
 **Élevage** : on capture des chèvres à la corde ou au piège ; elles s'apprivoisent dans l'enclos, passent à la ferme, donnent du lait et des
 petits. **Agriculture** : une parcelle se prépare, pousse, se récolte, puis recommence ; elle rend deux fois plus en terre fertile. Une seule
@@ -158,7 +158,7 @@ des deux voies suffit pour l'Âge II.
 - Fichiers : `bench/ages/age1.gd` (données), `village.gd` (règles), `ordres.gd` (ordres du Cadran), `arbre.gd` (fenêtre). Essai :
   `outils/tests/test_age1.gd`, en cinq parties (donnees, gestes, regles, elevage, sauver).
 
-**Pas encore là** : le passage à l'Âge II (la fenêtre montre les conditions, rien ne se déclenche), l'archer et le combat (« Arc » ne sert qu'à la
+**Pas encore là** : l'archer et le combat (« Arc » ne sert qu'à la
 chasse), naissances de personnes, dangers, sons. Les modèles sont ceux du lot d'essai, pas encore les versions ultra réalistes. La fluidité
 n'a pas été mesurée sur le PC du propriétaire.
 
@@ -188,7 +188,8 @@ Demande du propriétaire : le menu principal prend le visuel de l'âge, l'écran
 
 - L'accueil montre l'âge de la partie que « Continuer » reprend ; sans partie, la Préhistoire. Le camp est à l'Âge I, la ville de CITÉ à
   l'Âge IX [PI].
-- Décors faits : I (grotte, mains peintes, mammouths sous la neige) et IX (ville de nuit). Les dix autres se feront avec leur âge.
+- Décors faits : I (grotte, mains peintes, mammouths sous la neige), II (mur de brique crue, menu écrit sur une tablette d'argile, ville au bord
+  du fleuve) et IX (ville de nuit). Les neuf autres se feront avec leur âge.
 - L'ancien film Lune, Terre, quartier n'est plus montré ; ses fichiers restent (`bench/accueil/decor.gd`, `bench/accueil/quartier/`).
 
 ## 12. Le Cadran dans le camp (24 décembre 2026, à valider)
@@ -227,3 +228,44 @@ pour agir ; en bas une frise à tirer pour revoir un autre jour. Détail de la v
 - Un camp enregistré avant cette version se rouvre ; son suivi commence ce jour-là.
 - Fichiers : `bench/gestion/vivante.gd` (écran commun), `carte_ville.gd` et `bench/ages/gestion_camp.gd` (ce que chacun montre). Essais :
   `outils/tests/test_vivante.gd`, `outils/tests/test_gestion_camp.gd`.
+
+## 14. Le passage à l'Âge II (24 décembre 2026, à valider)
+
+Le camp devient un village du Néolithique. C'est l'entrée dans l'âge, pas encore l'âge entier.
+
+![L'annonce](ages/age2_annonce.jpg)
+![Ce qui a changé](ages/age2_fenetre.jpg)
+![Le village](ages/age2_village.jpg)
+![Le champ](ages/age2_champ.jpg)
+![L'accueil de l'Âge II](ages/accueil_02.jpg)
+
+| Règle | |
+|---|---|
+| Où | La grande tente choisie, « Rechercher », « Passer à l'Âge II » ; ou la fenêtre de l'arbre (T) |
+| Conditions | celles de `docs/ARBRE_DES_AGES.md`, dont une seule voie : les champs ou l'élevage |
+| Prix | 400 nourriture et 400 bois |
+| Durée | 3 jours du jeu, soit 6 minutes ; 4 min 30 avec Transmission des savoirs |
+| Une condition se perd en route | la recherche attend et dit ce qui manque ; rien n'est perdu |
+| Annuler | rend tout le prix |
+
+| Ce qui change | |
+|---|---|
+| Grande tente communautaire | devient la maison communautaire, au même endroit |
+| Voie des champs | donne Agriculture : les parcelles deviennent des champs, deux fois plus de grain |
+| Voie de l'élevage | donne Domestication animale : la ferme devient un enclos d'élevage, deux fois plus de nourriture par bête [PI] |
+| Les deux voies | donnent les deux |
+| Les personnes | chacune est remplacée par un descendant, à la même place et au même travail ; sa fiche dit de qui il descend. Prénoms [PI] |
+| Réserves, autres bâtiments, évolutions, bêtes | ne changent pas |
+
+- À l'écran : l'image se couvre, la date court de 12 000 à 8 000 av. J.-C., l'âge s'annonce, puis une fenêtre dit ce qui a changé. Le temps du jeu
+  est arrêté ; un clic ou une touche abrège ; avec les animations réduites, seule l'annonce reste.
+- Couleurs, polices, musique, Gestion et écran d'accueil passent à l'Âge II. « Continuer » reprend « le village de l'Âge II ».
+- Une partie enregistrée avant cette version se rouvre à l'Âge I, sans rien perdre. Une partie de l'Âge II ne s'ouvre pas dans une version plus
+  ancienne du jeu.
+- Fichiers : `bench/ages/age2.gd` (données), `village.gd` (règles), `passage.gd` (annonce), `bench/accueil/ages/decor_02.gd` (accueil), modèles
+  `modeles/age_02/` faits par `outils/blender/ages/camp_jeu.py -- --age 2`. Essai : `outils/tests/test_age2.gd`, en cinq parties (texte,
+  recherche, voies, ecran, garder).
+
+**Pas encore là** : les douze autres évolutions et les douze autres bâtiments de l'Âge II, le passage à l'Âge III. Le village reste à 60 personnes au plus.
+La voie de l'Âge I qui n'a pas été suivie reste ouverte à la recherche ; son évolution de l'Âge II viendra avec les autres. La fluidité n'a pas été
+mesurée sur le PC du propriétaire.

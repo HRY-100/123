@@ -5,11 +5,12 @@ extends RefCounted
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
 enum {CHOISIR, BATIR, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
 ## Nom, icône, explication.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
-	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de la grande tente"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
+	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"]]
 const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre"}
 
@@ -51,7 +52,7 @@ func monter() -> void:
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
 	for type in Age.MENU:
-		_case(BATIR, Age.BATS[type].court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type))
+		_case(BATIR, camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type))
 	_batir = cases
 	cases = []
 	cadran.range_.connect(_ranger)
@@ -106,7 +107,7 @@ func suivre() -> void:
 		var b: Button = cadran.outils[i]
 		b.set_pressed_no_signal(i == outil)
 		b.disabled = cmd.choix.is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
-		b.tooltip_text = OUTILS[i][2] + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else "des personnes") if b.disabled else "")
+		b.tooltip_text = OUTILS[i][2].replace("%s", camp.village.maison()) + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else "des personnes") if b.disabled else "")
 	for c in cases:
 		_peindre(c)
 
@@ -145,6 +146,8 @@ func _refaire(cle: String) -> void:
 	for code in Age.EVOS:
 		if Age.EVOS[code][1] == b.type:
 			_case(RECHERCHER, _en_deux(Age.EVOS[code][0]), _lancer.bind(b, code), _etat.bind(b, code), _aide.bind(b, code), func(): return Age.prix_evo(code), code)
+	if b.type == "tente" and camp.village.age == 1:
+		_case(RECHERCHER, "Passer à\nl'Âge II", _lancer.bind(b, Age2.PASSAGE), _etat.bind(b, Age2.PASSAGE), _aide.bind(b, Age2.PASSAGE), Age2.prix, Age2.PASSAGE)
 	if not cases.is_empty():
 		cadran.ranger()
 
@@ -256,7 +259,7 @@ func _etat_bat(type: String) -> String:
 
 
 func _aide_bat(type: String) -> String:
-	var info: Dictionary = Age.BATS[type]
+	var info: Dictionary = camp.village.forme(type)
 	var t := "%s\n%s\n%s · %s à une personne" % [info.nom, info.sert, prix_texte(camp.village.prix_bat(type)), duree_texte(info.temps)]
 	for raison in [camp.village.verrou(type), camp.village.manque_pour(camp.village.prix_bat(type))]:
 		if raison != "":
@@ -280,7 +283,7 @@ func _etat(b: Dictionary, quoi: String) -> String:
 			return "acquis"
 		if camp.village.en_recherche(quoi):
 			return "cours"
-		if camp.village.verrou(quoi) != "":
+		if (camp.village.attend_passage() if quoi == Age2.PASSAGE else camp.village.verrou(quoi)) != "":
 			return "verrou"
 	return "pauvre" if camp.village.empeche(b, quoi) != "" else ""
 
@@ -289,7 +292,9 @@ func _aide(b: Dictionary, quoi: String) -> String:
 	var raison: String = camp.village.empeche(b, quoi)
 	var t := ""
 	if quoi == "personne":
-		t = "Accueillir une personne\nUne personne nomade rejoint le camp, s'il y a de quoi la nourrir et la loger.\n%s · %s" % [prix_texte(Age.PERSONNE), duree_texte(camp.village.duree(quoi))]
+		t = "Accueillir une personne\nUne personne nomade rejoint le %s, s'il y a de quoi la nourrir et la loger.\n%s · %s" % [camp.village.lieu(), prix_texte(Age.PERSONNE), duree_texte(camp.village.duree(quoi))]
+	elif quoi == Age2.PASSAGE:
+		t = "Passer à l'Âge II · Néolithique\nDes générations passent : vos bâtiments changent de forme et chacun laisse sa place\nà quelqu'un de sa famille. Rien n'est perdu, et l'on ne revient pas en arrière.\n%s · %s" % [prix_texte(Age2.prix()), duree_texte(camp.village.duree(quoi))]
 	else:
 		t = "%s\n%s\n%s · %s" % [Age.EVOS[quoi][0], Age.EVOS[quoi][4], prix_texte(Age.prix_evo(quoi)), duree_texte(camp.village.duree(quoi))]
 	return t + ("\n" + raison if raison != "" else "")

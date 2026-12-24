@@ -54,14 +54,15 @@ blender -b -P outils/blender/ages/generer_ages.py -- --sortie assets_blender/age
 
 `--age 1` : les installations de l'Âge I seulement. `--lignee` : les douze logements seulement. Le dossier de sortie n'est
 pas versionné. Fichiers : `matieres.py` (matières et palettes), `pieces.py` (tentes, foyers, auvents, toits, fenêtres…),
-`age01.py`, `lignee.py`.
+`age01.py`, `age02.py`, `lignee.py`. Les modèles du jeu, avec chantier et charpente : `camp_jeu.py -- --age 1` ou `--age 2`.
 
 ## 5. Reste à faire
 
-- **Brancher les modèles dans le jeu.** Fait pour les douze bâtiments de l'Âge I seulement (`modeles/age_01/`), avec un état de chantier et une charpente. Un modèle a 8 à 18 matières ; le jeu dessine chaque matière à part. Il faudra donc
+- **Brancher les modèles dans le jeu.** Fait pour les douze bâtiments de l'Âge I (`modeles/age_01/`), avec un état de chantier et une charpente, et pour les trois premiers de l'Âge II (`modeles/age_02/`). Un modèle a 8 à 18 matières ; le jeu dessine chaque matière à part. Il faudra donc
   les regrouper dans une seule grande image par âge avant de poser des centaines de bâtiments, puis mesurer sur le PC du
   propriétaire. Le coût réel n'a pas été mesuré.
-- **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; l'Âge I est le seul complet.
+- **Les autres bâtiments** : les fiches en comptent environ 236 sur les douze âges ; l'Âge I est le seul complet. Âge II : maison communautaire, champ et
+  enclos d'élevage faits (brique crue, chaume, lin, terre labourée) ; douze restent.
 - **Les unités, les animaux et le décor** (arbres, rochers) de chaque âge ; ceux de l'Âge I existent, dessinés par `bench/ages/corps.gd`. Les personnages et les arbres de l'image du haut
   viennent des anciens modèles de CITÉ, habillés pour la photo.
 
@@ -72,7 +73,7 @@ D'après les maquettes « Douze interfaces » choisies par le propriétaire. Tou
 ![Le Cadran aux douze âges](ages/themes_cadran.jpg)
 ![La Gestion aux douze âges](ages/themes_gestion.jpg)
 
-Ces deux planches montrent le même camp, habillé exprès aux couleurs des douze âges. Aujourd'hui, le jeu ne se joue qu'aux Âges I et IX.
+Ces deux planches montrent le même camp, habillé exprès aux couleurs des douze âges. Aujourd'hui, le jeu se joue aux Âges I, II (l'entrée) et IX.
 
 | Âge | Fond | Écriture | Lumière | Police du texte | Police des titres |
 |---|---|---|---|---|---|

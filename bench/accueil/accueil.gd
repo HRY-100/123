@@ -8,7 +8,7 @@ const Parties := preload("res://bench/parties.gd")
 const Menu := preload("res://bench/ui/menu_accueil.gd")
 const Musique := preload("res://bench/ui/musique.gd")
 const Kit := preload("res://bench/ui/kit.gd")
-const DECORS := {1: "res://bench/accueil/ages/decor_01.gd", 9: "res://bench/accueil/ages/decor_09.gd"}
+const DECORS := {1: "res://bench/accueil/ages/decor_01.gd", 2: "res://bench/accueil/ages/decor_02.gd", 9: "res://bench/accueil/ages/decor_09.gd"}
 const FIGURES := [0, 4, 1, 2, 3, 0, 5]   # peinture de l'Âge I pour chaque bouton : mains, bison, cheval, points, signes, mains, cerf
 
 static var decor_actif := DisplayServer.get_name() != "headless"   # les tests sans écran s'en passent
@@ -69,8 +69,8 @@ func _fenetre_changee() -> void:
 
 
 func _lever() -> void:
-	if Kit.age == 1:
-		menu.peindre()
+	if Kit.age < 3:
+		menu.peindre(Kit.age == 1)
 	var tw := create_tween()
 	tw.tween_property(_rideau, "color:a", 0.0, 0.2 if menu.fx.reduce else 1.4).set_trans(Tween.TRANS_SINE)
 
