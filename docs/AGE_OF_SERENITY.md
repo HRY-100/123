@@ -316,7 +316,7 @@ Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/
 personne ne donne. Personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
 l'Âge III n'est pas programmé. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 16. Pas de route, pas de service (24 décembre 2026, demandé par le propriétaire, à valider en jeu)
+## 16. Pas de route, pas de service (demandé par le propriétaire le 24 décembre 2026, validé le 26 ; choix [PI] encore ouverts)
 
 Dès l'Âge I, tout bâtiment qu'aucune route ne touche est inactif. La règle vaut pour tous les âges de `docs/ARBRE_DES_AGES.md`.
 
