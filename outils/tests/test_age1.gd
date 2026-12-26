@@ -229,7 +229,7 @@ func _gestes() -> void:
 	check("un clic là ne pose rien et ne paie rien", v.batiments.size() == 1 and c.gens.stock.bois == 550 and cmd.pose == "hutte")
 	await bouger(ecran(ici))
 	await images(2)
-	check("sur l'herbe, loin des routes : orange, et l'on dit pourquoi", c.dessin._projet_voile.albedo_color.r > 0.9 and c.dessin._projet_voile.albedo_color.g > 0.5 and c.hud._indice_texte.text.begins_with("Aucune route ne touche cet endroit"), "%s %s" % [c.dessin._projet_voile.albedo_color, c.hud._indice_texte.text])
+	check("sur l'herbe, loin des routes : orange, et l'on dit pourquoi", c.dessin._projet_voile.albedo_color.r > 0.9 and c.dessin._projet_voile.albedo_color.g > 0.5 and c.hud._indice_texte.text.replace("\u00a0", " ").begins_with("Aucune route venue de la grande tente ne touche cet endroit"), "%s %s" % [c.dessin._projet_voile.albedo_color, c.hud._indice_texte.text])
 	var bord := au_bord("hutte")
 	await voir(bord, 55.0)
 	await bouger(ecran(bord))

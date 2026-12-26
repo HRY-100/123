@@ -1,15 +1,17 @@
 extends RefCounted
-## Routes du camp, puis du village : de la terre tassée, maille par maille. Un bâtiment qu'aucune route ne
-## touche est inactif (village.en_service). Tracer ne coûte rien et se fait aussitôt [PI]. Sans affichage.
+## Routes du camp, puis du village : de la terre tassée, maille par maille. Un bâtiment sert s'il est touché
+## par une route qui mène à la grande tente (village.en_service). Une route se fait aussitôt. Sans affichage.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const DEPART := 5                      # mailles de route devant la grande tente, au premier jour [PI]
 const AUTOUR := 4                      # mailles : un point sur un arbre ou sur l'eau prend la place libre voisine
 const EFFACE := 1.3                    # m de part et d'autre du trait qui efface
+const PIERRE := [0, 0, 1, 2]           # pierre par maille neuve, âge par âge : rien à l'Âge I
 
 var monde: Monde
 var village                            # village.gd
 var mailles := {}                      # Vector2i → true
+var reliees := {}                      # celles d'où l'on atteint la grande tente en suivant la route
 
 
 ## Mailles du terrain d'un bâtiment (0), ou celles qui en font le tour (1).
@@ -28,9 +30,32 @@ func terrain(b: Dictionary, tour := 0) -> Array:
 	return out
 
 
-## Une route passe-t-elle contre ce bâtiment ? En l : d'autres mailles que celles d'aujourd'hui.
-func touche(b: Dictionary, l := mailles) -> bool:
+## Une route venue de la grande tente passe-t-elle contre ce bâtiment ? En l : d'autres mailles que celles-là.
+func touche(b: Dictionary, l := reliees) -> bool:
 	return terrain(b, 1).any(func(c): return l.has(c))
+
+
+## Parmi ces mailles, celles qui mènent à la grande tente, de proche en proche (coins compris).
+func reseau(l := mailles) -> Dictionary:
+	var vues := {}
+	var bord := terrain(village.batiments[0], 1).filter(func(c): return l.has(c))
+	for c in bord:
+		vues[c] = true
+	while not bord.is_empty():
+		var c: Vector2i = bord.pop_back()
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var q := c + Vector2i(dx, dy)
+				if l.has(q) and not vues.has(q):
+					vues[q] = true
+					bord.append(q)
+	return vues
+
+
+## Ce que coûtent ces mailles, à l'âge en cours ; celles qui sont déjà des routes restent acquises.
+func prix(l: Array) -> Dictionary:
+	var n: int = PIERRE[mini(village.age, PIERRE.size() - 1)] * l.filter(func(c): return not mailles.has(c)).size()
+	return {"pierre": n} if n > 0 else {}
 
 
 ## La même question pour un bâtiment que l'on s'apprête à poser.
@@ -85,7 +110,7 @@ func _bout(p: Vector2, vers: Vector2, non: Dictionary, z := 0) -> Vector2i:
 	return mieux
 
 
-## Ajoute ces mailles ; rend celles qui n'étaient pas déjà des routes.
+## Ajoute ces mailles, sans rien payer (voir village.tracer) ; rend celles qui n'étaient pas déjà des routes.
 func poser(l: Array) -> Array:
 	var neuves := l.filter(func(c): return not mailles.has(c))
 	for c in neuves:
@@ -95,19 +120,16 @@ func poser(l: Array) -> Array:
 	return neuves
 
 
-## Mène une route jusqu'à ce bâtiment depuis la plus proche.
+## Mène une route jusqu'à ce bâtiment, depuis la plus proche de celles qui viennent de la grande tente.
 func desservir(b: Dictionary) -> void:
-	if touche(b) or mailles.is_empty():
+	if touche(b) or reliees.is_empty():
 		return
 	var but := Vector2.INF
-	for c in mailles:
+	for c in reliees:
 		var q := monde.centre(c)
 		if but == Vector2.INF or q.distance_squared_to(b.pos) < but.distance_squared_to(b.pos):
 			but = q
-	var l := trace(b.pos, but)
-	if l.is_empty():   # aucun passage : au moins un bout de route contre lui
-		l = terrain(b, 1).filter(monde.libre).slice(0, 1)
-	poser(l)
+	poser(trace(b.pos, but))
 
 
 # --- Effacer -------------------------------------------------------------------------------

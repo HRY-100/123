@@ -9,12 +9,13 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
+const Routes := preload("res://bench/ages/routes.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
 const TOURNER := -1                  # page de la case qui change de page : toutes
 enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
 ## Nom, icône, explication.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
-	["Route", "road", "Tracer ou effacer une route (C) : un bâtiment qu'aucune route ne touche est inactif"],
+	["Route", "road", "Tracer ou effacer une route (C) : un bâtiment ne sert que relié à %s"],
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"]]
 const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu"}
@@ -68,7 +69,8 @@ func monter() -> void:
 		_tourner(BATIR, pages.map(func(x): return x[0]))
 	_batir = _toutes
 	_toutes = []
-	for g in [["route", "Tracer\nune route", "Appuyer, glisser, relâcher : la route contourne les arbres, l'eau et les bâtiments.\nElle ne coûte rien. Terminée sur un bâtiment, elle le touche.", "road"],
+	var pierre: int = Routes.PIERRE[camp.village.age]
+	for g in [["route", "Tracer\nune route", "Appuyer, glisser, relâcher : la route contourne les arbres, l'eau et les bâtiments.\n%s Un bâtiment ne sert que si elle le relie à %s." % ["Elle est gratuite à l'Âge I." if pierre == 0 else "%d pierre tous les 2 m." % pierre, camp.village.maison()], "road"],
 			["effacer", "Effacer\nune route", "Appuyer, glisser, relâcher : les routes sous le trait disparaissent.", "eraser"]]:
 		_case(ROUTE, func(): return g[1], func(): camp.commandes.tracer_des_routes(true, g[0]), func(): return "choisi" if camp.commandes.pose == g[0] else "", func(): return g[2], func(): return {})
 		_toutes[-1].signe = g[3]

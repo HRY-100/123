@@ -5,7 +5,7 @@ militaires posés comme des services ; le zonage ne change pas. Deuxième : « �
 dirigées comme dans Age of Empires, dix-neuf évolutions et douze bâtiments. Troisième, à valider :
 musiques, accueil, écran de jeu et Gestion aux couleurs de l'âge en cours. Quatrième, à valider : le passage à l'Âge II ; le camp devient un
 village du Néolithique. Cinquième, à valider : l'Âge II entier, quatorze évolutions et douze bâtiments, bateaux, chariots et palissade.
-Sixième, validée le 26 décembre 2026 : les routes dès l'Âge I (touche C) ; un bâtiment qu'aucune route ne touche est inactif. Le combat et les Âges III à XII ne
+Sixième, validée le 26 décembre 2026 : les routes dès l'Âge I (touche C) ; un bâtiment qu'aucune route ne relie à la grande tente est inactif. Le combat et les Âges III à XII ne
 sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 

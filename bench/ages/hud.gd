@@ -384,15 +384,15 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"arrivee":
 			dire("%s rejoint le %s." % [d.p.nom, camp.village.lieu()])
 		"bati":
-			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car aucune route ne le touche (C)"])
+			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car %s (C)" % camp.village.defaut(d.b)])
 			_montre = ""
 		"route":
 			if not d.perdus.is_empty():
-				dire("Plus aucune route : %s. %s." % [camp.village.liste(d.perdus), "Inactif" if d.perdus.size() == 1 else "Inactifs"])
+				dire("Plus de route jusqu'à %s : %s. %s." % [camp.village.maison(), camp.village.liste(d.perdus), "Inactif" if d.perdus.size() == 1 else "Inactifs"])
 			elif not d.gagnes.is_empty():
 				dire("En service : %s." % camp.village.liste(d.gagnes))
 		"inactif":
-			_dire_une_fois("%s : inactif, aucune route ne le touche (C)." % camp.village.infos(d.b).nom, 8.0)
+			_dire_une_fois("%s : inactif, %s (C)." % [camp.village.infos(d.b).nom, camp.village.defaut(d.b)], 8.0)
 		"acquis":
 			var note: String = Age2.NOTES.get(d.code, "")
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
@@ -727,7 +727,7 @@ func _etat_batiment(b: Dictionary) -> String:
 		var n: int = v.occupes_au(b)
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
 	if not v.en_service(b):
-		return "Inactif : aucune route ne le touche.\nTracez-en une jusqu'à lui (C)."
+		return "Inactif : %s.\nTracez-en une de %s jusqu'à lui (C)." % [v.defaut(b), v.maison()]
 	match b.type:
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage":

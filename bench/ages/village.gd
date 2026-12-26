@@ -1,7 +1,7 @@
 extends RefCounted
 ## Ce que le camp, puis le village, bâtit et apprend : chantiers, recherches, logements, dépôts, enclos,
 ## élevage, champs, pièges, le passage à l'Âge II, ses ateliers, ses bateaux, ses chariots et sa palissade.
-## Dès l'Âge I, un bâtiment qu'aucune route ne touche est inactif : il ne loge, ne reçoit et ne produit rien.
+## Dès l'Âge I, un bâtiment qu'aucune route ne relie à la grande tente est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, les textes et les nombres dans age1.gd et
 ## age2.gd.
 
@@ -95,7 +95,7 @@ func finis(type: String) -> Array:
 
 # --- Routes et bâtiments en service -----------------------------------------------------------
 
-## Terminé, et touché par une route : sinon le bâtiment ne sert à rien.
+## Terminé, et relié à la grande tente par une route : sinon le bâtiment ne sert à rien.
 func en_service(b: Dictionary) -> bool:
 	return b.fini and (b.route or b.type in SANS_ROUTE)
 
@@ -103,6 +103,11 @@ func en_service(b: Dictionary) -> bool:
 ## Bâtiments en service de ce type.
 func actifs(type: String) -> Array:
 	return finis(type).filter(en_service)
+
+
+## Pourquoi ce bâtiment terminé ne sert pas : la fin d'une phrase.
+func defaut(b: Dictionary) -> String:
+	return "sa route ne mène pas à " + maison() if routes.touche(b, routes.mailles) else "aucune route ne le touche"
 
 
 ## « Hutte, Abri et 2 autres »
@@ -118,6 +123,7 @@ func ouvert(n: int) -> bool:
 
 ## Des mailles de route ont changé : des bâtiments se mettent en service, d'autres s'arrêtent.
 func relier(changees := []) -> void:
+	routes.reliees = routes.reseau()
 	var gagnes := []
 	var perdus := []
 	for b in batiments.values():
@@ -133,17 +139,32 @@ func relier(changees := []) -> void:
 	_dire("route", {"mailles": changees, "gagnes": gagnes, "perdus": perdus})
 
 
-## À l'ouverture, une fois les chemins calculés. Au premier jour, un bout de route part de la grande tente ;
-## une partie commencée avant les routes en reçoit une jusqu'à chaque bâtiment : rien ne s'y arrête.
-func ouvrir_routes() -> void:
+## Paie et trace ces mailles. Rend ce qui manque pour les payer ; vide si la route est faite.
+func tracer(l: Array) -> String:
+	var prix: Dictionary = routes.prix(l)
+	var m := manque_pour(prix)
+	if m == "":
+		_payer(prix)
+		routes.poser(l)
+	return m
+
+
+## À l'ouverture, une fois les chemins calculés. Au premier jour, un bout de route part de la grande tente.
+## format : celui de la partie rouverte. Rien ne doit s'y arrêter : avant les routes (4), chaque bâtiment en
+## reçoit une ; quand un bout de route isolé suffisait encore (5), il est prolongé jusqu'à la grande tente.
+func ouvrir_routes(format := 0) -> void:
+	var l := []
 	if routes.mailles.is_empty():
 		var devant := monde.site + Vector2(0.5, float(infos(batiments[0]).demi) + 0.5)
 		routes.poser(routes.trace(devant, devant + Vector2(0.0, (Routes.DEPART - 1) * Monde.PAS)))
-		var l := batiments.values().filter(func(b): return not b.type in SANS_ROUTE)
-		l.sort_custom(func(a, b): return a.pos.distance_squared_to(monde.site) < b.pos.distance_squared_to(monde.site))
-		for b in l:
-			routes.desservir(b)
+		l = batiments.values()
+	elif format == 5:
+		l = batiments.values().filter(func(b): return routes.touche(b, routes.mailles))
 	relier()
+	l = l.filter(func(b): return not b.type in SANS_ROUTE)
+	l.sort_custom(func(a, b): return a.pos.distance_squared_to(monde.site) < b.pos.distance_squared_to(monde.site))
+	for b in l:
+		routes.desservir(b)
 
 
 # --- Savoir et payer -----------------------------------------------------------------------
@@ -174,7 +195,7 @@ func manque(x: String) -> Array:
 ## « Demande : Outils de construction, Contenants » ; vide si rien ne manque.
 func verrou(x: String) -> String:
 	var l := manque(x)
-	return "Demande : " + ", ".join(l.map(func(d): return nom(d) + ("" if Age2.EVOLUTIONS.has(d) or finis(d).is_empty() else " (à relier à une route)"))) if not l.is_empty() else ""
+	return "Demande : " + ", ".join(l.map(func(d): return nom(d) + ("" if Age2.EVOLUTIONS.has(d) or finis(d).is_empty() else " (à relier par une route)"))) if not l.is_empty() else ""
 
 
 ## Nom d'une évolution, d'un bâtiment dans sa forme du moment, ou du passage.
@@ -430,7 +451,7 @@ func empeche(b: Dictionary, quoi: String) -> String:
 	if not b.fini:
 		return "Le bâtiment n'est pas terminé"
 	if not en_service(b):
-		return "Inactif : aucune route ne le touche"
+		return "Inactif : " + defaut(b)
 	if quoi == "personne":
 		if gens.gens.size() + _attendus("personne") >= population_max():
 			return "%d personnes au plus %s" % [population_max(), "à l'Âge I" if age == 1 else "pour l'instant"]

@@ -299,7 +299,7 @@ func _peupler() -> void:
 	else:
 		village.creer()
 	monde.calculer_zones()
-	village.ouvrir_routes()
+	village.ouvrir_routes(int(_repris.get("version", 0)))
 	if _repris.is_empty():
 		monde.peupler()
 		gens.creer()

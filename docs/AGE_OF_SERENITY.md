@@ -316,9 +316,9 @@ Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/
 personne ne donne. Personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
 l'Âge III n'est pas programmé. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 16. Pas de route, pas de service (demandé par le propriétaire le 24 décembre 2026, validé le 26 ; choix [PI] encore ouverts)
+## 16. Pas de route, pas de service (demandé par le propriétaire le 24 décembre 2026, validé le 26 avec tous ses choix)
 
-Dès l'Âge I, tout bâtiment qu'aucune route ne touche est inactif. La règle vaut pour tous les âges de `docs/ARBRE_DES_AGES.md`.
+Dès l'Âge I, tout bâtiment qu'aucune route ne relie à la grande tente est inactif. La règle vaut pour tous les âges de `docs/ARBRE_DES_AGES.md`.
 
 ![Quatre bâtiments inactifs](ages/routes_inactifs.jpg)
 ![Tracer une route](ages/routes_trace.jpg)
@@ -331,31 +331,35 @@ Dès l'Âge I, tout bâtiment qu'aucune route ne touche est inactif. La règle v
 | Dépôt | ne reçoit rien : on rapporte au dépôt en service le plus proche |
 | Atelier, champ, élevage, piège, point d'eau, grenier, camp de pêche | s'arrête ; personne n'y travaille, rien n'y pousse, aucune bête ne s'y apprivoise |
 | Recherche en cours | attend une route, puis reprend où elle en était |
-| Ce qui le demande | reste verrouillé, avec « à relier à une route » |
+| Ce qui le demande | reste verrouillé, avec « à relier par une route » |
 | Passage à l'Âge II | il ne compte pas |
 
 | Geste | Effet |
 |---|---|
 | Outil « Route » du Cadran, ou C | tracer ou effacer ; personne n'a besoin d'être choisi |
-| Presser, tirer, relâcher | la route contourne les arbres, l'eau et les bâtiments ; terminée sur un bâtiment, elle le touche. La longueur et les bâtiments touchés s'affichent avant de relâcher |
+| Presser, tirer, relâcher | la route contourne les arbres, l'eau et les bâtiments ; terminée sur un bâtiment, elle le touche. La longueur, le prix et les bâtiments reliés s'affichent avant de relâcher |
 | Effacer une route, puis presser, tirer, relâcher | les routes sous le trait disparaissent ; les bâtiments qui s'arrêteront sont nommés avant |
 | Échap ; clic droit | abandonner le trait ; reposer l'outil |
 
 - Un bâtiment inactif porte une route barrée au-dessus de lui ; il est rouge sur la petite carte et dans la Gestion, et sa fiche dit quoi faire.
-- Un bâtiment que l'on va poser est orange si aucune route ne touche l'endroit : on peut quand même le bâtir, puis tracer.
+- Une route compte si on peut la suivre jusqu'à la grande tente. Un bout isolé ne sert à rien : on le dit en le traçant, et la fiche du bâtiment dit
+  « sa route ne mène pas à la grande tente ». Couper une route au milieu arrête tout ce qui est au bout ; la raccorder le remet en service.
+- Un bâtiment que l'on va poser est orange si aucune route venue de la grande tente ne touche l'endroit : on peut quand même le bâtir, puis tracer.
 - On ne bâtit pas sur une route, on marche dessus. Une palissade y ouvre une porte.
-- Une partie commencée avant les routes se rouvre avec une route jusqu'à chaque bâtiment : rien ne s'y arrête. Une partie de cette version ne
-  s'ouvre pas dans une version plus ancienne.
+- Une partie commencée avant les routes se rouvre avec une route jusqu'à chaque bâtiment ; une partie où un bout isolé suffisait encore le voit
+  prolongé jusqu'à la grande tente : rien ne s'y arrête, rien n'est payé. Une partie de cette version ne s'ouvre pas dans une version plus ancienne.
 
-À l'Âge I, les routes sont gratuites : décidé par le propriétaire le 26 décembre 2026.
+Décidé par le propriétaire le 26 décembre 2026 :
 
-| Choix proposé [PI] | |
+| Choix | |
 |---|---|
-| Prix à l'Âge II | gratuite aussi pour l'instant ; prix à décider |
+| Prix à l'Âge I | gratuit |
+| Prix à l'Âge II | 1 pierre tous les 2 m, prise aussitôt ; s'il en manque, rien n'est tracé. Une route déjà là reste acquise ; l'effacer ne rend rien |
+| Prix à l'Âge III | 2 pierres tous les 2 m, une fois les routes pavées (âge pas encore programmé) |
 | Durée | une route se fait aussitôt |
 | Au premier jour | un bout de route de 8 m part de la grande tente ; son dernier morceau ne s'efface pas |
 | Palissade | elle n'a pas besoin de route |
-| Lien avec la grande tente | pas demandé : il suffit qu'une route touche le bâtiment, même si elle ne mène pas à la grande tente |
+| Lien avec la grande tente | obligatoire, sauf pour la palissade |
 | Vitesse | on ne marche pas plus vite sur la route |
 
 L'Âge III disait « Ouvre routes et ponts » pour l'Ingénierie civile. Les routes existant dès l'Âge I, elle pave maintenant les routes et ouvre
@@ -364,4 +368,4 @@ les ponts ; son gain ne change pas.
 - Fichiers : `bench/ages/routes.gd` (règle et tracé), `dessin_routes.gd` (terre tassée au sol), `village.gd` (ce qui est en service), `gens.gd`,
   `commandes.gd`, `ordres.gd`, `hud.gd`. Essai : `outils/tests/test_route.gd`, en quatre parties (inactif, trace, neolithique, reprise).
 
-**Pas encore là** : routes payantes ou bâties par les personnes, routes pavées, ponts. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+**Pas encore là** : routes bâties par les personnes, routes pavées, ponts. La fluidité n'a pas été mesurée sur le PC du propriétaire.

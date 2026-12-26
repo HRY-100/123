@@ -28,6 +28,7 @@ var _trace := Vector2.INF        # palissade et route : la ligne part d'ici
 var _ligne: Array = []           # ses longueurs : [place, tour, étirement, porte, convient]
 var _troncon: Array = []         # mailles de route que l'on trace ou que l'on efface
 var _troncon_dit := ""
+var _troncon_bon := true         # assez de pierre pour lui
 var _troncon_vu := ""            # ce pour quoi elles ont été cherchées
 var _peche := [0, -10000, ""]    # banc visé, quand on l'a regardé, ce que l'on y ferait
 var _debut := Vector2.INF        # bouton gauche enfoncé ici
@@ -149,7 +150,7 @@ func intention() -> String:
 		if sol == Vector2.INF:
 			return ""
 		var raison := _pourquoi_pas(pose, camp.village.caler(sol))
-		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route ne touche cet endroit : il faudra en tracer une pour qu'il serve"
+		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue de %s ne touche cet endroit : il faudra en tracer une" % camp.village.maison()
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
 	match survol.genre:
@@ -165,7 +166,7 @@ func intention() -> String:
 			if b.type == "piege":
 				return "Prendre la chèvre" if _dans_le_piege(b) > 0 else "Aller au piège"
 			if not camp.village.en_service(b):
-				return "Inactif : aucune route ne le touche"
+				return "Inactif : " + camp.village.defaut(b)
 			if Gens.METIERS.has(b.type):
 				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser"}[b.type]
 			if b.type == "menuiserie" and (b.chariots > 0 or choix.any(func(p): return p.chariot)):
@@ -260,7 +261,7 @@ func _pourquoi_pas(type: String, p: Vector2) -> String:
 	return r if r != "" else camp.village.refus(type, p)
 
 
-## Ce bâtiment, posé là, ne serait touché par aucune route.
+## Ce bâtiment, posé là, ne serait touché par aucune route venue de la grande tente.
 func _loin_des_routes(type: String, p: Vector2) -> bool:
 	return not type in Village.SANS_ROUTE and not camp.village.routes.toucherait(type, camp.village.caler(p))
 
@@ -306,10 +307,11 @@ func _dire_ligne() -> String:
 func _tendre_route(p: Vector2) -> void:
 	var r = camp.village.routes
 	var de := _trace if _trace != Vector2.INF else p
-	var vu := "%s %s %s %d %d" % [pose, camp.monde.maille(de), camp.monde.maille(p), r.mailles.size(), camp.village.batiments.size()]
+	var vu := "%s %s %s %d %d %d" % [pose, camp.monde.maille(de), camp.monde.maille(p), r.mailles.size(), camp.village.batiments.size(), camp.gens.stock.pierre]
 	if vu == _troncon_vu:
 		return
 	_troncon_vu = vu
+	_troncon_bon = true
 	var trace: bool = pose == "route"
 	_troncon = r.trace(de, p) if trace else r.sous(de, p)
 	if _troncon.is_empty():
@@ -321,10 +323,24 @@ func _tendre_route(p: Vector2) -> void:
 			apres[c] = true
 		else:
 			apres.erase(c)
-	var l: Array = camp.village.batiments.values().filter(func(b): return not b.type in Village.SANS_ROUTE and b.route != trace and r.touche(b, apres) == trace)
+	var reseau: Dictionary = r.reseau(apres)
+	var l: Array = camp.village.batiments.values().filter(func(b): return not b.type in Village.SANS_ROUTE and b.route != trace and r.touche(b, reseau) == trace)
 	_troncon_dit = ("Appuyer, puis glisser" if trace else "Effacer") if _trace == Vector2.INF else ("%d m de route" if trace else "%d m à effacer") % (_troncon.size() * 2)
-	if not l.is_empty():
-		_troncon_dit += ("  ·  touche " if trace else "  ·  ne touchera plus ") + camp.village.liste(l)
+	if not trace:
+		_troncon_dit += "  ·  ne reliera plus " + camp.village.liste(l) if not l.is_empty() else ""
+		return
+	var prix: Dictionary = r.prix(_troncon)
+	if _trace == Vector2.INF:
+		_troncon_dit += " : %d pierre tous les 2 m" % prix.pierre if not prix.is_empty() else ""
+		return
+	_troncon_bon = camp.village.manque_pour(prix) == ""
+	_troncon_dit += " : %d pierre" % prix.pierre if not prix.is_empty() else ""
+	if not _troncon_bon:
+		_troncon_dit += "  ·  il en manque %d" % (prix.pierre - camp.gens.stock.pierre)
+	elif not l.is_empty():
+		_troncon_dit += "  ·  relie " + camp.village.liste(l)
+	elif not reseau.has(_troncon[0]):
+		_troncon_dit += "  ·  ne mène pas encore à " + camp.village.maison()
 
 
 ## Fin du tracé d'une route : elle est là, ou n'est plus là, aussitôt.
@@ -340,7 +356,9 @@ func _tracer_route(p: Vector2) -> void:
 	elif l.is_empty():
 		camp.hud.dire("Aucune route ne peut aller là.")
 	else:
-		r.poser(l)
+		var manque: String = camp.village.tracer(l)
+		if manque != "":
+			camp.hud.dire(manque)
 
 
 ## Fin du tracé : les personnes choisies se partagent la ligne.
@@ -697,7 +715,7 @@ func suivre(dt: float) -> void:
 		ici = camp.village.caler(ici)
 		camp.dessin.projeter(pose, ici, _pourquoi_pas(pose, ici) == "", _loin_des_routes(pose, ici))
 	camp.dessin.projeter_ligne(_ligne)
-	camp.dessin.routes.projeter(_troncon, pose == "effacer")
+	camp.dessin.routes.projeter(_troncon, pose == "effacer" or not _troncon_bon)
 	queue_redraw()
 	if not _actif():
 		survol = {}
