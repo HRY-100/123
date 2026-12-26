@@ -347,9 +347,12 @@ Dès l'Âge I, tout bâtiment qu'aucune route ne touche est inactif. La règle v
 - Une partie commencée avant les routes se rouvre avec une route jusqu'à chaque bâtiment : rien ne s'y arrête. Une partie de cette version ne
   s'ouvre pas dans une version plus ancienne.
 
+À l'Âge I, les routes sont gratuites : décidé par le propriétaire le 26 décembre 2026.
+
 | Choix proposé [PI] | |
 |---|---|
-| Prix et durée | une route ne coûte rien et se fait aussitôt |
+| Prix à l'Âge II | gratuite aussi pour l'instant ; prix à décider |
+| Durée | une route se fait aussitôt |
 | Au premier jour | un bout de route de 8 m part de la grande tente ; son dernier morceau ne s'efface pas |
 | Palissade | elle n'a pas besoin de route |
 | Lien avec la grande tente | pas demandé : il suffit qu'une route touche le bâtiment, même si elle ne mène pas à la grande tente |

@@ -250,7 +250,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 7. **Le passage d'âge se recherche au bâtiment principal**, quand les conditions sont remplies. Si une condition tombe, la recherche attend, puis reprend.
 8. **Rien ne disparaît.** Les bâtiments restent et se transforment sur place (partie 5). La nouvelle forme garde tout ce que l'ancienne savait faire. On ne revient pas à l'âge précédent.
 9. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 4).
-10. **Pas de route, pas de service.** Dès l'Âge I et à tous les âges, un bâtiment qu'aucune route ne touche est inactif : il ne loge, ne reçoit, ne cherche et ne produit rien, et ne compte pas pour passer à l'âge suivant. Demandé par le propriétaire le 24 décembre 2026.
+10. **Pas de route, pas de service.** Dès l'Âge I et à tous les âges, un bâtiment qu'aucune route ne touche est inactif : il ne loge, ne reçoit, ne cherche et ne produit rien, et ne compte pas pour passer à l'âge suivant. À l'Âge I, les routes sont gratuites. Demandé par le propriétaire les 24 et 26 décembre 2026.
 
 **Coûts.** Chaque âge a une unité de coût.
 
