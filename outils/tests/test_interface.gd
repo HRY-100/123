@@ -446,6 +446,31 @@ func _camp() -> void:
 	c.hud.nouvel_age.fermer()
 	c.commandes.tente()
 	await tailles("cité : le centre administratif", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	c.hud.ordres._recherches = true
+	await tailles("cité : les recherches du centre", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	c.commandes.choisir([c.gens.gens[0]])
+	c.hud.ordres.lettrer()
+	for k in 3:
+		await tailles("cité : bâtir, page %d" % (k + 1), c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+		c.hud.ordres.cases[-1].action.call()
+	for e in ["3A4", "3B1", "3B2", "3B3", "3D3"]:
+		c.village._apprendre(e)
+	for type in ["marche", "civique"]:
+		var b := {}
+		for k in 400:
+			var q: Vector2 = c.village.caler(c.monde.site + Vector2.from_angle(k * 0.7) * (14.0 + k * 0.2))
+			if c.village.refus(type, q) == "":
+				c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0}
+				b = c.village.fonder(type, q)
+				c.village.routes.desservir(b)
+				c.village.batir(b, 1, 9999.0)
+				break
+		c.commandes.choisir([])
+		c.commandes.objet = {"genre": "batiment", "n": b.get("n", -1)}
+		for k in 2 if type == "marche" else 1:
+			await tailles("cité : %s, page %d" % [type, k + 1], c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+			c.hud.ordres.cases[-1].action.call()
+	c.commandes.objet = {}
 	c.hud.ouvrir_arbre()
 	await tailles("cité : arbre des trois âges", c.hud.arbre, courts)
 	c.hud.arbre.fermer()

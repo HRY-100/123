@@ -101,9 +101,9 @@ func _texte() -> void:
 	for type in Age3.FORMES:
 		var f: Dictionary = Age3.FORMES[type]
 		var avant: Dictionary = Age2.BATIMENTS[type].merged(Age2.FORMES.get(type, {}), true)
-		if not trois.contains("| %s | %s (II) | rien | %s |" % [f.nom, avant.nom, f.sert]):
+		if not trois.contains("| %s | %s (II) | %s | %s |" % [f.nom, avant.nom, str(f.get("demande2", "3rien")).substr(1), f.sert]):
 			faux.append(type)
-	check("les trois bâtiments qui changent sur place ; le quatrième, le rempart, attend l'Architecture en pierre", faux.is_empty() and trois.count("(II) | rien |") == Age3.FORMES.size() and trois.contains("| Rempart | Palissade (II) | A2 |"), str(faux))
+	check("les trois bâtiments qui changent sur place ; le quatrième, le rempart, attend l'Architecture en pierre", faux.is_empty() and trois.count("(II) | rien |") == 3 and Age3.FORMES.size() == 4 and Age3.FORMES.palissade.demande2 == "3A2", str(faux))
 	check("la date d'entrée", doc.contains("| III Antiquité | %s |" % Age2.DATES[3]) and Age2.ANNEES[3] == -800)
 	check("chaque modèle existe, et son chantier", Age3.FORMES.values().all(func(f): return ResourceLoader.exists(Dessin._chemin(f.modele))) and ["grenier", "metallurgie"].all(func(x): return ResourceLoader.exists(Dessin._chemin(Age3.FORMES[x].modele + "_OS"))))
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
@@ -360,7 +360,7 @@ func _ecran() -> void:
 	check("les couleurs et la musique sont celles de l'Âge III", Kit.age == 3 and root.get_node("Musique").morceau == "age_03_1", root.get_node("Musique").morceau)
 	check("le coin dit la cité", c.hud._camp_titre.text == "La cité" and c.hud._camp_age.text == "Âge III · Antiquité", c.hud._camp_titre.text + c.hud._camp_age.text)
 	var dit := textes(c.hud.nouvel_age)
-	check("une fenêtre dit ce qui a changé, et ce qui n'est pas encore dans le jeu", c.hud.nouvel_age.visible and ["Âge III · Antiquité", "800 av. J.-C.", "Le centre administratif", "Le grenier est agrandi", "7 200", "La forge", "%s descend %s" % [g[0].nom, Passage.de(g[0].ancetre)], "ne sont pas encore dans le jeu"].all(func(x): return x in dit), dit)
+	check("une fenêtre dit ce qui a changé, et ce que l'on peut chercher maintenant", c.hud.nouvel_age.visible and ["Âge III · Antiquité", "800 av. J.-C.", "Le centre administratif", "Le grenier est agrandi", "7 200", "La forge", "%s descend %s" % [g[0].nom, Passage.de(g[0].ancetre)], "14 évolutions à chercher"].all(func(x): return x in dit), dit)
 	await touche(KEY_ESCAPE)
 	await images(3)
 	check("Échap la ferme", not c.hud.fenetre_ouverte())
@@ -384,7 +384,7 @@ func _ecran() -> void:
 	c.commandes.choisir([])
 	c.commandes.objet = {"genre": "batiment", "n": forge.n}
 	await images(3)
-	check("la forge s'appelle ainsi et propose encore le cuivre", c.hud._titre.text == "Forge" and c.hud.ordres.cases.size() == 2, "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
+	check("la forge s'appelle ainsi, propose le fer, et encore le cuivre", c.hud._titre.text == "Forge" and c.hud.ordres.cases.map(func(e): return e.code) == ["3A3", "3D4", "2C3", "2E2"], "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
 	c.commandes.choisir([g[0]])
 	await images(3)
 	check("la fiche dit de qui elle descend", ("Descend " + Passage.de(g[0].ancetre)) in textes(c.hud._contenu))
@@ -395,7 +395,7 @@ func _ecran() -> void:
 	var une_fois := {}
 	for n in cartes:
 		une_fois[n] = true
-	check("l'arbre : les bâtiments de l'Âge III d'abord, puis les Âges II et I, chacun une fois", cartes.slice(0, 3) == ["Centre administratif", "Grenier", "Forge"] and cartes.size() == une_fois.size() and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age.EVOS.values().all(func(e): return une_fois.has(e[0])) and "ne sont pas encore dans le jeu" in textes(c.hud.arbre), str(cartes.size()))
+	check("l'arbre : l'Âge III d'abord, puis les Âges II et I, chacun une fois", cartes.slice(14, 17) == ["Centre administratif", "Grenier", "Forge"] and cartes.size() == une_fois.size() and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age.EVOS.values().all(func(e): return une_fois.has(e[0])) and "ne sont pas encore dans le jeu" in textes(c.hud.arbre), str(cartes.size()))
 	await touche(KEY_ESCAPE)
 	for f in ["aide", "pause"]:
 		c.hud.get(f).ouvrir()
@@ -423,7 +423,7 @@ func _garder() -> void:
 	var part: float = v.avance(Age2.PASSAGE)
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format 7", int(ecrit.version) == 7 and Fichier.VERSION == 7)
+	check("au format 8", int(ecrit.version) == 8 and Fichier.VERSION == 8)
 	await ouvrir({"action": "reprendre"})
 	c._fx.reduce = true
 	_noter()

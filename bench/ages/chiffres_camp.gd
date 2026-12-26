@@ -48,7 +48,7 @@ func _init(c) -> void:
 					F[id][i] = str(F[id][i]).replace(m[0], m[1])
 				F[id][i] = str(F[id][i]).replace("une ferme leur fait donner du lait", "un enclos d'élevage leur fait donner du lait, de la laine")
 		F.personnes[6] = F.personnes[6].replace("60", str(camp.village.population_max()))
-		F.pierre[6] = "Elle sert à bâtir, et à fabriquer les chariots."
+		F.pierre[6] = "Elle sert à bâtir, à paver et à rechercher des évolutions." if age == 3 else "Elle sert à bâtir, et à fabriquer les chariots."
 		F.passage[6] = "Quatre conditions, et deux des quatre savoirs au choix."
 		F.bois[6] = "Il sert à bâtir, à rechercher des évolutions et à cuire les poteries."
 	fiches = F
@@ -67,9 +67,9 @@ func aujourd_hui() -> int:
 func valeur(id: String) -> float:
 	var v = camp.village
 	match id:
-		"personnes": return camp.gens.gens.size()
+		"personnes": return camp.gens.nombre()
 		"oisifs": return camp.gens.sans_ouvrage().size()
-		"places": return maxi(0, v.logements() - camp.gens.gens.size())
+		"places": return maxi(0, v.logements() - camp.gens.nombre())
 		"nourriture", "bois", "pierre": return camp.gens.stock[id]
 		"distance": return camp.gestion.distance_moyenne()
 		"betes": return camp.monde.animaux.filter(func(a): return a.lieu != 0 and not a.mort).size()

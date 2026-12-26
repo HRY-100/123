@@ -111,6 +111,7 @@ var _projet_voile: StandardMaterial3D
 var _lignes: Array = []              # palissade que l'on trace : longueurs qui conviennent, puis les autres ; portes de même
 var _a_tondre := {}                  # carrés d'herbe à refaire à la prochaine image
 var _attelages := {}                 # personne → {noeud, roues, charge, chevre, pos, cap}
+var _convois := {}                   # caravane → {marchand, chars}
 var _bateaux := {}                   # personne → son bateau
 var _pillards := {}                  # pillard → Figure
 var _tombes: Array = []              # corps à terre, qui disparaissent peu à peu
@@ -130,12 +131,7 @@ func preparer(c) -> void:
 	routes.preparer(c)
 	_camp()
 	_ressources()
-	for info in Age2.BATIMENTS.values() + Age2.FORMES.values() + [Age2.PORTE]:   # lus maintenant : pas d'à-coup la première fois que l'on bâtit
-		if not info.has("modele"):
-			continue
-		_maille(info.modele)
-		if ResourceLoader.exists(_chemin(info.modele + "_OS")):
-			_maille(info.modele + "_OS")
+	_lire_modeles()
 	for b in camp.village.batiments.values():
 		_edifier(b)
 	_nouveaux()
@@ -145,6 +141,22 @@ func preparer(c) -> void:
 		_zones.append(z)
 	_repere = _anneau(1.0, 0.13, ALLER)
 	_cible = _anneau(1.0, 0.05, CHOIX)
+
+
+## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux de l'Âge III
+## attendent d'y être.
+func _lire_modeles() -> void:
+	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
+	if camp.village.age >= 3:
+		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE]
+	for info in l:
+		if not info.has("modele"):
+			continue
+		_maille(info.modele)
+		if info.has("clos"):
+			_maille(info.clos)
+		if ResourceLoader.exists(_chemin(info.modele + "_OS")):
+			_maille(info.modele + "_OS")
 
 
 ## Personnes et bêtes qui n'ont pas encore de corps.
@@ -176,6 +188,7 @@ func changer_d_age() -> void:
 		for n in l:
 			l[n].queue_free()
 		l.clear()
+	_lire_modeles()
 	_nouveaux()
 	for b in camp.village.batiments.values():
 		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type):
@@ -342,7 +355,8 @@ func _dresser(b: Dictionary, v: Dictionary) -> void:
 		v.noeud.add_child(mi)
 	var m: MeshInstance3D = v.noeud.get_child(0)
 	m.scale.x = float(b.get("etire", 1.0))
-	m.position.y = [-1.75, -0.95, 0.0][v.etape]
+	m.position.y = [-0.8, -0.43, 0.0][v.etape] * float(camp.village.infos(b).haut)
+	m.mesh = _maille(camp.village.infos(b).modele)
 
 
 ## Plants d'une parcelle ou d'un champ, un par un le long des sillons.
@@ -424,7 +438,6 @@ func projeter_ligne(l: Array) -> void:
 		for k in 4:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = _maille(Age2.PORTE.modele if k > 1 else Age2.BATS.palissade.modele)
 			mm.instance_count = 128
 			var voile := StandardMaterial3D.new()
 			voile.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -437,6 +450,8 @@ func projeter_ligne(l: Array) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
 			_lignes.append(mi)
+	for k in 4:   # la palissade, ou le rempart
+		_lignes[k].multimesh.mesh = _maille((camp.village.porte() if k > 1 else camp.village.forme("palissade")).modele)
 	var n := [0, 0, 0, 0]
 	for e in l:
 		var k := int(not e[4]) + 2 * int(e[3])
@@ -790,15 +805,21 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
 			for b in camp.village.batiments.values():
-				if b.fini and Age2.FORMES.get(b.type, {}).get("demande2", "") == d.code:
+				if (b.fini or b.type == "palissade") and d.code in [Age2.FORMES.get(b.type, {}).get("demande2", ""), Age3.FORMES.get(b.type, {}).get("demande2", "")]:
 					_batis[b.n].etape = -1
 					_edifier(b)
 			_projet_type = ""
+			if d.code == "3D1":
+				routes.paver()
 			for g in camp.monde.gisements.values():
 				if g.genre == "poisson" and not _objets.has(g.n):
 					_objets[g.n] = _banc(g)
-		"mort":
-			_tomber(_figures, d.p.n)
+		"mort", "quitte":
+			if quoi == "mort":
+				_tomber(_figures, d.p.n)
+			elif _figures.has(d.p.n):
+				_figures[d.p.n].queue_free()
+				_figures.erase(d.p.n)
 			for l in [_anneaux, _bateaux, _cordes]:
 				if l.has(d.p.n):
 					l[d.p.n].queue_free()
@@ -849,6 +870,7 @@ func montrer(dt: float) -> void:
 		_atteler(p, dt)
 	for x in camp.combat.pillards:
 		_pillard(x, dt)
+	_caravanes(dt)
 	for f in _tombes.duplicate():
 		if dt > 0.0 and f.tomber(dt):
 			_tombes.erase(f)
@@ -858,7 +880,7 @@ func montrer(dt: float) -> void:
 			_ranger(b)
 		elif b.fini and b.get("porte", false) and _batis.has(b.n):
 			var close: bool = camp.combat.proche(b.pos, PORTE_FERMEE) != null
-			_batis[b.n].noeud.get_child(0).mesh = _maille(Age2.BATS.palissade.modele if close else Age2.PORTE.modele)
+			_batis[b.n].noeud.get_child(0).mesh = _maille(camp.village.porte()["clos" if close else "modele"])
 	for n in _ranges.keys():
 		if not camp.village.batiments.has(n):
 			for x in _ranges[n]:
@@ -1017,7 +1039,6 @@ func _chariot(attele: bool) -> Dictionary:
 	return o
 
 
-## Le chariot vient derrière la personne et tourne avec retard, comme une remorque.
 func _atteler(p, dt: float) -> void:
 	if not _attelages.has(p.n):
 		if not p.chariot:
@@ -1026,32 +1047,65 @@ func _atteler(p, dt: float) -> void:
 		_attelages[p.n]["pos"] = p.pos - Vector2(sin(p.cap), cos(p.cap)) * 4.0
 	var o: Dictionary = _attelages[p.n]
 	o.noeud.visible = p.chariot and p.bateau == 0
-	if not p.chariot:
-		return
-	var d: Vector2 = p.pos - o.pos
+	if p.chariot:
+		_tirer(o, p.pos, p.cap, 4.0, p.porte if p.charge > 0 else "", p.vitesse, dt)
+
+
+## Les caravanes : un marchand, puis deux chariots de sacs, l'un derrière l'autre.
+func _caravanes(dt: float) -> void:
+	for n in _convois.keys():
+		if not camp.village.cite.caravanes.any(func(c): return c.n == n):
+			for x in [_convois[n].marchand, _convois[n].chars[0].noeud, _convois[n].chars[1].noeud]:
+				x.queue_free()
+			_convois.erase(n)
+	for c in camp.village.cite.caravanes:
+		if not _convois.has(c.n):
+			var f := Corps.Figure.new(c.n % 2 == 0, c.n + 40, 3)
+			add_child(f)
+			_convois[c.n] = {"marchand": f, "chars": [_chariot(true), _chariot(true)]}
+			for x in _convois[c.n].chars:
+				x["pos"] = Vector2.INF
+		var v: Dictionary = _convois[c.n]
+		var la: bool = c.etat != "loin"
+		v.marchand.visible = la
+		v.marchand.position = Vector3(c.pos.x, camp.hauteur(c.pos), c.pos.y)
+		v.marchand.rotation.y = c.cap
+		v.marchand.poser("marche" if c.vitesse > 0.4 else "", _t, c.vitesse, dt)
+		var devant: Vector2 = c.pos
+		var cap: float = c.cap
+		for x in v.chars:
+			x.noeud.visible = la
+			_tirer(x, devant, cap, 4.0 if x == v.chars[0] else 5.2, "sacs" if c.etat != "charge" else "", c.vitesse, dt)
+			cap = x.noeud.rotation.y
+			devant = x.pos
+
+
+## Le chariot vient à cette distance derrière ce point et tourne avec retard, comme une remorque.
+func _tirer(o: Dictionary, ou: Vector2, cap: float, loin: float, charge: String, vitesse: float, dt: float) -> void:
+	var d: Vector2 = ou - o.pos
 	var avance := 0.0
-	if d.length() > 25.0 or d.length() < 0.01:   # très loin : elle vient d'être posée ailleurs
-		o.pos = p.pos - Vector2(sin(p.cap), cos(p.cap)) * 4.0
-	elif d.length() > 4.0:
-		avance = d.length() - 4.0
+	if not d.is_finite() or d.length() > 25.0 or d.length() < 0.01:   # très loin : elle vient d'être posée ailleurs
+		o.pos = ou - Vector2(sin(cap), cos(cap)) * loin
+	elif d.length() > loin:
+		avance = d.length() - loin
 		o.pos += d.normalized() * avance
-	d = p.pos - o.pos
+	d = ou - o.pos
 	o.noeud.position = Vector3(o.pos.x, camp.hauteur(o.pos), o.pos.y)
 	var devant: Vector2 = o.pos + d.normalized()
 	o.noeud.rotation = Vector3(-atan(camp.hauteur(devant) - camp.hauteur(o.pos)), atan2(d.x, d.y), 0.0)
 	o.tour += avance / 0.5
 	for r in o.roues:
 		r.rotation.x = o.tour
-	o.charge.visible = p.charge > 0
-	if p.charge > 0 and p.porte != o.porte:   # le bois et la pierre se reconnaissent ; le reste va dans des sacs
-		o.porte = p.porte
-		var vrac: String = Monde.GENRES[p.porte].charge if p.porte in ["arbre", "pierre"] else ""
+	o.charge.visible = charge != ""
+	if charge != "" and charge != o.porte:   # le bois et la pierre se reconnaissent ; le reste va dans des sacs
+		o.porte = charge
+		var vrac: String = Monde.GENRES[charge].charge if charge in ["arbre", "pierre"] else ""
 		o.charge.mesh = Corps._objet(vrac) if vrac != "" else _maille(CHARGEMENT)
 		o.charge.scale = Vector3.ONE * (2.0 if vrac != "" else 1.0)
 		o.charge.position.y = 0.8 if vrac != "" else 0.0
 		o.charge.rotation.y = PI * 0.5 if vrac != "" else 0.0
 	if dt > 0.0:
-		o.chevre.poser(_t, avance / dt, p.vitesse < 0.1, false, dt)
+		o.chevre.poser(_t, avance / dt, vitesse < 0.1, false, dt)
 
 
 ## Chariots libres à côté de la menuiserie, bateaux libres au quai.

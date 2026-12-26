@@ -295,6 +295,9 @@ func _dessiner_plus() -> void:
 		if not a.mort and a.lieu >= 0:   # une bête attelée suit la personne qui mène le chariot
 			_dessus.draw_circle(_ecran(a.pos.x, a.pos.y, 1.0), clampf(1.7 * _fond.scale.x, 2.0, Briques.t(5)), _couleur_bete(a), true, -1.0, true)
 	var r := Briques.t(5.5)
+	for c in camp.village.cite.caravanes:   # carrées : ce ne sont pas des personnes
+		if c.etat != "loin":
+			_dessus.draw_rect(Rect2(_ecran(c.pos.x, c.pos.y, 1.0) - Vector2.ONE * r, Vector2.ONE * r * 2.0), Kit.BON)
 	for p in camp.gens.gens:
 		var o := _ecran(p.pos.x, p.pos.y, 1.0)
 		var c := Kit.TEXTE

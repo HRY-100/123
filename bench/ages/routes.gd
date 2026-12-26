@@ -1,8 +1,12 @@
 extends RefCounted
 ## Routes du camp, puis du village : de la terre tassée, maille par maille. Un bâtiment sert s'il est touché
-## par une route qui mène à la grande tente (village.en_service). Une route se fait aussitôt. Sans affichage.
+## par une route qui mène à la grande tente (village.en_service). Une route se fait aussitôt. Avec l'Ingénierie
+## civile (Âge III), les routes sont pavées et franchissent l'eau sur des ponts droits. Sans affichage.
 
 const Monde := preload("res://bench/ages/monde.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
+const LARGE_PONT := 1.9                # demi-largeur d'un pont, parapet compris (m)
+const DETOUR := 2.5                    # un pont, si la route par la terre est … fois plus longue que la ligne droite
 const DEPART := 5                      # mailles de route devant la grande tente, au premier jour [PI]
 const AUTOUR := 4                      # mailles : un point sur un arbre ou sur l'eau prend la place libre voisine
 const EFFACE := 1.3                    # m de part et d'autre du trait qui efface
@@ -13,6 +17,7 @@ var monde: Monde
 var village                            # village.gd
 var mailles := {}                      # Vector2i → true
 var reliees := {}                      # celles d'où l'on atteint la grande tente en suivant la route
+var ponts: Array[Dictionary] = []      # {a, b : mailles des deux rives, mailles : celles sur l'eau ; de, u, long, ha, hb, bombe : son tablier}
 
 
 ## Mailles du terrain d'un bâtiment (0), ou celles qui en font le tour (1).
@@ -58,10 +63,20 @@ func pierre() -> int:
 	return PAVEE if village.sait("3D1") else PIERRE[mini(village.age, PIERRE.size() - 1)]
 
 
-## Ce que coûtent ces mailles ; celles qui sont déjà des routes restent acquises.
+## Ce que coûtent ces mailles ; celles qui sont déjà des routes restent acquises. Sur l'eau, le pont s'ajoute.
 func prix(l: Array) -> Dictionary:
-	var n: int = pierre() * l.filter(func(c): return not mailles.has(c)).size()
-	return {"pierre": n} if n > 0 else {}
+	var neuves := l.filter(func(c): return not mailles.has(c))
+	var eau := neuves.filter(_sur_l_eau).size()
+	var d := {}
+	if pierre() * neuves.size() + eau > 0:
+		d.pierre = pierre() * neuves.size() + int(Age3.PONT.pierre) * eau
+	if eau > 0:
+		d.bois = int(Age3.PONT.bois) * eau
+	return d
+
+
+func _sur_l_eau(c: Vector2i) -> bool:
+	return not monde.terre_ferme(monde.centre(c))
 
 
 ## La même question pour un bâtiment que l'on s'apprête à poser.
@@ -82,6 +97,10 @@ func trace(a: Vector2, b: Vector2) -> Array:
 	var ca := _bout(a, b, non)
 	if ca.x < 0:
 		return []
+	if village.sait("3D1"):
+		var l := _par_un_pont(ca, _bout(b, a, non), non)
+		if not l.is_empty():
+			return l
 	var cb := _bout(b, a, non, monde.morceau(ca))
 	if cb.x < 0:   # a est dans un recoin fermé : on part d'ailleurs autour de lui
 		cb = _bout(b, a, non)
@@ -89,6 +108,68 @@ func trace(a: Vector2, b: Vector2) -> Array:
 		if ca.x < 0:
 			return []
 	return monde.trajet(ca, cb, non.keys())
+
+
+## La route qui franchit l'eau, quand la terre n'y mène pas ou fait un trop grand détour ; rien sinon.
+func _par_un_pont(ca: Vector2i, cb: Vector2i, non: Dictionary) -> Array:
+	if cb.x < 0:
+		return []
+	var droit := Vector2(cb - ca).length()
+	if monde.morceau(ca) == monde.morceau(cb):
+		var a_pied := monde.trajet(ca, cb, non.keys()).size()
+		if a_pied > 0 and a_pied <= droit * DETOUR + 10.0:
+			return []
+	var l := monde.passer_l_eau(ca, cb, non.keys())
+	var out := []
+	var k := 0
+	while k < l.size():
+		if not _sur_l_eau(l[k]):
+			out.append(l[k])
+			k += 1
+			continue
+		var fin := k
+		while fin < l.size() and _sur_l_eau(l[fin]):
+			fin += 1
+		var travee := ligne(l[k - 1], l[fin]) if k > 0 and fin < l.size() else []
+		if travee.is_empty() or Vector2(l[fin] - l[k - 1]).length() * Monde.PAS > Age3.PONT_MAX \
+				or travee.any(func(c): return non.has(c) or not (_sur_l_eau(c) or monde.libre(c))):
+			return []
+		out.append_array(travee.slice(1))
+		k = fin + 1
+	return out
+
+
+## Mailles que traverse la ligne droite de a à b, bouts compris, sans jamais sauter en biais.
+static func ligne(a: Vector2i, b: Vector2i) -> Array:
+	var out := [a]
+	var d := (b - a).abs()
+	var pas := (b - a).sign()
+	var c := a
+	var ix := 0
+	var iy := 0
+	while c != b:
+		if iy >= d.y or (ix < d.x and (1 + 2 * ix) * d.y < (1 + 2 * iy) * d.x):
+			c.x += pas.x
+			ix += 1
+		else:
+			c.y += pas.y
+			iy += 1
+		out.append(c)
+	return out
+
+
+## Les ponts que demandent ces mailles, dans l'ordre de la route.
+func ponts_de(l: Array) -> Array:
+	var out := []
+	for k in l.size():
+		if not _sur_l_eau(l[k]):
+			continue
+		if k > 0 and not _sur_l_eau(l[k - 1]):
+			out.append({"a": l[k - 1], "b": l[k], "mailles": []})
+		if not out.is_empty():
+			out[-1].mailles.append(l[k])
+			out[-1].b = l[mini(k + 1, l.size() - 1)]
+	return out
 
 
 ## Maille où commence ou finit la route au point p ; z : seulement dans ce morceau de terre.
@@ -119,6 +200,8 @@ func _bout(p: Vector2, vers: Vector2, non: Dictionary, z := 0) -> Vector2i:
 ## Ajoute ces mailles, sans rien payer (voir village.tracer) ; rend celles qui n'étaient pas déjà des routes.
 func poser(l: Array) -> Array:
 	var neuves := l.filter(func(c): return not mailles.has(c))
+	for p in ponts_de(l):
+		_jeter(p)
 	for c in neuves:
 		mailles[c] = true
 	if not neuves.is_empty():
@@ -147,11 +230,23 @@ func sous(a: Vector2, b: Vector2) -> Array:
 	return l.filter(func(c): return not c in garde) if garde.all(func(c): return c in l) else l
 
 
+## Un pont touché s'en va tout entier.
 func effacer(l: Array) -> void:
+	l = l.duplicate()
+	var avant := ponts.size()
+	for p in ponts.duplicate():
+		if p.mailles.any(func(c): return c in l):
+			ponts.erase(p)
+			monde.ponter(p.mailles, false)
+			for c in p.mailles:
+				if not c in l:
+					l.append(c)
 	for c in l:
 		mailles.erase(c)
 	if not l.is_empty():
 		village.relier(l)
+	if ponts.size() < avant:
+		village.repecher()
 
 
 # --- Sauvegarde ----------------------------------------------------------------------------
@@ -161,6 +256,55 @@ func ecrire() -> Array:
 	for c in mailles:
 		l.append_array([c.x, c.y])
 	return l
+
+
+## Pour chacun : ses deux rives, puis ses mailles.
+func ecrire_ponts() -> Array:
+	var out := []
+	for p in ponts:
+		var l := []
+		for c in [p.a, p.b] + p.mailles:
+			l.append_array([c.x, c.y])
+		out.append(l)
+	return out
+
+
+## À appeler après monde.poser_grille.
+func lire_ponts(d: Array) -> void:
+	ponts.clear()
+	for e in d:
+		var l := []
+		for k in range(0, e.size() - 1, 2):
+			l.append(Vector2i(int(e[k]), int(e[k + 1])))
+		_jeter({"a": l[0], "b": l[1], "mailles": l.slice(2)})
+
+
+## Un pont : droit, d'une rive à l'autre, un peu bombé ; les bateaux passent dessous.
+func _jeter(p: Dictionary) -> void:
+	p.de = monde.centre(p.a)
+	var d: Vector2 = monde.centre(p.b) - p.de
+	p.long = d.length()
+	p.u = d / p.long
+	p.ha = float(monde.sol.call(p.de.x, p.de.y))
+	p.hb = float(monde.sol.call(p.de.x + d.x, p.de.y + d.y))
+	p.bombe = clampf(p.long * 0.05, 0.4, 1.4)
+	ponts.append(p)
+	monde.ponter(p.mailles, true)
+
+
+## Hauteur du dessus de ce pont, à cette part de sa longueur.
+static func tablier(p: Dictionary, k: float) -> float:
+	return lerpf(p.ha, p.hb, k) + p.bombe * 4.0 * k * (1.0 - k) + 0.05
+
+
+## Hauteur du pont qui passe à ce point, ou −INF.
+func hauteur_pont(q: Vector2) -> float:
+	for p in ponts:
+		var d: Vector2 = q - p.de
+		var t := d.dot(p.u)
+		if t >= 0.0 and t <= p.long and absf(d.cross(p.u)) < LARGE_PONT:
+			return tablier(p, t / p.long)
+	return -INF
 
 
 func lire(l: Array) -> void:

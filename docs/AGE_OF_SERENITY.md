@@ -425,10 +425,9 @@ six combattants contre huit pillards, un mort au plus ; neuf contre quatorze, tr
 **Pas encore là** : villages ennemis, attaque hors du village, sons du combat, formations. Les pillards ne brûlent rien et ne s'en prennent pas aux
 bâtiments. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 18. Le passage à l'Âge III (26 décembre 2026, demandé par le propriétaire ; choix [PI] à valider)
+## 18. Le passage à l'Âge III (validé par le propriétaire le 26 décembre 2026, avec tous ses choix)
 
-Le village devient une cité de l'Antiquité. C'est l'entrée dans l'âge ; ses seize évolutions, ses autres bâtiments, la zone agricole et la zone
-résidentielle ne sont pas encore programmés, et le jeu le dit.
+Le village devient une cité de l'Antiquité. C'est l'entrée dans l'âge ; ses évolutions et ses autres bâtiments sont à la partie 19.
 
 ![La cité](ages/age3_cite.jpg)
 ![La forge](ages/age3_forge.jpg)
@@ -446,7 +445,7 @@ résidentielle ne sont pas encore programmés, et le jeu le dit.
 | Durée | 3 jours du jeu, soit 6 minutes ; 4 min 30 avec Transmission des savoirs |
 | Une condition se perd en route | la recherche attend et dit ce qui manque ; rien n'est perdu |
 
-| Choix [PI] | |
+| Choix, validés le 26 décembre 2026 | |
 |---|---|
 | 30 jours de nourriture | 0,25 par personne et par jour : 2 250 pour 300 habitants. Ils doivent rester une fois le passage payé. Personne ne mange encore : « sans famine » est donc toujours vrai |
 | 300 habitants | 320 au plus. « Faire venir une famille », dès l'Âge II : 5 personnes d'un coup, 250 nourriture, 25 secondes, au même prix par personne |
@@ -455,8 +454,8 @@ résidentielle ne sont pas encore programmés, et le jeu le dit.
 | Ce qui change | |
 |---|---|
 | Maison communautaire | devient le centre administratif, au même endroit |
-| Grenier communautaire | devient le grenier : la cité garde deux fois plus de nourriture, 7 200 [PI] |
-| Atelier de métallurgie primitive | devient la forge ; elle garde les recherches du cuivre, le fer viendra avec les évolutions |
+| Grenier communautaire | devient le grenier : la cité garde deux fois plus de nourriture, 7 200 |
+| Atelier de métallurgie primitive | devient la forge ; elle garde les recherches du cuivre |
 | Les personnes | chacune est remplacée par un descendant, à la même place, au même travail, avec la même arme. Prénoms à la romaine, tuniques et manteaux [PI] |
 | Réserves, autres bâtiments, routes, évolutions, bêtes | ne changent pas ; les raids continuent |
 
@@ -472,6 +471,76 @@ résidentielle ne sont pas encore programmés, et le jeu le dit.
   `bench/accueil/ages/decor_03.gd` (accueil), modèles `modeles/age_03/` faits par `outils/blender/ages/camp_jeu.py -- --age 3`. Essai :
   `outils/tests/test_age3.gd`, en cinq parties (texte, recherche, voies, ecran, garder).
 
-**Pas encore là** : les seize évolutions de l'Âge III, le rempart, le marché, le bâtiment civique, le village, le temple, l'aqueduc, le camp militaire,
-les zones, « S'installer ». La fluidité avec 300 personnes n'a pas été mesurée sur le PC du propriétaire : sans affichage, les règles prennent 1,8 ms par
-image sur la machine de travail.
+La fluidité avec 300 personnes n'a pas été mesurée sur le PC du propriétaire : sans affichage, les règles prennent 1,8 ms par image sur la machine de
+travail.
+
+## 19. La cité de l'Âge III (26 décembre 2026, suite demandée par le propriétaire ; choix [PI] à valider)
+
+Quatorze évolutions, cinq bâtiments neufs et le rempart. Le camp militaire et ses deux évolutions (Infanterie organisée, Machines de siège) sont
+le lot suivant.
+
+![La cité](ages/cite_ensemble.jpg)
+![Le marché](ages/cite_marche.jpg)
+![Le bâtiment civique et le temple](ages/cite_temple.jpg)
+![L'aqueduc](ages/cite_aqueduc.jpg)
+![Un village](ages/cite_village.jpg)
+![Un pont](ages/cite_pont.jpg)
+![Une caravane](ages/cite_caravane.jpg)
+![Le rempart](ages/cite_rempart.jpg)
+![Vendre et acheter](ages/cite_menu.jpg)
+
+| Évolution | Où | Ce qu'elle change dans le jeu |
+|---|---|---|
+| Administration territoriale | centre | on bâtit à moins de 150 m du centre, puis à moins de 300 m |
+| Architecture en pierre | centre | une longueur de mur a 300 points de vie au lieu de 150 ; ouvre le rempart et le temple |
+| Travail du fer | forge | bois et pierre récoltés + 50 % |
+| Monnaie | centre | l'or devient des pièces ; ouvre le marché |
+| Écriture | centre | recherches 25 % plus rapides ; ouvre le bâtiment civique |
+| Lois et fiscalité | bâtiment civique | 1 pièce par habitant et par jour, tant qu'un bâtiment civique est en service |
+| Routes commerciales | marché | ouvre les caravanes |
+| Réseaux de production | centre | ouvre le village, dépôt éloigné |
+| Domaines autonomes | village | 100 habitants de plus par village, qui se nourrissent seuls |
+| Cultes communs | temple | production + 25 % à moins de 50 m d'un temple |
+| Ingénierie civile | centre | routes pavées, on y marche moitié plus vite ; ponts |
+| Conduites d'eau | centre | ouvre l'aqueduc : la moitié d'habitants en plus par logement |
+| Diplomatie | bâtiment civique | ouvre l'alliance |
+| Araire | forge | grain récolté + 25 % : quatre paysans font le travail de cinq |
+
+| Bâtiment | Prix | À savoir |
+|---|---|---|
+| Marché | 200 bois, 100 pierre | vend et achète par lots de 100 |
+| Bâtiment civique | 100 bois, 250 pierre | lois, impôt, alliances |
+| Village | 250 bois, 100 pierre | à 70 m au moins du centre et d'un autre village ; reçoit tout, garde 1 800 nourriture de plus |
+| Temple | 80 bois, 300 pierre | deux temples au même endroit ne donnent pas plus qu'un |
+| Aqueduc | 60 bois, 300 pierre | au bord de l'eau ; un seul suffit |
+| Rempart | 6 pierre par longueur | la palissade déjà posée se change toute seule, portes comprises |
+
+Avec Outils de construction (Âge I), ces prix baissent d'un quart, comme les autres.
+
+| Le commerce [PI] | |
+|---|---|
+| Prix normal | 100 bois, 100 pierre ou 100 nourriture valent 20 pièces, comme l'or des nomades à l'Âge II |
+| Taxe | 20 % à l'achat et à la vente ; plus rien une fois allié |
+| Le prix bouge | 10 % à chaque lot, entre 0,3 et 3 fois le prix normal ; il revient en 5 jours. Acheter puis revendre ne rapporte jamais |
+| Caravanes | 100 bois et 50 nourriture ; 3 par marché. Elles vont et viennent seules, sans personne à diriger |
+| Cités voisines, noms inventés | Korra, 40 pièces par voyage ; Thalis, 90 ; Ombrane, 190. Plus c'est loin, plus le voyage est long et rapporte |
+| Alliance | 150 pièces, une seule à la fois. À chaque raid, l'alliée envoie 6 défenseurs que l'on dirige ; ils repartent ensuite et ne comptent pas dans les habitants |
+
+| Routes et ponts [PI] | |
+|---|---|
+| Route pavée | 2 pierres tous les 2 m ; celles déjà tracées se pavent gratuitement |
+| Pont | l'outil Route franchit l'eau tout seul, en ligne droite, sur 44 m au plus : 5 pierres et 3 bois de plus tous les 2 m |
+| Dessous | les bateaux passent |
+| Effacer | un bout de pont effacé l'enlève tout entier ; qui était dessus regagne la rive |
+
+- Le menu « Bâtir » a trois pages : Cité, Maisons et ateliers, Nourriture. Le centre administratif a une page par âge où il reste à chercher. Le marché en a
+  deux : vendre et acheter, puis les caravanes.
+- Les habitants des villages se voient dans l'infobulle de la population et dans la Gestion. Ils paient l'impôt et ne se dirigent pas.
+- Pour l'instant, seuls les murs reçoivent des coups : « bâtiments × 2 en points de vie » ne compte que pour eux. Le jeu le dit.
+- Sauvegarde au format 8. Les parties d'avant se rouvrent.
+- Fichiers : `bench/ages/age3.gd` (données), `cite.gd` (marché, impôt, caravanes, alliance, villages, temples), `routes.gd` et `monde.gd` (ponts,
+  pavés), `village.gd`, `ordres.gd`, `dessin.gd`, `dessin_routes.gd`. Modèles : `outils/blender/ages/age03_batir.py`. Essai :
+  `outils/tests/test_cite.gd`, en neuf parties (donnees, effets, marche, voisins, ponts, villages, menus, vue, sauver).
+
+**Pas encore là** : le camp militaire, l'infanterie, la machine de siège, les zones agricole et résidentielle, « S'installer ». Personne ne mange
+encore. La fluidité n'a pas été mesurée sur le PC du propriétaire.

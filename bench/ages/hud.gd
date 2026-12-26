@@ -15,6 +15,7 @@ const Cadran := preload("res://bench/ui/cadran.gd")
 const ROCHE := preload("res://bench/accueil/ages/images/roche.jpg")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
 const CARTE := 172.0                  # côté de la petite carte, en unités du Cadran
@@ -24,7 +25,8 @@ const OCRE := Color(0.93, 0.52, 0.33)
 ## Ressource, icône, nom court, nom, explication.
 const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
 	[Monde.RES_PIERRE, "pierre", "Pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Argent", "Pas encore : pour l'instant, on échange"]]
-const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus ; il servira aux âges suivants"]
+const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus. La Monnaie, à l'Âge III, en fera des pièces"]
+const PIECES := "Pièces\nPar la vente au marché, l'impôt et les caravanes"
 
 var camp
 var fx
@@ -43,6 +45,7 @@ var _date: Label
 var _population: Label
 var _bulle_population: Control
 var _bulle_nourriture: Control
+var _bulle_or: Control
 var _oisifs: Button
 var _vitesses := {}
 var _milieu: PanelContainer          # fiche de ce qui est choisi
@@ -181,6 +184,8 @@ func _haut() -> void:
 		if c[0] != "":
 			_nombres[c[0]] = n
 			_actifs[c[0]] = [_entrees[-1][4], c[2]]
+		if c[0] == "or":
+			_bulle_or = r
 		if c[0] == Monde.RES_NOURRITURE:
 			_bulle_nourriture = r
 	_population = _entree(m, "home", "Personnes", true)
@@ -394,7 +399,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_flottants.append({"combien": -d.combien, "res": d.res, "t": 0.0, "pos": d.x.pos})
 			_dire_une_fois("Les pillards se servent dans vos réserves.", 30.0)
 		"breche":
-			dire("Les pillards ont ouvert une brèche dans la palissade.")
+			dire("Les pillards ont ouvert une brèche dans %s." % ("le rempart" if camp.village.forme("palissade").nom == "Rempart" else "la palissade"))
 		"mort":
 			dire("%s est mort%s au combat." % [d.p.nom, "e" if d.p.femme else ""])
 			_montre = ""
@@ -409,8 +414,23 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"inactif":
 			_dire_une_fois("%s : inactif, %s (C)." % [camp.village.infos(d.b).nom, camp.village.defaut(d.b)], 8.0)
 		"acquis":
-			var note: String = Age2.NOTES.get(d.code, "")
+			var note: String = camp.village.note(d.code)
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
+		"caravane":
+			dire("Une caravane est prête : elle va et vient seule entre le marché et %s." % _cite(d.c.vers))
+			_montre = ""
+		"caravane_rentree":
+			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
+			_montre = ""
+		"caravane_partie":
+			_dire_une_fois("Plus de marché : les caravanes s'en vont.")
+		"alliance":
+			dire("Alliance avec %s : %d défenseurs viendront à chaque raid, et la taxe disparaît." % [_cite(d.vers), Age3.RENFORTS], 6.0)
+			_montre = ""
+		"renforts":
+			dire("%s envoie %d défenseurs : ils sont à vos ordres jusqu'à la fin du raid." % [_cite(d.vers), d.nb], 6.0)
+		"quitte":
+			_montre = ""
 		"bateau":
 			dire("Un bateau est prêt : clic droit sur des poissons pour le prendre au camp de pêche.")
 			_montre = ""
@@ -425,6 +445,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Il n'y a plus de chariot ici.")
 		"sans_bateau":
 			_dire_une_fois("%s : ce banc est trop loin de la rive, il faut un bateau libre dans un camp de pêche proche." % d.p.nom, 12.0)
+
+
+static func _cite(vers: String) -> String:
+	return Age3.VOISINES[vers][0]
 
 
 ## Ce que le raid laisse : ceux qui sont tombés, et ce qui manque.
@@ -520,6 +544,9 @@ func _dessiner_carte() -> void:
 	_carte.draw_rect(Rect2(t - Vector2(4, 4), Vector2(8, 8)), OCRE)
 	for p in camp.gens.gens:
 		_carte.draw_circle(_vers_carte(p.pos), 2.6, Kit.IVOIRE if p in camp.commandes.choix else OCRE)
+	for c in camp.village.cite.caravanes:
+		if c.etat != "loin":
+			_carte.draw_circle(_vers_carte(c.pos), 2.6, Kit.BON)
 	for x in camp.combat.pillards:
 		var q := _vers_carte(x.pos).clamp(Vector2.ONE * 5.0, _carte.size - Vector2.ONE * 5.0)
 		_carte.draw_circle(q, 5.0, Color.WHITE)
@@ -823,6 +850,19 @@ func _etat_batiment(b: Dictionary) -> String:
 			var l: Array = v.betes(b)
 			var prets: int = l.filter(v.privee).size()
 			return "%s sur %d%s%s" % [_pluriel(l.size(), "bête"), Age.ENCLOS_PLACES, ", dont " + _pluriel(prets, "apprivoisée") if prets > 0 else "", ("\nBâtissez %s d'élevage pour elles" % ("un enclos" if v.sait("2A2") else "une ferme")) if prets > 0 and v.finis("ferme").is_empty() else ""]
+		"marche":
+			var l: Array = v.cite.du_marche(b.n)
+			var dehors: int = l.filter(func(c): return c.etat != "charge").size()
+			return "Achète et vend par lots de %d%s" % [Age3.LOT, "\n%s sur %d, dont %d en voyage" % [_pluriel(l.size(), "caravane"), Age3.CARAVANES, dehors] if v.sait("3B3") else ""]
+		"civique":
+			var dit := "Impôt : %d pièces par jour" % roundi(v.habitants() * Age3.IMPOT) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
+			return dit + ("\nAlliée : " + _cite(v.cite.allie) if v.cite.allie != "" else ("\nPas encore d'alliée" if v.sait("3D3") else ""))
+		"bourg":
+			return "Reçoit toutes les récoltes, garde %d nourriture de plus%s" % [Age3.BOURG_GARDE, "\n%d habitants sur %d vivent de ses champs" % [int(b.habitants), Age3.DOMAINE] if v.sait("3C2") else ""]
+		"temple":
+			return "Production + 25 %% à moins de %d m" % int(Age3.TEMPLE_R) if v.sait("3C3") else v.infos(b).sert
+		"aqueduc":
+			return "Habitants par logement + 50 %\nUn seul suffit pour toute la cité"
 		"piege": return "Une chèvre est prise" if camp.commandes._dans_le_piege(b) > 0 else "Attend qu'une chèvre passe"
 	return v.infos(b).sert
 
@@ -872,17 +912,23 @@ func _remplir_vite(dt: float) -> void:
 	_acc = 0.12
 	_carte.queue_redraw()
 	var qui: Dictionary = camp.gens.a_la_tache()
+	if camp.village.monnaie and _actifs.has("or") and _actifs["or"][1] == "Or":
+		_actifs["or"][1] = "Pièces"
+		_bulle_or.tooltip_text = PIECES
 	for r in _nombres:
 		_nombres[r].text = Kit.nombre(camp.gens.stock[r])
 		_actifs[r][0].text = "%s · %d" % [_actifs[r][1], qui[r]] if int(qui.get(r, 0)) > 0 else _actifs[r][1]
 	_date.text = "Jour %d  ·  %d h" % [camp.jour(), int(camp.heure())]
 	cadran.eclairer(camp.heure())
 	var loge: int = camp.village.logements()
-	_population.text = "%d / %d" % [camp.gens.gens.size(), loge]
-	_population.add_theme_color_override("font_color", Kit.TEXTE if camp.gens.gens.size() < loge or loge == 8 else Kit.LIMBE)
-	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus %s" % [camp.gens.gens.size(), loge, camp.village.population_max(), "à l'Âge I" if camp.village.age == 1 else "pour l'instant"]
+	var nous: int = camp.gens.nombre()
+	_population.text = "%d / %d" % [nous, loge]
+	_population.add_theme_color_override("font_color", Kit.TEXTE if nous < loge or loge == 8 else Kit.LIMBE)
+	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus %s" % [nous, loge, camp.village.population_max(), "à l'Âge I" if camp.village.age == 1 else "pour l'instant"]
+	if camp.village.cite.domaines() > 0:
+		_bulle_population.tooltip_text += "\nEt %d habitants qui vivent seuls dans les villages" % camp.village.cite.domaines()
 	var plein: int = camp.village.plafond()
-	var mieux: String = " ; le double avec un grenier" if camp.village.actifs("grenier").is_empty() else ""
+	var mieux: String = " ; %s avec un grenier" % ("le double" if camp.village.age < 3 else "%d fois plus" % (2 * Age3.GRENIER)) if camp.village.actifs("grenier").is_empty() else ""
 	if camp.village.age > 1 and not camp.village.sait("2A3"):
 		mieux += " ; 3 fois plus avec les techniques de stockage"
 	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\n%s sait en garder %d%s" % [_maj(camp.village.le_lieu()), plein, mieux]

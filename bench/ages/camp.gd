@@ -330,6 +330,7 @@ func _peupler() -> void:
 				monde.animal(int(g.animal)).gisement = g.n
 		_time = float(_repris.temps)
 		combat.lire(_repris.get("combat", {}))
+		village.cite.lire((_repris.get("village", {}) as Dictionary).get("cite", {}))
 		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
 	if _repris.has("fertiles"):
 		for f in _repris.fertiles:
@@ -521,8 +522,9 @@ func _place_camera(but: Vector2, d: float, tour: float) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, p).looking_at(c + Vector3.UP * 0.8, Vector3.UP)
 
 
+## Du sol, ou du pont qui passe là.
 func hauteur(p: Vector2) -> float:
-	return _ground_h(p.x, p.y)
+	return maxf(_ground_h(p.x, p.y), village.routes.hauteur_pont(p)) if not village.routes.ponts.is_empty() else _ground_h(p.x, p.y)
 
 
 ## Point du sol sous ce point de l'écran, ou Vector2.INF.

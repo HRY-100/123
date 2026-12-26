@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const VITE := 8.0                    # un clic : le temps qui reste passe … fois plus vite
 const CERNES := """
@@ -158,7 +159,7 @@ static func _vers_la_cite(village, gens: Array) -> Array:
 		o.append(["cuivre", "La forge", "Elle a remplacé l'atelier de métallurgie primitive, au même endroit : elle travaille le cuivre, et travaillera le fer."])
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments, vos routes et vos %d évolutions sont toujours là." % village.combien_acquises()])
-	o.append(["evolutions", "La suite de l'Âge III", "Ses 16 évolutions et ses autres bâtiments ne sont pas encore dans le jeu."])
+	o.append(["evolutions", "14 évolutions à chercher", "La Monnaie ouvre le marché, l'Écriture les lois et l'impôt, l'Ingénierie civile les ponts. On bâtit d'abord à moins de %d m du centre ; l'Administration territoriale double cette distance." % int(Age3.TERRITOIRE)])
 	return o
 
 

@@ -62,7 +62,7 @@ const BATS := {
 	"palissade": {"nom": "Palissade", "court": "Palissade", "demande": ["2E1"], "sert": "Ferme le village aux raids", "bois": 5, "pierre": 0, "temps": 4.0, "demi": 1.0, "barre": 1.0, "haut": 2.2, "depots": [], "loge": 0, "icone": "palissade", "modele": "age_02/AGE02_PALISSADE"},
 }
 ## Une longueur de palissade où l'on passe.
-const PORTE := {"nom": "Porte de la palissade", "sert": "On y passe ; elle se ferme devant les pillards", "barre": 0.0, "modele": "age_02/AGE02_PORTE"}
+const PORTE := {"nom": "Porte de la palissade", "sert": "On y passe ; elle se ferme devant les pillards", "barre": 0.0, "modele": "age_02/AGE02_PORTE", "clos": "age_02/AGE02_PALISSADE"}
 
 ## Menu « Bâtir » de l'Âge II, en deux pages, au nom d'une seule ligne. La maison y prend la place de l'abri et de la hutte [PI].
 const MENU := [["Village", ["maison", "stockage", "reserve", "atelier", "poterie", "tissage", "metallurgie", "menuiserie", "palissade"]],
@@ -109,9 +109,12 @@ const SANS_ARME := {"nom": "", "vie": 25, "degats": 2.0, "coup_s": 1.5, "portee"
 
 ## Ce qu'un bâtiment prépare sans le rechercher. prix : « bête » se prend dans un enclos, à la fin.
 static var COMMANDES := _commandes()
-## Tout ce que l'on connaît, d'un âge à l'autre.
-static var EVOLUTIONS := Age1.EVOS.merged(EVOS)
-static var BATIMENTS := Age1.BATS.merged(BATS)
+## Ce que l'on peut connaître et bâtir à l'Âge II.
+static var EVOS_II := Age1.EVOS.merged(EVOS)
+static var BATS_II := Age1.BATS.merged(BATS)
+## Tout ce que l'on sait nommer, d'un âge à l'autre ; age3.gd y ajoute les siens.
+static var EVOLUTIONS := EVOS_II.duplicate()
+static var BATIMENTS := BATS_II.duplicate()
 
 ## Prénoms des descendants [PI] : une racine, puis « ila » pour une femme et « un » pour un homme.
 const RACINES := ["Ab", "Ash", "Bar", "Dam", "El", "Er", "Gal", "Had", "Im", "Kar", "Kish", "Lag", "Lam", "Mes", "Nam",

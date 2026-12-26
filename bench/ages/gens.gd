@@ -40,6 +40,7 @@ class Personne extends RefCounted:
 	var refaire := 0.0                  # chasse : prochain calcul du chemin ; champ : prochain pas de côté
 	var vie := float(VIE)
 	var arme := ""                       # combattant : defenseur, frondeur ou archer
+	var renfort := false                # envoyée par un voisin, le temps d'un raid
 	var calme := 1000.0                 # secondes depuis le dernier coup reçu
 	var vitesse := 0.0                  # vitesse réelle, pour l'animation
 	var chariot := false                # elle en mène un : cinq charges au lieu d'une
@@ -131,6 +132,28 @@ func accueillir(b: Dictionary, arme := "") -> Personne:
 	elif r.has("pos"):
 		aller([p], r.pos)
 	return p
+
+
+## Personnes de chez nous.
+func nombre() -> int:
+	return gens.reduce(func(n, p): return n + int(not p.renfort), 0)
+
+
+## Un combattant d'une cité alliée arrive ici.
+func renforcer(q: Vector2, arme: String) -> Personne:
+	var p := _nouvelle()
+	p.arme = arme
+	p.renfort = true
+	p.vie = village.vie_max(p)
+	p.pos = q
+	return p
+
+
+## Elle s'en va pour de bon.
+func quitter(p: Personne) -> void:
+	_lacher(p)
+	gens.erase(p)
+	_dire("quitte", {"p": p})
 
 
 func personne(n: int) -> Personne:
@@ -428,6 +451,14 @@ func degager(c: Vector2, r: float) -> void:
 			_marcher_vers(p, p.chemin[-1])
 
 
+## Un passage vient de disparaître : chacun refait son chemin, ou s'arrête s'il n'y en a plus.
+func rechercher_chemins() -> void:
+	for p in gens:
+		if p.bateau == 0 and not p.chemin.is_empty() and p.pas < p.chemin.size() and not _marcher_vers(p, p.chemin[-1]):
+			_dire("impossible", {"p": p})
+			_suivant(p)
+
+
 func _marcher_vers(p: Personne, q: Vector2) -> bool:
 	p.chemin = monde.chemin(p.pos, q)
 	p.pas = 0
@@ -638,7 +669,7 @@ func avancer(dt: float) -> void:
 
 ## Avance sur le chemin ; vrai à l'arrivée.
 func _marcher(p: Personne, dt: float) -> bool:
-	var reste := VITESSE * dt
+	var reste := VITESSE * village.allure(p.pos) * dt
 	while p.pas < p.chemin.size():
 		var d := p.chemin[p.pas] - p.pos
 		var l := d.length()
@@ -709,7 +740,7 @@ func _travailler(p: Personne, dt: float) -> void:
 		_chercher(p)
 		return
 	_regarder(p, g.pos, dt)
-	p.temps += dt * cadence(p, g.genre)
+	p.temps += dt * cadence(p, g.genre) * village.cite.ferveur(p.pos)
 	var plein := capacite(p, g.genre)
 	while p.temps >= 1.0 and p.charge < plein:
 		p.temps -= 1.0
@@ -742,7 +773,7 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		return
 	if p.ordre.type == "fabriquer":
 		_regarder(p, b.pos, dt)
-		p.temps = minf(p.temps + dt / Age2.FABRIQUER_S, 1.0)
+		p.temps = minf(p.temps + dt * village.cite.ferveur(b.pos) / Age2.FABRIQUER_S, 1.0)
 		if p.temps >= 1.0 and village.fabriquer(b):   # sinon elle attend, l'ouvrage prêt
 			p.temps = 0.0
 		return
@@ -755,7 +786,7 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		if p.charge > 0:
 			_rentrer(p)
 		return
-	p.temps = minf(p.temps + dt * village.cadence(p.genre()), 1.5)
+	p.temps = minf(p.temps + dt * village.cadence(p.genre()) * village.cite.ferveur(b.pos), 1.5)
 	var plein := capacite(p, p.genre())
 	if p.temps >= 1.0 and p.charge < plein and village.prendre(b):
 		p.temps -= 1.0
@@ -1106,7 +1137,7 @@ func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
-			"arme": p.arme, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
+			"arme": p.arme, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
 
@@ -1125,6 +1156,7 @@ func lire(d: Dictionary) -> void:
 		p.porte = str(e.porte)
 		p.vie = float(e.vie)
 		p.arme = str(e.get("arme", ""))
+		p.renfort = bool(e.get("renfort", false))
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])

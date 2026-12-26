@@ -47,6 +47,8 @@ var _zone := PackedInt32Array()        # morceaux de terre reliés entre eux
 var _alias := {}
 var _grille := AStarGrid2D.new()
 var _eau: AStarGrid2D = null           # chemins des bateaux ; sondés au premier besoin
+var ponts := {}                        # mailles sur l'eau où un pont fait passer
+var paves := {}                        # mailles de route pavée : on y va plus vite, on les préfère
 var alea := RandomNumberGenerator.new()
 
 
@@ -262,7 +264,7 @@ func chemin(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var cb := maille_libre(b, 2, z)
 	if cb.x < 0:
 		return vide
-	if ca == cb or vue_libre(a, b):
+	if ca == cb or (vue_libre(a, b) and (paves.is_empty() or a.distance_to(b) < 12.0)):
 		return PackedVector2Array([b])
 	return _tendre(a, b, _grille.get_id_path(ca, cb), vue_libre)
 
@@ -314,15 +316,79 @@ func _tendre(a: Vector2, b: Vector2, ids: Array[Vector2i], vue: Callable) -> Pac
 	for c in ids:
 		pts.append(centre(c))
 	pts.append(b)
+	var sur := PackedInt32Array([0])   # points sur une route pavée, jusqu'à celui-ci
+	for p in pts:
+		sur.append(sur[-1] + int(paves.has(maille(p))))
 	var out := PackedVector2Array()
 	var i := 0
 	while i < pts.size() - 1:
 		var j := mini(i + 24, pts.size() - 1)
-		while j > i + 1 and not vue.call(pts[i], pts[j]):
+		while j > i + 1 and not ((sur[j] == sur[i + 1] or _vue_pavee(pts[i], pts[j])) and vue.call(pts[i], pts[j])):
 			j -= 1
 		out.append(pts[j])
 		i = j
 	return out
+
+
+## La ligne droite reste sur les pavés : couper par l'herbe ferait perdre leur avance.
+func _vue_pavee(a: Vector2, b: Vector2) -> bool:
+	var pas := ceili(a.distance_to(b) / 0.7)
+	for k in range(1, pas):
+		if not paves.has(maille(a.lerp(b, float(k) / pas))):
+			return false
+	return true
+
+
+## Les routes pavées deviennent ces mailles : ailleurs, marcher compte plus cher.
+func paver(mailles: Dictionary, avance: float) -> void:
+	if paves.is_empty() and not mailles.is_empty():
+		_grille.fill_weight_scale_region(_grille.region, avance)
+	for c in paves:
+		if not mailles.has(c):
+			_grille.set_point_weight_scale(c, avance)
+	for c in mailles:
+		if not paves.has(c):
+			_grille.set_point_weight_scale(c, 1.0)
+	paves = mailles.duplicate()
+
+
+## Un pont passe sur ces mailles, ou n'y passe plus.
+func ponter(mailles: Array, oui: bool) -> void:
+	for c: Vector2i in mailles:
+		var i := c.y * _cotes + c.x
+		if oui and _terre[i] == 0:
+			ponts[c] = true
+			_terre[i] = 1
+			_grille.set_point_solid(c, _bloque[i] > 0)
+			if not _zone.is_empty():
+				_recoudre(c)
+		elif not oui and ponts.has(c):
+			ponts.erase(c)
+			_terre[i] = 0
+			_grille.set_point_solid(c, true)
+	if not oui and not mailles.is_empty() and not _zone.is_empty():
+		calculer_zones()
+
+
+## Mailles de ca à cb en passant aussi par l'eau, qui compte quatre fois plus : par où jeter un pont. non : à
+## éviter, en plus des obstacles.
+func passer_l_eau(ca: Vector2i, cb: Vector2i, non: Array) -> Array:
+	var marge := Vector2i.ONE * 30
+	var a := (Vector2i(mini(ca.x, cb.x), mini(ca.y, cb.y)) - marge).clamp(Vector2i.ONE, Vector2i.ONE * (_cotes - 2))
+	var b := (Vector2i(maxi(ca.x, cb.x), maxi(ca.y, cb.y)) + marge).clamp(Vector2i.ONE, Vector2i.ONE * (_cotes - 2))
+	var eaux := []
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			if _terre[y * _cotes + x] == 0 and float(sol.call(centre(Vector2i(x, y)).x, centre(Vector2i(x, y)).y)) < 0.0:
+				eaux.append(Vector2i(x, y))
+	for c in eaux:
+		_grille.set_point_solid(c, false)
+		_grille.set_point_weight_scale(c, 4.0)
+	var l := trajet(ca, cb, non)
+	for c in eaux:
+		_grille.set_point_solid(c, not libre(c))
+		_grille.set_point_weight_scale(c, _grille.get_point_weight_scale(Vector2i.ZERO))
+	return l
 
 
 ## Rien ne barre la ligne droite (les deux bouts peuvent toucher un obstacle : on y travaille).
@@ -367,10 +433,10 @@ func _sonder() -> void:
 	_eau.update()
 	_eau.fill_solid_region(_eau.region, true)
 	for i in _terre.size():
-		if _terre[i] == 1:
-			continue
 		@warning_ignore("integer_division")
 		var c := Vector2i(i % _cotes, i / _cotes)
+		if _terre[i] == 1 and not ponts.has(c):   # les bateaux passent sous les ponts
+			continue
 		var q := centre(c)
 		if c.x > 0 and c.y > 0 and c.x < _cotes - 1 and c.y < _cotes - 1 and float(sol.call(q.x, q.y)) < FOND:
 			_eau.set_point_solid(c, false)

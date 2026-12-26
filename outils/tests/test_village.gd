@@ -91,13 +91,14 @@ func _donnees() -> void:
 	check("une unité : 100 nourriture et 75 bois", deux.contains("**Unité de coût :** 100 nourriture + 75 bois.") and Age2.prix_evo("2C1") == {"nourriture": 100, "bois": 75} and Age2.prix_evo("2A1") == {"nourriture": 200, "bois": 150} and Age2.prix_evo("2C3") == {"nourriture": 400, "bois": 300})
 	check("les évolutions de l'Âge I gardent leur prix", Age2.prix_evo("A1") == Age.prix_evo("A1"))
 	var menu: Array = Age2.MENU[0][1] + Age2.MENU[1][1]
-	check("le menu propose chaque bâtiment une fois ; la maison remplace l'abri et la hutte", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte"])) and Age2.MENU.all(func(p): return p[1].size() == 9), str(menu))
+	check("le menu propose chaque bâtiment une fois ; la maison remplace l'abri et la hutte", Age2.BATS_II.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte"])) and Age2.MENU.all(func(p): return p[1].size() == 9), str(menu))
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
 	check("chaque icône existe", Age2.EVOS.values().all(func(e): return icones.has(e[5])) and Age2.BATS.values().all(func(b): return icones.has(b.icone)) and Age2.COMMANDES.values().all(func(x): return icones.has(x.icone))
 		and Ordres.SIGNES.values().all(func(x): return icones.has(x)))
 	var modeles: Array = Age2.BATS.values().map(func(b): return b.modele) + Age2.BATS.values().map(func(b): return b.modele + "_OS") + [Age2.FORMES.maison.modele, Age2.PORTE.modele, Dessin.CHARIOT, Dessin.ROUE, Dessin.CHARGEMENT, Dessin.BATEAU]
 	check("chaque modèle existe", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
-	check("bateau, chariot, huit échanges, trois combattants et une famille", Age2.COMMANDES.size() == 14 and Age2.COMMANDES.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and (x.demande == "" or Age2.EVOLUTIONS.has(x.demande))))
+	var ordres_: Dictionary = Age2._commandes()   # sans ce que l'Âge III y ajoute
+	check("bateau, chariot, huit échanges, trois combattants et une famille", ordres_.size() == 14 and ordres_.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and (x.demande == "" or Age2.EVOLUTIONS.has(x.demande))))
 	check("les combattants : ceux que l'arbre nomme", Age2.COMBATTANTS.values().all(func(x): return x.nom.to_lower() in str(Age2.EVOLUTIONS[x.demande][4]).to_lower()), str(Age2.COMBATTANTS.values().map(func(x): return Age2.EVOLUTIONS[x.demande][4])))
 	check("ce qui attend une autre partie du jeu est dit", Age2.NOTES.keys() == ["2C1", "2C2", "2E2"])
 

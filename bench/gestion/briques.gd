@@ -528,12 +528,12 @@ class Phrase extends Label:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func regler(d: Dictionary) -> void:
-		text = d.x
+		text = d.x.replace(" %", "\u00a0%")   # le signe reste avec son nombre
 
 
 ## Ce que l'on peut faire : une phrase et ses boutons : {x, l: [[nom, précision (prix), icône, Callable], …]} ; le premier est mis en avant.
 class Faire extends PanelContainer:
-	var _x: Label
+	var _x: Phrase
 	var _pile: VBoxContainer
 	var _vu := []
 	var _l := []
@@ -548,7 +548,7 @@ class Faire extends PanelContainer:
 		_pile.add_child(_x)
 
 	func regler(d: Dictionary) -> void:
-		_x.text = d.x
+		_x.regler(d)
 		_x.visible = d.x != ""
 		_l = d.l
 		var noms := _l.map(func(b): return [b[0], b[1]])

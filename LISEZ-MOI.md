@@ -7,7 +7,9 @@ musiques, accueil, écran de jeu et Gestion aux couleurs de l'âge en cours. Qua
 village du Néolithique. Cinquième, à valider : l'Âge II entier, quatorze évolutions et douze bâtiments, bateaux, chariots et palissade.
 Sixième, validée le 26 décembre 2026 : les routes dès l'Âge I (touche C) ; un bâtiment qu'aucune route ne relie à la grande tente est inactif. Septième,
 validée le 26 décembre 2026 : les combats de l'Âge II ; des pillards viennent prendre les réserves, défenseurs, frondeurs et archers les repoussent.
-Huitième, à valider : le passage à l'Âge III ; le village devient une cité de l'Antiquité. Les évolutions de l'Âge III et les Âges IV à XII ne sont pas encore là.
+Huitième, validée le 26 décembre 2026 : le passage à l'Âge III ; le village devient une cité de l'Antiquité. Neuvième, à valider : la cité, quatorze
+évolutions, le marché, le bâtiment civique, le temple, l'aqueduc, les villages, le rempart, les routes pavées, les ponts, les caravanes et les alliances.
+Le camp militaire de l'Âge III et les Âges IV à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

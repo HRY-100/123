@@ -7,7 +7,9 @@ extends RefCounted
 const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Cite := preload("res://bench/ages/cite.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
 const Routes := preload("res://bench/ages/routes.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
@@ -63,7 +65,7 @@ func monter() -> void:
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
-	var pages: Array = [["", Age.MENU]] if camp.village.age == 1 else Age2.MENU
+	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU][camp.village.age - 1]
 	for k in pages.size():
 		for type in pages[k][1]:
 			_case(BATIR, func(): return camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type), "", k)
@@ -71,14 +73,21 @@ func monter() -> void:
 		_tourner(BATIR, pages.map(func(x): return x[0]))
 	_batir = _toutes
 	_toutes = []
-	var pierre: int = camp.village.routes.pierre()
-	for g in [["route", "Tracer\nune route", "Appuyer, glisser, relâcher : la route contourne les arbres, l'eau et les bâtiments.\n%s Un bâtiment ne sert que si elle le relie %s." % ["Elle est gratuite à l'Âge I." if pierre == 0 else "%d pierre tous les 2 m." % pierre, camp.village.a_la_maison()], "road"],
+	for g in [["route", "Tracer\nune route", "Appuyer, glisser, relâcher : la route contourne les arbres, l'eau et les bâtiments.\n%s Un bâtiment ne sert que si elle le relie %s.", "road"],
 			["effacer", "Effacer\nune route", "Appuyer, glisser, relâcher : les routes sous le trait disparaissent.", "eraser"]]:
-		_case(ROUTE, func(): return g[1], func(): camp.commandes.tracer_des_routes(true, g[0]), func(): return "choisi" if camp.commandes.pose == g[0] else "", func(): return g[2], func(): return {})
+		_case(ROUTE, func(): return g[1], func(): camp.commandes.tracer_des_routes(true, g[0]), func(): return "choisi" if camp.commandes.pose == g[0] else "", func(): return g[2] % [_prix_route(), camp.village.a_la_maison()] if g[0] == "route" else g[2], func(): return {})
 		_toutes[-1].signe = g[3]
 	_voirie = _toutes
 	_toutes = []
 	cadran.range_.connect(_ranger)
+
+
+## Ce que coûte une route, avec ce que l'on sait.
+func _prix_route() -> String:
+	var pierre: int = camp.village.routes.pierre()
+	if pierre == 0:
+		return "Elle est gratuite à l'Âge I."
+	return "%d pierre tous les 2 m." % pierre + (" Sur l'eau, un pont droit de %d m au plus : %s de plus tous les 2 m." % [int(Age3.PONT_MAX), Village.dire_prix(Age3.PONT)] if camp.village.sait("3D1") else "")
 
 
 func _outil(i: int) -> void:
@@ -120,7 +129,7 @@ func suivre() -> void:
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
-			cle = "%d %s %s" % [b.n, camp.village.en_service(b), b.type == "tente" and _d_avant().is_empty()]
+			cle = "%d %s %s" % [b.n, camp.village.en_service(b), _d_avant().map(func(x): return x[0]) if b.type == "tente" else []]
 	if cle != _montre:
 		_montre = cle
 		if cle != "gens":
@@ -185,9 +194,19 @@ func fermer() -> bool:
 	return avant
 
 
-## Évolutions de l'Âge I que la maison communautaire peut encore chercher.
+## Ce que le bâtiment principal peut encore chercher des âges d'avant : [âge, évolutions], le plus récent d'abord.
 func _d_avant() -> Array:
-	return Age.EVOS.keys().filter(func(c): return Age.EVOS[c][1] == "tente" and not camp.village.sait(c)) if camp.village.age > 1 else []
+	var l := []
+	for n in range(camp.village.age - 1, 0, -1):
+		var codes := _cherche_ici("tente", n).filter(func(c): return not camp.village.sait(c))
+		if not codes.is_empty():
+			l.append([n, codes])
+	return l
+
+
+## Évolutions de cet âge qui se cherchent dans ce type de bâtiment.
+static func _cherche_ici(type: String, n: int) -> Array:
+	return Village.EVOS[n - 1].keys().filter(func(c): return Village.EVOS[n - 1][c][1] == type)
 
 
 func _refaire(cle: String) -> void:
@@ -200,28 +219,64 @@ func _refaire(cle: String) -> void:
 	if cle == "":
 		return
 	Kit.vider(cadran.orbites[RECHERCHER])
-	var b: Dictionary = camp.village.batiments[int(cle)]
+	var b: Dictionary = camp.village.batiments[int(cle.get_slice(" ", 0))]
 	if not camp.village.en_service(b):
 		return
 	if b.type == "tente":
 		_recherche(b, "personne", "Faire venir\nune personne")
 		if camp.village.age > 1:
 			_recherche(b, "famille", Age2.COMMANDES.famille.court)
-	# La maison communautaire a trois pages : qui faire venir, l'Âge II, et l'Âge I tant qu'il en reste.
-	var pages: bool = b.type == "tente" and camp.village.age > 1
-	for code in Age2.EVOS if camp.village.age > 1 else {}:
-		if Age2.EVOS[code][1] == b.type:
-			_recherche(b, code, _en_deux(Age2.EVOS[code][0]), int(pages))
+	if b.type == "marche":
+		for res in Cite.RESSOURCES:
+			for achat in [false, true]:
+				_troquer(b, res, achat)
+	# Dès l'Âge II, le bâtiment principal a plusieurs pages : qui faire venir, l'âge en cours, puis ce qu'il reste des
+	# âges d'avant. Le marché en a deux : les ressources, puis les caravanes.
+	var pages := []
+	if b.type == "tente" and camp.village.age > 1:
+		pages = ["Habitants,\ncombattants"]
+		for x in [[camp.village.age, _cherche_ici("tente", camp.village.age)]] + _d_avant():
+			for code in x[1]:
+				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), pages.size())
+			pages.append("Recherches\nde l'Âge " + Kit.ROMAINS[x[0]])
+	else:
+		if b.type == "marche":
+			pages = ["Vendre,\nacheter", "Routes\net caravanes"]
+		for n in range(camp.village.age, 0, -1):
+			for code in _cherche_ici(b.type, n):
+				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), int(b.type == "marche"))
 	for code in Age2.COMMANDES if camp.village.age > 1 else {}:
 		if Age2.COMMANDES[code].lieu == b.type and code != "famille":
-			_recherche(b, code, Age2.COMMANDES[code].court)
-	for code in _d_avant() if pages else Age.EVOS.keys():
-		if Age.EVOS[code][1] == b.type:
-			_recherche(b, code, _en_deux(Age.EVOS[code][0]), 2 * int(pages))
+			_recherche(b, code, Age2.COMMANDES[code].court, int(b.type == "marche"))
 	if b.type == "tente" and Village.SUIVANT.has(camp.village.age):
 		_recherche(b, Age2.PASSAGE, "Passer à\nl'" + str(Village.SUIVANT[camp.village.age]), PARTOUT)
-	if pages:
-		_tourner(RECHERCHER, ["Habitants,\ncombattants", "Recherches\nde l'Âge II"] + (["Recherches\nde l'Âge I"] if not _d_avant().is_empty() else []))
+	if not pages.is_empty():
+		_tourner(RECHERCHER, pages)
+
+
+## Vendre ou acheter un lot de cette ressource.
+func _troquer(b: Dictionary, res: String, achat: bool) -> void:
+	var cite: Cite = camp.village.cite
+	_case(RECHERCHER, func(): return "%s\n%d %s" % ["Acheter" if achat else "Vendre", Age3.LOT, res],
+		func():
+			var raison := cite.refuse(b, res, achat)
+			if raison != "":
+				hud.dire(raison)
+			else:
+				cite.echanger(b, res, achat),
+		func(): return "pauvre" if cite.refuse(b, res, achat) != "" else "", _aide_marche.bind(b, res, achat),
+		func(): return {"or": cite.prix_achat(res)} if achat else {})
+	if not achat:
+		_toutes[-1].gagne = cite.prix_vente.bind(res)
+
+
+func _aide_marche(b: Dictionary, res: String, achat: bool) -> String:
+	var cite: Cite = camp.village.cite
+	var n: int = cite.prix_achat(res) if achat else cite.prix_vente(res)
+	var raison := cite.refuse(b, res, achat)
+	return "%s %d %s\n%d %s, %s. Chaque lot %s le prix de %d %% ;\nil revient au prix normal en %d jours.%s" % ["Acheter" if achat else "Vendre", Age3.LOT, res, n, Village.nom_res("or", n),
+		"sans taxe : vous êtes alliés à " + str(Age3.VOISINES[cite.allie][0]) if cite.allie != "" else "taxe de %d %% comprise" % int(Age3.TAXE * 100.0),
+		"vendu ou acheté fait monter" if achat else "vendu fait baisser", int(Age3.BOUGE * 100.0), int(Age3.RETOUR_J), "\n" + raison if raison != "" else ""]
 
 
 func _recherche(b: Dictionary, quoi: String, nom: String, page := 0) -> void:
@@ -259,7 +314,7 @@ func _case(orbite: int, nom: Callable, action: Callable, etat: Callable, aide: C
 	l.visible = false
 	b.add_child(l)
 	cadran.orbites[orbite].add_child(b)
-	_toutes.append({"bouton": b, "nom": nom, "page": page, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?", "signe": "cycle" if page == TOURNER else ""})
+	_toutes.append({"bouton": b, "nom": nom, "page": page, "action": action, "etat": etat, "aide": aide, "prix": prix, "code": code, "lettre": l, "bas": bas, "vu": "?", "signe": "cycle" if page == TOURNER else "", "gagne": Callable()})
 
 
 ## Le prix se pose sur la dernière ligne du bouton.
@@ -288,7 +343,8 @@ func _peindre(c: Dictionary) -> void:
 		c.lettre.text = _lettre(cases.find(c))
 	var fait := "%d %%" % int(camp.village.avance(c.code) * 100.0) if etat == "cours" else ""
 	var manque: Array = prix.keys().filter(func(r): return camp.gens.stock[r] < prix[r])
-	var vu := "%s %s %s %s" % [etat, prix, fait, manque]
+	var gagne: int = c.gagne.call() if c.gagne.is_valid() else 0
+	var vu := "%s %s %s %s %d" % [etat, prix, fait, manque, gagne]
 	if vu == c.vu:
 		return
 	c.vu = vu
@@ -304,6 +360,9 @@ func _peindre(c: Dictionary) -> void:
 			c.bas.add_child(hud._icone("acquis", int(taille * 0.9), Kit.BON))
 		c.bas.add_child(_mot("Acquis" if etat == "acquis" else fait, taille, Kit.BON if etat == "acquis" else encre))
 		return
+	if gagne > 0:   # une vente : ce que l'on reçoit
+		c.bas.add_child(_mot("+ %d" % gagne, taille, encre if etat != "pauvre" else Kit.DISCRET))
+		c.bas.add_child(hud._icone(SIGNES["or"], int(taille * 0.9), encre))
 	for r in prix:
 		var col := Kit.MAUVAIS if r in manque and etat != "choisi" else encre
 		c.bas.add_child(_mot(str(prix[r]), taille, col))
@@ -371,6 +430,8 @@ func _etat(b: Dictionary, quoi: String) -> String:
 	if Age2.COMMANDES.has(quoi):
 		if Age2.COMMANDES[quoi].demande != "" and not camp.village.sait(Age2.COMMANDES[quoi].demande):
 			return "verrou"
+		if quoi.begins_with("alliance>") and camp.village.cite.allie == quoi.get_slice(">", 1):
+			return "acquis"
 	elif quoi != "personne":
 		if camp.village.sait(quoi):
 			return "acquis"
@@ -400,8 +461,12 @@ func _aide(b: Dictionary, quoi: String) -> String:
 			"vos bâtiments" if camp.village.age == 1 else "vos bâtiments principaux", prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
 	else:
 		var sert: String = Age2.COMMANDES[quoi].sert if Age2.COMMANDES.has(quoi) else Age2.EVOLUTIONS[quoi][4]
-		if Age2.NOTES.has(quoi):
-			sert += "\n" + Age2.NOTES[quoi]
+		if Village.note(quoi) != "":
+			sert += "\n" + Village.note(quoi)
+		if quoi.begins_with("caravane>"):
+			if camp.village.cite.allie == quoi.get_slice(">", 1):
+				sert += "\nVotre alliée : %d pièces, sans taxe" % camp.village.cite.gain(quoi.get_slice(">", 1))
+			sert += "\n%d sur %d pour ce marché" % [camp.village.cite.du_marche(b.n).size(), Age3.CARAVANES]
 		if Age2.COMBATTANTS.has(quoi):
 			sert += "\n%d points de vie · %s" % [camp.village.vie_max({"arme": quoi}), coups(Age2.COMBATTANTS[quoi], camp.village)]
 		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]

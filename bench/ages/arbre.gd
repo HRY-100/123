@@ -23,13 +23,14 @@ func _init() -> void:
 func montrer() -> void:
 	Kit.vider(corps)
 	var v = camp.village
+	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
 	if v.age > 2:
-		_rang("Âge III · Bâtiments", Age3.FORMES.keys().map(_batiment))
-		corps.add_child(Kit.texte(20, "Les 16 évolutions de l'Âge III et ses autres bâtiments ne sont pas encore dans le jeu.", Kit.DISCRET, true))
+		_age(3, "Âge III · ", Age3.BRANCHES, Age3.EVOS.keys(), changes + Age3.BATS.keys())
+		corps.add_child(Kit.texte(20, "Le camp militaire et ses 2 évolutions ne sont pas encore dans le jeu.", Kit.DISCRET, true))
 	if v.age > 1:
 		var bats: Array = Age2.FORMES.keys() + Age2.BATS.keys().filter(func(x): return not Age2.FORMES.has(x))
-		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), bats.filter(func(x): return v.age == 2 or not Age3.FORMES.has(x)))
-		_age(1, "Âge I · ", Age.BRANCHES, Age.EVOS.keys(), Age.MENU.filter(func(x): return x != "piege" and not Age2.FORMES.has(x) and (v.age == 2 or not Age3.FORMES.has(x))))
+		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), bats.filter(func(x): return not x in changes))
+		_age(1, "Âge I · ", Age.BRANCHES, Age.EVOS.keys(), Age.MENU.filter(func(x): return x != "piege" and not Age2.FORMES.has(x) and not x in changes))
 	else:
 		_age(1, "", Age.BRANCHES, Age.EVOS.keys(), ["tente"] + Age.MENU.filter(func(x): return x != "piege"))
 	if Village.SUIVANT.has(v.age):
@@ -55,7 +56,7 @@ func _vers() -> void:
 ## Une rangée par branche, puis les bâtiments. La lettre de la branche vient après le chiffre de l'âge.
 func _age(n: int, avant: String, branches: Array, evos: Array, bats: Array) -> void:
 	for br in branches:
-		var codes := evos.filter(func(c): return c[n - 1] == br[0])
+		var codes := evos.filter(func(c): return c[mini(n - 1, 1)] == br[0])
 		_rang("%s%s  ·  %d sur %d" % [avant, br[1], codes.filter(camp.village.sait).size(), codes.size()], codes.map(_evolution))
 	_rang(avant + "Bâtiments", bats.map(_batiment))
 
@@ -110,7 +111,7 @@ func _evolution(code: String) -> Control:
 		"cours": bas = "Recherche en cours"
 		"possible": bas = "%s · %s · %s" % [ou, Ordres.prix_texte(v.prix_de(code)), Ordres.duree_texte(v.duree(code))]
 		_: bas = v.verrou(code)
-	return _carte(e[5], e[0], e[4] + ("\n" + Age2.NOTES[code] if Age2.NOTES.has(code) else ""), bas, etat)
+	return _carte(e[5], e[0], e[4] + ("\n" + v.note(code) if v.note(code) != "" else ""), bas, etat)
 
 
 func _batiment(type: String) -> Control:

@@ -1,8 +1,13 @@
 extends Node3D
 ## Les routes sur le sol : de la terre tassée, aux bords irréguliers, qui va jusqu'aux bâtiments qu'elle
-## touche. Un maillage par carré de 16 m, refait quand une route ou un bâtiment y change.
+## touche. Un maillage par carré de 16 m, refait quand une route ou un bâtiment y change. Avec l'Ingénierie
+## civile (Âge III) : des pavés aux bords nets, et des ponts de pierre.
 
 const Monde := preload("res://bench/ages/monde.gd")
+const Routes := preload("res://bench/ages/routes.gd")
+const TRAVEE := 4.0                    # longueur du modèle du pont (m)
+const PONT := "res://modeles/age_03/AGE03_PONT.gltf"
+const PAVES := "res://modeles/age_03/tex_sol%s.jpg"
 const CARRE := 16.0                    # m
 const FIN := 2.0                       # points du maillage par mètre
 const DEMI := 0.95                     # demi-largeur de la route (m) [PI]
@@ -16,6 +21,9 @@ var camp
 var _carres := {}                      # carré → {noeud, terre : points sans herbe}
 var _a_refaire := {}
 var _matiere: StandardMaterial3D
+var _paves := false                    # les routes sont pavées
+var _ponts := {}                       # pont (ses mailles, en texte) → son nœud
+var _travee: Mesh
 var _bord := FastNoiseLite.new()
 var _voile: MultiMeshInstance3D        # ce que l'on trace ou efface
 
@@ -26,21 +34,65 @@ func preparer(c) -> void:
 	_bord.seed = 11
 	_bord.frequency = 0.45
 	_matiere = StandardMaterial3D.new()
-	_matiere.albedo_texture = load(TERRE % "")
 	_matiere.normal_enabled = true
-	_matiere.normal_texture = load(TERRE % "_normal")
+	paver()
 	_matiere.roughness = 1.0
 	_matiere.vertex_color_use_as_albedo = true
-	_matiere.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_matiere.render_priority = -1       # sous les anneaux de choix
 	changer(camp.village.routes.mailles.keys())
 	montrer()
+
+
+## La terre ou les pavés, selon ce que l'on sait ; toutes les routes sont à refaire.
+func paver() -> void:
+	_paves = camp.village.sait("3D1")
+	_matiere.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR if _paves else BaseMaterial3D.TRANSPARENCY_ALPHA
+	_matiere.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE if _paves else BaseMaterial3D.ALPHA_ANTIALIASING_OFF
+	_matiere.albedo_texture = load((PAVES if _paves else TERRE) % "")
+	_matiere.normal_texture = load((PAVES if _paves else TERRE) % "_normal")
+	for ici in _carres:
+		_a_refaire[ici] = true
 
 
 ## Ces mailles de route ont changé.
 func changer(mailles: Array) -> void:
 	for c in mailles:
 		_marquer(camp.monde.centre(c), Monde.PAS * 1.5)
+	var la := {}
+	for p in camp.village.routes.ponts:
+		var cle := str([p.a, p.b, p.mailles])
+		la[cle] = true
+		if not _ponts.has(cle):
+			_ponts[cle] = _batir_pont(p)
+	for cle in _ponts.keys():
+		if not la.has(cle):
+			_ponts[cle].queue_free()
+			_ponts.erase(cle)
+
+
+## Des travées bout à bout, un peu étirées pour tomber juste d'une rive à l'autre.
+func _batir_pont(p: Dictionary) -> Node3D:
+	if _travee == null:
+		var x: Node = load(PONT).instantiate()
+		_travee = (x.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		x.free()
+	var n := Node3D.new()
+	add_child(n)
+	var nb := maxi(2, roundi(p.long / TRAVEE))
+	for k in nb:
+		var h0 := Routes.tablier(p, float(k) / nb)
+		var h1 := Routes.tablier(p, float(k + 1) / nb)
+		var c: Vector2 = p.de + p.u * p.long * (k + 0.5) / nb
+		var l: float = p.long / nb
+		var mi := MeshInstance3D.new()
+		mi.mesh = _travee
+		mi.transform = Transform3D(Basis(Vector3(p.u.x * l, h1 - h0, p.u.y * l) / TRAVEE, Vector3.UP, Vector3(-p.u.y, 0.0, p.u.x)), Vector3(c.x, (h0 + h1) * 0.5, c.y))
+		n.add_child(mi)
+	return n
+
+
+func _sol(q: Vector2) -> float:
+	return camp.monde.sol.call(q.x, q.y)
 
 
 ## Un bâtiment est apparu ou parti : la route qui le touche va jusqu'à lui, ou n'y va plus.
@@ -81,11 +133,11 @@ func _traits(r: Rect2) -> Array:
 	for y in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			var c := Vector2i(x, y)
-			if not m.has(c):
+			if not m.has(c) or monde.ponts.has(c):
 				continue
 			var seule := true
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 1)]:
-				if m.has(c + d) and (d.x == 0 or d.y == 0 or not (m.has(c + Vector2i(d.x, 0)) or m.has(c + Vector2i(0, d.y)))):
+				if m.has(c + d) and not monde.ponts.has(c + d) and (d.x == 0 or d.y == 0 or not (m.has(c + Vector2i(d.x, 0)) or m.has(c + Vector2i(0, d.y)))):
 					l.append([monde.centre(c), monde.centre(c + d)])
 					seule = false
 			if seule:
@@ -133,7 +185,10 @@ func _refaire(ici: Vector2i) -> void:
 		if loin[i] < bord:
 			@warning_ignore("integer_division")
 			var q := coin + Vector2(i % n, i / n) / FIN
-			fort[i] = 1.0 - smoothstep(-FLOU, FLOU, loin[i] - DEMI - _bord.get_noise_2d(q.x, q.y) * 0.45)
+			if _paves:   # une pente régulière, que la carte graphique coupe net au milieu
+				fort[i] = clampf(0.5 - (loin[i] - DEMI - _bord.get_noise_2d(q.x, q.y) * 0.1) / 1.6, 0.0, 1.0)
+			else:
+				fort[i] = 1.0 - smoothstep(-FLOU, FLOU, loin[i] - DEMI - _bord.get_noise_2d(q.x, q.y) * 0.45)
 			if fort[i] > 0.35:
 				terre[Vector2i((q * FIN).floor())] = true
 	for y in n - 1:
@@ -147,8 +202,9 @@ func _refaire(ici: Vector2i) -> void:
 					@warning_ignore("integer_division")
 					var d := Vector2(k % n, k / n) / FIN
 					var q := coin + d
-					pts.append(Vector3(d.x, camp.hauteur(q) + 0.045, d.y))
+					pts.append(Vector3(d.x, _sol(q) + 0.045, d.y))
 					var clair := 1.02 - 0.2 * smoothstep(0.2, DEMI, loin[k]) + _bord.get_noise_2d(q.x * 0.35 + 90.0, q.y * 0.35) * 0.16
+					clair = lerpf(clair, 0.62, 0.6) if _paves else clair
 					cols.append(Color(clair, clair, clair, fort[k]))
 					uvs.append(d / 4.0)
 				idx.append(rang[k])
@@ -209,4 +265,4 @@ func projeter(mailles: Array, efface: bool) -> void:
 	(_voile.multimesh.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = OTER if efface else POSER
 	for k in mini(mailles.size(), VOILE_MAX):
 		var p: Vector2 = camp.monde.centre(mailles[k])
-		_voile.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, Vector3(p.x, camp.hauteur(p) + 0.13, p.y)))
+		_voile.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.13, p.y)))

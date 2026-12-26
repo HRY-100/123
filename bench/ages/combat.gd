@@ -6,6 +6,7 @@ extends RefCounted
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 
 const PREMIER := 4.0          # jours entre l'entrée dans l'Âge II et le premier raid
 const ENTRE := 3.0            # jours entre deux raids
@@ -126,7 +127,7 @@ func attaquer() -> bool:
 		if village.batiments.values().any(func(b): return b.pos.distance_to(q) < ECART):
 			continue
 		@warning_ignore("integer_division")
-		_arriver(q, clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, gens.gens.size() / PAR_PILLARD))))
+		_arriver(q, clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, gens.nombre() / PAR_PILLARD))))
 		return true
 	dans = Age.JOUR
 	return false
@@ -146,6 +147,7 @@ func _arriver(q: Vector2, nb: int) -> void:
 		pillards.append(x)
 	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}}
 	_dire("raid", {"nb": nb, "cote": cote(q), "pos": q})
+	village.cite.secourir()
 
 
 ## D'où ils viennent, vu du village : le nord est en haut de la petite carte.
@@ -160,6 +162,7 @@ func _finir() -> void:
 	dans = ENTRE * Age.JOUR
 	for m in village.batiments.values():   # on relève ce qui tient encore
 		m.erase("pv")
+	village.cite.raccompagner()
 	_dire("raid_fini", b)
 
 
@@ -336,9 +339,9 @@ func _abattre(m: Dictionary) -> void:
 		_dire("breche", {"b": m})
 
 
-## Points de vie d'une longueur de palissade ; moins si elle n'est pas finie.
+## Points de vie d'une longueur de palissade ou de rempart ; moins si elle n'est pas finie.
 func mur_plein(m: Dictionary) -> float:
-	return MUR_VIE * maxf(0.1, m.fait)
+	return MUR_VIE * (Age3.MUR if village.sait("3A2") else 1.0) * maxf(0.1, m.fait)
 
 
 func _regarder(x: Pillard, q: Vector2, dt: float) -> void:
@@ -462,7 +465,7 @@ func blesser(p, n: float, x: Pillard) -> void:
 	p.vie -= n
 	p.calme = 0.0
 	if p.vie <= 0.0:
-		bilan.morts += 1
+		bilan.morts += int(not p.renfort)
 		gens.mourir(p)
 	elif p.etat == "repos":
 		gens._commencer(p, {"type": "attaquer", "r": x.n, "pos": x.pos, "poste": p.pos})

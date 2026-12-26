@@ -305,12 +305,12 @@ func _poser(e: Vector2, maj: bool) -> void:
 		camp.hud.ordres.fermer()
 
 
-## Palissade : la ligne du point pressé jusqu'à la souris. Le bois paie les premières longueurs.
+## Palissade ou rempart : la ligne du point pressé jusqu'à la souris. La réserve paie les premières longueurs.
 func _tendre(p: Vector2) -> void:
 	_ligne = camp.village.ligne(_trace if _trace != Vector2.INF else p, p)
-	var prix: int = camp.village.prix_bat("palissade").bois
+	var res: String = camp.village.prix_bat("palissade").keys()[0]
 	@warning_ignore("integer_division")
-	var reste: int = camp.gens.stock.bois / prix
+	var reste: int = camp.gens.stock[res] / int(camp.village.prix_bat("palissade")[res])
 	for e in _ligne:
 		var bon: bool = reste > 0 and camp.village.refus("palissade", e[0]) == ""
 		reste -= int(bon)
@@ -321,16 +321,17 @@ func _dire_ligne() -> String:
 	var n := _ligne.filter(func(e): return e[4]).size()
 	if n == 0:
 		return _pourquoi_pas("palissade", _ligne[0][0])
-	var prix: int = camp.village.prix_bat("palissade").bois
-	return ("Appuyer, puis glisser : %d bois par longueur" % prix if _trace == Vector2.INF else "%d m : %d bois" % [roundi(_ligne.reduce(func(l, e): return l + (2.0 * e[2] if e[4] else 0.0), 0.0)), n * prix]) \
-		+ (", avec une porte" if _ligne.any(func(e): return e[3] and e[4]) else "") + ("  ·  en rouge : %d sans place ou sans bois" % (_ligne.size() - n) if n < _ligne.size() else "")
+	var res: String = camp.village.prix_bat("palissade").keys()[0]
+	var prix: int = camp.village.prix_bat("palissade")[res]
+	return ("Appuyer, puis glisser : %d %s par longueur" % [prix, res] if _trace == Vector2.INF else "%d m : %d %s" % [roundi(_ligne.reduce(func(l, e): return l + (2.0 * e[2] if e[4] else 0.0), 0.0)), n * prix, res]) \
+		+ (", avec une porte" if _ligne.any(func(e): return e[3] and e[4]) else "") + ("  ·  en rouge : %d sans place ou sans %s" % [_ligne.size() - n, res] if n < _ligne.size() else "")
 
 
 ## Route : ce qui sera tracé ou effacé si l'on relâche ici, et ce que cela change pour les bâtiments.
 func _tendre_route(p: Vector2) -> void:
 	var r = camp.village.routes
 	var de := _trace if _trace != Vector2.INF else p
-	var vu := "%s %s %s %d %d %d" % [pose, camp.monde.maille(de), camp.monde.maille(p), r.mailles.size(), camp.village.batiments.size(), camp.gens.stock.pierre]
+	var vu := "%s %s %s %d %d %d %d" % [pose, camp.monde.maille(de), camp.monde.maille(p), r.mailles.size(), camp.village.batiments.size(), camp.gens.stock.pierre, camp.gens.stock.bois]
 	if vu == _troncon_vu:
 		return
 	_troncon_vu = vu
@@ -354,12 +355,14 @@ func _tendre_route(p: Vector2) -> void:
 		return
 	var prix: Dictionary = r.prix(_troncon)
 	if _trace == Vector2.INF:
-		_troncon_dit += " : %d pierre tous les 2 m" % prix.pierre if not prix.is_empty() else ""
+		_troncon_dit += " : %s tous les 2 m" % Village.dire_prix(prix) if not prix.is_empty() else ""
 		return
 	_troncon_bon = camp.village.manque_pour(prix) == ""
-	_troncon_dit += " : %d pierre" % prix.pierre if not prix.is_empty() else ""
+	if not r.ponts_de(_troncon).is_empty():
+		_troncon_dit += ", avec un pont"
+	_troncon_dit += " : " + Village.dire_prix(prix) if not prix.is_empty() else ""
 	if not _troncon_bon:
-		_troncon_dit += "  ·  il en manque %d" % (prix.pierre - camp.gens.stock.pierre)
+		_troncon_dit += "  ·  il en manque %d" % (prix.pierre - camp.gens.stock.pierre) if prix.size() == 1 else "  ·  i" + camp.village.manque_pour(prix).substr(1).trim_suffix(".")
 	elif not l.is_empty():
 		_troncon_dit += "  ·  relie " + camp.village.liste(l)
 	elif not reseau.has(_troncon[0]):
