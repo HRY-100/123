@@ -11,6 +11,8 @@ const Village := preload("res://bench/ages/village.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
+const VIE := Color(0.45, 0.85, 0.35)       # sur le paysage, les mêmes à tous les âges
+const ENNEMI := Color(0.97, 0.27, 0.2)
 const SEUIL := 7.0               # px : au-delà, le clic devient un rectangle
 const DOUBLE_MS := 350
 const BORD := 10.0               # px du bord de l'image où la vue glisse
@@ -66,9 +68,14 @@ func _boite(p: Vector2, haut := 1.8, large := 0.45, marge := 5.0) -> Rect2:
 
 
 func personne_sous(e: Vector2) -> Gens.Personne:
-	var mieux: Gens.Personne = null
+	return _le_plus_pres(camp.gens.gens, e)
+
+
+## De ces personnes ou de ces pillards, celui que ce point de l'écran désigne.
+func _le_plus_pres(qui: Array, e: Vector2) -> Variant:
+	var mieux = null
 	var dmin := INF
-	for p in camp.gens.gens:
+	for p in qui:
 		var b := _boite(p.pos)
 		if b.has_point(e) and b.get_center().distance_to(e) < dmin:
 			dmin = b.get_center().distance_to(e)
@@ -76,9 +83,13 @@ func personne_sous(e: Vector2) -> Gens.Personne:
 	return mieux
 
 
-## Personne, bête, ressource, bâtiment ou tente sous ce point de l'écran ; vide sinon.
-func sous(e: Vector2) -> Dictionary:
+## Personne, pillard, bête, ressource, bâtiment ou tente sous ce point de l'écran ; vide sinon.
+## ennemi : dans une mêlée, c'est le pillard que l'on désigne, et non celui qui le combat.
+func sous(e: Vector2, ennemi := false) -> Dictionary:
 	var p := personne_sous(e)
+	var x = _le_plus_pres(camp.combat.pillards, e)
+	if x and (ennemi or not p):
+		return {"genre": "pillard", "n": x.n}
 	if p:
 		return {"personne": p}
 	for a in camp.monde.animaux:
@@ -136,6 +147,9 @@ func place_objet(o: Dictionary) -> Vector2:
 		"batiment": return camp.village.batiments[o.n].pos if camp.village.batiments.has(o.n) else Vector2.INF
 		"tente": return camp.monde.site + Monde.TENTE
 		"cerf": return camp.monde.animal(o.n).pos
+		"pillard":
+			var x = camp.combat.pillard(o.n)
+			return x.pos if x else Vector2.INF
 	return camp.monde.gisements[o.n].pos if camp.monde.gisements.has(o.n) else Vector2.INF
 
 
@@ -153,7 +167,10 @@ func intention() -> String:
 		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue de %s ne touche cet endroit : il faudra en tracer une" % camp.village.maison()
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
+	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente"]:   # un combattant ne travaille pas
+		return "Aller là"
 	match survol.genre:
+		"pillard": return "Attaquer le pillard" + ("" if choix.any(func(p): return p.arme != "") else " sans arme")
 		"tente": return ("Rapporter à " if choix.any(func(p): return p.charge > 0) else "Aller à ") + camp.village.maison()
 		"cerf":
 			if camp.monde.animal(survol.n).espece == "cerf":
@@ -199,6 +216,11 @@ func choisir(qui: Array, ajouter := false) -> void:
 	objet = {}
 
 
+## Ceux du choix qui travaillent : un combattant ne bâtit pas et ne rapporte rien.
+func ouvriers() -> Array:
+	return choix.filter(func(p): return p.arme == "")
+
+
 func _basculer(p) -> void:
 	if p in choix:
 		choix.erase(p)
@@ -206,9 +228,10 @@ func _basculer(p) -> void:
 		choisir([p], true)
 
 
-func a_l_ecran() -> Array:
+## Tous ceux de l'image qui font le même métier que cette personne : habitants, défenseurs, frondeurs, archers.
+func a_l_ecran(comme) -> Array:
 	var vue := get_viewport_rect()
-	return camp.gens.gens.filter(func(p): return vue.has_point(_boite(p.pos).get_center()))
+	return camp.gens.gens.filter(func(p): return p.arme == comme.arme and vue.has_point(_boite(p.pos).get_center()))
 
 
 func _clic(e: Vector2, maj: bool, ctrl: bool) -> void:
@@ -217,7 +240,7 @@ func _clic(e: Vector2, maj: bool, ctrl: bool) -> void:
 	var p = s.get("personne")
 	if p:
 		if ctrl or (p == _dernier_choix and t - _dernier_clic < DOUBLE_MS):   # toutes celles de l'image
-			choisir(a_l_ecran(), maj)
+			choisir(a_l_ecran(p), maj)
 		elif maj:
 			_basculer(p)
 		else:
@@ -275,7 +298,7 @@ func _poser(e: Vector2, maj: bool) -> void:
 	if raison != "":
 		camp.hud.dire(raison)
 		return
-	camp.gens.employer(choix, camp.village.fonder(pose, p), _pose_suite)
+	camp.gens.employer(ouvriers(), camp.village.fonder(pose, p), _pose_suite)
 	_pose_suite = maj
 	if not maj:
 		pose = ""
@@ -375,9 +398,10 @@ func _tracer(e: Vector2, maj: bool) -> void:
 	if l.is_empty():
 		camp.hud.dire(_pourquoi_pas("palissade", de))
 		return
-	for k in choix.size():
+	var qui := ouvriers()
+	for k in qui.size():
 		@warning_ignore("integer_division")
-		camp.gens.employer([choix[k]], l[k * l.size() / choix.size()], _pose_suite)
+		camp.gens.employer([qui[k]], l[k * l.size() / qui.size()], _pose_suite)
 	_pose_suite = maj
 	if not maj:
 		pose = ""
@@ -434,7 +458,7 @@ func ordre_ici(e: Vector2, maj: bool, ctrl := false) -> void:
 		if objet.get("genre", "") == "tente":
 			rallier(e)
 		return
-	var s := sous(e)
+	var s := sous(e, true)
 	if s.is_empty() or s.has("personne"):
 		var p: Vector2 = camp.sol_vise(e)
 		if p != Vector2.INF:
@@ -450,7 +474,7 @@ func aller(p: Vector2, maj: bool) -> void:
 	camp.dessin.reperer(p)
 
 
-## Ordre sur une chose : récolter, chasser, capturer, bâtir, cultiver, rapporter. Tente n° −1 : au
+## Ordre sur une chose : attaquer, récolter, chasser, capturer, bâtir, cultiver, rapporter. Tente n° −1 : au
 ## dépôt le plus proche. chasse : la bête, même si l'on pourrait la capturer.
 func agir(s: Dictionary, maj := false, chasse := false) -> void:
 	match s.genre:
@@ -465,6 +489,8 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 				camp.gens.capturer(choix, camp.monde.animal(s.n), maj)
 			else:
 				camp.gens.chasser(choix, camp.monde.animal(s.n), maj)
+		"pillard":
+			camp.gens.attaquer(choix, camp.combat.pillard(s.n), maj)
 		"batiment":
 			var b: Dictionary = camp.village.batiments[s.n]
 			var prise := _dans_le_piege(b) if b.type == "piege" else 0
@@ -529,7 +555,8 @@ func _groupe(k: int, ctrl: bool, maj: bool) -> void:
 				g.erase(p)
 		groupes[k] = choix.duplicate()
 		return
-	if not groupes.has(k) or groupes[k].is_empty():
+	groupes[k] = groupes.get(k, []).filter(func(p): return p in camp.gens.gens)   # sans ceux qui sont morts
+	if groupes[k].is_empty():
 		return
 	choisir(groupes[k], maj)
 	var t := Time.get_ticks_msec()
@@ -694,7 +721,7 @@ func suivre(dt: float) -> void:
 	if not objet.is_empty() and (place_objet(objet) == Vector2.INF or (objet.genre == "cerf" and camp.monde.animal(objet.n).mort)):
 		var a: Dictionary = camp.monde.animal(objet.n) if objet.genre == "cerf" else {}
 		objet = {"genre": "viande", "n": a.gisement} if not a.is_empty() and camp.monde.gisements.has(a.gisement) else {}
-	if choix.is_empty() and not pose in VOIRIE:
+	if ouvriers().is_empty() and not pose in VOIRIE:
 		pose = ""
 	if pose != "palissade" and not pose in VOIRIE:
 		_trace = Vector2.INF
@@ -734,7 +761,7 @@ func suivre(dt: float) -> void:
 		camp.glisser(d.limit_length(1.0) * GLISSE, dt)
 	var tour := float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
 	camp.lacet_but += tour * 1.6 * dt
-	survol = {} if get_viewport().gui_get_hovered_control() != null or _rectangle or pose != "" else sous(_souris)
+	survol = {} if get_viewport().gui_get_hovered_control() != null or _rectangle or pose != "" else sous(_souris, not choix.is_empty())
 
 
 # --- Dessin ------------------------------------------------------------------------------------
@@ -742,12 +769,19 @@ func suivre(dt: float) -> void:
 func _draw() -> void:
 	if camp == null or not camp._booted:
 		return
+	var raid: bool = camp.combat.en_cours()
 	for p in camp.gens.gens:
-		if p in choix or survol.get("personne") == p:
-			_jauge(p)
+		if p in choix or survol.get("personne") == p or (raid and p.vie < camp.village.vie_max(p)):
+			_jauge(p, camp.village.vie_max(p), VIE)
+			_numero(p)
 		if p in choix and not p.file.is_empty():
 			_file(p)
+	for x in camp.combat.pillards:   # toujours : le rouge les distingue des gens du village
+		_jauge(x, x.VIE, ENNEMI)
 	for b in camp.village.batiments.values():
+		if b.has("pv"):
+			_barre(b, b.pv / camp.combat.mur_plein(b), VIE)
+			continue
 		if not b.fini:
 			if b.type != "palissade" or b.fait > 0.0:   # une ligne en a des dizaines : seulement celles où l'on travaille
 				_barre(b, b.fait, Kit.IVOIRE)
@@ -766,18 +800,28 @@ func _draw() -> void:
 		draw_rect(r, Color(Kit.IVOIRE, 0.9), false, 2.0)
 
 
-## Points de vie au-dessus de la tête, et numéro du groupe.
-func _jauge(p) -> void:
+## Points de vie au-dessus de la tête, de quelqu'un du village ou d'un pillard.
+func _jauge(p, plein: float, col: Color) -> void:
+	var r := _place_jauge(p)
+	if r.size.x > 0.0:
+		draw_rect(r.grow(1.5), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(p.vie / plein, 0.0, 1.0), r.size.y)), col)
+
+
+func _place_jauge(p) -> Rect2:
 	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + 2.05, p.pos.y)
 	if camp._cam.is_position_behind(tete):
-		return
-	var e: Vector2 = camp._cam.unproject_position(tete)
+		return Rect2()
 	var l := clampf(2300.0 / camp.dist, 26.0, 64.0)
-	var r := Rect2(e - Vector2(l * 0.5, 7.0), Vector2(l, 6.0))
-	draw_rect(r.grow(1.5), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(r.position, Vector2(l * p.vie / camp.village.vie_max(), 6.0)), Kit.BON)
+	return Rect2(camp._cam.unproject_position(tete) - Vector2(l * 0.5, 7.0), Vector2(l, 6.0))
+
+
+## Numéro du groupe, à droite de ses points de vie.
+func _numero(p) -> void:
+	var r := _place_jauge(p)
+	var l := r.size.x
 	var g := groupe_de(p)
-	if g >= 0:
+	if g >= 0 and l > 0.0:
 		draw_string_outline(Kit.police("fort"), r.position + Vector2(l + 6.0, 9.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color.BLACK)
 		draw_string(Kit.police("fort"), r.position + Vector2(l + 6.0, 9.0), str(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Kit.IVOIRE)
 

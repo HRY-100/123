@@ -8,6 +8,7 @@ extends "res://bench/city_build.gd"
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Combat := preload("res://bench/ages/combat.gd")
 const Dessin := preload("res://bench/ages/dessin.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
 const Hud := preload("res://bench/ages/hud.gd")
@@ -32,6 +33,7 @@ const PAS_MAX := 0.1            # s : le temps du jeu avance par petits pas, à 
 var monde := Monde.new()
 var gens := Gens.new()
 var village := Village.new()
+var combat := Combat.new()
 var dessin: Dessin
 var commandes: Commandes
 var hud: Hud
@@ -136,6 +138,7 @@ func _ready() -> void:
 		dessin.tout_tondre()
 	gens.sur = _evenement
 	village.sur = _evenement
+	combat.sur = _evenement
 	_monter_interface()
 	_diag = Mesures.new()
 	add_child(_diag)
@@ -278,8 +281,12 @@ func _peupler() -> void:
 	monde.barrer_camp()
 	gens.monde = monde
 	gens.village = village
+	gens.combat = combat
 	village.monde = monde
 	village.gens = gens
+	combat.monde = monde
+	combat.village = village
+	combat.gens = gens
 	if _repris.is_empty():
 		for e in _semis:
 			var ech := monde.alea.randf_range(0.8, 1.45) if e[0] == "arbre" else monde.alea.randf_range(0.85, 1.12)
@@ -322,6 +329,7 @@ func _peupler() -> void:
 			if int(g.get("animal", 0)) > 0:
 				monde.animal(int(g.animal)).gisement = g.n
 		_time = float(_repris.temps)
+		combat.lire(_repris.get("combat", {}))
 		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
 	if _repris.has("fertiles"):
 		for f in _repris.fertiles:
@@ -384,6 +392,7 @@ func avancer(t: float) -> void:
 		monde.avancer_animaux(p)
 		gens.avancer(p)
 		village.avancer(p)
+		combat.avancer(p)
 		t -= p
 
 
@@ -563,7 +572,7 @@ func etat() -> Dictionary:
 			a.espece, a.lieu, a.mene, a.piege, snappedf(a.dom, 0.1), snappedf(a.age, 0.1)])
 	var d := gens.ecrire()
 	d.merge({"graine": _map_seed, "temps": _time, "jour": jour(), "ressources": res, "animaux": betes,
-		"village": village.ecrire(), "fertiles": monde.fertiles.map(func(f): return [snappedf(f.pos.x, 0.01), snappedf(f.pos.y, 0.01), f.r]),
+		"village": village.ecrire(), "combat": combat.ecrire(), "fertiles": monde.fertiles.map(func(f): return [snappedf(f.pos.x, 0.01), snappedf(f.pos.y, 0.01), f.r]),
 		"vue": [vise_but.x, vise_but.y, dist_but], "groupes": commandes.groupes_a_ecrire(), "gestion": gestion.ch.garder()})
 	return d
 

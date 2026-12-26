@@ -1,0 +1,531 @@
+extends RefCounted
+## Combats du village, dès l'Âge II : les raids, les pillards, les coups et ce que l'on jette. Les pillards
+## viennent pour les réserves : chacun emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les
+## combattent, et la palissade si elle leur barre la route. Sans affichage. Les nombres sont proposés [PI].
+
+const Monde := preload("res://bench/ages/monde.gd")
+const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
+
+const PREMIER := 4.0          # jours entre l'entrée dans l'Âge II et le premier raid
+const ENTRE := 3.0            # jours entre deux raids
+const NOMBRE := 3             # pillards du premier raid ; un de plus à chaque fois
+const NOMBRE_MAX := 15
+const PAR_PILLARD := 5        # jamais plus d'un pillard pour … personnes, passé le premier raid
+const LOIN := 160.0           # d'où ils viennent (m) : une minute de marche
+const ECART := 55.0           # ils n'apparaissent pas à moins de … d'un bâtiment
+const VITESSE := 2.6
+const CHARGE := 0.85          # leur vitesse quand ils emportent quelque chose
+const DEGATS := 3.0
+const COUP_S := 1.4
+const BUTIN := 20             # ce que chacun emporte
+const PILLER_S := 8.0
+const FUITE := 0.66           # quand cette part d'entre eux est tombée, les autres s'enfuient
+const VUE := 35.0             # un combattant sans ordre va vers un pillard à moins de… (m)
+const SUIVRE := 55.0          # et revient à son poste s'il doit s'en éloigner de plus de…
+const CONTACT := 1.6
+const PRES := 7.0             # un pillard s'en prend au combattant qui l'approche à moins de…
+const RENDRE := 16.0          # ou à celui qui l'a touché, à moins de…
+const MUR_VIE := 150.0        # une longueur de palissade
+const MUR_PRES := 3.4
+const CALME_S := 8.0          # après le dernier coup, on se remet
+const SOIN := 0.5             # points de vie par seconde
+const TIR_VITE := 24.0        # m/s
+const CLOS_S := 20.0
+const COTES := ["de l'est", "du sud-est", "du sud", "du sud-ouest", "de l'ouest", "du nord-ouest", "du nord", "du nord-est"]
+
+
+class Pillard extends RefCounted:
+	const VIE := 25.0
+	var n := 0
+	var pos := Vector2.ZERO
+	var cap := 0.0
+	var vie := VIE
+	var vitesse := 0.0
+	var etat := "vient"                 # vient, pille, part
+	var fait := ""                      # geste du moment : "", marche, frappe, prend
+	var chemin := PackedVector2Array()
+	var pas := 0
+	var refaire := 0.0
+	var temps := 0.0
+	var cible := 0                      # personne qu'il combat
+	var mur := 0                        # longueur de palissade qu'il abat
+	var but := -1                       # dépôt qu'il vise
+	var butin := {}
+	var sortie := Vector2.ZERO
+
+
+var monde: Monde
+var village                              # village.gd
+var gens                                 # gens.gd
+var sur := Callable()                    # (événement, données) : affichage et interface
+var pillards: Array[Pillard] = []
+var tirs: Array[Dictionary] = []         # en l'air : {de, n, t, duree, objet, degats, par}
+var raids := 0                           # raids passés
+var dans := PREMIER * Age.JOUR           # secondes avant le prochain
+var bilan := {}                          # raid en cours : {nb, tues, partis, morts, perdu}
+var _suivant := 1
+var _clos := [0, 0.0]                    # village trouvé fermé avec tant de longueurs de palissade, vrai encore … s
+
+
+func _dire(quoi: String, d := {}) -> void:
+	if sur.is_valid():
+		sur.call(quoi, d)
+
+
+func en_cours() -> bool:
+	return not bilan.is_empty()
+
+
+func pillard(n: int) -> Pillard:
+	for x in pillards:
+		if x.n == n:
+			return x
+	return null
+
+
+# --- Le temps passe ----------------------------------------------------------------------------
+
+func avancer(dt: float) -> void:
+	for p in gens.gens:
+		p.calme += dt
+		if p.calme > CALME_S and p.vie < village.vie_max(p):
+			p.vie = minf(p.vie + SOIN * dt, village.vie_max(p))
+	if village.age < 2 or dt <= 0.0:
+		return
+	_voler(dt)
+	if not en_cours():
+		dans -= dt
+		if dans <= 0.0:
+			attaquer()
+		return
+	_clos[1] -= dt
+	var portes := _portes()
+	for x: Pillard in pillards.duplicate():
+		var avant := x.pos
+		_agir(x, portes, dt)
+		x.vitesse = avant.distance_to(x.pos) / dt
+	_ecarter(dt)
+	if pillards.is_empty():
+		_finir()
+
+
+## Des pillards apparaissent au loin, tous du même côté. Rend faux si aucun endroit ne convient.
+func attaquer() -> bool:
+	var devant := monde.maille_libre(monde.site + Vector2(0.0, 9.0), 3)
+	var z := monde.morceau(devant)
+	var murs := _murs().keys()
+	for essai in 90:
+		var a := monde.alea.randf() * TAU
+		var q := monde.site + Vector2.from_angle(a) * (LOIN + essai)   # un grand village : de plus loin
+		var m := monde.cote * 0.5 - 12.0
+		if absf(q.x) > m or absf(q.y) > m or not monde.libre(monde.maille(q)):
+			continue
+		if monde.zone(q) != z and (murs.is_empty() or monde.percer(monde.maille(q), devant, murs).is_empty()):   # un village tout fermé n'est pas à l'abri
+			continue
+		if village.batiments.values().any(func(b): return b.pos.distance_to(q) < ECART):
+			continue
+		@warning_ignore("integer_division")
+		_arriver(q, clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, gens.gens.size() / PAR_PILLARD))))
+		return true
+	dans = Age.JOUR
+	return false
+
+
+func _arriver(q: Vector2, nb: int) -> void:
+	var z := monde.zone(q)
+	for k in nb:
+		var x := Pillard.new()
+		x.n = _suivant
+		_suivant += 1
+		x.pos = monde.point_libre(q + Vector2.from_angle(k * 2.4) * 1.1 * sqrt(k), z)
+		if x.pos == Vector2.INF:
+			x.pos = q
+		x.sortie = q
+		x.cap = atan2(monde.site.x - q.x, monde.site.y - q.y)
+		pillards.append(x)
+	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}}
+	_dire("raid", {"nb": nb, "cote": cote(q), "pos": q})
+
+
+## D'où ils viennent, vu du village : le nord est en haut de la petite carte.
+func cote(q: Vector2) -> String:
+	return COTES[posmod(roundi((q - monde.site).angle() / (TAU / 8.0)), 8)]
+
+
+func _finir() -> void:
+	var b := bilan
+	bilan = {}
+	raids += 1
+	dans = ENTRE * Age.JOUR
+	for m in village.batiments.values():   # on relève ce qui tient encore
+		m.erase("pv")
+	_dire("raid_fini", b)
+
+
+# --- Un pillard ----------------------------------------------------------------------------------
+
+func _agir(x: Pillard, portes: Array, dt: float) -> void:
+	x.fait = ""
+	if x.etat != "part" and bilan.tues >= bilan.nb * FUITE:
+		_partir(x)
+	if x.etat != "part" and _se_battre(x, dt):
+		return
+	match x.etat:
+		"vient":
+			var b := _depot(x)
+			if _avancer_vers(x, monde.autour(village.centre(b), village.rayon_depot(b), x.pos), 2.0, portes, dt):
+				x.etat = "pille"
+				x.temps = 0.0
+		"pille":
+			if x.but < 0 or not village.batiments.has(x.but):
+				x.etat = "vient"
+				return
+			x.fait = "prend"
+			_regarder(x, village.centre(village.batiments[x.but]), dt)
+			x.temps += dt
+			if x.temps >= PILLER_S:
+				_prendre(x)
+				_partir(x)
+		"part":
+			if _avancer_vers(x, x.sortie, 3.0, portes, dt):
+				bilan.partis += 1
+				for r in x.butin:
+					bilan.perdu[r] = int(bilan.perdu.get(r, 0)) + x.butin[r]
+				pillards.erase(x)
+				_dire("pillard_parti", {"x": x})
+
+
+## Le dépôt le plus proche où il y a à prendre ; la maison communautaire sinon.
+func _depot(x: Pillard) -> Dictionary:
+	if village.batiments.has(x.but):
+		return village.batiments[x.but]
+	var mieux: Dictionary = village.batiments[0]
+	for b in village.batiments.values():
+		if village.en_service(b) and not village.infos(b).depots.is_empty() and b.pos.distance_to(x.pos) < mieux.pos.distance_to(x.pos):
+			mieux = b
+	x.but = mieux.n
+	return mieux
+
+
+## La nourriture d'abord ; s'il n'y en a plus, du bois, puis de la pierre.
+func _prendre(x: Pillard) -> void:
+	for r in [Monde.RES_NOURRITURE, Monde.RES_BOIS, Monde.RES_PIERRE]:
+		var n := mini(BUTIN, gens.stock[r])
+		if n > 0:
+			gens.stock[r] -= n
+			x.butin = {r: n}
+			_dire("vol", {"x": x, "res": r, "combien": n})
+			return
+
+
+func _partir(x: Pillard) -> void:
+	x.etat = "part"
+	x.cible = 0
+	x.refaire = 0.0
+	x.pas = x.chemin.size()
+
+
+## Il combat celui qui l'a touché, ou le combattant qui l'approche. Faux s'il n'a personne devant lui.
+func _se_battre(x: Pillard, dt: float) -> bool:
+	var p = gens.personne(x.cible)
+	if p == null or p.bateau > 0 or p.pos.distance_to(x.pos) > RENDRE + 2.0 or not monde.vue_libre(x.pos, p.pos):
+		x.cible = 0
+		p = null
+		var dmin := PRES
+		for q in gens.gens:
+			if q.arme != "" and q.bateau == 0 and q.pos.distance_to(x.pos) < dmin and monde.vue_libre(x.pos, q.pos):
+				dmin = q.pos.distance_to(x.pos)
+				p = q
+		if p == null:
+			return false
+		x.cible = p.n
+		x.temps = 0.0
+	x.refaire = 0.0   # ensuite, il refera son chemin
+	_regarder(x, p.pos, dt)
+	if p.pos.distance_to(x.pos) > CONTACT:
+		x.fait = "marche"
+		x.pos = x.pos.move_toward(p.pos, minf(VITESSE * dt, p.pos.distance_to(x.pos) - CONTACT * 0.8))
+		return true
+	x.fait = "frappe"
+	x.temps += dt
+	if x.temps >= COUP_S:
+		x.temps -= COUP_S
+		_dire("coup", {"pos": p.pos})
+		blesser(p, DEGATS, x)
+	return true
+
+
+## Marche vers q ; vrai une fois à moins de loin. Un mur en travers : il l'abat d'abord.
+func _avancer_vers(x: Pillard, q: Vector2, loin: float, portes: Array, dt: float) -> bool:
+	if x.pos.distance_to(q) <= loin:
+		return true
+	x.refaire -= dt
+	if x.refaire <= 0.0:
+		x.refaire = 2.5
+		_tracer(x, q, portes)
+	var m: Dictionary = village.batiments.get(x.mur, {})
+	if not m.is_empty() and x.pos.distance_to(m.pos) <= MUR_PRES:
+		x.fait = "frappe"
+		_regarder(x, m.pos, dt)
+		x.temps += dt
+		if x.temps >= COUP_S:
+			x.temps -= COUP_S
+			_abattre(m)
+		return false
+	if x.mur > 0 and m.is_empty():   # la brèche est faite
+		x.mur = 0
+		x.refaire = 0.0
+	var reste := VITESSE * (CHARGE if not x.butin.is_empty() else 1.0) * dt
+	x.fait = "marche"
+	while reste > 0.0 and x.pas < x.chemin.size():
+		var d := x.chemin[x.pas] - x.pos
+		if d.length() > 0.02:
+			x.cap = lerp_angle(x.cap, atan2(d.x, d.y), 1.0 - exp(-11.0 * dt))
+		if d.length() > reste:
+			x.pos += d.normalized() * reste
+			break
+		reste -= d.length()
+		x.pos = x.chemin[x.pas]
+		x.pas += 1
+	return false
+
+
+## Le chemin jusqu'à q, portes fermées ; s'il n'y en a pas, jusqu'à la palissade à abattre.
+func _tracer(x: Pillard, q: Vector2, portes: Array) -> void:
+	x.mur = 0
+	x.pas = 0
+	var ca := monde.maille_libre(x.pos, 3)
+	var cb := monde.maille_libre(q, 5)
+	var murs := _murs()
+	# Chercher en vain une entrée fait parcourir toute la carte : une fois pour tous les pillards suffit.
+	var clos: bool = _clos[0] == murs.size() and _clos[1] > 0.0
+	var l := monde.trajet(ca, cb, portes) if ca.x >= 0 and cb.x >= 0 and not clos else []
+	if l.is_empty() and ca.x >= 0 and cb.x >= 0:
+		l = monde.percer(ca, cb, murs.keys())
+		for i in l.size():
+			if murs.has(l[i]):
+				x.mur = murs[l[i]]
+				l = l.slice(0, i)
+				if not clos:
+					_clos = [murs.size(), CLOS_S]
+				break
+	x.chemin = monde.lisser(x.pos, l, portes)
+	if l.is_empty() and x.mur == 0:   # aucun chemin : tout droit, pour qu'un raid finisse toujours
+		x.chemin = PackedVector2Array([q])
+
+
+## Palissades, portes comprises : maille → numéro.
+func _murs() -> Dictionary:
+	var d := {}
+	for b in village.batiments.values():
+		if b.type == "palissade":
+			d[monde.maille(b.pos)] = b.n
+	return d
+
+
+func _portes() -> Array:
+	return village.batiments.values().filter(func(b): return b.get("porte", false)).map(func(b): return monde.maille(b.pos))
+
+
+func _abattre(m: Dictionary) -> void:
+	m.pv = minf(float(m.get("pv", INF)), mur_plein(m)) - DEGATS
+	_dire("coup", {"pos": m.pos})
+	if m.pv <= 0.0:
+		village.retirer(m)
+		_dire("breche", {"b": m})
+
+
+## Points de vie d'une longueur de palissade ; moins si elle n'est pas finie.
+func mur_plein(m: Dictionary) -> float:
+	return MUR_VIE * maxf(0.1, m.fait)
+
+
+func _regarder(x: Pillard, q: Vector2, dt: float) -> void:
+	var d := q - x.pos
+	x.cap = lerp_angle(x.cap, atan2(d.x, d.y), 1.0 - exp(-9.0 * dt))
+
+
+func _ecarter(dt: float) -> void:
+	for i in pillards.size():
+		for j in range(i + 1, pillards.size()):
+			var a := pillards[i]
+			var b := pillards[j]
+			var d := b.pos - a.pos
+			if d.length() >= 0.8:
+				continue
+			var u := d.normalized() if d.length() > 0.01 else Vector2.from_angle(a.n * 2.1)
+			for e in [[a, -1.0], [b, 1.0]]:
+				var q: Vector2 = e[0].pos + u * float(e[1]) * 0.9 * dt
+				if monde.libre(monde.maille(q)):
+					e[0].pos = q
+
+
+# --- Les personnes ---------------------------------------------------------------------------------
+
+func arme(p) -> Dictionary:
+	return Age2.COMBATTANTS.get(p.arme, Age2.SANS_ARME)
+
+
+## Portée de cette personne ; 0 : elle frappe au contact.
+func portee(p) -> float:
+	return float(arme(p).portee) * village.portee()
+
+
+## Le pillard le plus proche de ce point, à moins de r ; rien sinon.
+func proche(c: Vector2, r: float) -> Pillard:
+	var mieux: Pillard = null
+	for x in pillards:
+		if x.pos.distance_to(c) < r:
+			r = x.pos.distance_to(c)
+			mieux = x
+	return mieux
+
+
+## Un combattant sans ordre défend l'endroit où il est.
+func guetter(p) -> void:
+	if p.arme == "" or pillards.is_empty():
+		return
+	var poste: Vector2 = p.ordre.get("pos", p.pos) if p.etat == "marche" else p.pos
+	var x := proche(p.pos, maxf(VUE, portee(p)))
+	if x:
+		gens._commencer(p, {"type": "attaquer", "r": x.n, "pos": x.pos, "poste": poste})
+
+
+## Va vers le pillard et le combat, au contact ou de loin.
+func combattre(p, dt: float) -> void:
+	var x := pillard(int(p.ordre.r))
+	if x == null or (p.ordre.has("poste") and x.pos.distance_to(p.ordre.poste) > SUIVRE):
+		_apres(p)
+		return
+	p.ordre.pos = x.pos
+	var a := arme(p)
+	var loin := portee(p)
+	var d: float = p.pos.distance_to(x.pos)
+	if d <= maxf(loin, CONTACT):
+		p.chemin.clear()
+		gens._regarder(p, x.pos, dt)
+		p.temps += dt
+		if p.temps >= float(a.coup_s):
+			p.temps -= float(a.coup_s)
+			var n: float = float(a.degats) * village.degats()
+			if loin > 0.0:
+				tirs.append({"de": p.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, d / TIR_VITE), "objet": a.jet, "degats": n, "par": p.n})
+			else:
+				_dire("coup", {"pos": x.pos})
+				toucher(x, n, p)
+		return
+	p.temps = float(a.coup_s) * 0.6   # arrivé à portée, le premier coup part presque aussitôt
+	p.refaire -= dt
+	if p.refaire <= 0.0 or p.pas >= p.chemin.size():
+		p.refaire = 0.5
+		if not gens._marcher_vers(p, x.pos):
+			_dire("impossible", {"p": p})
+			_apres(p, false)
+			return
+	gens._marcher(p, dt)
+
+
+## Son pillard est tombé ou parti : un autre tout près, sinon son poste, ou le travail d'avant.
+func _apres(p, encore := true) -> void:
+	var o: Dictionary = p.ordre
+	if not p.file.is_empty():
+		gens._suivant(p)
+		return
+	var x := proche(o.get("poste", p.pos), VUE) if encore and p.arme != "" else null
+	if x:
+		p.ordre.r = x.n
+		p.refaire = 0.0
+	elif o.has("poste") and p.pos.distance_to(o.poste) > 1.0:
+		gens._commencer(p, {"type": "aller", "pos": o.poste, "garde": true})
+	elif o.has("reprendre"):
+		gens.reprendre(p, o.reprendre)
+	else:
+		gens._suivant(p)
+
+
+## Un pillard est touché ; il se retourne contre qui l'a fait, s'il est à portée.
+func toucher(x: Pillard, n: float, p) -> void:
+	x.vie -= n
+	if x.vie <= 0.0:
+		pillards.erase(x)
+		bilan.tues += 1
+		for r in x.butin:
+			village.garder(r, x.butin[r])
+		_dire("pillard_tombe", {"x": x, "p": p})
+	elif p != null and x.etat != "part" and gens.personne(x.cible) == null and p.pos.distance_to(x.pos) < RENDRE:
+		x.cible = p.n
+
+
+## Une personne est touchée ; si elle n'a pas d'autre ordre, elle rend les coups.
+func blesser(p, n: float, x: Pillard) -> void:
+	p.vie -= n
+	p.calme = 0.0
+	if p.vie <= 0.0:
+		bilan.morts += 1
+		gens.mourir(p)
+	elif p.etat == "repos":
+		gens._commencer(p, {"type": "attaquer", "r": x.n, "pos": x.pos, "poste": p.pos})
+
+
+func _voler(dt: float) -> void:
+	for l in tirs.duplicate():
+		l.t += dt
+		if l.t >= l.duree:
+			tirs.erase(l)
+			var x := pillard(l.n)
+			if x:
+				toucher(x, l.degats, gens.personne(l.par))
+
+
+# --- Pour l'interface --------------------------------------------------------------------------------
+
+func activite(x: Pillard) -> String:
+	if x.cible > 0:
+		return "Combat"
+	match x.etat:
+		"pille": return "Pille : %s" % village.infos(village.batiments[x.but]).nom if village.batiments.has(x.but) else "Pille"
+		"part":
+			for r in x.butin:
+				return "Repart avec %d %s" % [x.butin[r], r]
+			return "S'enfuit"
+	return "Abat la palissade" if x.mur > 0 and x.fait == "frappe" else "Vient piller les réserves"
+
+
+# --- Sauvegarde ------------------------------------------------------------------------------------------
+
+func ecrire() -> Dictionary:
+	var l := []
+	for x in pillards:
+		l.append({"pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n})
+	return {"raids": raids, "dans": dans, "bilan": bilan, "pillards": l}
+
+
+## Absent d'une partie d'avant les combats : le premier raid se compte depuis sa réouverture.
+func lire(d: Dictionary) -> void:
+	raids = int(d.get("raids", 0))
+	dans = float(d.get("dans", PREMIER * Age.JOUR))
+	for e in d.get("pillards", []):
+		var x := Pillard.new()
+		x.n = int(e.n)
+		x.pos = Vector2(e.pos[0], e.pos[1])
+		x.sortie = Vector2(e.sortie[0], e.sortie[1])
+		x.cap = float(e.cap)
+		x.vie = float(e.vie)
+		x.etat = str(e.etat)
+		x.temps = float(e.temps)
+		x.but = int(e.but)
+		x.butin = _entiers(e.butin)
+		pillards.append(x)
+		_suivant = maxi(_suivant, x.n + 1)
+	var b: Dictionary = d.get("bilan", {})
+	if not b.is_empty():
+		bilan = _entiers(b.duplicate())
+		bilan.perdu = _entiers(b.perdu)
+
+
+static func _entiers(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k in d:
+		out[k] = int(d[k]) if d[k] is float else d[k]
+	return out

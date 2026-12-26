@@ -35,9 +35,8 @@ const EVOS := {
 ## Ce qui, dans l'effet d'une évolution, attend une autre partie du jeu.
 const NOTES := {
 	"2C1": "Ouvre aussi l'échange des poteries. Pour l'instant, seul le grain se porte : l'eau va toute seule aux champs.",
-	"2C2": "Rien ne blesse encore : les combats ne sont pas dans le jeu.",
-	"2E1": "Le défenseur et le frondeur viendront avec les combats ; la palissade se bâtit déjà.",
-	"2E2": "Pas encore de combats : à la chasse, une bête tombe en 2 coups au lieu de 3.",
+	"2C2": "Les combattants aussi.",
+	"2E2": "À la chasse, une bête tombe en 2 coups au lieu de 3.",
 }
 
 ## Bâtiment de l'Âge I → sa forme de l'Âge II et l'évolution qui l'ouvre. Le reste ne change pas : la
@@ -63,7 +62,7 @@ const BATS := {
 	"palissade": {"nom": "Palissade", "court": "Palissade", "demande": ["2E1"], "sert": "Ferme le village aux raids", "bois": 5, "pierre": 0, "temps": 4.0, "demi": 1.0, "barre": 1.0, "haut": 2.2, "depots": [], "loge": 0, "icone": "palissade", "modele": "age_02/AGE02_PALISSADE"},
 }
 ## Une longueur de palissade où l'on passe.
-const PORTE := {"nom": "Porte de la palissade", "sert": "On y passe ; elle se fermera aux raids", "barre": 0.0, "modele": "age_02/AGE02_PORTE"}
+const PORTE := {"nom": "Porte de la palissade", "sert": "On y passe ; elle se ferme devant les pillards", "barre": 0.0, "modele": "age_02/AGE02_PORTE"}
 
 ## Menu « Bâtir » de l'Âge II, en deux pages, au nom d'une seule ligne. La maison y prend la place de l'abri et de la hutte [PI].
 const MENU := [["Village", ["maison", "stockage", "reserve", "atelier", "poterie", "tissage", "metallurgie", "menuiserie", "palissade"]],
@@ -97,6 +96,16 @@ const LOT := 10                        # poteries ou tissus par échange
 const TROC := {"poterie": 100, "tissu": 120}   # nourriture, bois ou pierre reçus pour un lot
 const OR := 5                          # une unité d'or en vaut autant
 
+## Qui vient pour combattre. Les points de vie, les coups et les prix sont proposés [PI]. portee : en parts
+## de la portée de chasse (10 m, 20 avec les Armes de jet) ; 0 : au contact. jet : ce qu'il lance.
+const COMBATTANTS := {
+	"defenseur": {"nom": "Défenseur", "vie": 45, "degats": 5.0, "coup_s": 1.2, "portee": 0.0, "jet": "", "demande": "2E1", "prix": {"nourriture": 60, "bois": 20}, "icone": "bouclier", "sert": "Lance et bouclier : il tient tête aux pillards, au contact"},
+	"frondeur": {"nom": "Frondeur", "vie": 30, "degats": 4.0, "coup_s": 1.8, "portee": 1.0, "jet": "caillou", "demande": "2E1", "prix": {"nourriture": 40, "pierre": 20}, "icone": "fronde", "sert": "Il lance ses pierres de loin, même par-dessus la palissade"},
+	"archer": {"nom": "Archer", "vie": 28, "degats": 4.0, "coup_s": 1.5, "portee": 1.3, "jet": "fleche", "demande": "F2", "prix": {"nourriture": 40, "bois": 30}, "icone": "arc", "sert": "Il tire plus vite et de plus loin que le frondeur"},
+}
+const FORMER_S := 20.0
+const SANS_ARME := {"nom": "", "vie": 25, "degats": 2.0, "coup_s": 1.5, "portee": 0.0, "jet": ""}
+
 ## Ce qu'un bâtiment prépare sans le rechercher. prix : « bête » se prend dans un enclos, à la fin.
 static var COMMANDES := _commandes()
 ## Tout ce que l'on connaît, d'un âge à l'autre.
@@ -127,6 +136,9 @@ static func _commandes() -> Dictionary:
 		"chariot": {"nom": "Chariot", "court": "Chariot", "lieu": "menuiserie", "demande": "2D3", "prix": {"bois": 80, "pierre": 20}, "temps": 40.0, "icone": "chariot",
 			"sert": "Tiré par une bête de vos enclos ; clic droit sur la menuiserie pour le prendre, et l'on porte 5 charges"},
 	}
+	for c in COMBATTANTS:
+		var e: Dictionary = COMBATTANTS[c]
+		d[c] = {"nom": e.nom, "court": "Former :\n" + str(e.nom).to_lower(), "lieu": "tente", "demande": e.demande, "prix": e.prix, "temps": FORMER_S, "icone": e.icone, "sert": e.sert}
 	for objet in TROC:
 		for res in ["nourriture", "bois", "pierre", "or"]:
 			var n: int = TROC[objet] if res != "or" else TROC[objet] / OR

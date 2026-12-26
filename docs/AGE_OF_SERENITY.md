@@ -158,8 +158,8 @@ des deux voies suffit pour l'Âge II.
 - Fichiers : `bench/ages/age1.gd` (données), `village.gd` (règles), `ordres.gd` (ordres du Cadran), `arbre.gd` (fenêtre). Essai :
   `outils/tests/test_age1.gd`, en cinq parties (donnees, gestes, regles, elevage, sauver).
 
-**Pas encore là** : l'archer et le combat (« Arc » ne sert qu'à la
-chasse), naissances de personnes, dangers, sons. Les modèles sont ceux du lot d'essai, pas encore les versions ultra réalistes. La fluidité
+**Pas encore là** : le combat (l'archer se forme à l'Âge II, partie 17 ;
+à l'Âge I, « Arc » ne sert qu'à la chasse), naissances de personnes, dangers, sons. Les modèles sont ceux du lot d'essai, pas encore les versions ultra réalistes. La fluidité
 n'a pas été mesurée sur le PC du propriétaire.
 
 ## 10. Musiques (24 décembre 2026, à valider)
@@ -271,7 +271,7 @@ La voie de l'Âge I qui n'a pas été suivie reste ouverte à la recherche, comm
 
 ## 15. La suite de l'Âge II (24 décembre 2026, à valider)
 
-Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/ARBRE_DES_AGES.md` est complet, combats exceptés.
+Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/ARBRE_DES_AGES.md` est complet avec les combats, partie 17.
 
 ![Le village](ages/age2_batiments.jpg)
 ![Bâtir](ages/age2_batir.jpg)
@@ -312,8 +312,7 @@ Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/
   `dessin.gd` ; modèles par `outils/blender/ages/age02_village.py`. Essai : `outils/tests/test_village.gd`, en huit parties (donnees, effets,
   ateliers, bateaux, chariots, palissade, menus, sauver).
 
-**Pas encore là** : le défenseur, le frondeur, les raids et tout combat. La palissade ne fait que barrer le chemin, le tissage protège de coups que
-personne ne donne. Personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
+**Pas encore là** : personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
 l'Âge III n'est pas programmé. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 16. Pas de route, pas de service (demandé par le propriétaire le 24 décembre 2026, validé le 26 avec tous ses choix)
@@ -369,3 +368,59 @@ les ponts ; son gain ne change pas.
   `commandes.gd`, `ordres.gd`, `hud.gd`. Essai : `outils/tests/test_route.gd`, en quatre parties (inactif, trace, neolithique, reprise).
 
 **Pas encore là** : routes bâties par les personnes, routes pavées, ponts. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 17. Les combats de l'Âge II (26 décembre 2026, choisis par le propriétaire comme suite ; nombres à valider)
+
+Des pillards viennent prendre les réserves du village. On forme des combattants à la maison communautaire, on les dirige comme dans Age of
+Empires, et la palissade sert enfin.
+
+![Un raid, vu de près](ages/combat_melee.jpg)
+![Former des combattants](ages/combat_former.jpg)
+![L'alerte et la petite carte](ages/combat_alerte.jpg)
+![Les armes et les gestes](ages/combat_gestes.jpg)
+
+| Combattant [PI] | Ouvert par | Prix | Points de vie | Coups | Portée |
+|---|---|---|---|---|---|
+| Défenseur (lance et bouclier) | Défense villageoise | 60 nourriture, 20 bois | 45 | 5 toutes les 1,2 s | au contact |
+| Frondeur | Défense villageoise | 40 nourriture, 20 pierre | 30 | 4 toutes les 1,8 s | 10 m, 20 m avec les Armes de jet |
+| Archer | Arc (Âge I) | 40 nourriture, 30 bois | 28 | 4 toutes les 1,5 s | 26 m |
+| Habitant sans arme, sur ordre seulement | | | 25 | 2 toutes les 1,5 s | au contact |
+| Pillard | | | 25 | 3 toutes les 1,4 s | au contact |
+
+Il faut 20 secondes et une place pour dormir par combattant. Le Tissage ajoute 40 % de points de vie, les Pointes de cuivre 50 % de dégâts.
+
+| Raid [PI] | |
+|---|---|
+| Le premier | quatre jours après le passage à l'Âge II ; la fenêtre du passage le dit |
+| Les suivants | trois jours après la fin du précédent |
+| Combien | trois pillards, puis un de plus à chaque raid ; jamais plus d'un pour cinq personnes (sauf les trois premiers), ni plus de quinze |
+| D'où | à 160 m environ, tous du même côté : une minute de marche |
+| Ce qu'ils veulent | 20 unités chacun, au dépôt le plus proche : nourriture, puis bois, puis pierre |
+| Qui ils frappent | ceux qui les combattent, jamais ceux qui travaillent |
+| Quand ils fuient | quand deux sur trois sont tombés ; abattu en chemin, un pillard rend ce qu'il emporte |
+| Palissade | ses portes se ferment devant eux. S'il existe une ouverture, ils en font le tour ; sinon ils abattent une longueur de 150 points de vie, 69 secondes pour un pillard seul. Ce qui tient encore est relevé après le raid |
+
+| Geste | Effet |
+|---|---|
+| Clic droit sur un pillard | l'attaquer ; dans une mêlée, c'est lui que l'on désigne |
+| Clic droit sur le sol | aller garder cet endroit. Un combattant sans ordre va de lui-même vers un pillard à moins de 35 m, ne le suit pas à plus de 55 m, puis reprend son poste |
+| Double-clic | tous ceux du même métier à l'écran : habitants, défenseurs, frondeurs ou archers |
+| Clic droit sur un arbre, un champ, un chantier | les combattants y vont, sans travailler |
+
+- Une alerte dit combien ils sont et d'où ils viennent ; la petite carte les montre en rouge et son cadre bat jusqu'à la fin du raid. Un bilan suit.
+- Une barre rouge marque chaque pillard, une barre verte chaque blessé du village. Derrière un arbre ou un mur, un pillard se devine en bleu, la
+  couleur de sa ceinture ; les gens du village, en ocre.
+- Un blessé se remet seul, 8 secondes après le dernier coup, d'un point toutes les 2 secondes [PI].
+- À zéro point de vie, on meurt : la place se libère, son chariot revient à la menuiserie.
+- Un habitant envoyé au combat reprend ensuite son travail.
+- Le jeu s'enregistre et se reprend en plein raid. Un village d'avant les combats se rouvre avec son premier raid dans quatre jours.
+
+Essayé sans affichage [ordre de grandeur, une carte] : trois défenseurs, trois frondeurs ou trois archers repoussent seuls le premier raid sans perte ;
+six combattants contre huit pillards, un mort au plus ; neuf contre quatorze, trois ou quatre morts. Sans défense, le premier raid coûte 60 nourriture.
+
+- Fichiers : `bench/ages/combat.gd` (règles), `age2.gd` (données), `gens.gd`, `village.gd`, `monde.gd`, `commandes.gd`, `hud.gd`, `ordres.gd`,
+  `corps.gd` et `dessin.gd` (armes, gestes, chute). Essai : `outils/tests/test_combat.gd`, en sept parties (former, raid, regles, palissade, ordres,
+  ecran, reprise).
+
+**Pas encore là** : villages ennemis, attaque hors du village, sons du combat, formations. Les pillards ne brûlent rien et ne s'en prennent pas aux
+bâtiments. La fluidité n'a pas été mesurée sur le PC du propriétaire.

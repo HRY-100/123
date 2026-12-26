@@ -277,6 +277,30 @@ func trajet(ca: Vector2i, cb: Vector2i, non: Array) -> Array:
 	return l
 
 
+## Mailles de ca à cb comme si celles-ci étaient libres : par où forcer une palissade.
+func percer(ca: Vector2i, cb: Vector2i, oui: Array) -> Array:
+	for c in oui:
+		_grille.set_point_solid(c, false)
+	var l := _grille.get_id_path(ca, cb)
+	for c in oui:
+		_grille.set_point_solid(c, not libre(c))
+	return l
+
+
+## Un tel trajet, tendu depuis a, sans couper par les mailles interdites.
+func lisser(a: Vector2, l: Array, non: Array) -> PackedVector2Array:
+	if l.is_empty():
+		return PackedVector2Array()
+	var ids: Array[Vector2i] = []
+	ids.assign(l)
+	for c in non:
+		_bloque[c.y * _cotes + c.x] += 1
+	var out := _tendre(a, centre(ids[-1]), ids, vue_libre)
+	for c in non:
+		_bloque[c.y * _cotes + c.x] -= 1
+	return out
+
+
 ## Le morceau de terre dont cette maille fait partie.
 func morceau(c: Vector2i) -> int:
 	return _racine(_zone[c.y * _cotes + c.x])

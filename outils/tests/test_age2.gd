@@ -248,7 +248,7 @@ func _ecran() -> void:
 	await images(2)
 	await touche(KEY_H)
 	await images(3)
-	check("la maison communautaire : arrivées, 6 recherches et l'autre page, sans le passage", c.hud._titre.text == "Maison communautaire" and c.hud.ordres.cases.size() == 8 and case_de(Age2.PASSAGE) == null, "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
+	check("la maison communautaire : arrivées, 6 recherches, 3 combattants et l'autre page, sans le passage", c.hud._titre.text == "Maison communautaire" and c.hud.ordres.cases.size() == 11 and case_de(Age2.PASSAGE) == null, "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
 	c.commandes.choisir([g[0]])
 	await images(3)
 	check("la fiche dit de qui elle descend", c.hud._contenu.find_children("*", "Label", true, false).any(func(l): return l.text == "Descend " + Passage.de(g[0].ancetre)))

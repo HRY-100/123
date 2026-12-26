@@ -1,11 +1,12 @@
 extends Node3D
 ## Image du camp, puis du village de l'Âge II : tente, feu, arbres, buissons, pierre, poissons, personnes, bêtes,
-## bâtiments et chantiers, cultures, anneaux de sélection. Lit monde.gd, gens.gd et village.gd ;
+## bâtiments et chantiers, cultures, pillards, anneaux de sélection. Lit monde.gd, gens.gd, village.gd et combat.gd ;
 ## n'y change rien.
 
 const Corps := preload("res://bench/ages/corps.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const Gens := preload("res://bench/ages/gens.gd")
+const Combat := preload("res://bench/ages/combat.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
@@ -80,6 +81,7 @@ const CHARIOT := "age_02/AGE02_CHARIOT"
 const ROUE := "age_02/AGE02_ROUE"
 const CHARGEMENT := "age_02/AGE02_CHARGEMENT"
 const BATEAU := "age_02/AGE02_BATEAU"
+const PORTE_FERMEE := 14.0            # une porte de la palissade se ferme quand un pillard est à moins de… (m)
 const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les roues font 1 m
 
 var camp
@@ -109,6 +111,8 @@ var _lignes: Array = []              # palissade que l'on trace : longueurs qui 
 var _a_tondre := {}                  # carrés d'herbe à refaire à la prochaine image
 var _attelages := {}                 # personne → {noeud, roues, charge, chevre, pos, cap}
 var _bateaux := {}                   # personne → son bateau
+var _pillards := {}                  # pillard → Figure
+var _tombes: Array = []              # corps à terre, qui disparaissent peu à peu
 var _ranges := {}                    # bâtiment → chariots et bateaux qui attendent là
 var _feu: OmniLight3D
 var _repere: MeshInstance3D          # là où l'ordre a été donné
@@ -150,6 +154,11 @@ func _nouveaux() -> void:
 			add_child(f)
 			_figures[p.n] = f
 			_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
+	for x in camp.combat.pillards:
+		if not _pillards.has(x.n):
+			var f := Corps.Figure.new(false, x.n % 6, 1, true)
+			add_child(f)
+			_pillards[x.n] = f
 	while _cerfs.size() < camp.monde.animaux.size():
 		var a: Dictionary = camp.monde.animaux[_cerfs.size()]
 		var k := Corps.Cerf.new(a.espece, a.male, a.n)
@@ -757,7 +766,7 @@ func reperer(p: Vector2, rayon := 0.75, agir := false) -> void:
 
 ## Rayon au sol de ce que l'on vise.
 static func rayon(genre: String) -> float:
-	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "batiment": 5.0}.get(genre, 1.0)
+	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "batiment": 5.0, "pillard": 0.6}.get(genre, 1.0)
 
 
 func evenement(quoi: String, d: Dictionary) -> void:
@@ -787,6 +796,21 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			for g in camp.monde.gisements.values():
 				if g.genre == "poisson" and not _objets.has(g.n):
 					_objets[g.n] = _banc(g)
+		"mort":
+			_tomber(_figures, d.p.n)
+			for l in [_anneaux, _bateaux, _cordes]:
+				if l.has(d.p.n):
+					l[d.p.n].queue_free()
+					l.erase(d.p.n)
+			if _attelages.has(d.p.n):
+				_attelages[d.p.n].noeud.queue_free()
+				_attelages.erase(d.p.n)
+		"pillard_tombe":
+			_tomber(_pillards, d.x.n)
+		"pillard_parti":
+			if _pillards.has(d.x.n):
+				_pillards[d.x.n].queue_free()
+				_pillards.erase(d.x.n)
 		"pris":
 			if d.g.genre == "arbre" and d.g.reste <= d.g.max - TOMBE_A:
 				_abattre(d.g)
@@ -822,9 +846,18 @@ func montrer(dt: float) -> void:
 		_personne(p, dt)
 		_naviguer(p)
 		_atteler(p, dt)
+	for x in camp.combat.pillards:
+		_pillard(x, dt)
+	for f in _tombes.duplicate():
+		if dt > 0.0 and f.tomber(dt):
+			_tombes.erase(f)
+			f.queue_free()
 	for b in camp.village.batiments.values():
 		if b.fini and b.type in ["menuiserie", "camp_peche"]:
 			_ranger(b)
+		elif b.fini and b.get("porte", false) and _batis.has(b.n):
+			var close: bool = camp.combat.proche(b.pos, PORTE_FERMEE) != null
+			_batis[b.n].noeud.get_child(0).mesh = _maille(Age2.BATS.palissade.modele if close else Age2.PORTE.modele)
 	for n in _ranges.keys():
 		if not camp.village.batiments.has(n):
 			for x in _ranges[n]:
@@ -859,6 +892,27 @@ func montrer(dt: float) -> void:
 	_montrer_choix()
 
 
+## Ce corps tombe et reste là un moment.
+func _tomber(l: Dictionary, n: int) -> void:
+	if l.has(n):
+		_tombes.append(l[n])
+		l.erase(n)
+
+
+func _pillard(x, dt: float) -> void:
+	var f = _pillards[x.n]
+	f.position = Vector3(x.pos.x, maxf(camp.hauteur(x.pos), camp.WATER_Y - 0.25), x.pos.y)
+	f.rotation.y = x.cap
+	var charge := ""
+	for r in x.butin:
+		charge = {"nourriture": "grain", "bois": "bois", "pierre": "pierre"}[r]
+	f.porter(charge)
+	f.tenir("massue" if charge == "" and x.fait != "prend" else "")
+	if dt > 0.0:
+		var geste: String = {"frappe": "frappe", "prend": "cueillir"}.get(x.fait, "marche" if x.vitesse > 0.4 else "")
+		f.poser(geste, x.temps / Combat.COUP_S - f._phase if geste == "frappe" else _t, x.vitesse, dt)
+
+
 func _personne(p, dt: float) -> void:
 	var f = _figures[p.n]
 	f.position = Vector3(p.pos.x, maxf(camp.hauteur(p.pos), camp.WATER_Y - 0.25) if p.bateau == 0 else camp.WATER_Y - 0.12 + sin(_t * 1.1 + p.n) * 0.03, p.pos.y)
@@ -867,7 +921,17 @@ func _personne(p, dt: float) -> void:
 	var outil := ""
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
+	if p.arme != "" and p.bateau == 0:
+		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc"}[p.arme]
+	f.parer(p.arme == "defenseur")
 	match p.etat:
+		"combat":
+			outil = outil if outil != "" else "hache"
+			if p.vitesse <= 0.4:
+				geste = {"lance": "estoc", "hache": "frappe"}.get(outil, outil)
+				t = p.temps / float(camp.combat.arme(p).coup_s) - f._phase
+				if geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
+					t = (p.temps / float(camp.combat.arme(p).coup_s) + 0.6) / 0.8 - f._phase
 		"travail", "vers":
 			var la: bool = p.etat == "travail"
 			match p.ordre.type:
@@ -1020,22 +1084,26 @@ func _ranger(b: Dictionary) -> void:
 
 
 func _voler() -> void:
-	var en_l_air: Array = camp.gens.lances
+	var en_l_air := []                   # [d'où, vers où, part du vol, objet]
+	for l in camp.gens.lances:
+		en_l_air.append([l.de, camp.monde.animal(l.animal).pos, l.t / Gens.VOL_S, "fleche" if camp.village.sait("F2") else "lance"])
+	for l in camp.combat.tirs:
+		var x = camp.combat.pillard(l.n)
+		if x:
+			en_l_air.append([l.de, x.pos, l.t / l.duree, l.objet])
 	while _lances.size() < en_l_air.size():
 		var m := MeshInstance3D.new()
-		m.mesh = Corps._objet("lance")
 		add_child(m)
 		_lances.append(m)
 	for k in _lances.size():
 		_lances[k].visible = k < en_l_air.size()
 		if k >= en_l_air.size():
 			continue
-		_lances[k].mesh = Corps._objet("fleche" if camp.village.sait("F2") else "lance")
-		var l: Dictionary = en_l_air[k]
-		var but: Vector2 = camp.monde.animal(l.animal).pos
-		var x := clampf(l.t / Gens.VOL_S, 0.0, 1.0)
+		var l: Array = en_l_air[k]
+		_lances[k].mesh = Corps._objet(l[3])
+		var x := clampf(l[2], 0.0, 1.0)
 		var q := func(u: float) -> Vector3:
-			var s: Vector2 = (l.de as Vector2).lerp(but, u)
+			var s: Vector2 = (l[0] as Vector2).lerp(l[1], u)
 			return Vector3(s.x, camp.hauteur(s) + lerpf(1.6, 0.9, u) + sin(u * PI) * 0.7, s.y)
 		var ici: Vector3 = q.call(x)
 		_lances[k].position = ici

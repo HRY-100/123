@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const Kit := preload("res://bench/ui/kit.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Combat := preload("res://bench/ages/combat.gd")
 const VITE := 8.0                    # un clic : le temps qui reste passe … fois plus vite
 const CERNES := """
 shader_type canvas_item;
@@ -141,6 +142,7 @@ static func changements(village, gens: Array) -> Array:
 		var quoi: String = ["L'enclos d'élevage remplace la ferme", "Votre ferme est devenue un enclos d'élevage"][n] if n < 2 else "Vos %d fermes sont devenues des enclos d'élevage" % n
 		o.append(["troupeau", "Domestication animale", quoi + " : viande, lait et laine, deux fois plus de nourriture par bête."])
 	o.append(["groupe", "Les descendants", "Chacun a laissé sa place à quelqu'un de sa famille, dans la même maison et au même travail.%s" % (" %s descend %s." % [gens[0].nom, de(gens[0].ancetre)] if not gens.is_empty() else "")])
+	o.append(["bouclier", "Des pillards viendront", "Dans %d jours, puis tous les %d jours environ, ils viendront prendre vos réserves. La Défense villageoise ouvre les combattants et la palissade." % [int(Combat.PREMIER), int(Combat.ENTRE)]])
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	return o
 

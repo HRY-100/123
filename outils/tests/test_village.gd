@@ -18,6 +18,7 @@ func _tout() -> void:
 		if p != "donnees":
 			await _nouveau()
 			await _passe()
+			c.combat.dans = 1e9   # les raids ont leur essai : test_combat.gd
 		await call("_" + p)
 	print("RÉSULTAT : %d réussis, %d échoués" % [ok, ko])
 	quit(1 if ko > 0 else 0)
@@ -96,8 +97,9 @@ func _donnees() -> void:
 		and Ordres.SIGNES.values().all(func(x): return icones.has(x)))
 	var modeles: Array = Age2.BATS.values().map(func(b): return b.modele) + Age2.BATS.values().map(func(b): return b.modele + "_OS") + [Age2.FORMES.maison.modele, Age2.PORTE.modele, Dessin.CHARIOT, Dessin.ROUE, Dessin.CHARGEMENT, Dessin.BATEAU]
 	check("chaque modèle existe", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
-	check("bateau, chariot et huit échanges", Age2.COMMANDES.size() == 10 and Age2.COMMANDES.values().all(func(x): return Age2.BATS.has(x.lieu) and Age2.EVOS.has(x.demande)))
-	check("ce qui attend une autre partie du jeu est dit", Age2.NOTES.keys() == ["2C1", "2C2", "2E1", "2E2"])
+	check("bateau, chariot, huit échanges et trois combattants", Age2.COMMANDES.size() == 13 and Age2.COMMANDES.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and Age2.EVOLUTIONS.has(x.demande)))
+	check("les combattants : ceux que l'arbre nomme", Age2.COMBATTANTS.values().all(func(x): return x.nom.to_lower() in str(Age2.EVOLUTIONS[x.demande][4]).to_lower()), str(Age2.COMBATTANTS.values().map(func(x): return Age2.EVOLUTIONS[x.demande][4])))
+	check("ce qui attend une autre partie du jeu est dit", Age2.NOTES.keys() == ["2C1", "2C2", "2E2"])
 
 
 # --- Ce que chaque évolution change ----------------------------------------------------------------
@@ -559,16 +561,16 @@ func _menus() -> void:
 	await touche(KEY_H)
 	await images(4)
 	var codes := Age2.EVOS.keys().filter(func(x): return Age2.EVOS[x][1] == "tente")
-	check("maison communautaire : arrivées, six recherches, et la page de l'Âge I", ord.cases.size() == 8 and codes.size() == 6 and codes.all(func(x): return case_de(x) != null) and ord.cases[7].bouton.text.begins_with("Recherches\nde l'Âge I"), str(ord.cases.size()))
-	await appuyer(ord.cases[7].bouton)
+	check("maison communautaire : arrivées, six recherches, trois combattants, et la page de l'Âge I", ord.cases.size() == 11 and codes.size() == 6 and (codes + Age2.COMBATTANTS.keys()).all(func(x): return case_de(x) != null) and ord.cases[10].bouton.text.begins_with("Recherches\nde l'Âge I"), str(ord.cases.size()))
+	await appuyer(ord.cases[10].bouton)
 	await images(4)
 	var restent := Age.EVOS.keys().filter(func(x): return Age.EVOS[x][1] == "tente" and not v.sait(x))
 	check("ce qu'il reste de l'Âge I s'y cherche encore", restent.size() > 0 and ord.cases.size() == restent.size() + 1 and restent.all(func(x): return case_de(x) != null), "%s %d" % [restent, ord.cases.size()])
 	savoir(restent)
 	await images(4)
-	check("tout acquis : plus de seconde page", ord.cases.size() == 7, str(ord.cases.size()))
+	check("tout acquis : plus de seconde page", ord.cases.size() == 10, str(ord.cases.size()))
 	var aide: String = case_de("2E1").tooltip_text
-	check("l'aide dit ce qui n'est pas encore dans le jeu", "viendront avec les combats" in aide, aide)
+	check("l'aide de la Défense villageoise : ce qu'elle ouvre, et rien n'y manque plus", "le défenseur, le frondeur et la palissade" in aide and not "viendront" in aide, aide)
 	# Chaque atelier a ses recherches et ses fabrications.
 	var attendu := {"poterie": 5, "tissage": 5, "metallurgie": 2, "menuiserie": 3, "stockage": 1, "parcelles": 0, "ferme": 0}
 	var compte := {}

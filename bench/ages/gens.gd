@@ -2,16 +2,17 @@ extends RefCounted
 ## Les personnes du camp et leurs ordres, comme dans Age of Empires : elles vont où on leur
 ## dit, récoltent, bâtissent, cultivent, élèvent, fabriquent, capturent, rapportent au dépôt le plus
 ## proche et reprennent d'elles-mêmes, à pied, avec un chariot ou en bateau. Sans affichage. Ce que les
-## évolutions changent est dans village.gd.
+## évolutions changent est dans village.gd ; les coups et les raids, dans combat.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Combat := preload("res://bench/ages/combat.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 
 const VITESSE := 3.0          # m/s [PI] : 20 par minute quand la ressource est à 30 m (règle de l'arbre)
 const VOL_S := 0.45           # vol de la lance
 const CHERCHE := 45.0         # ressource épuisée : on cherche la même à moins de… (m) [PI]
-const VIE := 25               # points de vie [PI] : rien ne blesse encore
+const VIE := 25               # points de vie de qui ne porte pas d'arme [PI]
 const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true], ["Koro", false], ["Neya", true], ["Taum", false], ["Wena", true]]   # [PI]
 ## Celles qui rejoignent le camp : une racine, puis « a » pour une femme et « o » pour un homme [PI].
 const RACINES := ["Ag", "Bel", "Dar", "En", "Gor", "Hal", "Ir", "Jen", "Kel", "Lun", "Mar", "Nor", "Or", "Pel", "Ran", "Sel", "Tor", "Ul", "Var", "Yen", "Zel", "Bran", "Ten", "Sor", "Mil", "Ket"]
@@ -26,7 +27,7 @@ class Personne extends RefCounted:
 	var ancetre := ""                   # Âge II : de qui elle descend, au camp de l'Âge I
 	var pos := Vector2.ZERO
 	var cap := 0.0                      # vers où elle regarde (0 = +Z)
-	var etat := "repos"                 # repos, marche, vers, travail, retour, chasse, capture, mene, accoste, debarque
+	var etat := "repos"                 # repos, marche, vers, travail, retour, chasse, capture, mene, accoste, debarque, combat, mort
 	var ordre := {}                     # ordre en cours
 	var file: Array = []                # ordres suivants (Maj + clic droit)
 	var chemin := PackedVector2Array()
@@ -36,7 +37,9 @@ class Personne extends RefCounted:
 	var porte := ""                     # genre de ce qu'elle porte
 	var temps := 0.0                    # temps du geste en cours
 	var refaire := 0.0                  # chasse : prochain calcul du chemin ; champ : prochain pas de côté
-	var vie := VIE
+	var vie := float(VIE)
+	var arme := ""                       # combattant : defenseur, frondeur ou archer
+	var calme := 1000.0                 # secondes depuis le dernier coup reçu
 	var vitesse := 0.0                  # vitesse réelle, pour l'animation
 	var chariot := false                # elle en mène un : cinq charges au lieu d'une
 	var bateau := 0                     # camp de pêche dont elle a pris le bateau
@@ -52,10 +55,12 @@ class Personne extends RefCounted:
 
 var monde: Monde
 var village: Village
+var combat: Combat
 var gens: Array[Personne] = []
 var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0}
 var lances: Array[Dictionary] = []     # en l'air : {de, animal, t}
 var sur := Callable()                  # (événement, données) : affichage et interface
+var _numero := 1                       # de la prochaine personne ; celui d'un mort ne resservira pas
 
 
 func creer() -> void:
@@ -68,14 +73,15 @@ func creer() -> void:
 
 func _nouvelle() -> Personne:
 	var p := Personne.new()
-	p.n = gens.size() + 1
+	p.n = _numero
+	_numero += 1
 	p.vie = village.vie_max()
 	_nommer(p)
 	gens.append(p)
 	return p
 
 
-## Prénom et sexe de la n-ième personne, selon l'âge. Jamais deux fois le même prénom.
+## Prénom et sexe de la n-ième personne, selon l'âge. Jamais deux vivants du même prénom.
 func _nommer(p: Personne) -> void:
 	var k := p.n - 1
 	if village.age == 1 and k < NOMS.size():
@@ -86,23 +92,30 @@ func _nommer(p: Personne) -> void:
 		k -= NOMS.size()
 	p.femme = k % 2 == 0
 	var racines: Array = RACINES if village.age == 1 else Age2.RACINES
-	@warning_ignore("integer_division")
-	var fins: Array = ["a", "o"] if village.age == 1 else Age2.FINS[mini(k / 2 / racines.size(), 1)]
-	@warning_ignore("integer_division")
-	p.nom = racines[(k / 2) % racines.size()] + fins[int(not p.femme)]
+	for _essai in racines.size() * 2:
+		@warning_ignore("integer_division")
+		var fins: Array = ["a", "o"] if village.age == 1 else Age2.FINS[(k / 2 / racines.size()) % 2]
+		@warning_ignore("integer_division")
+		p.nom = racines[(k / 2) % racines.size()] + fins[int(not p.femme)]
+		if not gens.any(func(q): return q != p and q.nom == p.nom):
+			return
+		k += 2
 
 
 ## Passage d'âge : chacun est remplacé par un descendant, à la même place et au même travail.
 func generations() -> void:
 	for p in gens:
 		p.ancetre = p.nom
-		p.vie = village.vie_max()
+		p.vie = village.vie_max(p)
 		_nommer(p)
 
 
-## Une personne nomade rejoint le camp devant ce bâtiment, puis va au point de ralliement.
-func accueillir(b: Dictionary) -> Personne:
+## Une personne nomade rejoint le camp devant ce bâtiment, puis va au point de ralliement. arme : elle
+## vient pour combattre.
+func accueillir(b: Dictionary, arme := "") -> Personne:
 	var p := _nouvelle()
+	p.arme = arme
+	p.vie = village.vie_max(p)
 	var devant := monde.site + Vector2(0.0, 9.0) if b.type == "tente" else Vector2(b.pos) + Vector2(0.0, float(village.infos(b).barre) + 1.0)
 	p.pos = monde.point_libre(devant + Vector2.from_angle(p.n * 2.4) * 0.8)
 	var r: Dictionary = b.ralliement
@@ -110,7 +123,7 @@ func accueillir(b: Dictionary) -> Personne:
 		recolter([p], monde.gisements[r.g])
 	elif r.has("b") and village.batiments.has(r.b):
 		employer([p], village.batiments[r.b])
-	elif r.has("genre"):   # la ressource du ralliement est épuisée : la même, tout près
+	elif r.has("genre") and arme == "":   # la ressource du ralliement est épuisée : la même, tout près
 		p.ordre = {"type": "recolter", "g": 0, "genre": r.genre, "pos": r.pos}
 		_chercher(p)
 	elif r.has("pos"):
@@ -119,7 +132,22 @@ func accueillir(b: Dictionary) -> Personne:
 
 
 func personne(n: int) -> Personne:
-	return gens[n - 1] if n >= 1 and n <= gens.size() else null
+	for p in gens:
+		if p.n == n:
+			return p
+	return null
+
+
+## Elle a perdu tous ses points de vie. Son chariot revient à la menuiserie, sa bête reste là.
+func mourir(p: Personne) -> void:
+	_lacher(p)
+	var l := village.finis("menuiserie")
+	if p.chariot and not l.is_empty():
+		l[0].chariots += 1
+	gens.erase(p)
+	p.etat = "mort"
+	p.vitesse = 0.0
+	_dire("mort", {"p": p})
 
 
 func _dire(quoi: String, d := {}) -> void:
@@ -205,6 +233,16 @@ func capturer(qui: Array, a: Dictionary, ajouter := false) -> void:
 		ordonner(qui[k], {"type": "capturer", "a": b.n, "pos": b.pos}, ajouter)
 
 
+## Une personne sans arme peut se battre aussi ; ensuite, elle reprend son travail.
+func attaquer(qui: Array, x: Combat.Pillard, ajouter := false) -> void:
+	for p: Personne in qui:
+		var o := {"type": "attaquer", "r": x.n, "pos": x.pos}
+		var avant: Dictionary = p.ordre if p.ordre.get("type", "") != "attaquer" else p.ordre.get("reprendre", {})
+		if p.arme == "" and not ajouter and not avant.is_empty() and avant.type != "mener":
+			o["reprendre"] = avant.duplicate()
+		ordonner(p, o, ajouter)
+
+
 func recolter(qui: Array, g: Dictionary, ajouter := false) -> void:
 	for p: Personne in qui:
 		ordonner(p, {"type": "recolter", "g": g.n, "genre": g.genre, "pos": g.pos}, ajouter)
@@ -233,6 +271,8 @@ func arreter(qui: Array) -> void:
 
 
 func ordonner(p: Personne, o: Dictionary, ajouter := false) -> void:
+	if p.arme != "" and not o.type in ["aller", "attaquer"]:   # un combattant ne travaille pas : il y va
+		o = {"type": "aller", "pos": o.pos}
 	if ajouter and not p.ordre.is_empty():
 		p.file.append(o)
 		return
@@ -253,6 +293,15 @@ func _suivant(p: Personne) -> void:
 		_repos(p)
 	else:
 		_commencer(p, p.file.pop_front())
+
+
+## Reprend un travail interrompu : le sac plein, elle va d'abord le vider.
+func reprendre(p: Personne, o: Dictionary) -> void:
+	if o.type in MODES and p.charge > 0 and p.charge >= capacite(p, p.porte):
+		p.ordre = o
+		_rentrer(p)
+	else:
+		_commencer(p, o)
 
 
 func _commencer(p: Personne, o: Dictionary) -> void:
@@ -306,6 +355,12 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 			p.refaire = 0.0
 		"mener":
 			_mener(p)
+		"attaquer":
+			if combat.pillard(o.r) == null:
+				_suivant(p)
+				return
+			p.etat = "combat"
+			p.refaire = 0.0
 
 
 ## Personnes dont l'ordre en cours est ce travail, dans ce bâtiment.
@@ -531,9 +586,15 @@ func avancer(dt: float) -> void:
 			"repos":
 				if not p.file.is_empty():
 					_suivant(p)
+				else:
+					combat.guetter(p)
 			"marche":
 				if _marcher(p, dt):
 					_suivant(p)
+				elif p.ordre.get("garde", false):   # il revenait à son poste
+					combat.guetter(p)
+			"combat":
+				combat.combattre(p, dt)
 			"vers":
 				if _marcher(p, dt):
 					_au_travail(p)
@@ -952,7 +1013,11 @@ func _ecarter(dt: float) -> void:
 # --- Pour l'interface --------------------------------------------------------------------
 
 func sans_ouvrage() -> Array:
-	return gens.filter(func(p): return p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty()))
+	return gens.filter(func(p): return p.arme == "" and (p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty())))
+
+
+func combattants() -> Array:
+	return gens.filter(func(p): return p.arme != "")
 
 
 ## Combien de personnes récoltent chaque ressource.
@@ -967,8 +1032,9 @@ func a_la_tache() -> Dictionary:
 ## Ce que fait une personne, en clair.
 func activite(p: Personne) -> String:
 	match p.etat:
-		"repos": return "Sans ouvrage"
-		"marche": return "En marche"
+		"repos": return "Sans ouvrage" if p.arme == "" else "Monte la garde"
+		"marche": return "En marche" if not p.ordre.get("garde", false) else "Reprend son poste"
+		"combat": return "Combat un pillard" if p.vitesse < 0.1 else "Va vers un pillard"
 		"chasse": return "Chasse la chèvre" if p.ordre.get("espece", "") == "chevre" else "Chasse le cerf"
 		"capture": return "Capture une chèvre"
 		"mene": return "Mène une chèvre à l'enclos"
@@ -1002,7 +1068,7 @@ func activite(p: Personne) -> String:
 
 static func _ecrire_ordre(o: Dictionary) -> Dictionary:
 	var d := o.duplicate(true)
-	for k in ["pos", "depuis"]:
+	for k in ["pos", "depuis", "poste"]:
 		if d.has(k):
 			d[k] = [d[k].x, d[k].y]
 	if d.has("reprendre"):
@@ -1013,10 +1079,10 @@ static func _ecrire_ordre(o: Dictionary) -> Dictionary:
 ## Relu du fichier : les nombres entiers y sont devenus des décimaux.
 static func _lire_ordre(d: Dictionary) -> Dictionary:
 	var o := d.duplicate(true)
-	for k in ["g", "a", "b"]:
+	for k in ["g", "a", "b", "r"]:
 		if o.has(k):
 			o[k] = int(o[k])
-	for k in ["pos", "depuis"]:
+	for k in ["pos", "depuis", "poste"]:
 		if o.has(k):
 			o[k] = Vector2(o[k][0], o[k][1])
 	if o.has("reprendre"):
@@ -1027,8 +1093,8 @@ static func _lire_ordre(d: Dictionary) -> Dictionary:
 func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
-		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": p.vie,
-			"chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
+		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
+			"arme": p.arme, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
 
@@ -1045,20 +1111,16 @@ func lire(d: Dictionary) -> void:
 		p.cap = float(e.cap)
 		p.charge = int(e.charge)
 		p.porte = str(e.porte)
-		p.vie = int(e.vie)
+		p.vie = float(e.vie)
+		p.arme = str(e.get("arme", ""))
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])
 		p.quai = Vector2(quai_[0], quai_[1])
 		p.file.assign((e.file as Array).map(_lire_ordre))
 		gens.append(p)
+		_numero = maxi(_numero, p.n + 1)
 		if not (e.ordre as Dictionary).is_empty():
-			var o := _lire_ordre(e.ordre)
-			# Sac plein : elle rentrait. Le travail reprendra après le dépôt.
-			if o.type in MODES and p.charge > 0 and p.charge >= capacite(p, p.porte):
-				p.ordre = o
-				_rentrer(p)
-			else:
-				_commencer(p, o)
+			reprendre(p, _lire_ordre(e.ordre))
 	for k in stock:
 		stock[k] = int(d.stock.get(k, 0))

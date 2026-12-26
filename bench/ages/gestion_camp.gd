@@ -441,7 +441,8 @@ func _explication() -> String:
 			if calque == "nourriture":
 				l.append("Le %s sait en garder %d%s." % [v.lieu(), v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
 		"logement":
-			l.append("%s, %d places." % [_n(camp.gens.gens.size(), "personne"), v.logements()])
+			var armes: int = camp.gens.combattants().size()
+			l.append("%s%s, %d places." % [_n(camp.gens.gens.size(), "personne"), " dont " + _n(armes, "combattant") if armes > 0 else "", v.logements()])
 		"betes":
 			if not v.sait_capturer():
 				l.append("Pour l'instant, le %s ne sait que chasser." % v.lieu())
@@ -580,7 +581,9 @@ func _compte(v: PackedFloat32Array, mot: String) -> String:
 func voir_objet(o: int) -> void:
 	var p := Vector2.INF
 	if o >= PlanCamp.PERSONNE:
-		p = camp.gens.personne(o - PlanCamp.PERSONNE).pos
+		var qui = camp.gens.personne(o - PlanCamp.PERSONNE)
+		if qui:
+			p = qui.pos
 	elif camp.village.batiments.has(o):
 		p = camp.village.batiments[o].pos
 	if p != Vector2.INF:

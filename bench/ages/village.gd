@@ -453,13 +453,13 @@ func empeche(b: Dictionary, quoi: String) -> String:
 	if not en_service(b):
 		return "Inactif : " + defaut(b)
 	if quoi == "personne":
-		if gens.gens.size() + _attendus("personne") >= population_max():
-			return "%d personnes au plus %s" % [population_max(), "à l'Âge I" if age == 1 else "pour l'instant"]
-		if gens.gens.size() + _attendus("personne") >= logements():
-			return "Il n'y a plus de place : bâtissez %s" % ("un abri ou une hutte" if age == 1 else "une maison")
+		if _complet() != "":
+			return _complet()
 	elif Age2.COMMANDES.has(quoi):
 		if not sait(Age2.COMMANDES[quoi].demande):
 			return "Demande : " + nom(Age2.COMMANDES[quoi].demande)
+		if arrive(quoi) and _complet() != "":
+			return _complet()
 		if quoi == "bateau" and _places_a_quai() <= _attendus("bateau"):
 			return "Il faut un camp de pêche : %d bateaux par camp" % Age2.BATEAUX
 		if quoi == "chariot" and _a_atteler().size() <= _attendus("chariot"):
@@ -481,6 +481,23 @@ func empeche(b: Dictionary, quoi: String) -> String:
 	if b.file.size() >= Age.FILE_MAX:
 		return "La file d'attente est pleine"
 	return manque_pour(prix_de(quoi))
+
+
+## Quelqu'un viendra au village : une personne, ou un combattant.
+static func arrive(quoi: String) -> bool:
+	return quoi == "personne" or Age2.COMBATTANTS.has(quoi)
+
+
+## Pourquoi personne de plus ne peut venir ; vide s'il reste de la place.
+func _complet() -> String:
+	var n: int = gens.gens.size()
+	for b in batiments.values():
+		n += b.file.filter(func(e): return arrive(e.quoi)).size()
+	if n >= population_max():
+		return "%d personnes au plus %s" % [population_max(), "à l'Âge I" if age == 1 else "pour l'instant"]
+	if n >= logements():
+		return "Il n'y a plus de place : bâtissez %s" % ("un abri ou une hutte" if age == 1 else "une maison")
+	return ""
 
 
 func _attendus(quoi: String) -> int:
@@ -550,9 +567,10 @@ func cadence(genre: String) -> float:
 	return c
 
 
-## Points de vie d'une personne en bonne santé.
-func vie_max() -> int:
-	return roundi(gens.VIE * (Age2.VIE if sait("2C2") else 1.0))
+## Points de vie d'une personne en bonne santé ; p : celle-ci, qui peut être un combattant.
+func vie_max(p = null) -> int:
+	var vie: float = Age2.COMBATTANTS[p.arme].vie if p != null and p.arme != "" else gens.VIE
+	return roundi(vie * (Age2.VIE if sait("2C2") else 1.0))
 
 
 ## Ce que retire une lance ou une flèche.
@@ -696,7 +714,7 @@ func en_cours(b: Dictionary) -> Array:
 		return []
 	if b.type == "tente" and sait("2D1"):
 		for i in range(1, b.file.size()):
-			if b.file[0].quoi != "personne" or b.file[i].quoi != "personne":
+			if not arrive(b.file[0].quoi) or not arrive(b.file[i].quoi):
 				return [0, i]
 	return [0]
 
@@ -707,8 +725,9 @@ func attend(b: Dictionary, rang := 0) -> String:
 		return ""
 	if not en_service(b):
 		return "une route"
+	if arrive(b.file[rang].quoi):
+		return "une place libre" if gens.gens.size() >= logements() else ""   # l'abri a été démoli
 	match b.file[rang].quoi:
-		"personne": return "une place libre" if gens.gens.size() >= logements() else ""   # l'abri a été démoli
 		"bateau": return "une place dans un camp de pêche" if _places_a_quai() == 0 else ""
 		"chariot": return "une bête apprivoisée" if _a_atteler().is_empty() else ""
 		Age2.PASSAGE: return attend_passage()
@@ -743,7 +762,9 @@ func _aboutir(b: Dictionary, quoi: String) -> void:
 			b.chariots += 1
 			_dire("chariot", {"b": b, "a": a})
 		_:
-			if Age2.COMMANDES.has(quoi):
+			if arrive(quoi):
+				_dire("arrivee", {"p": gens.accueillir(b, quoi), "b": b})
+			elif Age2.COMMANDES.has(quoi):
 				var donne: Array = Age2.COMMANDES[quoi].donne
 				_dire("echange", {"quoi": quoi, "res": donne[0], "garde": garder(donne[0], donne[1])})
 			else:
@@ -758,7 +779,7 @@ func _apprendre(code: String) -> void:
 	match code:
 		"2C2":
 			for p in gens.gens:
-				p.vie = vie_max()
+				p.vie = vie_max(p)
 		"2D2": monde.peupler_large(Age2.AU_LARGE, Age2.LARGE_RESTE)
 
 

@@ -350,15 +350,18 @@ func _contour(o: int) -> PackedVector2Array:
 
 func _quartier_de(o: int) -> int:
 	if _ids[o] >= PERSONNE:
-		return quartier_en(camp.gens.personne(_ids[o] - PERSONNE).pos)
-	return quartier_en(camp.village.batiments[_ids[o]].pos)
+		var p = camp.gens.personne(_ids[o] - PERSONNE)
+		return quartier_en(p.pos) if p else -1
+	return quartier_en(camp.village.batiments[_ids[o]].pos) if camp.village.batiments.has(_ids[o]) else -1
 
 
 func _dire(o: int) -> String:
 	if _ids[o] >= PERSONNE:
 		var p = camp.gens.personne(_ids[o] - PERSONNE)
-		return "%s\n%s" % [p.nom, camp.gens.activite(p)]
-	var b: Dictionary = camp.village.batiments[_ids[o]]
+		return "%s\n%s" % [p.nom, camp.gens.activite(p)] if p else ""
+	var b: Dictionary = camp.village.batiments.get(_ids[o], {})
+	if b.is_empty():
+		return ""
 	return "%s\n%s" % [camp.village.infos(b).nom, camp.hud._etat_batiment(b)]
 
 

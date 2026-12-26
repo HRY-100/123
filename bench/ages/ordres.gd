@@ -134,11 +134,12 @@ func suivre() -> void:
 	if cadran.outil != outil:
 		cadran.choisir(outil)
 		cadran.ranger()
+	var ouvriers: Array = cmd.ouvriers()
 	for i in OUTILS.size():
 		var b: Button = cadran.outils[i]
 		b.set_pressed_no_signal(i == outil)
-		b.disabled = cmd.choix.is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
-		b.tooltip_text = OUTILS[i][2].replace("%s", camp.village.maison()) + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else "des personnes") if b.disabled else "")
+		b.disabled = (cmd.choix if i == ARRETER else ouvriers).is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
+		b.tooltip_text = OUTILS[i][2].replace("%s", camp.village.maison()) + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else ("des personnes" if cmd.choix.is_empty() else "des habitants : les combattants ne travaillent pas")) if b.disabled else "")
 	for c in cases:
 		_peindre(c)
 
@@ -163,8 +164,8 @@ func ouvert() -> bool:
 
 ## Touche B : les cases du moment prennent une lettre. Faux s'il n'y en a pas.
 func lettrer() -> bool:
-	_bati = not camp.commandes.choix.is_empty()
-	return _bati or not _toutes.is_empty()
+	_bati = not camp.commandes.ouvriers().is_empty()
+	return _bati or (camp.commandes.choix.is_empty() and not _toutes.is_empty())
 
 
 ## Referme les constructions ; faux si elles ne l'étaient pas.
@@ -369,6 +370,15 @@ func _etat(b: Dictionary, quoi: String) -> String:
 	return "pauvre" if camp.village.empeche(b, quoi) != "" else ""
 
 
+## Ce que frappe un combattant, avec les évolutions acquises : « 5 dégâts toutes les 1,2 s, au contact »
+static func coups(a: Dictionary, village) -> String:
+	return "%s dégâts toutes les %s s, %s" % [_decimal(a.degats * village.degats()), _decimal(a.coup_s), "au contact" if a.portee == 0.0 else "jusqu'à %d m" % roundi(a.portee * village.portee())]
+
+
+static func _decimal(x: float) -> String:
+	return str(snappedf(x, 0.1)).trim_suffix(".0").replace(".", ",")
+
+
 func _aide(b: Dictionary, quoi: String) -> String:
 	var raison: String = camp.village.empeche(b, quoi)
 	var t := ""
@@ -380,5 +390,7 @@ func _aide(b: Dictionary, quoi: String) -> String:
 		var sert: String = Age2.COMMANDES[quoi].sert if Age2.COMMANDES.has(quoi) else Age2.EVOLUTIONS[quoi][4]
 		if Age2.NOTES.has(quoi):
 			sert += "\n" + Age2.NOTES[quoi]
+		if Age2.COMBATTANTS.has(quoi):
+			sert += "\n%d points de vie · %s" % [camp.village.vie_max({"arme": quoi}), coups(Age2.COMBATTANTS[quoi], camp.village)]
 		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
 	return t + ("\n" + raison if raison != "" else "")

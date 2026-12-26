@@ -9,11 +9,13 @@ const Fichier := preload("res://bench/ages/sauvegarde.gd")
 const PALISSADE := ["Palissade : appuyer, glisser, relâcher", "Tracer une ligne ; une porte s'ouvre au milieu si elle est assez longue"]
 const CHARIOT := ["Clic droit sur la menuiserie", "Prendre un chariot, ou le rendre"]
 const BATEAU := ["Clic droit sur des poissons, loin de la rive", "Y aller en bateau, s'il en reste un au camp de pêche"]
+const PILLARD := ["Clic droit sur un pillard", "L'attaquer"]
+const GARDE := ["Combattants : clic droit sur le sol", "Aller garder cet endroit ; ils attaquent d'eux-mêmes les pillards qui approchent"]
 const TOUCHES := [
-	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes les personnes à l'écran"],
+	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes celles du même métier à l'écran"],
 		["Maj + clic", "Ajouter ou retirer une personne"], ["Clic sur le sol, ou Échap", "Ne plus rien choisir"]]],
 	["Donner un ordre", [["Clic droit sur le sol", "Aller là, en groupe"], ["Clic droit sur un arbre, un buisson, une pierre, des poissons", "Récolter, rapporter, recommencer"],
-		["Clic droit sur un cerf", "Chasser, puis rapporter la viande"], ["Clic droit sur une chèvre", "La capturer si l'on sait le faire et qu'un enclos a de la place, sinon la chasser (Ctrl : la chasser)"],
+		["Clic droit sur un cerf", "Chasser, puis rapporter la viande"], ["Clic droit sur une chèvre", "La capturer si l'on sait le faire et qu'un enclos a de la place, sinon la chasser (Ctrl : la chasser)"], PILLARD, GARDE,
 		["Clic droit sur la grande tente ou un dépôt, ou R", "Rapporter ce que l'on porte (R : au plus proche)"], ["Maj + clic droit", "Ajouter un ordre à la suite"], ["X", "S'arrêter"]]],
 	["Bâtir et chercher", [["Bâtir, un bâtiment, puis clic gauche", "Le poser (Maj : en poser plusieurs à la suite)"], ["Clic droit ou Échap", "Renoncer à le poser"],
 		["Clic droit sur un chantier", "Aider à le bâtir"], ["Clic droit sur des parcelles ou une ferme", "Y travailler"], ["Clic gauche sur un bâtiment", "Voir ses recherches et ses arrivées ; clic sur l'une d'elles : l'annuler"],
@@ -54,7 +56,7 @@ class Aide extends Fenetre:
 		for s in TOUCHES:
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:
-				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU]:
+				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE]:
 					continue
 				var r := Kit.rangee(24)
 				var a := Kit.texte(22, Textes.dire_age(l[0]), Kit.TEXTE, true)

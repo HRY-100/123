@@ -61,6 +61,7 @@ var _photo := false                  # des portraits sont en train d'être pris
 var _repete := {}                    # message → temps avant de pouvoir le redire
 var _montre := ""                    # ce que la fiche affiche déjà
 var _vivants := {}                   # étiquettes mises à jour sans tout refaire
+var _vies := {}                      # barre d'un blessé → [personne, longueur]
 var _acc := 0.0
 var _flottants: Array = []           # « +10 » qui montent au-dessus de la tente
 var pause: Fenetres.Pause
@@ -353,7 +354,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 	match quoi:
 		"depot":
 			for f in _flottants:   # plusieurs dépôts presque ensemble : un seul nombre
-				if f.res == d.res and f.t < 0.7:
+				if f.res == d.res and f.t < 0.7 and f.combien > 0:
 					f.combien += d.combien
 					return
 			_flottants.append({"combien": d.combien, "res": d.res, "t": 0.0, "pos": d.p.pos})
@@ -382,7 +383,20 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"naissance":
 			_dire_une_fois("Un chevreau est né.", 40.0)
 		"arrivee":
-			dire("%s rejoint le %s." % [d.p.nom, camp.village.lieu()])
+			dire("%s rejoint le %s." % [d.p.nom, camp.village.lieu()] if d.p.arme == "" else "%s formé : %s." % [camp.village.nom(d.p.arme), d.p.nom])
+			_montre = ""
+		"raid":
+			dire("Raid ! %d pillards arrivent %s.\nIls viennent prendre vos réserves." % [d.nb, d.cote], 7.0)
+		"raid_fini":
+			dire(_fin_du_raid(d), 7.0)
+		"vol":
+			_flottants.append({"combien": -d.combien, "res": d.res, "t": 0.0, "pos": d.x.pos})
+			_dire_une_fois("Les pillards se servent dans vos réserves.", 30.0)
+		"breche":
+			dire("Les pillards ont ouvert une brèche dans la palissade.")
+		"mort":
+			dire("%s est mort%s au combat." % [d.p.nom, "e" if d.p.femme else ""])
+			_montre = ""
 		"bati":
 			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car %s (C)" % camp.village.defaut(d.b)])
 			_montre = ""
@@ -410,6 +424,18 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Il n'y a plus de chariot ici.")
 		"sans_bateau":
 			_dire_une_fois("%s : ce banc est trop loin de la rive, il faut un bateau libre dans un camp de pêche proche." % d.p.nom, 12.0)
+
+
+## Ce que le raid laisse : ceux qui sont tombés, et ce qui manque.
+func _fin_du_raid(d: Dictionary) -> String:
+	var l := []
+	if d.tues > 0:
+		l.append("%s sur %d %s" % [_pluriel(d.tues, "pillard"), d.nb, "est tombé" if d.tues == 1 else "sont tombés"])
+	if d.morts > 0:
+		l.append("le village a perdu %s" % _pluriel(d.morts, "personne"))
+	if not d.perdu.is_empty():
+		l.append("ils ont emporté " + " et ".join(d.perdu.keys().map(func(r): return "%d %s" % [d.perdu[r], camp.village.nom_res(r, d.perdu[r])])))
+	return ("Raid repoussé" if d.perdu.is_empty() else "Le raid est fini") + (" : " + ", ".join(l) if not l.is_empty() else "") + "."
 
 
 # --- Fenêtres --------------------------------------------------------------------------------
@@ -492,6 +518,10 @@ func _dessiner_carte() -> void:
 	_carte.draw_rect(Rect2(t - Vector2(4, 4), Vector2(8, 8)), OCRE)
 	for p in camp.gens.gens:
 		_carte.draw_circle(_vers_carte(p.pos), 2.6, Kit.IVOIRE if p in camp.commandes.choix else OCRE)
+	for x in camp.combat.pillards:
+		var q := _vers_carte(x.pos).clamp(Vector2.ONE * 5.0, _carte.size - Vector2.ONE * 5.0)
+		_carte.draw_circle(q, 5.0, Color.WHITE)
+		_carte.draw_circle(q, 3.8, camp.commandes.ENNEMI)
 	# Ce que montre l'image.
 	var vue := get_viewport_rect().size
 	var coins := PackedVector2Array()
@@ -499,7 +529,8 @@ func _dessiner_carte() -> void:
 		var q: Vector2 = camp.sol_vise(c)
 		coins.append(_vers_carte(q if q != Vector2.INF else camp.vise))
 	_carte.draw_polyline(coins, Color(Kit.IVOIRE, 0.9), 1.5, true)
-	_carte.draw_rect(Rect2(Vector2.ZERO, _carte.size), Color(Kit.LIMBE, 0.3), false, 2.0)
+	var alerte: bool = camp.combat.en_cours()   # le cadre bat tant qu'un raid dure
+	_carte.draw_rect(Rect2(Vector2.ZERO, _carte.size), Color(camp.commandes.ENNEMI, 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006)) if alerte else Color(Kit.LIMBE, 0.3), false, 6.0 if alerte else 2.0)
 
 
 func _sur_la_carte(ev: InputEvent) -> void:
@@ -546,6 +577,8 @@ func _choix_texte(p) -> String:
 
 
 func _charge(p) -> String:
+	if p.arme != "":
+		return _maj(Ordres.coups(Age2.COMBATTANTS[p.arme], camp.village))
 	return "Porte %d sur %d : %s" % [p.charge, camp.gens.capacite(p, p.porte), Monde.GENRES[p.porte].charge] if p.charge > 0 else "Ne porte rien"
 
 
@@ -566,6 +599,7 @@ func _remplir() -> void:
 	if cle != _montre:
 		_montre = cle
 		_vivants = {}
+		_vies = {}
 		for c in _contenu.get_children():
 			_contenu.remove_child(c)
 			c.queue_free()
@@ -578,6 +612,10 @@ func _remplir() -> void:
 		_milieu.visible = cle != ""
 	for l in _vivants:
 		(l as Label).text = _vivants[l].call()
+	for v in _vies:
+		var part: float = clampf(_vies[v][0].vie / camp.village.vie_max(_vies[v][0]), 0.0, 1.0)
+		v.visible = part < 1.0
+		v.size = Vector2(_vies[v][1] * part, 4.0)
 
 
 ## Place intérieure de la fiche.
@@ -592,7 +630,9 @@ func _une(p) -> void:
 	var v := Kit.pile(4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(_ligne(14.0, "%s · %d points de vie sur %d" % ["Femme" if p.femme else "Homme", p.vie, camp.village.vie_max()], Kit.DISCRET))
+	var vie := _ligne(14.0, "", Kit.DISCRET)
+	_vivants[vie] = func() -> String: return "%s%s · %d points de vie sur %d" % [camp.village.nom(p.arme) + " · " if p.arme != "" else "", "Femme" if p.femme else "Homme", ceili(p.vie), camp.village.vie_max(p)]
+	v.add_child(vie)
 	if p.ancetre != "":
 		v.add_child(_ligne(14.0, "Descend " + Passage.de(p.ancetre), Kit.DISCRET))
 	var a := _ligne(15.5, "")
@@ -639,6 +679,16 @@ func _plusieurs(qui: Array) -> void:
 		c.offset_top = -27.0
 		_vivants[c] = func() -> String: return str(p.charge) if p.charge > 0 else ""
 		b.add_child(c)
+		if p.arme != "":
+			var arme := _icone(camp.village.icone(p.arme), roundi(cote * 0.36), Kit.LIMBE)
+			arme.position = Vector2(4, 4)
+			b.add_child(arme)
+		var vie := ColorRect.new()   # blessé : ce qu'il lui reste
+		vie.color = camp.commandes.VIE
+		vie.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vie.position = Vector2(4.0, cote - 7.0)
+		_vies[vie] = [p, cote - 8.0]
+		b.add_child(vie)
 		r.add_child(b)
 	_contenu.add_child(r)
 	var l := _ligne(14.0, "", Kit.DISCRET)
@@ -671,6 +721,12 @@ func _chose(o: Dictionary) -> void:
 			titre = {"cerf": "Cerf" if a.male else "Biche", "chevre": "Bouc" if a.male else "Chèvre"}[a.espece]
 			ic = "viande" if a.espece == "cerf" else "chevre"
 			detail = func() -> String: return _etat_bete(a)
+		"pillard":
+			titre = "Pillard"
+			ic = "massue"
+			detail = func() -> String:
+				var x = camp.combat.pillard(o.n)
+				return "%d points de vie sur %d\n%s" % [ceili(x.vie), int(x.VIE), camp.combat.activite(x)] if x else ""
 		_:
 			titre = Monde.GENRES[o.genre].nom
 			ic = {"arbre": "bois", "baies": "baies", "pierre": "pierre", "poisson": "poisson", "viande": "viande"}[o.genre]
@@ -728,6 +784,8 @@ func _etat_batiment(b: Dictionary) -> String:
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
 	if not v.en_service(b):
 		return "Inactif : %s.\nTracez-en une de %s jusqu'à lui (C)." % [v.defaut(b), v.maison()]
+	if b.has("pv"):
+		return "Les pillards l'abattent : %d %% tient encore" % ceili(b.pv / camp.combat.mur_plein(b) * 100.0)
 	match b.type:
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage":
@@ -842,7 +900,7 @@ func _draw() -> void:
 		var e: Vector2 = camp._cam.unproject_position(p)
 		var a := clampf((1.6 - f.t) / 0.5, 0.0, 1.0)
 		var ic: Texture2D = fx.icon(Ordres.SIGNES[f.res], 26, OCRE)
-		draw_string_outline(Kit.police("fort"), e, "+%d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color(0, 0, 0, a * 0.8))
-		draw_string(Kit.police("fort"), e, "+%d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Kit.IVOIRE, a))
+		draw_string_outline(Kit.police("fort"), e, "%+d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color(0, 0, 0, a * 0.8))
+		draw_string(Kit.police("fort"), e, "%+d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Kit.IVOIRE if f.combien > 0 else camp.commandes.ENNEMI, a))
 		if ic:
 			draw_texture(ic, e + Vector2(44, -22), Color(1, 1, 1, a))
