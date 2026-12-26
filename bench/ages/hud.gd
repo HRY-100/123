@@ -165,7 +165,7 @@ func _haut() -> void:
 	var v := Kit.pile(0)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	g.add_child(v)
-	_camp_titre = Kit.titre(25, "Le " + camp.village.lieu())
+	_camp_titre = Kit.titre(25, _maj(camp.village.le_lieu()))
 	_camp_age = Kit.texte(23, "Âge %s · %s" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age]], Kit.DISCRET)
 	v.add_child(_camp_titre)
 	v.add_child(_camp_age)
@@ -367,7 +367,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"plein":
 			var v = camp.village
 			var conseil := "Bâtissez un grenier." if v.finis("grenier").is_empty() else "Menez une route au grenier." if v.actifs("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
-			_dire_une_fois("Le %s ne sait garder que %d de nourriture. %s" % [v.lieu(), v.plafond(), conseil])
+			_dire_une_fois("%s ne sait garder que %d de nourriture. %s" % [_maj(v.le_lieu()), v.plafond(), conseil])
 		"sans_enclos":
 			dire("Il n'y a plus de place dans un enclos.")
 		"echappe":
@@ -383,7 +383,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"naissance":
 			_dire_une_fois("Un chevreau est né.", 40.0)
 		"arrivee":
-			dire("%s rejoint le %s." % [d.p.nom, camp.village.lieu()] if d.p.arme == "" else "%s formé : %s." % [camp.village.nom(d.p.arme), d.p.nom])
+			var ou: String = camp.village.le_lieu()
+			dire("%s formé : %s." % [camp.village.nom(d.p.arme), d.p.nom] if d.p.arme != "" else ("%s rejoint %s." % [d.p.nom, ou] if d.nb == 1 else "%s et les siens rejoignent %s : %d personnes." % [d.p.nom, ou, d.nb]))
 			_montre = ""
 		"raid":
 			dire("Raid ! %d pillards arrivent %s.\nIls viennent prendre vos réserves." % [d.nb, d.cote], 7.0)
@@ -402,7 +403,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_montre = ""
 		"route":
 			if not d.perdus.is_empty():
-				dire("Plus de route jusqu'à %s : %s. %s." % [camp.village.maison(), camp.village.liste(d.perdus), "Inactif" if d.perdus.size() == 1 else "Inactifs"])
+				dire("Plus de route jusqu%s : %s. %s." % ["'" + camp.village.a_la_maison(), camp.village.liste(d.perdus), "Inactif" if d.perdus.size() == 1 else "Inactifs"])
 			elif not d.gagnes.is_empty():
 				dire("En service : %s." % camp.village.liste(d.gagnes))
 		"inactif":
@@ -432,7 +433,7 @@ func _fin_du_raid(d: Dictionary) -> String:
 	if d.tues > 0:
 		l.append("%s sur %d %s" % [_pluriel(d.tues, "pillard"), d.nb, "est tombé" if d.tues == 1 else "sont tombés"])
 	if d.morts > 0:
-		l.append("le village a perdu %s" % _pluriel(d.morts, "personne"))
+		l.append("%s a perdu %s" % [camp.village.le_lieu(), _pluriel(d.morts, "personne")])
 	if not d.perdu.is_empty():
 		l.append("ils ont emporté " + " et ".join(d.perdu.keys().map(func(r): return "%d %s" % [d.perdu[r], camp.village.nom_res(r, d.perdu[r])])))
 	return ("Raid repoussé" if d.perdu.is_empty() else "Le raid est fini") + (" : " + ", ".join(l) if not l.is_empty() else "") + "."
@@ -458,7 +459,8 @@ func _fenetres() -> void:
 
 func _enregistrer() -> void:
 	pause.fermer()
-	dire(("%s enregistré." % _maj(camp.village.lieu())) if camp.enregistrer() else "Le %s n'a pas pu être enregistré." % camp.village.lieu())
+	var e := "enregistrée" if camp.village.age == 3 else "enregistré"
+	dire("%s %s." % [_maj(camp.village.lieu()), e] if camp.enregistrer() else "%s n'a pas pu être %s." % [_maj(camp.village.le_lieu()), e])
 
 
 func ouvrir_pause() -> void:
@@ -783,7 +785,7 @@ func _etat_batiment(b: Dictionary) -> String:
 		var n: int = v.occupes_au(b)
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
 	if not v.en_service(b):
-		return "Inactif : %s.\nTracez-en une de %s jusqu'à lui (C)." % [v.defaut(b), v.maison()]
+		return "Inactif : %s.\nTracez-en une %s jusqu'à lui (C)." % [v.defaut(b), v.de_la_maison()]
 	if b.has("pv"):
 		return "Les pillards l'abattent : %d %% tient encore" % ceili(b.pv / camp.combat.mur_plein(b) * 100.0)
 	match b.type:
@@ -883,7 +885,7 @@ func _remplir_vite(dt: float) -> void:
 	var mieux: String = " ; le double avec un grenier" if camp.village.actifs("grenier").is_empty() else ""
 	if camp.village.age > 1 and not camp.village.sait("2A3"):
 		mieux += " ; 3 fois plus avec les techniques de stockage"
-	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\nLe %s sait en garder %d%s" % [camp.village.lieu(), plein, mieux]
+	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\n%s sait en garder %d%s" % [_maj(camp.village.le_lieu()), plein, mieux]
 	_nombres[Monde.RES_NOURRITURE].add_theme_color_override("font_color", Kit.LIMBE if camp.gens.stock[Monde.RES_NOURRITURE] >= plein else Kit.TEXTE)
 	_prendre_portraits()
 	var o: int = camp.gens.sans_ouvrage().size()

@@ -1,6 +1,6 @@
 extends "res://bench/gestion/vivante.gd"
 ## Gestion du camp, en Carte vivante aux couleurs de l'âge : huit informations qui se voient sur le
-## plan, et ce qui reste à rechercher et à remplir pour l'Âge II. Ouvrir arrête le temps ; les boutons
+## plan, et ce qui reste à rechercher et à remplir pour l'âge suivant. Ouvrir arrête le temps ; les boutons
 ## de l'en-tête le relancent sans quitter l'écran.
 
 const PlanCamp := preload("res://bench/ages/plan_camp.gd")
@@ -14,7 +14,7 @@ const Village := preload("res://bench/ages/village.gd")
 
 const GROUPES := [["Personnes", ["ouvrage", "logement"]], ["Réserves", ["nourriture", "bois", "pierre"]], ["Travail", ["distance"]],
 	["Élevage et cultures", ["betes", "champs"]], ["Sans lieu", ["evolutions", "passage"]]]
-const VOLETS := {"evolutions": ["Évolutions", "evolutions"], "passage": ["Vers l'Âge II", "acquis"]}
+const VOLETS := {"evolutions": ["Évolutions", "evolutions"], "passage": ["Vers l'%s", "acquis"]}
 ## Ce que l'on bâtit pour améliorer chaque information, le plus utile d'abord.
 const BATIR := {"logement": ["abri", "hutte"], "nourriture": ["garde_manger", "camp_peche"], "bois": ["reserve"], "pierre": ["reserve"], "distance": ["garde_manger", "reserve"],
 	"betes": ["enclos", "ferme"], "champs": ["parcelles", "grenier"]}
@@ -268,7 +268,7 @@ func valeurs(k: String) -> PackedFloat32Array:
 # --- Ce que l'écran montre ----------------------------------------------------------------------
 
 func groupes() -> Array:
-	return GROUPES if camp.village.age == 1 else GROUPES.map(func(g): return [g[0], g[1].filter(func(k): return k != "passage")])
+	return GROUPES if Village.SUIVANT.has(camp.village.age) else GROUPES.map(func(g): return [g[0], g[1].filter(func(k): return k != "passage")])
 
 
 func a_un_lieu(k: String) -> bool:
@@ -277,7 +277,7 @@ func a_un_lieu(k: String) -> bool:
 
 func ligne(k: String) -> Dictionary:
 	if VOLETS.has(k):
-		return {"nom": VOLETS[k][0], "ic": VOLETS[k][1], "val": "%s / %d" % [ch.nb(ch.avant(k, recul())), camp.village.evos().size() if k == "evolutions" else 4]}
+		return {"nom": VOLETS[k][0].replace("%s", Village.SUIVANT.get(camp.village.age, "")), "ic": VOLETS[k][1], "val": "%s / %d" % [ch.nb(ch.avant(k, recul())), camp.village.evos().size() if k == "evolutions" else ch.passage_sur()]}
 	var c: Dictionary = PlanCamp.CALQUES[k]
 	var v: float = ch.avant(c.fait, recul())
 	var st: int = ch.statut(c.fait, recul())
@@ -331,7 +331,7 @@ func legende() -> Array:
 
 
 func entete() -> Dictionary:
-	return {"ic": camp.village.forme("tente").icone, "nom": "Le " + camp.village.lieu(), "date": "Âge %s · %s · Jour %d, %d h" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age], camp.jour(), int(camp.heure())]}
+	return {"ic": camp.village.forme("tente").icone, "nom": ch._maj(camp.village.le_lieu()), "date": "Âge %s · %s · Jour %d, %d h" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age], camp.jour(), int(camp.heure())]}
 
 
 func reserves() -> Array:
@@ -439,16 +439,16 @@ func _explication() -> String:
 			l.append("%s. Rapporté aujourd'hui : %d%s." % ["Personne n'y travaille" if n == 0 else _n(n, "personne") + (" y travaille" if n == 1 else " y travaillent"),
 				ch.rapporte[RES[calque]], " ; hier : %d" % ch.hier[RES[calque]] if ch.hier.has(RES[calque]) else ""])
 			if calque == "nourriture":
-				l.append("Le %s sait en garder %d%s." % [v.lieu(), v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
+				l.append("%s sait en garder %d%s." % [ch._maj(v.le_lieu()), v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
 		"logement":
 			var armes: int = camp.gens.combattants().size()
 			l.append("%s%s, %d places." % [_n(camp.gens.gens.size(), "personne"), " dont " + _n(armes, "combattant") if armes > 0 else "", v.logements()])
 		"betes":
 			if not v.sait_capturer():
-				l.append("Pour l'instant, le %s ne sait que chasser." % v.lieu())
+				l.append("Pour l'instant, %s ne sait que chasser." % v.le_lieu())
 		"champs":
 			if v.verrou("parcelles") != "":
-				l.append("Pour l'instant, le %s ne sait que cueillir." % v.lieu())
+				l.append("Pour l'instant, %s ne sait que cueillir." % v.le_lieu())
 	return " ".join(l)
 
 
@@ -681,22 +681,22 @@ func _ouvrir_arbre() -> void:
 func _passage() -> Array:
 	var v = camp.village
 	var c: Array = v.conditions()
-	var noms := ["Garde-manger", "Habitation", "Logements", "Voie agricole", "Voie pastorale"]
+	var suite: String = Village.SUIVANT[v.age]
 	var l := []
 	for i in c.size():
-		l.append({"k": i, "nom": noms[i], "ic": ["viande", "home", "groupe", "epi", "chevre"][i], "note": ch._maj(str(c[i][0]).get_slice(" : ", 1)) if i > 2 else c[i][0], "val": "rempli" if c[i][1] else "à faire"})
-	var dit := "Les trois premières, et l'une des deux voies."
+		l.append({"k": i, "nom": c[i].nom, "ic": c[i].icone, "note": c[i].texte, "val": "rempli" if c[i].rempli else "à faire"})
+	var dit: String = v.demande() + "."
 	var tente: Dictionary = v.batiments[0]
 	var boutons := []
 	if v.en_recherche(Age2.PASSAGE):
-		dit = "Passage en cours : %d %%.%s" % [int(v.avance(Age2.PASSAGE) * 100.0), "" if v.pret_pour_l_age_ii() else " Il attend que toutes les conditions soient de nouveau remplies."]
-	elif v.pret_pour_l_age_ii():
-		dit = "Tout est prêt pour l'Âge II."
+		dit = "Passage en cours : %d %%.%s" % [int(v.avance(Age2.PASSAGE) * 100.0), "" if v.pret_a_passer() else " Il attend que toutes les conditions soient de nouveau remplies."]
+	elif v.pret_a_passer():
+		dit = "Tout est prêt pour l'%s." % suite
 		if v.empeche(tente, Age2.PASSAGE) == "":
-			boutons.append(["Passer à l'Âge II", _prix(Age2.prix()), "acquis", _rechercher.bind(Age2.PASSAGE)])
+			boutons.append(["Passer à l'" + suite, _prix(v.prix_de(Age2.PASSAGE)), "acquis", _rechercher.bind(Age2.PASSAGE)])
 		else:
 			dit += " " + v.empeche(tente, Age2.PASSAGE)
-	return [{"t": "tete", "ic": "acquis", "nom": "Vers l'Âge II", "sous": "Ce que l'Âge II demande"},
-		{"t": "grand", "v": ch.passage(), "f": "n", "st": -1, "ec": ["conditions remplies sur 4", 0, 0.0]},
+	return [{"t": "tete", "ic": "acquis", "nom": "Vers l'" + suite, "sous": "Ce que l'%s demande" % suite},
+		{"t": "grand", "v": ch.passage(), "f": "n", "st": -1, "ec": ["conditions remplies sur %d" % ch.passage_sur(), 0, 0.0]},
 		{"t": "faire", "x": dit, "l": boutons} if not boutons.is_empty() else _phrase(dit),
-		{"t": "lignes", "genre": "effet", "l": l}, {"t": "lien", "x": "Ouvrir l'arbre de l'Âge I", "a": _ouvrir_arbre}]
+		{"t": "lignes", "genre": "effet", "l": l}, {"t": "lien", "x": Fenetres.dire_age("Ouvrir l'arbre de l'Âge I"), "a": _ouvrir_arbre}]

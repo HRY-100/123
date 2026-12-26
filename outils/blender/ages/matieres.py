@@ -219,7 +219,7 @@ PALETTES = {
     2: ("Néolithique", {"torchis", "chaume", "bois_brut", "bois_taille", "vannerie", "terre_battue", "roche",
                         "argile", "lin", "labour", "brique_crue", "cuivre", "minerai"}),
     3: ("Antiquité", {"marbre", "enduit_ocre", "enduit_rouge", "tuile_ocre", "bois_taille", "sol", "bronze", "pierre_taille",
-                      "argile"}),
+                      "argile", "fer_forge", "cuivre", "lin", "labour", "vannerie", "chaume"}),
     4: ("Moyen Âge", {"moellons", "enduit_chaux", "bois_sombre", "ardoise", "tuile_ocre", "vitre", "bois_taille",
                       "terre_battue", "fer_forge", "bois_brut"}),
     5: ("Renaissance", {"pierre_taille", "brique_rouge", "ardoise", "vitre", "menuiserie", "bois_sombre", "sol",

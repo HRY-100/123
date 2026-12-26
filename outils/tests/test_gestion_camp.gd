@@ -243,8 +243,8 @@ func _agir() -> void:
 	await touche(KEY_G)
 	await appui(ligne(ge._liste, "Vers l'Âge II"))
 	var cond: Array = v.conditions()
-	var remplies := int(cond[0][1]) + int(cond[1][1]) + int(cond[2][1]) + int(cond[3][1] or cond[4][1])
-	check("les conditions de l'Âge II sont celles des règles", cond.size() == 5 and grand() == str(remplies) and cond.all(func(x): return x[0] != "") and ge._volet.find_children("*", "Button", true, false).filter(func(x): return x is Briques.Ligne).size() == 5, "%s %d" % [grand(), remplies])
+	var remplies := int(cond[0].rempli) + int(cond[1].rempli) + int(cond[2].rempli) + int(cond[3].rempli or cond[4].rempli)
+	check("les conditions de l'Âge II sont celles des règles", cond.size() == 5 and grand() == str(remplies) and cond.all(func(x): return x.texte != "") and ge._volet.find_children("*", "Button", true, false).filter(func(x): return x is Briques.Ligne).size() == 5, "%s %d" % [grand(), remplies])
 	# Ce qui est rapporté.
 	ge.ch.rapporte.nourriture = 0
 	c.gens.stock.nourriture = v.plafond() - 15

@@ -8,8 +8,8 @@ const Age1 := preload("res://bench/ages/age1.gd")
 const PASSAGE := "passage"             # nom de la recherche, dans la file de la grande tente
 const UNITES := 8
 const JOURS := 3.0
-const DATES := ["", "12 000 av. J.-C.", "8 000 av. J.-C."]   # entrée dans chaque âge
-const ANNEES := ["", -12000, -8000]
+const DATES := ["", "12 000 av. J.-C.", "8 000 av. J.-C.", "800 av. J.-C."]   # entrée dans chaque âge
+const ANNEES := ["", -12000, -8000, -800]
 const UNITE := {"nourriture": 100, "bois": 75}
 const BRANCHES := [["A", "Tronc commun"], ["B", "Eau et marques"], ["C", "Ateliers"], ["D", "Transports et comptes"], ["E", "Défense"]]
 
@@ -79,7 +79,8 @@ const PECHE := 3.0                     # en bateau, par rapport à la pêche à 
 const CHARGES := 5                     # ce que porte un chariot, en charges d'une personne
 
 # --- Réglages proposés [PI] -----------------------------------------------------------------
-const POPULATION_MAX := 120
+const POPULATION_MAX := 320            # l'Âge III en demande 300
+const FAMILLE := 5                     # personnes qui viennent ensemble, dès l'Âge II
 const ARROSE_R := 25.0                 # d'un point d'eau au milieu du champ (m)
 const AU_LARGE := 6                    # bancs de poissons que seul un bateau atteint, apparus avec la Menuiserie
 const LARGE_RESTE := 300
@@ -96,7 +97,7 @@ const LOT := 10                        # poteries ou tissus par échange
 const TROC := {"poterie": 100, "tissu": 120}   # nourriture, bois ou pierre reçus pour un lot
 const OR := 5                          # une unité d'or en vaut autant
 
-## Qui vient pour combattre. Les points de vie, les coups et les prix sont proposés [PI]. portee : en parts
+## Qui vient pour combattre. Nombres validés le 26 décembre 2026. portee : en parts
 ## de la portée de chasse (10 m, 20 avec les Armes de jet) ; 0 : au contact. jet : ce qu'il lance.
 const COMBATTANTS := {
 	"defenseur": {"nom": "Défenseur", "vie": 45, "degats": 5.0, "coup_s": 1.2, "portee": 0.0, "jet": "", "demande": "2E1", "prix": {"nourriture": 60, "bois": 20}, "icone": "bouclier", "sert": "Lance et bouclier : il tient tête aux pillards, au contact"},
@@ -115,7 +116,7 @@ static var BATIMENTS := Age1.BATS.merged(BATS)
 ## Prénoms des descendants [PI] : une racine, puis « ila » pour une femme et « un » pour un homme.
 const RACINES := ["Ab", "Ash", "Bar", "Dam", "El", "Er", "Gal", "Had", "Im", "Kar", "Kish", "Lag", "Lam", "Mes", "Nam",
 	"Nar", "Ner", "Pal", "Rim", "Sab", "Sham", "Sar", "Sim", "Tab", "Tam", "Ub", "Ur", "Zab", "Zam", "Zir"]
-const FINS := [["ila", "un"], ["ana", "ek"]]   # les secondes à partir de la 61ᵉ personne
+const FINS := [["ila", "un"], ["ana", "ek"], ["ina", "ur"], ["ama", "ib"], ["eya", "ash"], ["uma", "il"]]   # les suivantes toutes les 60 personnes
 
 
 static func prix() -> Dictionary:
@@ -136,6 +137,8 @@ static func _commandes() -> Dictionary:
 		"chariot": {"nom": "Chariot", "court": "Chariot", "lieu": "menuiserie", "demande": "2D3", "prix": {"bois": 80, "pierre": 20}, "temps": 40.0, "icone": "chariot",
 			"sert": "Tiré par une bête de vos enclos ; clic droit sur la menuiserie pour le prendre, et l'on porte 5 charges"},
 	}
+	d["famille"] = {"nom": "Une famille", "court": "Faire venir\nune famille", "lieu": "tente", "demande": "", "prix": {"nourriture": Age1.PERSONNE.nourriture * FAMILLE}, "temps": Age1.PERSONNE_S, "icone": "groupe",
+		"sert": "%d personnes rejoignent le village, s'il y a de quoi les nourrir et les loger" % FAMILLE}
 	for c in COMBATTANTS:
 		var e: Dictionary = COMBATTANTS[c]
 		d[c] = {"nom": e.nom, "court": "Former :\n" + str(e.nom).to_lower(), "lieu": "tente", "demande": e.demande, "prix": e.prix, "temps": FORMER_S, "icone": e.icone, "sert": e.sert}

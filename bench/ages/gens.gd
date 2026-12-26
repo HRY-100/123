@@ -8,6 +8,7 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 
 const VITESSE := 3.0          # m/s [PI] : 20 par minute quand la ressource est à 30 m (règle de l'arbre)
 const VOL_S := 0.45           # vol de la lance
@@ -91,10 +92,11 @@ func _nommer(p: Personne) -> void:
 	if village.age == 1:
 		k -= NOMS.size()
 	p.femme = k % 2 == 0
-	var racines: Array = RACINES if village.age == 1 else Age2.RACINES
-	for _essai in racines.size() * 2:
+	var racines: Array = [RACINES, Age2.RACINES, Age3.RACINES][village.age - 1]
+	var toutes: Array = [[["a", "o"]], Age2.FINS, Age3.FINS][village.age - 1]
+	for _essai in racines.size() * toutes.size():
 		@warning_ignore("integer_division")
-		var fins: Array = ["a", "o"] if village.age == 1 else Age2.FINS[(k / 2 / racines.size()) % 2]
+		var fins: Array = toutes[(k / 2 / racines.size()) % toutes.size()]
 		@warning_ignore("integer_division")
 		p.nom = racines[(k / 2) % racines.size()] + fins[int(not p.femme)]
 		if not gens.any(func(q): return q != p and q.nom == p.nom):
@@ -992,10 +994,20 @@ func but_de(n: int) -> int:
 
 ## Deux personnes ne restent pas l'une dans l'autre ; celles qui travaillent gardent leur place.
 func _ecarter(dt: float) -> void:
-	for i in gens.size():
-		for j in range(i + 1, gens.size()):
-			var a := gens[i]
-			var b := gens[j]
+	var cases := {}   # case de 1 m → ceux qui s'y tiennent : on ne compare que des voisins
+	for b in gens:
+		var ici := Vector2i(b.pos.floor())
+		var voisins: Array[Personne] = []
+		for y in range(ici.y - 1, ici.y + 2):
+			for x in range(ici.x - 1, ici.x + 2):
+				var l_: Variant = cases.get(Vector2i(x, y))
+				if l_ != null:
+					voisins.append_array(l_)
+		if cases.has(ici):
+			cases[ici].append(b)
+		else:
+			cases[ici] = [b]
+		for a in voisins:
 			var d := b.pos - a.pos
 			var l := d.length()
 			if l >= 0.62:
@@ -1039,7 +1051,7 @@ func activite(p: Personne) -> String:
 		"capture": return "Capture une chèvre"
 		"mene": return "Mène une chèvre à l'enclos"
 		"accoste", "debarque": return "Ramène le bateau"
-		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre au " + village.lieu()
+		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre " + ("à la cité" if village.age == 3 else "au " + village.lieu())
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:

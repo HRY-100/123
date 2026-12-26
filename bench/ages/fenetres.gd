@@ -31,7 +31,8 @@ const TOUCHES := [
 static func dire_age(t: String) -> String:
 	if Kit.age == 1:
 		return t
-	for m in [["des parcelles ou une ferme", "un champ, un élevage, une poterie ou un tissage"], ["a grande tente", "a maison communautaire"], ["rbre de l'Âge I", "rbre des évolutions"], ["tout le camp", "tout le village"], ["une ferme", "un enclos d'élevage"], ["des parcelles", "un champ"]]:
+	var maison := [["à la grande tente", "au centre administratif"], ["a grande tente choisie", "e centre administratif choisi"], ["a grande tente", "e centre administratif"], ["tout le camp", "toute la cité"]] if Kit.age == 3 else []
+	for m in maison + [["des parcelles ou une ferme", "un champ, un élevage, une poterie ou un tissage"], ["a grande tente", "a maison communautaire"], ["rbre de l'Âge I", "rbre des évolutions"], ["tout le camp", "tout le village"], ["une ferme", "un enclos d'élevage"], ["des parcelles", "un champ"]]:
 		t = t.replace(m[0], m[1])
 	return t
 
@@ -119,5 +120,5 @@ class Ouverture extends Fenetre:
 
 	func proposer(d: Dictionary) -> void:
 		var age := Fichier.age(d)
-		_texte.text = "%s est enregistré, au jour %d. Un nouveau camp le remplacera." % ["Un camp" if age == 1 else "Un village de l'Âge " + Kit.ROMAINS[age], int(d.get("jour", 1))]
+		_texte.text = "%s, au jour %d. Un nouveau camp %s remplacera." % [["", "Un camp est enregistré", "Un village de l'Âge II est enregistré", "Une cité de l'Âge III est enregistrée"][age], int(d.get("jour", 1)), "la" if age == 3 else "le"]
 		ouvrir()

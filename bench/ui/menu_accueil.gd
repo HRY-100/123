@@ -23,7 +23,8 @@ const JEU := "res://bench/game_scene.tscn"
 const CAMP := "res://bench/ages/camp.tscn"
 ## Mise en place par âge, en px à 1080 : [titre, bouton, pas des boutons, marge, haut du titre,
 ## haut de la liste en part de la hauteur (0 : la liste est posée sur la ligne du bas)].
-const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 2: [66, 32, 66, 104, 64, 0.29], 9: [54, 40, 68, 56, 36, 0.0]}
+const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 2: [66, 32, 66, 104, 64, 0.29],
+	3: [58, 29, 66, 48, 56, 0.33], 9: [54, 40, 68, 56, 36, 0.0]}
 
 signal depart                        # une partie s'ouvre : l'accueil va disparaître
 signal vise_change(i: int)           # le bouton visé
@@ -40,6 +41,7 @@ var confirmation: Confirmation
 var ouverture: Ouverture             # Âge I : reprendre le camp enregistré, ou recommencer
 var boutons := {}                    # nom → Button
 var peint := false                   # le décor grave lui-même le titre et les boutons
+var capitales := Kit.age == 3        # Antiquité : mots en capitales espacées, au milieu d'un mur
 var _vise: Button                    # bouton visé
 var _voile: TextureRect
 var _colonne: Control
@@ -48,6 +50,7 @@ var _devise: Label
 var _info: Label                     # ce que « Continuer » reprend
 var _liste: VBoxContainer
 var _version: Label
+var _large: FontVariation            # lettres espacées des mots gravés
 var _noir: ColorRect
 var _attente: Label
 var _derniere := {}
@@ -141,12 +144,12 @@ func _ready() -> void:
 
 func _bouton(nom: String, action: Callable) -> Button:
 	var b := Kit.bouton(nom, action)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER if capitales else HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = Control.FOCUS_ALL
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, 10, Kit.RIEN, 6))
-	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 3 else "texte"))
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 4 else "texte"))
+	b.size_flags_horizontal = Control.SIZE_FILL if capitales else Control.SIZE_SHRINK_BEGIN
 	b.offset_transform_pivot_ratio = Vector2(0.0, 0.5)
 	b.mouse_entered.connect(_viser.bind(b))
 	b.focus_entered.connect(_viser.bind(b))
@@ -204,6 +207,34 @@ func place(i: int) -> Rect2:
 	return Rect2(_colonne.position + _liste.position + b.position, b.size)
 
 
+## Antiquité. Largeur du mur : assez pour le mot le plus long ; place du mot gravé du bouton i.
+func mur() -> float:
+	var l := size.x * 0.34
+	for b: Button in boutons.values():
+		l = maxf(l, _taille(b).x + size.y * 0.13)
+	return l
+
+
+func mot(i: int) -> Rect2:
+	var r := place(i)
+	var t := _taille(_liste.get_child(i))
+	return Rect2(r.get_center() - t * 0.5, t)
+
+
+func _taille(b: Button) -> Vector2:
+	var corps := b.get_theme_font_size("font_size")
+	return Vector2(_gravure(corps).get_string_size(b.text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x, corps * 1.24)
+
+
+## Capitales espacées d'un cinquième de leur corps.
+func _gravure(corps: int) -> Font:
+	if _large == null:
+		_large = Kit.police("titre").duplicate()
+	if _large.spacing_glyph != int(corps * 0.2):
+		_large.spacing_glyph = int(corps * 0.2)
+	return _large
+
+
 ## Place du titre et du nom de l'âge ; place de la ligne du bas.
 func entete() -> Rect2:
 	return Rect2(_titre.position, _titre.size).merge(Rect2(_devise.position, _devise.size))
@@ -236,9 +267,15 @@ func peindre(sur_pierre := true) -> void:
 ## Titre d'une couleur, boutons de l'autre ; chaque bouton est numéroté par des encoches.
 func graver(c: CanvasItem, titre: Color, mots: Color) -> void:
 	_ecrire(c, _titre.get_theme_font("font"), _titre.get_theme_font_size("font_size"), _titre.text, Rect2(_titre.position, _titre.size), titre)
+	if capitales:   # le filet sous le nom de l'âge
+		c.draw_rect(Rect2(_devise.position.x, entete().end.y + 10.0, _liste.size.x, 1.4), Color(mots, 0.45))
 	for i in combien():
 		var b: Button = _liste.get_child(i)
 		var r := place(i)
+		if capitales:
+			var t := b.get_theme_font_size("font_size")
+			_ecrire(c, _gravure(t), t, b.text.to_upper(), Rect2(mot(i).position + Vector2(t * 0.1, 0.0), mot(i).size), Color(mots, 0.4 if b.disabled else 1.0))
+			continue
 		var marge := b.get_theme_stylebox("normal").content_margin_left
 		var col := Color(mots, 0.4 if b.disabled else 1.0)
 		r.position.x += marge
@@ -297,6 +334,11 @@ func _adapter() -> void:
 	var bas := info_y - 14.0 * k
 	_liste.position = Vector2(x - 6.0, minf(vu.y * p[5], bas - h) if p[5] > 0.0 else bas - h)
 	_liste.size = Vector2(vu.x * 0.42, h)
+	if capitales:
+		var large := mur() - x * 2.0
+		_liste.position.x = x
+		_liste.size.x = large
+		_info.size.x = large
 	pose.emit()
 
 
@@ -308,7 +350,7 @@ static func reprise() -> Dictionary:
 		var c := Camp.lire()
 		if not c.is_empty():
 			var age := Camp.age(c)
-			return {"camp": true, "age": age, "texte": "%s, jour %d, %d personnes" % ["le camp" if age == 1 else "le village de l'Âge " + Kit.ROMAINS[age], int(c.get("jour", 1)), (c.gens as Array).size()]}
+			return {"camp": true, "age": age, "texte": "%s, jour %d, %d personnes" % [["", "le camp", "le village de l'Âge II", "la cité de l'Âge III"][age], int(c.get("jour", 1)), (c.gens as Array).size()]}
 	return d
 
 

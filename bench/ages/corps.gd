@@ -1,5 +1,5 @@
 extends RefCounted
-## Corps animés du camp : personnes vêtues de peaux à l'Âge I, de tissu à l'Âge II, cerfs et chèvres. Chaque corps est un seul
+## Corps animés du camp : personnes vêtues de peaux à l'Âge I, de tissu à l'Âge II, de tuniques teintes à l'Âge III, cerfs et chèvres. Chaque corps est un seul
 ## maillage souple posé sur un squelette ; les gestes (marche, coupe, cueillette…) sont calculés.
 ## Mètres, debout sur l'origine, tourné vers +Z.
 
@@ -7,6 +7,8 @@ const PEAU := [Color(0.62, 0.43, 0.31), Color(0.53, 0.35, 0.24), Color(0.68, 0.4
 const CHEVEUX := [Color(0.13, 0.08, 0.05), Color(0.2, 0.12, 0.07), Color(0.08, 0.06, 0.05), Color(0.33, 0.19, 0.1)]
 const CUIR := [Color(0.42, 0.28, 0.17), Color(0.5, 0.36, 0.23), Color(0.35, 0.22, 0.14), Color(0.56, 0.43, 0.29)]
 const LIN := [Color(0.6, 0.52, 0.38), Color(0.68, 0.61, 0.48), Color(0.5, 0.4, 0.28), Color(0.56, 0.5, 0.42)]
+const TOILE := [Color(0.80, 0.76, 0.67), Color(0.74, 0.58, 0.36), Color(0.52, 0.56, 0.5), Color(0.66, 0.42, 0.28)]   # Antiquité : lin blanchi, laine teinte
+const MANTEAU := [Color(0.5, 0.17, 0.12), Color(0.82, 0.78, 0.7), Color(0.33, 0.4, 0.42)]
 const OCRE := Color(0.62, 0.16, 0.09)       # la marque du joueur
 const GUEDE := Color(0.1, 0.2, 0.42)        # celle des pillards
 const FOURRURE := Color(0.3, 0.21, 0.14)
@@ -88,6 +90,7 @@ class Mailleur:
 	var i := PackedInt32Array()
 
 	## anneaux : [centre, demi-largeur, demi-profondeur, couleur, [[os, poids]…], bruit]. ref : axe de la largeur.
+	## Les os peuvent aussi dépendre de l'endroit : une fonction du point.
 	func tube(anneaux: Array, n := 10, ref := Vector3.RIGHT, ferme := true) -> void:
 		var debut := v.size()
 		var m := anneaux.size()
@@ -123,7 +126,31 @@ class Mailleur:
 			a.append([centre + Vector3(0, -cos(t) * r.y, 0), sin(t) * r.x, sin(t) * r.z, col, os, bruit])
 		tube(a, n)
 
-	func _sommet(q: Vector3, col: Color, os: Array) -> void:
+	## Une étoffe par-dessus un vêtement : entre deux bords inclinés, elle en suit la forme et les mouvements,
+	## un peu au large. dessous : les anneaux du vêtement ; haut et bas : [hauteur au milieu, montée vers la gauche].
+	func draper(dessous: Array, haut: Array, bas: Array, col: Color, n := 22, rangs := 8) -> void:
+		var debut := v.size()
+		for k in rangs:
+			for j in n:
+				var t := TAU * j / n
+				var y := lerpf(float(bas[0]) + float(bas[1]) * cos(t), float(haut[0]) + float(haut[1]) * cos(t), k / (rangs - 1.0))
+				var b := 0
+				while b < dessous.size() - 2 and (dessous[b + 1][0] as Vector3).y < y:
+					b += 1
+				var a: Array = dessous[b]
+				var d: Array = dessous[b + 1]
+				var part := clampf(inverse_lerp((a[0] as Vector3).y, (d[0] as Vector3).y, y), 0.0, 1.0)
+				var large := 0.016 + 0.006 * sin(t * 7.0 + y * 9.0)
+				var q := Vector3(cos(t) * (lerpf(a[1], d[1], part) + large), y, lerpf((a[0] as Vector3).z, (d[0] as Vector3).z, part) - sin(t) * (lerpf(a[2], d[2], part) + large))
+				_sommet(q, _nuance(col.darkened(0.1 * float(sin(t * 7.0 + y * 9.0) < -0.3)), k * 13 + j * 5 + debut), a[4] if part < 0.5 else d[4])
+		for k in rangs - 1:
+			for j in n:
+				var q := debut + k * n + j
+				var r := debut + k * n + (j + 1) % n
+				i.append_array([q, r, q + n, r, r + n, q + n])
+
+	func _sommet(q: Vector3, col: Color, os_: Variant) -> void:
+		var os: Array = os_.call(q) if os_ is Callable else os_
 		v.append(q)
 		c.append(col)
 		for k in 4:
@@ -165,9 +192,16 @@ class Mailleur:
 		return me
 
 
+## Les os que suit un point d'une jupe : le bassin, et la cuisse de son côté.
+static func _pan(q: Vector3, cuisses: float) -> Array:
+	var gauche := clampf(0.5 + q.x / 0.16, 0.0, 1.0)
+	return [[BASSIN, 1.0 - cuisses], [CUISSE_G, cuisses * gauche], [CUISSE_D, cuisses * (1.0 - gauche)]]
+
+
 ## Maillage d'une personne ; k choisit la peau, les cheveux et le vêtement. Un pillard : peaux de bêtes,
 ## ceinture et front teints de guède.
 static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> ArrayMesh:
+	k %= 12                              # au-delà, les teintes et les coupes reviennent : le même corps sert
 	var cle := "p%d%s%d%s" % [k, femme, age, pillard]
 	var marque := GUEDE if pillard else OCRE
 	if _mailles.has(cle):
@@ -176,7 +210,8 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 	var peau: Color = PEAU[k % PEAU.size()]
 	var poil: Color = CHEVEUX[(k * 3 + 1) % CHEVEUX.size()]
 	var tisse := age > 1                 # Néolithique : longue tunique, sandales, châle de laine pour certains
-	var cuir: Color = (LIN if tisse else CUIR)[(k * 5 + int(femme)) % CUIR.size()]
+	var antique := age > 2               # Antiquité : tunique courte pour les hommes, longue pour les femmes, manteau drapé
+	var cuir: Color = (TOILE if antique else (LIN if tisse else CUIR))[(k * 5 + int(femme)) % CUIR.size()]
 	var sombre := Color(0.34, 0.23, 0.15) if tisse else cuir.darkened(0.25)
 	var mollet := peau if tisse else sombre
 	var pli := 0.0 if tisse else 1.0
@@ -185,7 +220,7 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 	for s in [1.0, -1.0]:
 		var c := CUISSE_G if s > 0.0 else CUISSE_D
 		var j := c + 1
-		m.tube([[Vector3(s * 0.09, 0.94, 0), 0.085, 0.09, peau, [[c, 0.6], [BASSIN, 0.4]]],
+		m.tube([[Vector3(s * 0.082, 0.94, 0), 0.072, 0.085, peau, [[c, 0.6], [BASSIN, 0.4]]],
 			[Vector3(s * 0.095, 0.8, 0.005), 0.082, 0.088, peau, [[c, 1.0]]],
 			[Vector3(s * 0.098, 0.62, 0.005), 0.066, 0.07, peau, [[c, 1.0]]],
 			[Vector3(s * 0.1, 0.5, 0.008), 0.053, 0.058, peau, [[c, 0.5], [j, 0.5]]],
@@ -201,18 +236,23 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 		[Vector3(0, 1.39, 0.004), 0.172 * l, 0.1, peau, [[TORSE, 1.0]]], [Vector3(0, 1.45, -0.004), 0.105, 0.075, peau, [[TORSE, 1.0]]],
 		[Vector3(0, 1.49, 0), 0.052, 0.055, peau, [[TORSE, 0.5], [TETE, 0.5]]], [Vector3(0, 1.56, 0.008), 0.05, 0.054, peau, [[TETE, 1.0]]]], 12)
 	var bas := (0.58 if femme else 0.66) - (0.12 if tisse else 0.0)
+	if antique:
+		bas = 0.34 if femme else 0.6
 	var jupe := []
-	for t in 5:
-		var y := lerpf(bas, 1.0, t / 4.0)
-		var e := lerpf(0.215, 0.158 * l, pow(t / 4.0, 0.7))
-		jupe.append([Vector3(0, y, 0.004), e, e * 0.78, cuir if t > 0 else cuir.darkened(0.15), [[BASSIN, 1.0]] if t > 2 else [[BASSIN, 0.5], [CUISSE_G, 0.25], [CUISSE_D, 0.25]], 0.16 if t == 0 else 0.05])
+	var ourlet := 0.25 if antique and femme else 0.215
+	for a in [[bas, ourlet, 0.65], [lerpf(bas, 0.82, 0.5), lerpf(ourlet, 0.19, 0.55), 0.6], [0.82, 0.19, 0.45], [0.92, 0.175, 0.15], [1.0, 0.158 * l, 0.0]]:   # hauteur, largeur, part des cuisses
+		jupe.append([Vector3(0, a[0], 0.004), a[1], a[1] * 0.86, cuir if a[0] > bas else cuir.darkened(0.15), _pan.bind(float(a[2])), 0.16 if a[0] == bas and not antique else 0.04])
 	jupe.append([Vector3(0, 1.05, 0.004), 0.15 * l, 0.108, cuir, [[TORSE, 0.6], [BASSIN, 0.4]], 0.03])
 	if femme or tisse or k % 2 == 0:   # tunique jusqu'aux épaules ; sinon torse nu et peau de bête sur l'épaule
 		jupe.append_array([[Vector3(0, 1.14, 0.006), 0.142 * l, 0.106, cuir, [[TORSE, 1.0]], 0.03], [Vector3(0, 1.28, 0.016), 0.176 * l, 0.13 if femme else 0.126, cuir, [[TORSE, 1.0]], 0.03],
 			[Vector3(0, 1.38, 0.006), 0.184 * l, 0.115, cuir, [[TORSE, 1.0]], 0.04], [Vector3(0, 1.435, 0.0), 0.14, 0.096, cuir, [[TORSE, 1.0]], 0.08]])
 	m.tube(jupe, 14, Vector3.RIGHT, false)
 	m.tube([[Vector3(0, 1.0, 0.004), 0.164 * l, 0.118, marque, [[BASSIN, 0.7], [TORSE, 0.3]]], [Vector3(0, 1.035, 0.004), 0.166 * l, 0.12, marque, [[BASSIN, 0.6], [TORSE, 0.4]]]], 14, Vector3.RIGHT, false)
-	if not tisse or k % 3 == 0:
+	if antique:
+		if k % 3 != 1:   # manteau drapé sur l'épaule gauche
+			var drap: Color = MANTEAU[(k * 7 + int(femme)) % MANTEAU.size()]
+			m.draper(jupe, [1.28, 0.165], [0.86, -0.12], drap)
+	elif not tisse or k % 3 == 0:
 		var col := LAINE if tisse else FOURRURE
 		var poils := 0.05 if tisse else 0.3
 		m.tube([[Vector3(0, 1.46, -0.03), 0.11, 0.09, col, [[TORSE, 1.0]], poils], [Vector3(0, 1.415, -0.03), 0.205 * l, 0.135, col, [[TORSE, 1.0]], poils],
@@ -243,7 +283,7 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 	if femme:
 		m.tube([[Vector3(0, 1.62, -0.08), 0.062, 0.035, poil, t, 0.15], [Vector3(0, 1.5, -0.105), 0.06, 0.034, poil, [[TETE, 0.6], [TORSE, 0.4]], 0.15],
 			[Vector3(0, 1.38, -0.15), 0.05, 0.03, poil, [[TORSE, 1.0]], 0.15], [Vector3(0, 1.24, -0.155), 0.03, 0.022, poil, [[TORSE, 1.0]], 0.2]], 8)
-	else:
+	elif not antique or k % 4 == 0:   # la plupart se rasent à l'Antiquité
 		# La barbe commence sous la bouche ; une moustache au-dessus.
 		m.tube([[Vector3(0, 1.594, 0.046), 0.069, 0.064, poil, t, 0.1], [Vector3(0, 1.57, 0.054), 0.06, 0.06, poil, t, 0.12], [Vector3(0, 1.54, 0.06), 0.042, 0.046, poil, t, 0.16],
 			[Vector3(0, 1.51 - 0.018 * (k % 3), 0.068), 0.016, 0.02, poil, t, 0.2]], 10)

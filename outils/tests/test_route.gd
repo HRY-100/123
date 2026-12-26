@@ -141,12 +141,12 @@ func _inactif() -> void:
 	# Le passage à l'Âge II.
 	v.routes.desservir(hutte)
 	var gm := isoler("garde_manger", site, 16.0)
-	check("condition du passage : un garde-manger sans route ne compte pas", not v.conditions()[0][1])
+	check("condition du passage : un garde-manger sans route ne compte pas", not v.conditions()[0].rempli)
 	v.routes.desservir(gm)
 	v.routes.desservir(par)
-	check("relié : le passage est possible", v.conditions()[0][1] and v.pret_pour_l_age_ii(), str(v.conditions()))
+	check("relié : le passage est possible", v.conditions()[0].rempli and v.pret_a_passer(), str(v.conditions()))
 	couper(gm)
-	check("route effacée : il attend", not v.pret_pour_l_age_ii() and "garde-manger" in v.attend_passage(), v.attend_passage())
+	check("route effacée : il attend", not v.pret_a_passer() and "garde-manger" in v.attend_passage(), v.attend_passage())
 	# Tous les autres, un par un.
 	var faux := []
 	for type in Age.BATS:
@@ -409,7 +409,7 @@ func _reprise() -> void:
 	avant.sort()
 	check("le camp s'enregistre", c.enregistrer())
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format 6, routes comprises", int(d.version) == 6 and d.village.get("routes", []).size() == avant.size() * 2 and not d.village.batiments[0].has("route"), "%s %d" % [d.version, d.village.get("routes", []).size()])
+	check("au format du jour, routes comprises", int(d.version) == Fichier.VERSION and d.village.get("routes", []).size() == avant.size() * 2 and not d.village.batiments[0].has("route"), "%s %d" % [d.version, d.village.get("routes", []).size()])
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	var apres: Array = v.routes.mailles.keys()

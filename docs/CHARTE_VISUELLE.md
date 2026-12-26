@@ -73,7 +73,7 @@ D'après les maquettes « Douze interfaces » choisies par le propriétaire. Tou
 ![Le Cadran aux douze âges](ages/themes_cadran.jpg)
 ![La Gestion aux douze âges](ages/themes_gestion.jpg)
 
-Ces deux planches montrent le même camp, habillé exprès aux couleurs des douze âges. Aujourd'hui, le jeu se joue aux Âges I, II (l'entrée) et IX.
+Ces deux planches montrent le même camp, habillé exprès aux couleurs des douze âges. Aujourd'hui, le jeu se joue aux Âges I, II, III (l'entrée) et IX.
 
 | Âge | Fond | Écriture | Lumière | Police du texte | Police des titres |
 |---|---|---|---|---|---|

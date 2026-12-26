@@ -6,7 +6,8 @@ const Monde := preload("res://bench/ages/monde.gd")
 const DEPART := 5                      # mailles de route devant la grande tente, au premier jour [PI]
 const AUTOUR := 4                      # mailles : un point sur un arbre ou sur l'eau prend la place libre voisine
 const EFFACE := 1.3                    # m de part et d'autre du trait qui efface
-const PIERRE := [0, 0, 1, 2]           # pierre par maille neuve, âge par âge : rien à l'Âge I
+const PIERRE := [0, 0, 1]              # pierre par maille neuve : rien à l'Âge I, une ensuite
+const PAVEE := 2                       # une fois les routes pavées
 
 var monde: Monde
 var village                            # village.gd
@@ -52,9 +53,14 @@ func reseau(l := mailles) -> Dictionary:
 	return vues
 
 
-## Ce que coûtent ces mailles, à l'âge en cours ; celles qui sont déjà des routes restent acquises.
+## Pierre pour une maille neuve, en ce moment.
+func pierre() -> int:
+	return PAVEE if village.sait("3D1") else PIERRE[mini(village.age, PIERRE.size() - 1)]
+
+
+## Ce que coûtent ces mailles ; celles qui sont déjà des routes restent acquises.
 func prix(l: Array) -> Dictionary:
-	var n: int = PIERRE[mini(village.age, PIERRE.size() - 1)] * l.filter(func(c): return not mailles.has(c)).size()
+	var n: int = pierre() * l.filter(func(c): return not mailles.has(c)).size()
 	return {"pierre": n} if n > 0 else {}
 
 

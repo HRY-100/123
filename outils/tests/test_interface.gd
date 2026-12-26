@@ -32,6 +32,8 @@ func _initialize() -> void:
 	_echelle()
 	if a.is_empty() or "accueil" in a:
 		await _accueil()
+	if a.is_empty() or "accueil_ages" in a:
+		await _accueil_ages()
 	if a.is_empty() or "ville" in a:
 		await _ville()
 	if a.is_empty() or "gestion" in a:
@@ -160,6 +162,45 @@ func _accueil() -> void:
 	current_scene.queue_free()
 	for k in 3:
 		await process_frame
+
+
+## L'accueil prend le décor de la dernière partie : chaque mise en page, à toutes les tailles.
+func _accueil_ages() -> void:
+	var Accueil := load("res://bench/accueil/accueil.gd")
+	var Camp := load("res://bench/ages/sauvegarde.gd")
+	Accueil.decor_actif = false
+	Camp.chemin = "user://test_interface_age.json"
+	for age in [2, 3]:
+		var gens := []
+		gens.resize(320)
+		gens.fill({})
+		var f := FileAccess.open(Camp.chemin, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"version": Camp.VERSION, "jour": 1000, "graine": 1, "temps": 0.0, "stock": {}, "ressources": [], "animaux": [], "village": {"age": age}, "gens": gens}))
+		f.close()
+		change_scene_to_file("res://bench/accueil/accueil.tscn")
+		for k in 3:
+			await process_frame
+		var m = current_scene.menu
+		m.fx.reduce = true
+		await create_timer(1.2).timeout
+		check("accueil de l'Âge %d : celui de la partie" % age, m.age_en_cours() == age)
+		await tailles("accueil de l'Âge %d" % age, m, ECRANS, Callable(), func(out): _sans_chevauchement(m, out))
+		current_scene.queue_free()
+		for k in 3:
+			await process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Camp.chemin))
+
+
+## Aucun texte ni bouton sur un autre ; le haut et le bas d'une ligne de texte sont vides.
+func _sans_chevauchement(n: Node, out: Array) -> void:
+	var l: Array = n.find_children("*", "Control", true, false).filter(func(x): return x.is_visible_in_tree() and _compte(x) and (x is BaseButton or (x is Label and not x.get_parent() is BaseButton)))
+	var encre := func(x: Control) -> Rect2:
+		var r := x.get_global_rect()
+		return r.grow_individual(-2.0, -r.size.y * 0.1, -2.0, -r.size.y * 0.1)
+	for i in l.size():
+		for j in range(i + 1, l.size()):
+			if not l[i].is_ancestor_of(l[j]) and not l[j].is_ancestor_of(l[i]) and encre.call(l[i]).intersects(encre.call(l[j])):
+				out.append("« %s » sur « %s » %s %s" % [str(l[i].text).left(24), str(l[j].text).left(24), Rect2i(l[i].get_global_rect()), Rect2i(l[j].get_global_rect())])
 
 
 func _ouvrir_ville() -> Node:
@@ -390,7 +431,24 @@ func _camp() -> void:
 	await tailles("village : ce qui a changé", c.hud.nouvel_age, courts)
 	c.hud.nouvel_age.fermer()
 	c.commandes.tente()
-	await tailles("village : la maison communautaire", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	for k in 3:   # ses trois pages
+		await tailles("village : la maison communautaire, page %d" % (k + 1), c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+		c.hud.ordres.cases[-1].action.call()
+	c.gestion.ouvrir("passage")
+	await tailles("village, gestion : vers l'Âge III", c.gestion._hote, courts)
+	c.gestion.fermer()
+	c.village._passer()
+	while c.passage == null:
+		await process_frame
+	while c.passage != null:
+		await process_frame
+	await tailles("cité : ce qui a changé", c.hud.nouvel_age, courts)
+	c.hud.nouvel_age.fermer()
+	c.commandes.tente()
+	await tailles("cité : le centre administratif", c.hud, courts, Callable(), func(out): _camp_libre(c, out))
+	c.hud.ouvrir_arbre()
+	await tailles("cité : arbre des trois âges", c.hud.arbre, courts)
+	c.hud.arbre.fermer()
 	c.queue_free()
 
 

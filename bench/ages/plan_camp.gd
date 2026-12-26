@@ -382,12 +382,12 @@ func _ou(q: int) -> Array:
 
 func nom_lieu(q: int) -> String:
 	var x := _ou(q)
-	return ("Autour de la tente" if camp.village.age == 1 else "Autour de la maison commune") if x[2] == 0 else "%s, %d m" % [x[0], x[2]]
+	return ["", "Autour de la tente", "Autour de la maison commune", "Autour du centre"][camp.village.age] if x[2] == 0 else "%s, %d m" % [x[0], x[2]]
 
 
 func _etiquettes() -> Array:
 	var o := []
 	for q in _d.get("lieux", []):
 		var x := _ou(q)
-		o.append([q, ("La tente" if camp.village.age == 1 else "La maison") if x[2] == 0 else "%s %d m" % [x[1], x[2]]])
+		o.append([q, ["", "La tente", "La maison", "Le centre"][camp.village.age] if x[2] == 0 else "%s %d m" % [x[1], x[2]]])
 	return o

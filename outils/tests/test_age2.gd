@@ -91,7 +91,7 @@ func _recherche() -> void:
 	check("un clic dit ce qui manque", "garde-manger" in message(), message())
 	preparer_passage()
 	var par: Dictionary = v.finis("parcelles")[0]
-	check("tout est prêt", v.pret_pour_l_age_ii() and v.attend_passage() == "", v.attend_passage())
+	check("tout est prêt", v.pret_a_passer() and v.attend_passage() == "", v.attend_passage())
 	riche(399)
 	check("il faut 400 de chaque", not v.lancer(tente, Age2.PASSAGE) and v.empeche(tente, Age2.PASSAGE).begins_with("Il manque 1 nourriture et 1 bois"), v.empeche(tente, Age2.PASSAGE))
 	riche(500)
@@ -121,7 +121,7 @@ func _recherche() -> void:
 	var tot: int = v.age
 	c.avancer(3.0)
 	check("avec la Transmission des savoirs : 4 min 30", tot == 1 and v.age == 2, "%d %d" % [tot, v.age])
-	check("et l'on ne la cherche plus", v.empeche(tente, Age2.PASSAGE) == "Déjà à l'Âge II" and not v.lancer(tente, Age2.PASSAGE))
+	check("et l'on ne la cherche plus : la suivante mène à l'Âge III", v.nom(Age2.PASSAGE) == "Passage à l'Âge III" and v.empeche(tente, Age2.PASSAGE).begins_with("Il manque : ") and not v.lancer(tente, Age2.PASSAGE), v.empeche(tente, Age2.PASSAGE))
 	c._parti = true
 
 
@@ -232,7 +232,7 @@ func _ecran() -> void:
 	var vus: Array = ["tente", "parcelles", "ferme"].map(func(t): return c.dessin._batis[v.finis(t)[0].n].noeud.get_child(-1 if t != "parcelles" else 0))
 	check("les trois bâtiments ont leur nouveau modèle", range(3).all(func(k): return vus[k] is MeshInstance3D and vus[k].mesh == c.dessin._maille(Age2.FORMES[["tente", "parcelles", "ferme"][k]].modele)))
 	check("le suivi des jours est gardé", c.gestion.ch.serie("nourriture").size() == 4 and c.gestion.ch.actes().size() > 0, str(c.gestion.ch.serie("nourriture").size()))
-	check("Gestion : plus de passage à préparer, les mots du village", c.gestion.groupes()[-1][1] == ["evolutions"] and c.gestion.entete().nom == "Le village" and "village" in c.gestion.ch.F.personnes[1])
+	check("Gestion : le passage suivant à préparer, les mots du village", c.gestion.groupes()[-1][1] == ["evolutions", "passage"] and c.gestion.ligne("passage").nom == "Vers l'Âge III" and c.gestion.entete().nom == "Le village" and "village" in c.gestion.ch.F.personnes[1])
 	for k in ["ouvrage", "logement", "nourriture", "bois", "pierre", "distance", "betes", "champs", "evolutions"]:
 		if not c.gestion.ouverte():
 			c.gestion.ouvrir(k)
@@ -248,7 +248,7 @@ func _ecran() -> void:
 	await images(2)
 	await touche(KEY_H)
 	await images(3)
-	check("la maison communautaire : arrivées, 6 recherches, 3 combattants et l'autre page, sans le passage", c.hud._titre.text == "Maison communautaire" and c.hud.ordres.cases.size() == 11 and case_de(Age2.PASSAGE) == null, "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
+	check("la maison communautaire : arrivées, 3 combattants, le passage suivant et l'autre page", c.hud._titre.text == "Maison communautaire" and c.hud.ordres.cases.size() == 7 and case_de(Age2.PASSAGE).text.begins_with("Passer à\nl'Âge III"), "%s %d" % [c.hud._titre.text, c.hud.ordres.cases.size()])
 	c.commandes.choisir([g[0]])
 	await images(3)
 	check("la fiche dit de qui elle descend", c.hud._contenu.find_children("*", "Label", true, false).any(func(l): return l.text == "Descend " + Passage.de(g[0].ancetre)))

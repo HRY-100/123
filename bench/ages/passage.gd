@@ -132,6 +132,8 @@ func _page(lignes: Array) -> VBoxContainer:
 
 ## Ce que le passage a changé, pour la fenêtre qui suit : [icône, titre, phrase].
 static func changements(village, gens: Array) -> Array:
+	if village.age == 3:
+		return _vers_la_cite(village, gens)
 	var o := [["home", "La maison communautaire", "Elle a remplacé la grande tente, au même endroit : le village se dirige d'ici."]]
 	if village.sait("2A1"):
 		var n: int = village.finis("parcelles").size()
@@ -141,10 +143,27 @@ static func changements(village, gens: Array) -> Array:
 		var n: int = village.finis("ferme").size()
 		var quoi: String = ["L'enclos d'élevage remplace la ferme", "Votre ferme est devenue un enclos d'élevage"][n] if n < 2 else "Vos %d fermes sont devenues des enclos d'élevage" % n
 		o.append(["troupeau", "Domestication animale", quoi + " : viande, lait et laine, deux fois plus de nourriture par bête."])
-	o.append(["groupe", "Les descendants", "Chacun a laissé sa place à quelqu'un de sa famille, dans la même maison et au même travail.%s" % (" %s descend %s." % [gens[0].nom, de(gens[0].ancetre)] if not gens.is_empty() else "")])
+	o.append(_descendants(gens))
 	o.append(["bouclier", "Des pillards viendront", "Dans %d jours, puis tous les %d jours environ, ils viendront prendre vos réserves. La Défense villageoise ouvre les combattants et la palissade." % [int(Combat.PREMIER), int(Combat.ENTRE)]])
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	return o
+
+
+static func _vers_la_cite(village, gens: Array) -> Array:
+	var o := [["home", "Le centre administratif", "Il a remplacé la maison communautaire, au même endroit : la cité se dirige d'ici."]]
+	var n: int = village.finis("grenier").size()
+	if n > 0:
+		o.append(["graine", "Le grenier est agrandi" if n == 1 else "Les greniers sont agrandis", "La cité garde deux fois plus de nourriture : %s." % Kit.nombre(village.plafond())])
+	if not village.finis("metallurgie").is_empty():
+		o.append(["cuivre", "La forge", "Elle a remplacé l'atelier de métallurgie primitive, au même endroit : elle travaille le cuivre, et travaillera le fer."])
+	o.append(_descendants(gens))
+	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments, vos routes et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	o.append(["evolutions", "La suite de l'Âge III", "Ses 16 évolutions et ses autres bâtiments ne sont pas encore dans le jeu."])
+	return o
+
+
+static func _descendants(gens: Array) -> Array:
+	return ["groupe", "Les descendants", "Chacun a laissé sa place à quelqu'un de sa famille, dans la même maison et au même travail.%s" % (" %s descend %s." % [gens[0].nom, de(gens[0].ancetre)] if not gens.is_empty() else "")]
 
 
 ## « d'Aro », « de Kia »

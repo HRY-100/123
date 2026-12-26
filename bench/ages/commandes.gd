@@ -164,14 +164,14 @@ func intention() -> String:
 		if sol == Vector2.INF:
 			return ""
 		var raison := _pourquoi_pas(pose, camp.village.caler(sol))
-		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue de %s ne touche cet endroit : il faudra en tracer une" % camp.village.maison()
+		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue %s ne touche cet endroit : il faudra en tracer une" % camp.village.de_la_maison()
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
 	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente"]:   # un combattant ne travaille pas
 		return "Aller là"
 	match survol.genre:
 		"pillard": return "Attaquer le pillard" + ("" if choix.any(func(p): return p.arme != "") else " sans arme")
-		"tente": return ("Rapporter à " if choix.any(func(p): return p.charge > 0) else "Aller à ") + camp.village.maison()
+		"tente": return ("Rapporter " if choix.any(func(p): return p.charge > 0) else "Aller ") + camp.village.a_la_maison()
 		"cerf":
 			if camp.monde.animal(survol.n).espece == "cerf":
 				return "Chasser le cerf"
@@ -363,7 +363,7 @@ func _tendre_route(p: Vector2) -> void:
 	elif not l.is_empty():
 		_troncon_dit += "  ·  relie " + camp.village.liste(l)
 	elif not reseau.has(_troncon[0]):
-		_troncon_dit += "  ·  ne mène pas encore à " + camp.village.maison()
+		_troncon_dit += "  ·  ne mène pas encore " + camp.village.a_la_maison()
 
 
 ## Fin du tracé d'une route : elle est là, ou n'est plus là, aussitôt.

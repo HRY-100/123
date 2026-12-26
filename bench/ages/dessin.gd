@@ -9,6 +9,7 @@ const Gens := preload("res://bench/ages/gens.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
@@ -177,7 +178,7 @@ func changer_d_age() -> void:
 		l.clear()
 	_nouveaux()
 	for b in camp.village.batiments.values():
-		if Age2.FORMES.has(b.type):
+		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type):
 			_batis[b.n].etape = -1
 			_edifier(b)
 	_projet_type = ""

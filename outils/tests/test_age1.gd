@@ -162,6 +162,12 @@ func case_de(quoi: String) -> Button:
 	for e in c.hud.ordres.cases:
 		if quoi in e.etat.get_bound_arguments():
 			return e.bouton
+	for e in c.hud.ordres._toutes:   # sur une autre page : on tourne jusqu'à elle, avec la case qui sert à cela
+		if quoi in e.etat.get_bound_arguments():
+			while not e in c.hud.ordres.cases:
+				c.hud.ordres.cases[-1].action.call()
+				c.hud.ordres.suivre()
+			return e.bouton
 	return null
 
 
@@ -709,13 +715,13 @@ func _elevage() -> void:
 	check("E3 : une seule suffit et fait le travail de deux", v.par_parcelle() == 1 and v.cadence("grain") == 3.0)
 	# Conditions du passage.
 	var cond: Array = v.conditions()
-	check("conditions de l'Âge II : ni garde-manger, ni habitation", not cond[0][1] and not cond[1][1] and cond[2][1] and cond[3][1] and cond[4][1] and not v.pret_pour_l_age_ii())
+	check("conditions de l'Âge II : ni garde-manger, ni habitation", not cond[0].rempli and not cond[1].rempli and cond[2].rempli and cond[3].rempli and cond[4].rempli and not v.pret_a_passer())
 	poser("garde_manger", site, 16.0)
 	poser("abri", site, 14.0)
-	check("garde-manger et abri : tout est rempli", v.pret_pour_l_age_ii())
+	check("garde-manger et abri : tout est rempli", v.pret_a_passer())
 	for b in v.finis("ferme") + v.finis("parcelles"):
 		v.retirer(b)
-	check("sans ferme ni parcelles, plus de voie", not v.pret_pour_l_age_ii())
+	check("sans ferme ni parcelles, plus de voie", not v.pret_a_passer())
 	c.avancer(5.0)
 	check("ferme démolie : ses bêtes vont dans l'enclos ou repartent", c.monde.animaux.all(func(a): return a.lieu == 0 or v.batiments.has(a.lieu)))
 

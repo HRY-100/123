@@ -313,7 +313,7 @@ Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/
   ateliers, bateaux, chariots, palissade, menus, sauver).
 
 **Pas encore là** : personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
-l'Âge III n'est pas programmé. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+l'Âge III est en partie 18. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 16. Pas de route, pas de service (demandé par le propriétaire le 24 décembre 2026, validé le 26 avec tous ses choix)
 
@@ -354,7 +354,7 @@ Décidé par le propriétaire le 26 décembre 2026 :
 |---|---|
 | Prix à l'Âge I | gratuit |
 | Prix à l'Âge II | 1 pierre tous les 2 m, prise aussitôt ; s'il en manque, rien n'est tracé. Une route déjà là reste acquise ; l'effacer ne rend rien |
-| Prix à l'Âge III | 2 pierres tous les 2 m, une fois les routes pavées (âge pas encore programmé) |
+| Prix à l'Âge III | 2 pierres tous les 2 m, une fois les routes pavées par l'Ingénierie civile (pas encore programmée) |
 | Durée | une route se fait aussitôt |
 | Au premier jour | un bout de route de 8 m part de la grande tente ; son dernier morceau ne s'efface pas |
 | Palissade | elle n'a pas besoin de route |
@@ -369,7 +369,7 @@ les ponts ; son gain ne change pas.
 
 **Pas encore là** : routes bâties par les personnes, routes pavées, ponts. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 17. Les combats de l'Âge II (26 décembre 2026, choisis par le propriétaire comme suite ; nombres à valider)
+## 17. Les combats de l'Âge II (validés par le propriétaire le 26 décembre 2026, avec tous leurs nombres)
 
 Des pillards viennent prendre les réserves du village. On forme des combattants à la maison communautaire, on les dirige comme dans Age of
 Empires, et la palissade sert enfin.
@@ -379,7 +379,7 @@ Empires, et la palissade sert enfin.
 ![L'alerte et la petite carte](ages/combat_alerte.jpg)
 ![Les armes et les gestes](ages/combat_gestes.jpg)
 
-| Combattant [PI] | Ouvert par | Prix | Points de vie | Coups | Portée |
+| Combattant | Ouvert par | Prix | Points de vie | Coups | Portée |
 |---|---|---|---|---|---|
 | Défenseur (lance et bouclier) | Défense villageoise | 60 nourriture, 20 bois | 45 | 5 toutes les 1,2 s | au contact |
 | Frondeur | Défense villageoise | 40 nourriture, 20 pierre | 30 | 4 toutes les 1,8 s | 10 m, 20 m avec les Armes de jet |
@@ -389,7 +389,7 @@ Empires, et la palissade sert enfin.
 
 Il faut 20 secondes et une place pour dormir par combattant. Le Tissage ajoute 40 % de points de vie, les Pointes de cuivre 50 % de dégâts.
 
-| Raid [PI] | |
+| Raid | |
 |---|---|
 | Le premier | quatre jours après le passage à l'Âge II ; la fenêtre du passage le dit |
 | Les suivants | trois jours après la fin du précédent |
@@ -410,7 +410,7 @@ Il faut 20 secondes et une place pour dormir par combattant. Le Tissage ajoute 4
 - Une alerte dit combien ils sont et d'où ils viennent ; la petite carte les montre en rouge et son cadre bat jusqu'à la fin du raid. Un bilan suit.
 - Une barre rouge marque chaque pillard, une barre verte chaque blessé du village. Derrière un arbre ou un mur, un pillard se devine en bleu, la
   couleur de sa ceinture ; les gens du village, en ocre.
-- Un blessé se remet seul, 8 secondes après le dernier coup, d'un point toutes les 2 secondes [PI].
+- Un blessé se remet seul, 8 secondes après le dernier coup, d'un point toutes les 2 secondes.
 - À zéro point de vie, on meurt : la place se libère, son chariot revient à la menuiserie.
 - Un habitant envoyé au combat reprend ensuite son travail.
 - Le jeu s'enregistre et se reprend en plein raid. Un village d'avant les combats se rouvre avec son premier raid dans quatre jours.
@@ -424,3 +424,54 @@ six combattants contre huit pillards, un mort au plus ; neuf contre quatorze, tr
 
 **Pas encore là** : villages ennemis, attaque hors du village, sons du combat, formations. Les pillards ne brûlent rien et ne s'en prennent pas aux
 bâtiments. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 18. Le passage à l'Âge III (26 décembre 2026, demandé par le propriétaire ; choix [PI] à valider)
+
+Le village devient une cité de l'Antiquité. C'est l'entrée dans l'âge ; ses seize évolutions, ses autres bâtiments, la zone agricole et la zone
+résidentielle ne sont pas encore programmés, et le jeu le dit.
+
+![La cité](ages/age3_cite.jpg)
+![La forge](ages/age3_forge.jpg)
+![Les habitants devant le centre administratif](ages/age3_gens.jpg)
+![Ce qui a changé](ages/age3_fenetre.jpg)
+![Les conditions du passage](ages/age3_conditions.jpg)
+![L'accueil de l'Âge III](ages/accueil_03.jpg)
+
+| Règle | |
+|---|---|
+| Où | La maison communautaire choisie, « Passer à l'Âge III » ; ou la Gestion, « Vers l'Âge III » |
+| Obligatoire | Agriculture, Domestication animale et Techniques de stockage connues ; un grenier et trois champs en service ; 30 jours de nourriture ; 300 habitants |
+| Au choix, deux sur quatre | irrigation et point d'eau ; cuivre ; marques administratives et stockage protégé ; poteries et tissus échangés avec des nomades |
+| Prix | 800 nourriture et 600 bois |
+| Durée | 3 jours du jeu, soit 6 minutes ; 4 min 30 avec Transmission des savoirs |
+| Une condition se perd en route | la recherche attend et dit ce qui manque ; rien n'est perdu |
+
+| Choix [PI] | |
+|---|---|
+| 30 jours de nourriture | 0,25 par personne et par jour : 2 250 pour 300 habitants. Ils doivent rester une fois le passage payé. Personne ne mange encore : « sans famine » est donc toujours vrai |
+| 300 habitants | 320 au plus. « Faire venir une famille », dès l'Âge II : 5 personnes d'un coup, 250 nourriture, 25 secondes, au même prix par personne |
+| Échanges | au moins un échange de poteries et un de tissus, faits à l'atelier |
+
+| Ce qui change | |
+|---|---|
+| Maison communautaire | devient le centre administratif, au même endroit |
+| Grenier communautaire | devient le grenier : la cité garde deux fois plus de nourriture, 7 200 [PI] |
+| Atelier de métallurgie primitive | devient la forge ; elle garde les recherches du cuivre, le fer viendra avec les évolutions |
+| Les personnes | chacune est remplacée par un descendant, à la même place, au même travail, avec la même arme. Prénoms à la romaine, tuniques et manteaux [PI] |
+| Réserves, autres bâtiments, routes, évolutions, bêtes | ne changent pas ; les raids continuent |
+
+- La maison communautaire a maintenant trop de cases pour une rangée. Elles se rangent en pages : habitants et combattants, recherches de l'Âge II,
+  recherches de l'Âge I s'il en reste. La dernière case montre la page suivante ; l'outil « Rechercher » ouvre directement celle des recherches.
+- À l'écran : la date court de 8 000 à 800 av. J.-C., puis une fenêtre dit ce qui a changé. Couleurs, polices, musique et Gestion passent à
+  l'Antiquité ; le jeu dit « la cité ».
+- L'accueil suit la maquette « La nef » du propriétaire : colonnes de marbre, mosaïque qui se refait carreau par carreau à chaque choix, noms gravés.
+  Le décor réduit seul sa finesse si la carte graphique peine.
+- Vus de près, les jupes et les manteaux ne laissent plus passer les cuisses ni la tunique : corrigé pour les trois âges, à l'arrêt et en marche.
+- Sauvegarde au format 7. Un village d'avant se rouvre à l'Âge II ; ses échanges déjà faits n'étaient pas comptés, il en faut un de chaque.
+- Fichiers : `bench/ages/age3.gd` (données), `village.gd` (règles), `passage.gd` (annonce), `corps.gd` (habits), `ordres.gd` (pages),
+  `bench/accueil/ages/decor_03.gd` (accueil), modèles `modeles/age_03/` faits par `outils/blender/ages/camp_jeu.py -- --age 3`. Essai :
+  `outils/tests/test_age3.gd`, en cinq parties (texte, recherche, voies, ecran, garder).
+
+**Pas encore là** : les seize évolutions de l'Âge III, le rempart, le marché, le bâtiment civique, le village, le temple, l'aqueduc, le camp militaire,
+les zones, « S'installer ». La fluidité avec 300 personnes n'a pas été mesurée sur le PC du propriétaire : sans affichage, les règles prennent 1,8 ms par
+image sur la machine de travail.

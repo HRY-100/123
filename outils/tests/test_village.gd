@@ -97,7 +97,7 @@ func _donnees() -> void:
 		and Ordres.SIGNES.values().all(func(x): return icones.has(x)))
 	var modeles: Array = Age2.BATS.values().map(func(b): return b.modele) + Age2.BATS.values().map(func(b): return b.modele + "_OS") + [Age2.FORMES.maison.modele, Age2.PORTE.modele, Dessin.CHARIOT, Dessin.ROUE, Dessin.CHARGEMENT, Dessin.BATEAU]
 	check("chaque modèle existe", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
-	check("bateau, chariot, huit échanges et trois combattants", Age2.COMMANDES.size() == 13 and Age2.COMMANDES.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and Age2.EVOLUTIONS.has(x.demande)))
+	check("bateau, chariot, huit échanges, trois combattants et une famille", Age2.COMMANDES.size() == 14 and Age2.COMMANDES.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and (x.demande == "" or Age2.EVOLUTIONS.has(x.demande))))
 	check("les combattants : ceux que l'arbre nomme", Age2.COMBATTANTS.values().all(func(x): return x.nom.to_lower() in str(Age2.EVOLUTIONS[x.demande][4]).to_lower()), str(Age2.COMBATTANTS.values().map(func(x): return Age2.EVOLUTIONS[x.demande][4])))
 	check("ce qui attend une autre partie du jeu est dit", Age2.NOTES.keys() == ["2C1", "2C2", "2E2"])
 
@@ -201,15 +201,15 @@ func _effets() -> void:
 	var s := poser("stockage", site, 30.0)
 	check("le stockage protégé reçoit tout", ["arbre", "pierre", "viande", "poisson", "baies", "grain", "lait"].all(func(x): return v.depot(s.pos, x)[0].n == s.n))
 	# Habitants.
-	for k in 8:
-		poser("maison", site, 30.0)
-	while g.size() < 120:
+	while v.logements() <= 320 and not poser("maison", site, 30.0).is_empty():
+		pass
+	while g.size() < 320:
 		c.gens._nouvelle()
 	riche(9000)
 	var tous := {}
 	for x in g:
 		tous[x.nom] = true
-	check("120 habitants au plus, tous d'un prénom différent", v.logements() > 120 and v.empeche(t, "personne") == "120 personnes au plus pour l'instant" and tous.size() == 120, "%d %s %d" % [v.logements(), v.empeche(t, "personne"), tous.size()])
+	check("320 habitants au plus, tous d'un prénom différent", v.logements() > 320 and v.empeche(t, "personne") == "320 personnes au plus pour l'instant" and tous.size() == 320, "%d %s %d" % [v.logements(), v.empeche(t, "personne"), tous.size()])
 	c._parti = true
 
 
@@ -561,14 +561,31 @@ func _menus() -> void:
 	await touche(KEY_H)
 	await images(4)
 	var codes := Age2.EVOS.keys().filter(func(x): return Age2.EVOS[x][1] == "tente")
-	check("maison communautaire : arrivées, six recherches, trois combattants, et la page de l'Âge I", ord.cases.size() == 11 and codes.size() == 6 and (codes + Age2.COMBATTANTS.keys()).all(func(x): return case_de(x) != null) and ord.cases[10].bouton.text.begins_with("Recherches\nde l'Âge I"), str(ord.cases.size()))
-	await appuyer(ord.cases[10].bouton)
+	var vues := func() -> Array: return ord.cases.map(func(e): return e.code)
+	check("maison communautaire : d'abord qui faire venir, et le passage", vues.call() == ["personne", "famille"] + Age2.COMBATTANTS.keys() + [Age2.PASSAGE, ""] and ord.cases[-1].bouton.text.begins_with("Recherches\nde l'Âge II"), str(vues.call()))
+	await appuyer(ord.cases[-1].bouton)
+	await images(4)
+	check("page suivante : les six recherches de l'Âge II, et le passage", codes.size() == 6 and vues.call() == codes + [Age2.PASSAGE, ""] and ord.cases[-1].bouton.text.begins_with("Recherches\nde l'Âge I\n"), str(vues.call()))
+	await appuyer(ord.cases[-1].bouton)
 	await images(4)
 	var restent := Age.EVOS.keys().filter(func(x): return Age.EVOS[x][1] == "tente" and not v.sait(x))
-	check("ce qu'il reste de l'Âge I s'y cherche encore", restent.size() > 0 and ord.cases.size() == restent.size() + 1 and restent.all(func(x): return case_de(x) != null), "%s %d" % [restent, ord.cases.size()])
+	check("puis ce qu'il reste de l'Âge I", restent.size() > 0 and vues.call() == restent + [Age2.PASSAGE, ""] and ord.cases[-1].bouton.text.begins_with("Habitants,"), "%s %s" % [restent, vues.call()])
+	await appuyer(ord.cases[-1].bouton)
+	await images(4)
+	check("et l'on revient à la première", vues.call()[0] == "personne", str(vues.call()))
+	c.commandes.choisir([])
+	c.commandes.objet = {}
+	await images(3)
+	await appuyer(outil(Ordres.RECHERCHER))
+	await images(4)
+	check("l'outil « Rechercher » ouvre à la page des recherches", vues.call() == codes + [Age2.PASSAGE, ""], str(vues.call()))
 	savoir(restent)
 	await images(4)
-	check("tout acquis : plus de seconde page", ord.cases.size() == 10, str(ord.cases.size()))
+	await appuyer(outil(Ordres.RECHERCHER))
+	await images(4)
+	await appuyer(ord.cases[-1].bouton)
+	await images(4)
+	check("tout l'Âge I acquis : deux pages", vues.call()[0] == "personne" and ord.cases[-1].bouton.text.begins_with("Recherches\nde l'Âge II"), str(vues.call()))
 	var aide: String = case_de("2E1").tooltip_text
 	check("l'aide de la Défense villageoise : ce qu'elle ouvre, et rien n'y manque plus", "le défenseur, le frondeur et la palissade" in aide and not "viendront" in aide, aide)
 	# Chaque atelier a ses recherches et ses fabrications.

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Combats du village, dès l'Âge II : les raids, les pillards, les coups et ce que l'on jette. Les pillards
 ## viennent pour les réserves : chacun emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les
-## combattent, et la palissade si elle leur barre la route. Sans affichage. Les nombres sont proposés [PI].
+## combattent, et la palissade si elle leur barre la route. Sans affichage. Nombres validés le 26 décembre 2026.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
