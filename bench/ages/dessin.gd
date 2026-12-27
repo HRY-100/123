@@ -11,6 +11,8 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
+const Armee := preload("res://bench/ages/dessin_armee.gd")
+const Repaire := preload("res://bench/ages/repaire.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
 const TOMBE_A := 10                  # unités coupées avant que l'arbre tombe [PI]
@@ -87,6 +89,7 @@ const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les ro
 
 var camp
 var routes: Chemins                  # les routes, sur le sol
+var armee: Armee                     # machines de siège et repaire des pillards
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -129,6 +132,9 @@ func preparer(c) -> void:
 	routes = Chemins.new()
 	add_child(routes)
 	routes.preparer(c)
+	armee = Armee.new()
+	add_child(armee)
+	armee.preparer(self)
 	_camp()
 	_ressources()
 	_lire_modeles()
@@ -149,6 +155,7 @@ func _lire_modeles() -> void:
 	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
 	if camp.village.age >= 3:
 		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE]
+		armee.lire_modeles()
 	for info in l:
 		if not info.has("modele"):
 			continue
@@ -575,6 +582,13 @@ func tout_tondre() -> void:
 			tondre(b.pos, camp.village.infos(b).demi)
 	for c in camp.village.routes.mailles:
 		tondre(camp.monde.centre(c), Monde.PAS * 1.5)
+	if _repaire_la():
+		tondre(camp.combat.repaire.pos, Repaire.EMPRISE)
+
+
+## La terre du repaire reste nue, même quand il est détruit.
+func _repaire_la() -> bool:
+	return camp.combat.repaire.debout() or camp.combat.repaire.detruit
 
 
 func _tondre_carre(ici: Vector2i) -> void:
@@ -588,6 +602,8 @@ func _tondre_carre(ici: Vector2i) -> void:
 		if e.n > 0 and maxf(d.x, d.y) < PRE * 0.5 + 9.0:
 			var plein: bool = e.type in ["parcelles", "prairie", "palissade"]   # tout le carré du terrain, pas le rond
 			sous.append([e.pos, float(Age2.BATIMENTS[e.type].demi) * (0.95 if plein else 0.9), plein])
+	if _repaire_la():
+		sous.append([camp.combat.repaire.pos, Armee.DEMI, true])
 	var terre: Dictionary = routes.sans_herbe(coin, PRE)
 	for k in 2:
 		if carre[k] == null:
@@ -782,7 +798,7 @@ func reperer(p: Vector2, rayon := 0.75, agir := false) -> void:
 
 ## Rayon au sol de ce que l'on vise.
 static func rayon(genre: String) -> float:
-	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "batiment": 5.0, "pillard": 0.6}.get(genre, 1.0)
+	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "batiment": 5.0, "pillard": 0.6, "repaire": 1.5}.get(genre, 1.0)
 
 
 func evenement(quoi: String, d: Dictionary) -> void:
@@ -827,6 +843,15 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			if _attelages.has(d.p.n):
 				_attelages[d.p.n].noeud.queue_free()
 				_attelages.erase(d.p.n)
+			armee.perdre(d.p.n, quoi == "mort")
+		"repaire":
+			for g in d.otes:
+				_oter(g)
+			tondre(camp.combat.repaire.pos, Repaire.EMPRISE)
+		"repaire_breche":
+			armee.ouvrir(d.m.n)
+		"repaire_detruit":
+			armee.ecrouler()
 		"pillard_tombe":
 			_tomber(_pillards, d.x.n)
 		"pillard_parti":
@@ -855,12 +880,32 @@ func evenement(quoi: String, d: Dictionary) -> void:
 					_objets.erase(g.n)
 
 
+## Les pillards ont coupé cet arbre, ou pris cette pierre, pour leur repaire : il n'en reste rien.
+func _oter(g: Dictionary) -> void:
+	match g.genre:
+		"arbre":
+			if _arbres.has(g.n):
+				for k in 2:
+					(_arbres[g.n][k] as MultiMesh).set_instance_transform(_arbres[g.n][2], Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), _arbres[g.n][3].origin))
+				_arbres.erase(g.n)
+			if _troncs.has(g.n):
+				_troncs[g.n].queue_free()
+				_troncs.erase(g.n)
+		"viande":
+			_cerfs[int(g.animal) - 1].visible = false
+		_:
+			if _objets.has(g.n):
+				_objets[g.n].queue_free()
+				_objets.erase(g.n)
+
+
 # --- À chaque image ------------------------------------------------------------------------
 
 func montrer(dt: float) -> void:
 	_t += dt
 	_nouveaux()
 	routes.montrer()
+	armee.montrer()
 	for ici in _a_tondre:
 		_tondre_carre(ici)
 	_a_tondre.clear()
@@ -930,10 +975,15 @@ func _pillard(x, dt: float) -> void:
 	for r in x.butin:
 		charge = {"nourriture": "grain", "bois": "bois", "pierre": "pierre"}[r]
 	f.porter(charge)
-	f.tenir("massue" if charge == "" and x.fait != "prend" else "")
+	f.tenir("arc" if x.garde and x.etat == "garde" and x.fait != "frappe" else ("massue" if charge == "" and x.fait != "prend" else ""))
 	if dt > 0.0:
-		var geste: String = {"frappe": "frappe", "prend": "cueillir"}.get(x.fait, "marche" if x.vitesse > 0.4 else "")
-		f.poser(geste, x.temps / Combat.COUP_S - f._phase if geste == "frappe" else _t, x.vitesse, dt)
+		var geste: String = {"frappe": "frappe", "prend": "cueillir", "tire": "arc"}.get(x.fait, "marche" if x.vitesse > 0.4 else "")
+		var t := _t
+		if geste == "frappe":
+			t = x.temps / Combat.COUP_S - f._phase
+		elif geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
+			t = (x.temps / Age3.GARDE_COUP_S + 0.6) / 0.8 - f._phase
+		f.poser(geste, t, x.vitesse, dt)
 
 
 func _personne(p, dt: float) -> void:
@@ -945,13 +995,15 @@ func _personne(p, dt: float) -> void:
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
 	if p.arme != "" and p.bateau == 0:
-		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc"}[p.arme]
-	f.parer(p.arme == "defenseur")
+		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre"}[p.arme]
+	f.equiper(p.arme)
+	if p.arme == "machine":
+		f.position = armee.pousser(p, p.etat == "combat" and p.vitesse <= 0.4)
 	match p.etat:
 		"combat":
 			outil = outil if outil != "" else "hache"
 			if p.vitesse <= 0.4:
-				geste = {"lance": "estoc", "hache": "frappe"}.get(outil, outil)
+				geste = {"lance": "estoc", "pique": "estoc", "hache": "frappe", "epee": "frappe", "barre": "pousser"}.get(outil, outil)
 				t = p.temps / float(camp.combat.arme(p).coup_s) - f._phase
 				if geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
 					t = (p.temps / float(camp.combat.arme(p).coup_s) + 0.6) / 0.8 - f._phase
@@ -1139,13 +1191,14 @@ func _ranger(b: Dictionary) -> void:
 
 
 func _voler() -> void:
-	var en_l_air := []                   # [d'où, vers où, part du vol, objet]
+	var en_l_air := []                   # [d'où, vers où, part du vol, objet, hauteur de la courbe]
 	for l in camp.gens.lances:
-		en_l_air.append([l.de, camp.monde.animal(l.animal).pos, l.t / Gens.VOL_S, "fleche" if camp.village.sait("F2") else "lance"])
+		en_l_air.append([l.de, camp.monde.animal(l.animal).pos, l.t / Gens.VOL_S, "fleche" if camp.village.sait("F2") else "lance", 0.7])
 	for l in camp.combat.tirs:
-		var x = camp.combat.pillard(l.n)
-		if x:
-			en_l_air.append([l.de, x.pos, l.t / l.duree, l.objet])
+		var but: Vector2 = camp.combat.but_du_tir(l)
+		if but != Vector2.INF:
+			var x = camp.combat.pillard(l.n) if l.has("n") else null
+			en_l_air.append([l.de, but, l.t / l.duree, l.objet, 3.2 if l.has("p") or l.has("m") or (x and x.garde) else 0.7])   # par-dessus l'enceinte
 	while _lances.size() < en_l_air.size():
 		var m := MeshInstance3D.new()
 		add_child(m)
@@ -1159,7 +1212,7 @@ func _voler() -> void:
 		var x := clampf(l[2], 0.0, 1.0)
 		var q := func(u: float) -> Vector3:
 			var s: Vector2 = (l[0] as Vector2).lerp(l[1], u)
-			return Vector3(s.x, camp.hauteur(s) + lerpf(1.6, 0.9, u) + sin(u * PI) * 0.7, s.y)
+			return Vector3(s.x, camp.hauteur(s) + lerpf(1.6, 0.9, u) + sin(u * PI) * float(l[4]), s.y)
 		var ici: Vector3 = q.call(x)
 		_lances[k].position = ici
 		var apres: Vector3 = q.call(x + 0.05)
@@ -1231,7 +1284,9 @@ func _montrer_choix() -> void:
 		var choisi: bool = p in cmd.choix
 		a.visible = choisi or cmd.survol.get("personne") == p
 		a.transparency = 0.0 if choisi else 0.55
-		a.position = _figures[p.n].position + Vector3(0, 0.07, 0)
+		var machine: bool = p.arme == "machine"
+		a.position = Vector3(p.pos.x, camp.hauteur(p.pos) + 0.07, p.pos.y) if machine else _figures[p.n].position + Vector3(0, 0.07, 0)
+		a.scale = Vector3.ONE * (4.2 if machine else 1.0)
 	var o: Dictionary = cmd.objet if not cmd.objet.is_empty() else (cmd.survol if cmd.survol.has("genre") else {})
 	var q: Vector2 = cmd.place_objet(o) if not o.is_empty() else Vector2.INF
 	_cible.visible = q != Vector2.INF   # rien : cueilli, abattu ou démoli à l'instant
@@ -1266,6 +1321,7 @@ func portraits(qui: Array) -> Dictionary:
 		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var f := Corps.Figure.new(p.femme, p.n, camp.village.age)
 		v.add_child(f)
+		f.equiper(p.arme)
 		f.poser("", 0.0, 0.0, 1.0)
 		f.sk.set_bone_pose_rotation(Corps.TETE, Quaternion.IDENTITY)
 		var cam := Camera3D.new()

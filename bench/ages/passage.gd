@@ -158,8 +158,10 @@ static func _vers_la_cite(village, gens: Array) -> Array:
 	if not village.finis("metallurgie").is_empty():
 		o.append(["cuivre", "La forge", "Elle a remplacé l'atelier de métallurgie primitive, au même endroit : elle travaille le cuivre, et travaillera le fer."])
 	o.append(_descendants(gens))
+	if village.gens.combat.repaire.debout():
+		o.append(["repaire", "Le repaire des pillards", "Ils se sont fortifiés %s, et leurs raids partent de là. Le Camp militaire forme l'infanterie et les machines de siège : la maison de leur chef abattue, plus aucun raid ne viendra." % village.gens.combat.du_cote(village.gens.combat.repaire.pos)])
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments, vos routes et vos %d évolutions sont toujours là." % village.combien_acquises()])
-	o.append(["evolutions", "14 évolutions à chercher", "La Monnaie ouvre le marché, l'Écriture les lois et l'impôt, l'Ingénierie civile les ponts. On bâtit d'abord à moins de %d m du centre ; l'Administration territoriale double cette distance." % int(Age3.TERRITOIRE)])
+	o.append(["evolutions", "%d évolutions à chercher" % Age3.EVOS.size(), "La Monnaie ouvre le marché, l'Écriture les lois et l'impôt, l'Ingénierie civile les ponts. On bâtit d'abord à moins de %d m du centre ; l'Administration territoriale double cette distance." % int(Age3.TERRITOIRE)])
 	return o
 
 

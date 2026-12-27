@@ -226,6 +226,9 @@ func _peindre() -> void:
 	_fond.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if _arbres and _arbres.get_surface_count() > 0:
 		_fond.draw_mesh(_arbres, null)
+	var repaire = camp.combat.repaire
+	if libre and repaire.debout():
+		_bloc(repaire.pos, Monde.PAS * 5.5, 5.0, camp.commandes.ENNEMI)
 	for x in _dessines:
 		match x[1]:
 			"bat": _batiment(x[2], x[3])
@@ -263,12 +266,17 @@ func _batiment(b: Dictionary, c: Color) -> void:
 	if not b.fini and libre:
 		c = Color(c, 0.55)
 		h *= 0.35 + 0.65 * float(b.fait)
+	_bloc(p, r, h, c, b.type in TOITS)
+
+
+## Un cube posé là, ou un toit pointu.
+func _bloc(p: Vector2, r: float, h: float, c: Color, toit := false) -> void:
 	var o := _vu(p)
 	_fond.draw_colored_polygon([_p(p.x - r * 1.15, p.y - r * 1.15), _p(p.x + r * 1.15, p.y - r * 1.15), _p(p.x + r * 1.15, p.y + r * 1.15), _p(p.x - r * 1.15, p.y + r * 1.15)], Color(0, 0, 0, 0.3))
 	var g := _p(p.x - r, p.y + r)
 	var a := _p(p.x + r, p.y + r)
 	var d := _p(p.x + r, p.y - r)
-	if b.type in TOITS:
+	if toit:
 		var s := o + Vector2(0.0, -h * 1.5)
 		_fond.draw_colored_polygon([g, a, s], c)
 		_fond.draw_colored_polygon([a, d, s], c * Color(0.68, 0.68, 0.68, 1.0))

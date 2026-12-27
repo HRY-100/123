@@ -26,7 +26,6 @@ func montrer() -> void:
 	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
 	if v.age > 2:
 		_age(3, "Âge III · ", Age3.BRANCHES, Age3.EVOS.keys(), changes + Age3.BATS.keys())
-		corps.add_child(Kit.texte(20, "Le camp militaire et ses 2 évolutions ne sont pas encore dans le jeu.", Kit.DISCRET, true))
 	if v.age > 1:
 		var bats: Array = Age2.FORMES.keys() + Age2.BATS.keys().filter(func(x): return not Age2.FORMES.has(x))
 		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), bats.filter(func(x): return not x in changes))

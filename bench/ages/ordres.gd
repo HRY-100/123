@@ -8,6 +8,7 @@ const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Gens := preload("res://bench/ages/gens.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Cite := preload("res://bench/ages/cite.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
@@ -15,12 +16,13 @@ const Routes := preload("res://bench/ages/routes.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
 const TOURNER := -1                  # page de la case qui change de page : toutes
 const PARTOUT := -2                  # une case de toutes les pages
-enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR}
-## Nom, icône, explication.
+enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR, FORMER}
+## Nom, icône, explication. Le dernier vient avec l'Âge III.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
 	["Route", "road", "Tracer ou effacer une route (C) : un bâtiment ne sert que relié à %s"],
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
-	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"]]
+	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"],
+	["Formation", "formation", "Ranger les combattants choisis"]]
 const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu"}
 
 var camp
@@ -30,6 +32,7 @@ var cases: Array = []                # celles que l'on voit : {bouton, nom, acti
 var _toutes: Array = []              # avec celles des autres pages
 var _batir: Array = []               # les cases des constructions, faites une fois
 var _voirie: Array = []              # tracer et effacer une route, de même
+var _rangs: Array = []               # les formations, de même
 var _page := 0
 var _recherches := false             # l'outil « Rechercher » : ouvrir à la page des recherches
 var _feuille := ""                   # ce que l'orbite montre déjà
@@ -56,12 +59,13 @@ static func duree_texte(s: float) -> String:
 
 
 func monter() -> void:
-	for i in OUTILS.size():
+	var armee: bool = camp.village.age > 2
+	for i in OUTILS.size() - int(not armee):
 		var b := Kit.bouton(OUTILS[i][0], _outil.bind(i))
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
 		cadran.ajouter_outil(b, OUTILS[i][1])
-	for t in [[BATIR, 58.0, 15.0], [ROUTE, 76.0, 14.0], [RECHERCHER, 76.0, 14.0]]:
+	for t in [[BATIR, 58.0, 15.0], [ROUTE, 76.0, 14.0], [RECHERCHER, 76.0, 14.0]] + ([[FORMER, 76.0, 14.0]] if armee else []):
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
@@ -78,6 +82,11 @@ func monter() -> void:
 		_case(ROUTE, func(): return g[1], func(): camp.commandes.tracer_des_routes(true, g[0]), func(): return "choisi" if camp.commandes.pose == g[0] else "", func(): return g[2] % [_prix_route(), camp.village.a_la_maison()] if g[0] == "route" else g[2], func(): return {})
 		_toutes[-1].signe = g[3]
 	_voirie = _toutes
+	_toutes = []
+	for f in Age3.FORMATIONS if armee else {}:
+		_case(FORMER, func(): return Age3.FORMATIONS[f].nom + "\n", func(): camp.gens.former(camp.commandes.choix, f), func(): return "choisi" if Gens.formation(camp.commandes.choix) == f else "", _aide_rangs.bind(f), func(): return {})
+		_toutes[-1].signe = Age3.FORMATIONS[f].icone
+	_rangs = _toutes
 	_toutes = []
 	cadran.range_.connect(_ranger)
 
@@ -117,6 +126,8 @@ func _outil(i: int) -> void:
 			camp.commandes.arreter()
 		DEMOLIR:
 			camp.commandes.retirer()
+		FORMER:   # les autres restent à leur travail
+			camp.commandes.choisir(camp.commandes.choix.filter(func(p): return p.arme != ""))
 
 
 func suivre() -> void:
@@ -125,7 +136,7 @@ func suivre() -> void:
 	if cmd.pose in Commandes.VOIRIE:
 		cle = "voirie"
 	elif not cmd.choix.is_empty():
-		cle = "gens"
+		cle = "rangs" if cmd.ouvriers().is_empty() and camp.village.sait("3E1") else "gens"
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
@@ -146,16 +157,22 @@ func suivre() -> void:
 		outil = BATIR if _bati else CHOISIR
 	elif cle == "voirie":
 		outil = ROUTE
+	elif cle == "rangs":
+		outil = FORMER
 	elif not cases.is_empty():
 		outil = RECHERCHER
 	if cadran.outil != outil:
 		cadran.choisir(outil)
 		cadran.ranger()
 	var ouvriers: Array = cmd.ouvriers()
-	for i in OUTILS.size():
+	for i in cadran.outils.size():
 		var b: Button = cadran.outils[i]
 		b.set_pressed_no_signal(i == outil)
 		b.disabled = (cmd.choix if i == ARRETER else ouvriers).is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
+		if i == FORMER:
+			b.disabled = cmd.choix.size() == ouvriers.size() or not camp.village.sait("3E1")
+			b.tooltip_text = OUTILS[i][2] + ("" if not b.disabled else "\nIl faut d'abord " + ("choisir des combattants" if camp.village.sait("3E1") else "l'Infanterie organisée, au camp militaire"))
+			continue
 		b.tooltip_text = OUTILS[i][2].replace("à %s", camp.village.a_la_maison()).replace("de %s", camp.village.de_la_maison()) + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else ("des personnes" if cmd.choix.is_empty() else "des habitants : les combattants ne travaillent pas")) if b.disabled else "")
 	for c in cases:
 		_peindre(c)
@@ -182,7 +199,7 @@ func ouvert() -> bool:
 ## Touche B : les cases du moment prennent une lettre. Faux s'il n'y en a pas.
 func lettrer() -> bool:
 	_bati = not camp.commandes.ouvriers().is_empty()
-	return _bati or (camp.commandes.choix.is_empty() and not _toutes.is_empty())
+	return _bati or _montre == "rangs" or (camp.commandes.choix.is_empty() and not _toutes.is_empty())
 
 
 ## Referme les constructions ; faux si elles ne l'étaient pas.
@@ -212,8 +229,8 @@ static func _cherche_ici(type: String, n: int) -> Array:
 func _refaire(cle: String) -> void:
 	_page = 0
 	cases = []
-	if cle in ["gens", "voirie"]:
-		_toutes = _batir if cle == "gens" else _voirie
+	if cle in ["gens", "voirie", "rangs"]:
+		_toutes = {"gens": _batir, "voirie": _voirie, "rangs": _rangs}[cle]
 		return
 	_toutes = []
 	if cle == "":
@@ -319,7 +336,7 @@ func _case(orbite: int, nom: Callable, action: Callable, etat: Callable, aide: C
 
 ## Le prix se pose sur la dernière ligne du bouton.
 func _ranger() -> void:
-	for c in _batir + _voirie + (_toutes if not _toutes in [_batir, _voirie] else []):
+	for c in _batir + _voirie + _rangs + (_toutes if not _toutes in [_batir, _voirie, _rangs] else []):
 		var b: Button = c.bouton
 		if not is_instance_valid(b):
 			continue
@@ -416,6 +433,13 @@ func _aide_bat(type: String) -> String:
 	return t
 
 
+# --- Former ----------------------------------------------------------------------------------
+
+func _aide_rangs(f: String) -> String:
+	var r: Dictionary = Age3.FORMATIONS[f]
+	return "%s\n%s" % [r.nom, r.sert] + ("\nElle compte dès %d combattants serrés ; ils vont du même pas, les mieux protégés devant." % Age3.SERRES if f != "" else "")
+
+
 # --- Chercher --------------------------------------------------------------------------------
 
 func _lancer(b: Dictionary, quoi: String) -> void:
@@ -469,5 +493,7 @@ func _aide(b: Dictionary, quoi: String) -> String:
 			sert += "\n%d sur %d pour ce marché" % [camp.village.cite.du_marche(b.n).size(), Age3.CARAVANES]
 		if Age2.COMBATTANTS.has(quoi):
 			sert += "\n%d points de vie · %s" % [camp.village.vie_max({"arme": quoi}), coups(Age2.COMBATTANTS[quoi], camp.village)]
+			if float(Age2.COMBATTANTS[quoi].get("mur", 1.0)) > 1.0:
+				sert += "\nAux murs : %d fois plus" % int(Age2.COMBATTANTS[quoi].mur)
 		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
 	return t + ("\n" + raison if raison != "" else "")

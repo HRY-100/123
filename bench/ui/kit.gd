@@ -279,7 +279,7 @@ static func nombre(v: int) -> String:
 	var s := str(absi(v))
 	var o := ""
 	while s.length() > 3:
-		o = " " + s.right(3) + o
+		o = "\u00a0" + s.right(3) + o   # insécable : un nombre ne se coupe pas en fin de ligne
 		s = s.left(-3)
 	return ("-" if v < 0 else "") + s + o
 

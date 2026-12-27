@@ -98,8 +98,8 @@ func _donnees() -> void:
 	var modeles: Array = Age2.BATS.values().map(func(b): return b.modele) + Age2.BATS.values().map(func(b): return b.modele + "_OS") + [Age2.FORMES.maison.modele, Age2.PORTE.modele, Dessin.CHARIOT, Dessin.ROUE, Dessin.CHARGEMENT, Dessin.BATEAU]
 	check("chaque modèle existe", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
 	var ordres_: Dictionary = Age2._commandes()   # sans ce que l'Âge III y ajoute
-	check("bateau, chariot, huit échanges, trois combattants et une famille", ordres_.size() == 14 and ordres_.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and (x.demande == "" or Age2.EVOLUTIONS.has(x.demande))))
-	check("les combattants : ceux que l'arbre nomme", Age2.COMBATTANTS.values().all(func(x): return x.nom.to_lower() in str(Age2.EVOLUTIONS[x.demande][4]).to_lower()), str(Age2.COMBATTANTS.values().map(func(x): return Age2.EVOLUTIONS[x.demande][4])))
+	check("bateau, chariot, huit échanges, six combattants et une famille", ordres_.size() == 17 and ordres_.values().all(func(x): return (Age2.BATS.has(x.lieu) or x.lieu == "tente") and (x.demande == "" or Age2.EVOLUTIONS.has(x.demande))))
+	check("les combattants : ceux que l'arbre nomme", ["defenseur", "frondeur", "archer"].map(func(k): return Age2.COMBATTANTS[k]).all(func(x): return x.nom.to_lower() in str(Age2.EVOLUTIONS[x.demande][4]).to_lower()), str(Age2.COMBATTANTS.values().map(func(x): return Age2.EVOLUTIONS[x.demande][4])))
 	check("ce qui attend une autre partie du jeu est dit", Age2.NOTES.keys() == ["2C1", "2C2", "2E2"])
 
 
@@ -563,7 +563,7 @@ func _menus() -> void:
 	await images(4)
 	var codes := Age2.EVOS.keys().filter(func(x): return Age2.EVOS[x][1] == "tente")
 	var vues := func() -> Array: return ord.cases.map(func(e): return e.code)
-	check("maison communautaire : d'abord qui faire venir, et le passage", vues.call() == ["personne", "famille"] + Age2.COMBATTANTS.keys() + [Age2.PASSAGE, ""] and ord.cases[-1].bouton.text.begins_with("Recherches\nde l'Âge II"), str(vues.call()))
+	check("maison communautaire : d'abord qui faire venir, et le passage", vues.call() == ["personne", "famille", "defenseur", "frondeur", "archer", Age2.PASSAGE, ""] and ord.cases[-1].bouton.text.begins_with("Recherches\nde l'Âge II"), str(vues.call()))
 	await appuyer(ord.cases[-1].bouton)
 	await images(4)
 	check("page suivante : les six recherches de l'Âge II, et le passage", codes.size() == 6 and vues.call() == codes + [Age2.PASSAGE, ""] and ord.cases[-1].bouton.text.begins_with("Recherches\nde l'Âge I\n"), str(vues.call()))

@@ -8,6 +8,7 @@ const Gens := preload("res://bench/ages/gens.gd")
 const Dessin := preload("res://bench/ages/dessin.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Repaire := preload("res://bench/ages/repaire.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
@@ -67,6 +68,11 @@ func _boite(p: Vector2, haut := 1.8, large := 0.45, marge := 5.0) -> Rect2:
 	return Rect2(minf(bas.x, tete.x) - l, minf(bas.y, tete.y), absf(bas.x - tete.x) + l * 2.0, absf(bas.y - tete.y)).grow(marge)
 
 
+## Une machine de siège se vise tout entière, et pas seulement celui qui la pousse.
+func _boite_de(p) -> Rect2:
+	return _boite(p.pos, 2.3, 1.3) if p is Gens.Personne and p.arme == "machine" else _boite(p.pos)
+
+
 func personne_sous(e: Vector2) -> Gens.Personne:
 	return _le_plus_pres(camp.gens.gens, e)
 
@@ -76,7 +82,7 @@ func _le_plus_pres(qui: Array, e: Vector2) -> Variant:
 	var mieux = null
 	var dmin := INF
 	for p in qui:
-		var b := _boite(p.pos)
+		var b := _boite_de(p)
 		if b.has_point(e) and b.get_center().distance_to(e) < dmin:
 			dmin = b.get_center().distance_to(e)
 			mieux = p
@@ -118,6 +124,13 @@ func sous(e: Vector2, ennemi := false) -> Dictionary:
 			tmin = de.distance_to(pts[0]) + ecart
 			mieux = {"genre": g.genre, "n": g.n}
 	if mieux.is_empty():
+		for m in camp.combat.repaire.pieces.values():   # la plus proche de l'œil cache les autres
+			var loin := _touche_repaire(m, de, dir)
+			if loin < tmin:
+				tmin = loin
+				mieux = {"genre": "repaire", "n": m.n}
+		if not mieux.is_empty():
+			return mieux
 		for b in camp.village.batiments.values():
 			if b.n > 0 and _touche_batiment(b, sol, de, dir):
 				return {"genre": "batiment", "n": b.n}
@@ -142,8 +155,17 @@ func _touche_batiment(b: Dictionary, sol: Vector2, de: Vector3, dir: Vector3) ->
 	return pts[0].distance_to(pts[1]) < info.barre * lerpf(1.0, 0.45, clampf((pts[1].y - y) / info.haut, 0.0, 1.0))
 
 
+## À quelle distance de l'œil on touche la maison du chef ou cette longueur de l'enceinte ; INF : à côté.
+func _touche_repaire(m: Dictionary, de: Vector3, dir: Vector3) -> float:
+	var r: float = Repaire.MAISON_R if m.type == "maison" else 1.0
+	var haut: float = {"maison": 5.5, "porte": 5.5}.get(m.type, 4.2)
+	var q = AABB(Vector3(m.pos.x - r, camp.hauteur(m.pos) - 1.0, m.pos.y - r), Vector3(r * 2.0, haut, r * 2.0)).intersects_ray(de, dir)
+	return de.distance_to(q) if q != null else INF
+
+
 func place_objet(o: Dictionary) -> Vector2:
 	match o.genre:
+		"repaire": return camp.combat.repaire.pieces[o.n].pos if camp.combat.repaire.pieces.has(o.n) else Vector2.INF
 		"batiment": return camp.village.batiments[o.n].pos if camp.village.batiments.has(o.n) else Vector2.INF
 		"tente": return camp.monde.site + Monde.TENTE
 		"cerf": return camp.monde.animal(o.n).pos
@@ -167,10 +189,11 @@ func intention() -> String:
 		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue %s ne touche cet endroit : il faudra en tracer une" % camp.village.de_la_maison()
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
-	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente"]:   # un combattant ne travaille pas
+	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente", "repaire"]:   # un combattant ne travaille pas
 		return "Aller là"
 	match survol.genre:
-		"pillard": return "Attaquer le pillard" + ("" if choix.any(func(p): return p.arme != "") else " sans arme")
+		"pillard": return _dire_attaque(camp.combat.pillard(survol.n))
+		"repaire": return _dire_assaut(camp.combat.repaire.pieces.get(survol.n, {}))
 		"tente": return ("Rapporter " if choix.any(func(p): return p.charge > 0) else "Aller ") + camp.village.a_la_maison()
 		"cerf":
 			if camp.monde.animal(survol.n).espece == "cerf":
@@ -192,6 +215,27 @@ func intention() -> String:
 				return "Prendre un chariot" if b.chariots > 0 else "Il n'y a plus de chariot ici"
 			return "Rapporter ici" if choix.any(func(p): return p.charge > 0 and p.porte in camp.village.infos(b).depots) else "Aller là"
 	return _pecher(survol.n) if survol.genre == "poisson" and camp.village.sait("2D2") else Monde.GENRES[survol.genre].faire
+
+
+## Attaquer quelqu'un ; un garde derrière son mur ne s'atteint que de loin.
+func _dire_attaque(x) -> String:
+	var armes := choix.filter(func(p): return p.arme != "")
+	if armes.is_empty():
+		return "Attaquer le pillard sans arme"
+	if x == null or not x.garde:
+		return "Attaquer le pillard"
+	return "Attaquer le garde" if armes.any(func(p): return p.arme != "machine" and camp.combat.repaire.atteint(p, x.pos)) else "Ouvrir une brèche pour l'atteindre"
+
+
+func _dire_assaut(m: Dictionary) -> String:
+	if m.is_empty():
+		return ""
+	var armes := choix.filter(func(p): return p.arme != "")
+	if armes.is_empty():
+		return "Il faut des combattants pour attaquer le repaire"
+	if m.type != "maison":
+		return "Abattre la porte" if m.type == "porte" else "Abattre ce mur"
+	return "Abattre la maison du chef" if armes.any(func(p): return camp.combat.repaire.atteint(p, camp.combat.repaire._approche(p, m))) else "Ouvrir une brèche vers la maison du chef"
 
 
 ## Pêcher à pied, en bateau, ou pas du tout ; regardé deux fois par seconde, le chemin sur l'eau est long.
@@ -231,7 +275,7 @@ func _basculer(p) -> void:
 ## Tous ceux de l'image qui font le même métier que cette personne : habitants, défenseurs, frondeurs, archers.
 func a_l_ecran(comme) -> Array:
 	var vue := get_viewport_rect()
-	return camp.gens.gens.filter(func(p): return p.arme == comme.arme and vue.has_point(_boite(p.pos).get_center()))
+	return camp.gens.gens.filter(func(p): return p.arme == comme.arme and vue.has_point(_boite_de(p).get_center()))
 
 
 func _clic(e: Vector2, maj: bool, ctrl: bool) -> void:
@@ -430,12 +474,20 @@ func _dans_le_piege(b: Dictionary) -> int:
 	return 0
 
 
-## Grande tente choisie, clic droit : les personnes qui arrivent iront là, et s'y mettront au travail.
+## Grande tente ou camp militaire choisi : d'où viennent des personnes. Vide si c'est autre chose.
+func _d_ou_l_on_vient() -> Dictionary:
+	if objet.get("genre", "") == "tente":
+		return camp.village.batiments[0]
+	var b: Dictionary = camp.village.batiments.get(objet.n, {}) if objet.get("genre", "") == "batiment" else {}
+	return b if not b.is_empty() and b.type == "camp_militaire" and b.fini else {}
+
+
+## Clic droit alors : les personnes qui arrivent iront là, et s'y mettront au travail.
 func rallier(e: Vector2) -> void:
 	var s := sous(e)
 	var p: Vector2 = camp.sol_vise(e)
-	var b: Dictionary = camp.village.batiments[0]
-	if s.get("genre", "") == "tente":
+	var b := _d_ou_l_on_vient()
+	if s.get("genre", "") == "tente" if b.n == 0 else s.get("n", 0) == b.n and s.get("genre", "") == "batiment":
 		b.ralliement = {}
 		return
 	if p == Vector2.INF:
@@ -458,7 +510,7 @@ func ordre_ici(e: Vector2, maj: bool, ctrl := false) -> void:
 		pose = ""
 		return
 	if choix.is_empty():
-		if objet.get("genre", "") == "tente":
+		if not _d_ou_l_on_vient().is_empty():
 			rallier(e)
 		return
 	var s := sous(e, true)
@@ -494,6 +546,11 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 				camp.gens.chasser(choix, camp.monde.animal(s.n), maj)
 		"pillard":
 			camp.gens.attaquer(choix, camp.combat.pillard(s.n), maj)
+		"repaire":
+			if choix.all(func(p): return p.arme == ""):
+				camp.hud.dire(_dire_assaut(camp.combat.repaire.pieces[s.n]) + ".")
+				return
+			camp.gens.assaillir(choix, s.n, maj)
 		"batiment":
 			var b: Dictionary = camp.village.batiments[s.n]
 			var prise := _dans_le_piege(b) if b.type == "piege" else 0
@@ -503,7 +560,7 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 				camp.gens.employer(choix, b, maj)
 		_:
 			camp.gens.recolter(choix, camp.monde.gisements[s.n], maj)
-	camp.dessin.reperer(place_objet(s), camp.village.infos(camp.village.batiments[s.n]).demi if s.genre == "batiment" else Dessin.rayon(s.genre), true)
+	camp.dessin.reperer(place_objet(s), camp.village.infos(camp.village.batiments[s.n]).demi if s.genre == "batiment" else (Repaire.MAISON_R + 0.6 if s.genre == "repaire" and camp.combat.repaire.pieces[s.n].type == "maison" else Dessin.rayon(s.genre)), true)
 
 
 func arreter() -> void:
@@ -795,8 +852,12 @@ func _draw() -> void:
 		var rangs: Array = camp.village.en_cours(b)
 		for k in rangs.size():
 			_barre(b, b.file[rangs[k]].t / camp.village.duree(b.file[rangs[k]].quoi), Kit.LIMBE, k)
-	if objet.get("genre", "") == "tente" and camp.village.batiments[0].ralliement.has("pos"):
-		_trait([camp.monde.site + Monde.TENTE, camp.village.batiments[0].ralliement.pos])
+	for m in camp.combat.repaire.pieces.values():
+		if m.vie < Repaire.plein(m) or objet == {"genre": "repaire", "n": m.n}:
+			_barre_a(m.pos, 5.2 if m.type == "maison" else 3.2, m.vie / Repaire.plein(m), ENNEMI)
+	var source := _d_ou_l_on_vient()
+	if source.get("ralliement", {}).has("pos"):
+		_trait([camp.village.centre(source), source.ralliement.pos])
 	if _rectangle:
 		var r := Rect2(_debut, Vector2.ZERO).expand(_souris).abs()
 		draw_rect(r, Color(Kit.LIMBE, 0.1))
@@ -812,7 +873,7 @@ func _jauge(p, plein: float, col: Color) -> void:
 
 
 func _place_jauge(p) -> Rect2:
-	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + 2.05, p.pos.y)
+	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + (2.9 if p is Gens.Personne and p.arme == "machine" else 2.05), p.pos.y)
 	if camp._cam.is_position_behind(tete):
 		return Rect2()
 	var l := clampf(2300.0 / camp.dist, 26.0, 64.0)
@@ -831,8 +892,11 @@ func _numero(p) -> void:
 
 ## Avancement d'un chantier ou d'une recherche, au-dessus du bâtiment.
 func _barre(b: Dictionary, part: float, col: Color, rang := 0) -> void:
-	var c: Vector2 = camp.village.centre(b)
-	var m := Vector3(c.x, camp.hauteur(c) + camp.village.infos(b).haut + 1.2, c.y)
+	_barre_a(camp.village.centre(b), camp.village.infos(b).haut + 1.2, part, col, rang)
+
+
+func _barre_a(c: Vector2, haut: float, part: float, col: Color, rang := 0) -> void:
+	var m := Vector3(c.x, camp.hauteur(c) + haut, c.y)
 	if camp._cam.is_position_behind(m):
 		return
 	var e: Vector2 = camp._cam.unproject_position(m)

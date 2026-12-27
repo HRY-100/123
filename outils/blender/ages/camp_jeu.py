@@ -1,7 +1,7 @@
 # Modèles du camp jouable. Âge I : grande tente communautaire, ressources, bâtiments à construire,
 # cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py), ceux que l'on ajoute, le
 # bateau et le chariot (age02_village.py). Âge III (--age 3) : les trois qui changent au passage (age03_cite.py), ceux
-# que l'on ajoute, le rempart, sa porte et les ponts (age03_batir.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# que l'on ajoute, le rempart, sa porte et les ponts (age03_batir.py), l'armée et le repaire (age03_armee.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2 ou 3] [--sortie DOSSIER]      (Blender comme module, ou blender -b -P …)
@@ -51,6 +51,7 @@ import age02       # noqa: E402
 import age02_village as village  # noqa: E402
 import age03_cite as cite  # noqa: E402
 import age03_batir as neuf  # noqa: E402
+import age03_armee as armee  # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -368,10 +369,13 @@ if AGE == 2:
                  ("STOCKAGE", village.stockage), ("POTERIE", village.poterie), ("TISSAGE", village.tissage), ("METALLURGIE", village.metallurgie),
                  ("MENUISERIE", village.menuiserie), ("PALISSADE", village.palissade)]
 if AGE == 3:
-    SIMPLES = [("CENTRE_ADMINISTRATIF", cite.centre_administratif), ("PORTE", neuf.porte), ("PORTE_CLOSE", neuf.porte_close), ("PONT", neuf.pont)]
+    SIMPLES = [("CENTRE_ADMINISTRATIF", cite.centre_administratif), ("PORTE", neuf.porte), ("PORTE_CLOSE", neuf.porte_close), ("PONT", neuf.pont),
+               ("BELIER", armee.belier), ("BELIER_POUTRE", armee.belier_poutre), ("REPAIRE_MUR", armee.repaire_mur), ("REPAIRE_PORTE", armee.repaire_porte),
+               ("REPAIRE_TOUR", armee.repaire_tour), ("REPAIRE_MAISON", armee.repaire_maison), ("REPAIRE_TENTE", armee.repaire_tente), ("REPAIRE_FEU", armee.repaire_feu)]
     BATIMENTS = [("GRENIER", cite.grenier), ("FORGE", cite.forge), ("MARCHE", neuf.marche), ("CIVIQUE", neuf.civique), ("TEMPLE", neuf.temple),
-                 ("AQUEDUC", neuf.aqueduc), ("VILLAGE", neuf.village), ("REMPART", neuf.rempart)]
-    CHARPENTE = {"pierre_taille", "bois_taille", "sol", "herbe"}
+                 ("AQUEDUC", neuf.aqueduc), ("VILLAGE", neuf.village), ("REMPART", neuf.rempart),
+                 ("CAMP_MILITAIRE", armee.camp_militaire)]
+    CHARPENTE = {"pierre_taille", "bois_taille", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER

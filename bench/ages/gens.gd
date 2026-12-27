@@ -13,6 +13,7 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const VITESSE := 3.0          # m/s [PI] : 20 par minute quand la ressource est à 30 m (règle de l'arbre)
 const VOL_S := 0.45           # vol de la lance
 const CHERCHE := 45.0         # ressource épuisée : on cherche la même à moins de… (m) [PI]
+const MACHINE_R := 1.5        # place d'une machine de siège (m)
 const VIE := 25               # points de vie de qui ne porte pas d'arme [PI]
 const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true], ["Koro", false], ["Neya", true], ["Taum", false], ["Wena", true]]   # [PI]
 ## Celles qui rejoignent le camp : une racine, puis « a » pour une femme et « o » pour un homme [PI].
@@ -39,7 +40,9 @@ class Personne extends RefCounted:
 	var temps := 0.0                    # temps du geste en cours
 	var refaire := 0.0                  # chasse : prochain calcul du chemin ; champ : prochain pas de côté
 	var vie := float(VIE)
-	var arme := ""                       # combattant : defenseur, frondeur ou archer
+	var arme := ""                       # combattant : defenseur, frondeur, archer, ou un soldat de l'Âge III
+	var formation := ""                 # celle où il se range : age3.gd
+	var serre := false                  # assez des siens l'entourent : elle compte
 	var renfort := false                # envoyée par un voisin, le temps d'un raid
 	var calme := 1000.0                 # secondes depuis le dernier coup reçu
 	var vitesse := 0.0                  # vitesse réelle, pour l'animation
@@ -194,26 +197,69 @@ func aller(qui: Array, but: Vector2, ajouter := false) -> void:
 	if avant == Vector2.ZERO:
 		avant = Vector2.DOWN
 	var droite := Vector2(-avant.y, avant.x)
-	var front := ceili(sqrt(qui.size() * 1.6)) if qui.size() > 1 else 1
+	var f := formation(qui)
+	var front := _front(f, qui.size())
+	var ecart: float = Age3.FORMATIONS[f].ecart
 	var places := []
 	for k in qui.size():
 		@warning_ignore("integer_division")
 		var rang := k / front
 		var dans := mini(front, qui.size() - rang * front)
-		places.append(but + droite * ((k % front) - (dans - 1) * 0.5) * 1.6 - avant * rang * 1.6)
+		places.append(but + droite * ((k % front) - (dans - 1) * 0.5) * ecart - avant * rang * ecart)
+	# En formation, tous vont du même pas, les mieux protégés devant, les tireurs derrière, les machines en dernier.
+	var o := {"type": "aller"}
+	var rangs := {}
+	if f != "":
+		for p: Personne in qui:
+			rangs[p] = int(combat.arme(p).get("rang", 2 if combat.portee(p) == 0.0 else 3))
+		if qui.size() >= Age3.SERRES:
+			o["allure"] = qui.reduce(func(v, p): return minf(v, combat.allure(p)), INF) * float(Age3.FORMATIONS[f].get("allure", 1.0))
 	# Les plus à droite vont à droite, les plus avancés devant : personne ne se croise.
 	var reste := qui.duplicate()
 	for q: Vector2 in places:
-		var mieux: Personne = reste[0]
+		var devant: int = rangs.values().min() if f != "" else 0
+		var mieux: Personne = null
 		var dmin := INF
 		for p: Personne in reste:
+			if f != "" and rangs[p] != devant:
+				continue
 			var r := _depart(p, ajouter) - milieu
 			var d := (r - (q - but)).length_squared()
 			if d < dmin:
 				dmin = d
 				mieux = p
 		reste.erase(mieux)
-		ordonner(mieux, {"type": "aller", "pos": q}, ajouter)
+		rangs.erase(mieux)
+		ordonner(mieux, o.merged({"pos": q}), ajouter)
+
+
+## La formation de ce groupe : celle que tous ont prise, sinon aucune.
+static func formation(qui: Array) -> String:
+	var f: String = qui[0].formation if not qui.is_empty() else ""
+	return f if qui.all(func(p): return p.formation == f) else ""
+
+
+## Combien de front.
+static func _front(f: String, n: int) -> int:
+	match f:
+		"ligne": return maxi(ceili(n * 0.5), mini(n, 5))
+		"colonne": return mini(n, 3)
+		"carre": return ceili(sqrt(n))
+	return ceili(sqrt(n * 1.6)) if n > 1 else 1
+
+
+## Ces combattants prennent cette formation, là où ils sont.
+func former(qui: Array, f: String) -> void:
+	var l := qui.filter(func(p): return p.arme != "")
+	if l.is_empty():
+		return
+	for p: Personne in l:
+		p.formation = f
+		p.serre = false
+	var milieu: Vector2 = l.reduce(func(c, p): return c + p.pos, Vector2.ZERO) / l.size()
+	var libres := l.filter(func(p): return p.etat != "combat")   # au combat, on ne quitte pas l'ennemi des yeux
+	var devant := Vector2.from_angle(PI * 0.5 - l[0].cap)
+	aller(libres, milieu + devant * 0.5)
 
 
 func _depart(p: Personne, ajouter: bool) -> Vector2:
@@ -258,9 +304,20 @@ func capturer(qui: Array, a: Dictionary, ajouter := false) -> void:
 		ordonner(qui[k], {"type": "capturer", "a": b.n, "pos": b.pos}, ajouter)
 
 
-## Une personne sans arme peut se battre aussi ; ensuite, elle reprend son travail.
+## Ces combattants vont abattre ce mur du repaire, ou la maison du chef ; s'il faut une brèche, ils la font.
+func assaillir(qui: Array, n: int, ajouter := false) -> void:
+	for e in combat.repaire.partager(qui.filter(func(p): return p.arme != ""), n):
+		ordonner(e[0], {"type": "assaillir", "m": e[1], "pos": combat.repaire.pieces[e[1]].pos}, ajouter)
+
+
+## Une personne sans arme peut se battre aussi ; ensuite, elle reprend son travail. Une machine de siège ne
+## frappe que les murs ; derrière le sien, un garde ne s'atteint que de loin.
 func attaquer(qui: Array, x: Combat.Pillard, ajouter := false) -> void:
-	for p: Personne in qui:
+	if x.garde:
+		var dehors := qui.filter(func(p): return p.arme == "machine" or not combat.repaire.atteint(p, x.pos))
+		assaillir(dehors, combat.repaire.mur_pres(x.pos).get("n", 0), ajouter)
+		qui = qui.filter(func(p): return not p in dehors)
+	for p: Personne in qui.filter(func(q): return q.arme != "machine"):
 		var o := {"type": "attaquer", "r": x.n, "pos": x.pos}
 		var avant: Dictionary = p.ordre if p.ordre.get("type", "") != "attaquer" else p.ordre.get("reprendre", {})
 		if p.arme == "" and not ajouter and not avant.is_empty() and avant.type != "mener":
@@ -296,7 +353,7 @@ func arreter(qui: Array) -> void:
 
 
 func ordonner(p: Personne, o: Dictionary, ajouter := false) -> void:
-	if p.arme != "" and not o.type in ["aller", "attaquer"]:   # un combattant ne travaille pas : il y va
+	if p.arme != "" and not o.type in ["aller", "attaquer", "assaillir"]:   # un combattant ne travaille pas : il y va
 		o = {"type": "aller", "pos": o.pos}
 	if ajouter and not p.ordre.is_empty():
 		p.file.append(o)
@@ -382,6 +439,12 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 			_mener(p)
 		"attaquer":
 			if combat.pillard(o.r) == null:
+				_suivant(p)
+				return
+			p.etat = "combat"
+			p.refaire = 0.0
+		"assaillir":
+			if not combat.repaire.debout():
 				_suivant(p)
 				return
 			p.etat = "combat"
@@ -670,6 +733,8 @@ func avancer(dt: float) -> void:
 ## Avance sur le chemin ; vrai à l'arrivée.
 func _marcher(p: Personne, dt: float) -> bool:
 	var reste := VITESSE * village.allure(p.pos) * dt
+	if p.arme != "":
+		reste *= float(p.ordre.get("allure", combat.allure(p)))
 	while p.pas < p.chemin.size():
 		var d := p.chemin[p.pas] - p.pos
 		var l := d.length()
@@ -1051,6 +1116,17 @@ func _ecarter(dt: float) -> void:
 				var q: Vector2 = p.pos + d * float(e[1]) * minf(0.9 * dt, 0.62 - l)
 				if monde.libre(monde.maille(q)):
 					p.pos = q
+	for a in gens:   # une machine prend plus de place
+		if a.arme != "machine":
+			continue
+		for b in gens:
+			var d := b.pos - a.pos
+			var loin := MACHINE_R * (2.0 if b.arme == "machine" else 1.0)
+			if b == a or b.etat == "travail" or d.length() >= loin or (b.arme == "machine" and b.etat == "combat" and b.chemin.is_empty()):
+				continue
+			var q: Vector2 = b.pos + (d.normalized() if d.length() > 0.01 else Vector2.from_angle(b.n * 2.1)) * minf(1.2 * dt, loin - d.length())
+			if monde.libre(monde.maille(q)):
+				b.pos = q
 
 
 # --- Pour l'interface --------------------------------------------------------------------
@@ -1077,7 +1153,10 @@ func activite(p: Personne) -> String:
 	match p.etat:
 		"repos": return "Sans ouvrage" if p.arme == "" else "Monte la garde"
 		"marche": return "En marche" if not p.ordre.get("garde", false) else "Reprend son poste"
-		"combat": return "Combat un pillard" if p.vitesse < 0.1 else "Va vers un pillard"
+		"combat":
+			if p.ordre.type == "assaillir":
+				return "Abat un mur du repaire" if p.vitesse < 0.1 else "Monte à l'assaut du repaire"
+			return "Combat un pillard" if p.vitesse < 0.1 else "Va vers un pillard"
 		"chasse": return "Chasse la chèvre" if p.ordre.get("espece", "") == "chevre" else "Chasse le cerf"
 		"capture": return "Capture une chèvre"
 		"mene": return "Mène une chèvre à l'enclos"
@@ -1122,7 +1201,7 @@ static func _ecrire_ordre(o: Dictionary) -> Dictionary:
 ## Relu du fichier : les nombres entiers y sont devenus des décimaux.
 static func _lire_ordre(d: Dictionary) -> Dictionary:
 	var o := d.duplicate(true)
-	for k in ["g", "a", "b", "r"]:
+	for k in ["g", "a", "b", "r", "m"]:
 		if o.has(k):
 			o[k] = int(o[k])
 	for k in ["pos", "depuis", "poste"]:
@@ -1137,7 +1216,7 @@ func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
-			"arme": p.arme, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
+			"arme": p.arme, "formation": p.formation, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
 
@@ -1156,6 +1235,7 @@ func lire(d: Dictionary) -> void:
 		p.porte = str(e.porte)
 		p.vie = float(e.vie)
 		p.arme = str(e.get("arme", ""))
+		p.formation = str(e.get("formation", ""))
 		p.renfort = bool(e.get("renfort", false))
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))

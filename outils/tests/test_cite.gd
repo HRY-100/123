@@ -1,5 +1,5 @@
 extends "res://outils/tests/test_age3.gd"
-## L'Âge III après le passage : 14 évolutions, 5 bâtiments neufs, le rempart, le marché, l'impôt, les caravanes,
+## L'Âge III après le passage : 16 évolutions, 6 bâtiments neufs, le rempart, le marché, l'impôt, les caravanes,
 ## l'alliance, les routes pavées, les ponts et les villages. Avec de vrais clics et de vraies touches, puis en
 ## faisant passer le temps du jeu. En neuf parties, à lancer en même temps :
 ## godot --headless --path . -s res://outils/tests/test_cite.gd --
@@ -109,8 +109,7 @@ func _donnees() -> void:
 		var demande := ", ".join(e[2].map(func(x): return x.substr(1) if x.begins_with("3") else Age2.EVOLUTIONS[x][0] + " (Âge II)"))
 		if d[1] != e[0] or d[2] != nom.call(e[1]) or d[3] != ("rien" if demande == "" else demande) or d[4] != e[3]:
 			faux.append([code, d, e])
-	check("chaque évolution : nom, lieu, demande, taille", faux.is_empty() and Age3.EVOS.size() == 14, str(faux))
-	check("deux attendent le camp militaire", evos.keys().filter(func(x): return not Age3.EVOS.has(x)) == ["3E1", "3E2"] and evos["3E1"][2] == "Camp militaire")
+	check("chaque évolution : nom, lieu, demande, taille", faux.is_empty() and Age3.EVOS.size() == 16 and Age3.EVOS.keys().all(func(x): return evos.has(x)), str(faux))
 	# Deux effets disent ce que le jeu a déjà : ni métaux, ni zones.
 	var autres := {"3A2": ["le rempart, le temple et la zone résidentielle", "le rempart et le temple"], "3A3": ["Bois, pierre et métaux", "Bois et pierre"]}
 	faux = []
@@ -130,20 +129,20 @@ func _donnees() -> void:
 		if d[2] != ("rien" if demande == "" else demande.substr(1)) or (d[3] != b.sert and type != "marche"):
 			faux.append([type, d, demande])
 		neufs += int(d[1] == "neuf")
-	check("chaque bâtiment : nom, demande, usage", faux.is_empty() and neufs == 5, "%s %d" % [faux, neufs])
+	check("chaque bâtiment : nom, demande, usage", faux.is_empty() and neufs == 6, "%s %d" % [faux, neufs])
 	check("un prix et un temps pour chacun", Age3.BATS.values().all(func(b): return b.pierre > 0 and b.temps > 0.0 and b.demi > 0.0) and Age3.FORMES.palissade.pierre > 0)
 	check("une unité : 150 nourriture et 100 pierre", trois.contains("**Unité de coût :** 150 nourriture + 100 pierre.") and Age3.prix_evo("3A4") == {"nourriture": 150, "pierre": 100} and Age3.prix_evo("3A1") == {"nourriture": 300, "pierre": 200}, str(Age3.prix_evo("3A1")))
 	check("les évolutions d'avant gardent leur prix", Age2.prix_evo("A1") == Age.prix_evo("A1") and Age2.prix_evo("2C1") == {"nourriture": 100, "bois": 75})
 	var menu: Array = Age3.MENU[0][1] + Age3.MENU[1][1] + Age3.MENU[2][1]
 	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte"])) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
-	check("l'Âge II ne connaît rien de l'Âge III", Age2.EVOS_II.keys().all(func(x): return not x.begins_with("3")) and Age2.EVOS_II.size() == 33 and not Age2.BATS_II.has("marche") and Age2.EVOLUTIONS.size() == 47, "%d %d" % [Age2.EVOS_II.size(), Age2.EVOLUTIONS.size()])
+	check("l'Âge II ne connaît rien de l'Âge III", Age2.EVOS_II.keys().all(func(x): return not x.begins_with("3")) and Age2.EVOS_II.size() == 33 and not Age2.BATS_II.has("marche") and Age2.EVOLUTIONS.size() == 49, "%d %d" % [Age2.EVOS_II.size(), Age2.EVOLUTIONS.size()])
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
 	var trois_c: Array = Age2.COMMANDES.values().filter(func(x): return x.demande.begins_with("3"))
 	check("chaque icône existe", Age3.EVOS.values().all(func(e): return icones.has(e[5])) and Age3.BATS.values().all(func(b): return icones.has(b.icone)) and trois_c.all(func(x): return icones.has(x.icone)) and icones.has(Age3.FORMES.palissade.icone),
 		str(Age3.EVOS.values().map(func(e): return e[5]).filter(func(x): return not icones.has(x))))
 	var modeles: Array = Age3.BATS.values().map(func(b): return b.modele) + Age3.BATS.values().map(func(b): return b.modele + "_OS") + [Age3.FORMES.palissade.modele, Age3.PORTE.modele]
 	check("chaque modèle existe", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
-	check("trois caravanes et trois alliances", trois_c.size() == 6 and trois_c.all(func(x): return Age3.BATS.has(x.lieu) and Age3.EVOS.has(x.demande)))
+	check("trois caravanes, trois alliances et trois soldats", trois_c.size() == 9 and trois_c.all(func(x): return Age3.BATS.has(x.lieu) and Age3.EVOS.has(x.demande)))
 	var l: Array = Age3.VOISINES.values()
 	check("plus la cité est loin, plus elle rapporte", range(1, 3).all(func(i): return l[i][2] > l[i - 1][2] and l[i][3] > l[i - 1][3]))
 
@@ -174,7 +173,7 @@ func _effets() -> void:
 		for code in Age3.EVOS:
 			if not v.sait(code) and v.verrou(code) == "":
 				apprendre([code])
-	check("les 14 évolutions et les 5 bâtiments s'atteignent", Age3.EVOS.keys().all(v.sait) and fonde.size() == 5, "%s %s" % [Age3.EVOS.keys().filter(func(x): return not v.sait(x)), fonde.keys()])
+	check("les 16 évolutions et les 6 bâtiments s'atteignent", Age3.EVOS.keys().all(v.sait) and fonde.size() == 6, "%s %s" % [Age3.EVOS.keys().filter(func(x): return not v.sait(x)), fonde.keys()])
 	for b in v.batiments.values():
 		if b.n > 0:
 			v.retirer(b)
@@ -616,14 +615,14 @@ func _menus() -> void:
 		await appuyer(ord.cases[-1].bouton)
 		await images(4)
 	check("et l'on revient à la première", types.call() == Age3.MENU[0][1], str(types.call()))
-	check("rien n'est encore ouvert, sauf la palissade", Age3.MENU[0][1].filter(func(x): return v.verrou(x) == "") == ["palissade"] and "Demande : Monnaie" in case_de("marche").tooltip_text and case_de("palissade").text.begins_with("Palissade"), case_de("marche").tooltip_text)
+	check("rien n'est encore ouvert, sauf la palissade et le camp militaire", Age3.MENU[0][1].filter(func(x): return v.verrou(x) == "") == ["camp_militaire", "palissade"] and "Demande : Monnaie" in case_de("marche").tooltip_text and case_de("palissade").text.begins_with("Palissade"), case_de("marche").tooltip_text)
 	# Le centre administratif.
 	await touche(KEY_ESCAPE)
 	await touche(KEY_ESCAPE)
 	await touche(KEY_H)
 	await images(4)
 	var codes := Age3.EVOS.keys().filter(func(x): return Age3.EVOS[x][1] == "tente")
-	check("le centre : qui faire venir, puis les recherches de l'Âge III", vues.call() == ["personne", "famille"] + Age2.COMBATTANTS.keys() + [""] and tourne.call() == "Recherches de l'Âge III", "%s %s" % [vues.call(), tourne.call()])
+	check("le centre : qui faire venir, puis les recherches de l'Âge III", vues.call() == ["personne", "famille", "defenseur", "frondeur", "archer", ""] and tourne.call() == "Recherches de l'Âge III", "%s %s" % [vues.call(), tourne.call()])
 	await appuyer(ord.cases[-1].bouton)
 	await images(4)
 	var restent := Age.EVOS.keys().filter(func(x): return Age.EVOS[x][1] == "tente" and not v.sait(x))
@@ -704,17 +703,17 @@ func _menus() -> void:
 	var une_fois := {}
 	for n in noms_:
 		une_fois[n] = true
-	check("l'arbre : 14 évolutions et 9 bâtiments de l'Âge III d'abord", noms_.slice(0, 14).all(func(n): return Age3.EVOS.values().any(func(e): return e[0] == n)) and noms_.slice(14, 23) == ["Centre administratif", "Grenier", "Forge", "Rempart", "Marché", "Bâtiment civique", "Village", "Temple", "Aqueduc"], str(noms_.slice(0, 24)))
+	check("l'arbre : 16 évolutions et 10 bâtiments de l'Âge III d'abord", noms_.slice(0, 16).all(func(n): return Age3.EVOS.values().any(func(e): return e[0] == n)) and noms_.slice(16, 26) == ["Centre administratif", "Grenier", "Forge", "Rempart", "Marché", "Bâtiment civique", "Village", "Temple", "Aqueduc", "Camp militaire"], str(noms_.slice(0, 27)))
 	check("chaque chose une seule fois, les Âges II et I ensuite", une_fois.size() == noms_.size() and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age.EVOS.values().all(func(e): return une_fois.has(e[0])) and not une_fois.has("Palissade"), str(noms_.size()))
-	check("il dit ce qui manque encore", "Le camp militaire et ses 2 évolutions ne sont pas encore dans le jeu." in textes(c.hud.arbre))
+	check("il ne manque plus rien de l'Âge III", not "ne sont pas encore dans le jeu" in textes(c.hud.arbre))
 	await touche(KEY_ESCAPE)
 	# Gestion.
 	c.gestion.ouvrir("evolutions")
 	await images(4)
 	var volet := str(c.gestion.detail())
-	check("Gestion : 47 évolutions, les trois âges par branche", ["acquises sur 47", "Âge III, par branche", "Écrits et commerce", "Âge II, par branche", "Âge I, par branche"].all(func(x): return x in volet), volet.left(300))
+	check("Gestion : 49 évolutions, les trois âges par branche", ["acquises sur 49", "Âge III, par branche", "Écrits et commerce", "Âge II, par branche", "Âge I, par branche"].all(func(x): return x in volet), volet.left(300))
 	var barres: Array = c.gestion._evolutions().filter(func(x): return x.get("forme", "") == "b3")
-	check("ses quatre branches comptent 14 évolutions", barres.size() == 1 and barres[0].l.map(func(x): return int(x.val.get_slice(" sur ", 1))) == [4, 3, 3, 4], str(barres.map(func(b): return b.l.map(func(x): return x.val))))
+	check("ses cinq branches comptent 16 évolutions", barres.size() == 1 and barres[0].l.map(func(x): return int(x.val.get_slice(" sur ", 1))) == [4, 3, 3, 4, 2], str(barres.map(func(b): return b.l.map(func(x): return x.val))))
 	check("les pièces sont en réserve", c.gestion.reserves().any(func(r): return r[2] == "Pièces"), str(c.gestion.reserves().map(func(r): return r[2])))
 	c.gestion._voir_atelier("or")
 	await images(2)
@@ -882,7 +881,7 @@ func _sauver() -> void:
 	check("de quoi garder : un pont, trois caravanes, un allié, des renforts", avant.ponts.size() == 1 and avant.n.size() == 3 and avant.renforts == 6 and avant.domaines > 0, str(avant))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("la sauvegarde est de la version 8", int(d.version) == 8, str(d.version))
+	check("la sauvegarde est de la version 9", int(d.version) == 9, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	var apres := _etat_cite()

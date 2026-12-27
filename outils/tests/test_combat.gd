@@ -99,7 +99,7 @@ func _former() -> void:
 	check("ils arrivent l'un après l'autre, armés et en pleine santé", d.arme == "defenseur" and f.arme == "frondeur" and d.vie == 45.0 and f.vie == 30.0 and v.vie_max(d) == 45, "%s %s" % [d.arme, d.vie])
 	check("ils ne comptent pas parmi les personnes sans ouvrage, mais dans la population", not d in c.gens.sans_ouvrage() and c.gens.combattants() == [d, f] and c.gens.activite(d) == "Monte la garde")
 	await images(2)
-	check("le message dit qui est formé", message() == "Frondeur formé : %s." % f.nom, message())
+	check("le message dit qui est formé", message() == "Frondeur prêt : %s." % f.nom, message())
 	riche()
 	v.lancer(t0, "defenseur")
 	v.annuler(t0, 0)

@@ -474,10 +474,10 @@ Le village devient une cité de l'Antiquité. C'est l'entrée dans l'âge ; ses 
 La fluidité avec 300 personnes n'a pas été mesurée sur le PC du propriétaire : sans affichage, les règles prennent 1,8 ms par image sur la machine de
 travail.
 
-## 19. La cité de l'Âge III (26 décembre 2026, suite demandée par le propriétaire ; choix [PI] à valider)
+## 19. La cité de l'Âge III (validée par le propriétaire le 26 décembre 2026, avec tous ses choix)
 
 Quatorze évolutions, cinq bâtiments neufs et le rempart. Le camp militaire et ses deux évolutions (Infanterie organisée, Machines de siège) sont
-le lot suivant.
+en partie 20.
 
 ![La cité](ages/cite_ensemble.jpg)
 ![Le marché](ages/cite_marche.jpg)
@@ -517,7 +517,7 @@ le lot suivant.
 
 Avec Outils de construction (Âge I), ces prix baissent d'un quart, comme les autres.
 
-| Le commerce [PI] | |
+| Le commerce | |
 |---|---|
 | Prix normal | 100 bois, 100 pierre ou 100 nourriture valent 20 pièces, comme l'or des nomades à l'Âge II |
 | Taxe | 20 % à l'achat et à la vente ; plus rien une fois allié |
@@ -526,7 +526,7 @@ Avec Outils de construction (Âge I), ces prix baissent d'un quart, comme les au
 | Cités voisines, noms inventés | Korra, 40 pièces par voyage ; Thalis, 90 ; Ombrane, 190. Plus c'est loin, plus le voyage est long et rapporte |
 | Alliance | 150 pièces, une seule à la fois. À chaque raid, l'alliée envoie 6 défenseurs que l'on dirige ; ils repartent ensuite et ne comptent pas dans les habitants |
 
-| Routes et ponts [PI] | |
+| Routes et ponts | |
 |---|---|
 | Route pavée | 2 pierres tous les 2 m ; celles déjà tracées se pavent gratuitement |
 | Pont | l'outil Route franchit l'eau tout seul, en ligne droite, sur 44 m au plus : 5 pierres et 3 bois de plus tous les 2 m |
@@ -542,5 +542,74 @@ Avec Outils de construction (Âge I), ces prix baissent d'un quart, comme les au
   pavés), `village.gd`, `ordres.gd`, `dessin.gd`, `dessin_routes.gd`. Modèles : `outils/blender/ages/age03_batir.py`. Essai :
   `outils/tests/test_cite.gd`, en neuf parties (donnees, effets, marche, voisins, ponts, villages, menus, vue, sauver).
 
-**Pas encore là** : le camp militaire, l'infanterie, la machine de siège, les zones agricole et résidentielle, « S'installer ». Personne ne mange
-encore. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 20. L'armée de l'Âge III (27 décembre 2026, demandée par le propriétaire ; nombres [PI] à valider)
+
+Un bâtiment, deux évolutions, trois soldats, quatre formations, et le repaire fortifié des pillards, accepté par le propriétaire le 26 décembre : le
+détruire arrête les raids.
+
+![Le camp militaire](ages/armee_camp.jpg)
+![Les trois soldats](ages/armee_soldats.jpg)
+![Le carré](ages/armee_carre.jpg)
+![Le repaire](ages/armee_repaire.jpg)
+![L'assaut](ages/armee_assaut.jpg)
+![La brèche](ages/armee_breche.jpg)
+![Tout s'écroule](ages/armee_chute.jpg)
+
+Le camp militaire coûte 200 bois et 100 pierre, un quart de moins avec Outils de construction. Il lui faut une route, comme aux autres. On y cherche
+l'Infanterie organisée, puis les Machines de siège.
+
+| Soldat [PI] | Prix | Temps | Points de vie | Coup | Marche | Rôle |
+|---|---|---|---|---|---|---|
+| Infanterie légère | 60 nourriture, 30 bois | 20 s | 50 | 6 toutes les 1,2 s | + 20 % | poursuivre, contourner |
+| Infanterie lourde | 80 nourriture, 60 pierre | 30 s | 90 | 9 toutes les 1,5 s | − 15 % | tenir le premier rang |
+| Machine de siège | 50 nourriture, 200 bois, 50 pierre | 60 s | 150 | 12 toutes les 2,4 s, 5 fois plus aux murs | − 40 % | un bélier poussé par une personne ; il ne frappe que les murs |
+
+Les points de vie et les dégâts augmentent avec les évolutions, comme ceux du défenseur. Chaque soldat compte parmi les habitants.
+
+| Formation [PI] | Effet |
+|---|---|
+| Libre | aucun |
+| Ligne | deux rangs de front : dégâts + 20 % |
+| Colonne | trois de front : marche + 25 % |
+| Carré | serrés : dégâts reçus − 30 %, marche − 20 % |
+
+Elle compte à partir de cinq combattants de la même formation, à moins de 8 m. Tous vont alors au pas du plus lent, l'infanterie lourde devant, les
+tireurs derrière, les machines en dernier.
+
+| Repaire des pillards [PI] | |
+|---|---|
+| Où | de 230 à 340 m du centre administratif ; il apparaît au passage à l'Âge III, ou à la réouverture d'une cité déjà à l'Âge III |
+| Ce qu'il est | une enceinte carrée de 22 m, une porte tournée vers la cité, la maison du chef au milieu |
+| Points de vie | 1 200 par longueur d'enceinte, 2 000 pour la maison du chef |
+| Gardes | 12, à l'arc jusqu'à 30 m ; une flèche tirée par-dessus l'enceinte ne leur fait que la moitié. Un garde tombé est remplacé au bout d'un jour, si personne ne les menace |
+| Raids | ils partent de sa porte. Les gardes restent chez eux |
+| Le prendre | ouvrir une brèche, entrer, abattre la maison du chef. Tout s'écroule, les gardes s'enfuient, et il n'y a plus jamais de raid |
+| Flèches et pierres | un quart de leurs dégâts contre l'enceinte |
+| Autour | on ne bâtit pas à moins de 60 m tant qu'il est debout |
+
+Assauts simulés, trois tirages chacun, sans évolution d'armes en plus : ce sont des ordres de grandeur, pas une partie jouée.
+
+| Armée | Résultat |
+|---|---|
+| 10 archers, ou 10 fantassins légers | perdu |
+| 20 archers | gagné en 160 s, 3 à 5 morts |
+| 20 fantassins légers | gagné en 100 à 130 s, 12 à 15 morts |
+| 12 fantassins lourds | gagné en 90 à 100 s, 5 ou 6 morts |
+| 12 fantassins lourds et 2 machines | gagné en 60 à 70 s, 3 ou 4 morts |
+| les mêmes en carré | gagné en 60 à 65 s, 1 ou 2 morts |
+
+- Clic droit sur l'enceinte, sur la maison du chef ou sur un garde : le groupe se partage les longueurs voisines, une machine par longueur, cinq fantassins à
+  côté. Une fois la brèche ouverte, il entre de lui-même et va jusqu'au bout.
+- Le cadran a un huitième outil, Formation, dès l'Âge III. Choisir des combattants seuls l'ouvre ; au clavier, B puis une lettre.
+- Le camp militaire choisi, un clic droit sur la carte dit où iront les soldats formés.
+- Le repaire est en rouge sur la petite carte et sur le plan de Gestion. L'aide a une partie « L'armée ».
+- Corrigé en route : quand la seule personne choisie mourait au combat, sa fiche restait ouverte. Ce défaut datait de l'Âge II.
+- Sauvegarde au format 9. Les parties d'avant se rouvrent.
+- Fichiers : `bench/ages/age3.gd` (données), `repaire.gd` (repaire, assaut), `combat.gd` (formations), `gens.gd` (rangs, marche), `dessin_armee.gd`
+  (machines, repaire), `ordres.gd`, `commandes.gd`. Modèles : `outils/blender/ages/age03_armee.py`. Essai : `outils/tests/test_armee.gd`, en huit
+  parties (nombres, soldats, formations, repaire, assaut, machine, ecran, reprise).
+
+**Pas encore là** : les zones agricole et résidentielle, « S'installer ». Personne ne mange encore. La fluidité n'a pas été mesurée sur le PC du
+propriétaire.

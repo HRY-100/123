@@ -16,10 +16,12 @@ const ROCHE := preload("res://bench/accueil/ages/images/roche.jpg")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Repaire := preload("res://bench/ages/repaire.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
 const CARTE := 172.0                  # côté de la petite carte, en unités du Cadran
 const FICHE := 350.0                  # largeur de ce qui est choisi
+const REFAIRE := "?"
 const OCRE := Color(0.93, 0.52, 0.33)
 
 ## Ressource, icône, nom court, nom, explication.
@@ -62,7 +64,7 @@ var _message_t := 0.0
 var _portraits := {}
 var _photo := false                  # des portraits sont en train d'être pris
 var _repete := {}                    # message → temps avant de pouvoir le redire
-var _montre := ""                    # ce que la fiche affiche déjà
+var _montre := ""                    # ce que la fiche affiche déjà ; REFAIRE : à refaire, ou à fermer si plus rien n'est choisi
 var _vivants := {}                   # étiquettes mises à jour sans tout refaire
 var _vies := {}                      # barre d'un blessé → [personne, longueur]
 var _acc := 0.0
@@ -389,10 +391,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_dire_une_fois("Un chevreau est né.", 40.0)
 		"arrivee":
 			var ou: String = camp.village.le_lieu()
-			dire("%s formé : %s." % [camp.village.nom(d.p.arme), d.p.nom] if d.p.arme != "" else ("%s rejoint %s." % [d.p.nom, ou] if d.nb == 1 else "%s et les siens rejoignent %s : %d personnes." % [d.p.nom, ou, d.nb]))
-			_montre = ""
+			dire("%s : %s." % [_pret(d.p.arme), d.p.nom] if d.p.arme != "" else ("%s rejoint %s." % [d.p.nom, ou] if d.nb == 1 else "%s et les siens rejoignent %s : %d personnes." % [d.p.nom, ou, d.nb]))
+			_montre = REFAIRE
 		"raid":
-			dire("Raid ! %d pillards arrivent %s.\nIls viennent prendre vos réserves." % [d.nb, d.cote], 7.0)
+			dire("Raid ! %d pillards arrivent %s.\nIls viennent %sprendre vos réserves." % [d.nb, d.cote, "de leur repaire " if d.repaire else ""], 7.0)
 		"raid_fini":
 			dire(_fin_du_raid(d), 7.0)
 		"vol":
@@ -400,12 +402,18 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_dire_une_fois("Les pillards se servent dans vos réserves.", 30.0)
 		"breche":
 			dire("Les pillards ont ouvert une brèche dans %s." % ("le rempart" if camp.village.forme("palissade").nom == "Rempart" else "la palissade"))
+		"repaire_breche":
+			dire("Une brèche est ouverte dans le repaire : vos combattants peuvent entrer." if d.m.type != "porte" else "La porte du repaire est abattue : vos combattants peuvent entrer.", 5.0)
+			_montre = REFAIRE
+		"repaire_detruit":
+			dire("Le repaire des pillards est détruit.\nPlus aucun raid ne viendra.", 9.0)
+			_montre = REFAIRE
 		"mort":
 			dire("%s est mort%s au combat." % [d.p.nom, "e" if d.p.femme else ""])
-			_montre = ""
+			_montre = REFAIRE
 		"bati":
 			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car %s (C)" % camp.village.defaut(d.b)])
-			_montre = ""
+			_montre = REFAIRE
 		"route":
 			if not d.perdus.is_empty():
 				dire("Plus de route jusqu%s : %s. %s." % ["'" + camp.village.a_la_maison(), camp.village.liste(d.perdus), "Inactif" if d.perdus.size() == 1 else "Inactifs"])
@@ -418,25 +426,25 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
 		"caravane":
 			dire("Une caravane est prête : elle va et vient seule entre le marché et %s." % _cite(d.c.vers))
-			_montre = ""
+			_montre = REFAIRE
 		"caravane_rentree":
 			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
-			_montre = ""
+			_montre = REFAIRE
 		"caravane_partie":
 			_dire_une_fois("Plus de marché : les caravanes s'en vont.")
 		"alliance":
 			dire("Alliance avec %s : %d défenseurs viendront à chaque raid, et la taxe disparaît." % [_cite(d.vers), Age3.RENFORTS], 6.0)
-			_montre = ""
+			_montre = REFAIRE
 		"renforts":
 			dire("%s envoie %d défenseurs : ils sont à vos ordres jusqu'à la fin du raid." % [_cite(d.vers), d.nb], 6.0)
 		"quitte":
-			_montre = ""
+			_montre = REFAIRE
 		"bateau":
 			dire("Un bateau est prêt : clic droit sur des poissons pour le prendre au camp de pêche.")
-			_montre = ""
+			_montre = REFAIRE
 		"chariot":
 			dire("Un chariot est prêt : choisissez une personne, puis clic droit sur la menuiserie.")
-			_montre = ""
+			_montre = REFAIRE
 		"echange":
 			dire("Échange fait : + %d %s." % [d.garde, camp.village.nom_res(d.res, d.garde)])
 		"attelage":
@@ -445,6 +453,11 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Il n'y a plus de chariot ici.")
 		"sans_bateau":
 			_dire_une_fois("%s : ce banc est trop loin de la rive, il faut un bateau libre dans un camp de pêche proche." % d.p.nom, 12.0)
+
+
+## « Défenseur prêt », « Infanterie lourde prête »
+func _pret(arme: String) -> String:
+	return "%s prêt%s" % [camp.village.nom(arme), "e" if Age3.SOLDATS.has(arme) else ""]
 
 
 static func _cite(vers: String) -> String:
@@ -547,7 +560,14 @@ func _dessiner_carte() -> void:
 	for c in camp.village.cite.caravanes:
 		if c.etat != "loin":
 			_carte.draw_circle(_vers_carte(c.pos), 2.6, Kit.BON)
+	if camp.combat.repaire.debout():   # le repaire : une enceinte rouge
+		var r := Rect2(_vers_carte(camp.combat.repaire.pos), Vector2.ZERO).grow(5.0)
+		_carte.draw_rect(r.grow(1.0), Color.WHITE)
+		_carte.draw_rect(r, camp.commandes.ENNEMI)
+		_carte.draw_rect(r.grow(-3.0), Color(0.09, 0.07, 0.06))
 	for x in camp.combat.pillards:
+		if x.garde and x.etat == "garde":
+			continue
 		var q := _vers_carte(x.pos).clamp(Vector2.ONE * 5.0, _carte.size - Vector2.ONE * 5.0)
 		_carte.draw_circle(q, 5.0, Color.WHITE)
 		_carte.draw_circle(q, 3.8, camp.commandes.ENNEMI)
@@ -584,7 +604,7 @@ func _prendre_portraits() -> void:
 	_photo = true
 	_portraits.merge(await camp.dessin.portraits(qui))
 	_photo = false
-	_montre = ""
+	_montre = REFAIRE
 
 
 func _portrait(p, cote: float) -> Control:
@@ -607,7 +627,10 @@ func _choix_texte(p) -> String:
 
 func _charge(p) -> String:
 	if p.arme != "":
-		return _maj(Ordres.coups(Age2.COMBATTANTS[p.arme], camp.village))
+		var rang := ""
+		if p.formation != "":
+			rang = "\nFormation : %s%s" % [Age3.FORMATIONS[p.formation].nom.to_lower(), "" if p.serre else ", trop peu serrée pour compter"]
+		return _maj(Ordres.coups(Age2.COMBATTANTS[p.arme], camp.village)) + ("\nAux murs seulement, %d fois plus" % int(Age2.COMBATTANTS[p.arme].mur) if p.arme == "machine" else "") + rang
 	return "Porte %d sur %d : %s" % [p.charge, camp.gens.capacite(p, p.porte), Monde.GENRES[p.porte].charge] if p.charge > 0 else "Ne porte rien"
 
 
@@ -750,9 +773,16 @@ func _chose(o: Dictionary) -> void:
 			titre = {"cerf": "Cerf" if a.male else "Biche", "chevre": "Bouc" if a.male else "Chèvre"}[a.espece]
 			ic = "viande" if a.espece == "cerf" else "chevre"
 			detail = func() -> String: return _etat_bete(a)
+		"repaire":
+			titre = "Repaire des pillards"
+			ic = "repaire"
+			detail = func() -> String:
+				var m: Dictionary = camp.combat.repaire.pieces.get(o.n, {})
+				return "%s : %s points de vie sur %s\n%s. Les raids partent d'ici :\nabattez la maison du chef, il n'y en aura plus." % [{"maison": "Maison du chef", "porte": "Porte", "mur": "Enceinte"}[m.type],
+					Kit.nombre(ceili(m.vie)), Kit.nombre(int(Repaire.plein(m))), _pluriel(camp.combat.repaire.gardes().size(), "garde")] if not m.is_empty() else ""
 		"pillard":
-			titre = "Pillard"
-			ic = "massue"
+			titre = "Garde du repaire" if camp.combat.pillard(o.n) and camp.combat.pillard(o.n).garde else "Pillard"
+			ic = "massue" if titre == "Pillard" else "arc"
 			detail = func() -> String:
 				var x = camp.combat.pillard(o.n)
 				return "%d points de vie sur %d\n%s" % [ceili(x.vie), int(x.VIE), camp.combat.activite(x)] if x else ""
@@ -824,6 +854,13 @@ func _etat_batiment(b: Dictionary) -> String:
 			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, Age2.PAR_ATELIER,
 				"\n%d bois par poterie" % Age2.CUISSON if objet == "poterie" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
 				"\nAttend %s" % attend if attend != "" and n > 0 else ""]
+		"camp_militaire":
+			var l := []
+			for a in Age3.SOLDATS:
+				var n: int = camp.gens.gens.filter(func(p): return p.arme == a).size()
+				if n > 0:
+					l.append("%s : %d" % [v.nom(a), n])
+			return ("  ·  ".join(l) if not l.is_empty() else v.infos(b).sert + (". Cherchez l'Infanterie organisée" if not v.sait("3E1") else "")) + "\nClic droit sur la carte : là où iront les soldats"
 		"menuiserie":
 			var menes: int = camp.gens.gens.filter(func(p): return p.chariot).size()
 			return "%s ici, %d en route\nClic droit : en prendre un, ou le rendre" % [_pluriel(b.chariots, "chariot"), menes] if b.chariots + menes > 0 else v.infos(b).sert

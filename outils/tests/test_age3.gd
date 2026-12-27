@@ -360,7 +360,7 @@ func _ecran() -> void:
 	check("les couleurs et la musique sont celles de l'Âge III", Kit.age == 3 and root.get_node("Musique").morceau == "age_03_1", root.get_node("Musique").morceau)
 	check("le coin dit la cité", c.hud._camp_titre.text == "La cité" and c.hud._camp_age.text == "Âge III · Antiquité", c.hud._camp_titre.text + c.hud._camp_age.text)
 	var dit := textes(c.hud.nouvel_age)
-	check("une fenêtre dit ce qui a changé, et ce que l'on peut chercher maintenant", c.hud.nouvel_age.visible and ["Âge III · Antiquité", "800 av. J.-C.", "Le centre administratif", "Le grenier est agrandi", "7 200", "La forge", "%s descend %s" % [g[0].nom, Passage.de(g[0].ancetre)], "14 évolutions à chercher"].all(func(x): return x in dit), dit)
+	check("une fenêtre dit ce qui a changé, et ce que l'on peut chercher maintenant", c.hud.nouvel_age.visible and ["Âge III · Antiquité", "800 av. J.-C.", "Le centre administratif", "Le grenier est agrandi", "7 200", "La forge", "%s descend %s" % [g[0].nom, Passage.de(g[0].ancetre)], "16 évolutions à chercher"].all(func(x): return x in dit), dit)
 	await touche(KEY_ESCAPE)
 	await images(3)
 	check("Échap la ferme", not c.hud.fenetre_ouverte())
@@ -395,13 +395,13 @@ func _ecran() -> void:
 	var une_fois := {}
 	for n in cartes:
 		une_fois[n] = true
-	check("l'arbre : l'Âge III d'abord, puis les Âges II et I, chacun une fois", cartes.slice(14, 17) == ["Centre administratif", "Grenier", "Forge"] and cartes.size() == une_fois.size() and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age.EVOS.values().all(func(e): return une_fois.has(e[0])) and "ne sont pas encore dans le jeu" in textes(c.hud.arbre), str(cartes.size()))
+	check("l'arbre : l'Âge III d'abord, puis les Âges II et I, chacun une fois", cartes.slice(16, 19) == ["Centre administratif", "Grenier", "Forge"] and cartes.size() == une_fois.size() and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age.EVOS.values().all(func(e): return une_fois.has(e[0])) and not "ne sont pas encore dans le jeu" in textes(c.hud.arbre), str(cartes.size()))
 	await touche(KEY_ESCAPE)
 	for f in ["aide", "pause"]:
 		c.hud.get(f).ouvrir()
 		await images(2)
 		var mots := textes(c.hud.get(f))
-		check("aux mots de la cité : " + f, ["grande tente", "le camp", "au camp", "du camp", "village", "maison communautaire"].all(func(x): return not x in mots.replace("au camp de pêche", "")), mots)
+		check("aux mots de la cité : " + f, ["grande tente", "le camp", "au camp", "du camp", "village", "maison communautaire"].all(func(x): return not x in mots.replace("au camp de pêche", "").replace("le camp militaire", "")), mots)
 		c.hud.get(f).fermer()
 	c._parti = true
 
@@ -423,7 +423,7 @@ func _garder() -> void:
 	var part: float = v.avance(Age2.PASSAGE)
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format 8", int(ecrit.version) == 8 and Fichier.VERSION == 8)
+	check("au format 9", int(ecrit.version) == 9 and Fichier.VERSION == 9)
 	await ouvrir({"action": "reprendre"})
 	c._fx.reduce = true
 	_noter()

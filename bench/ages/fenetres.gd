@@ -11,6 +11,10 @@ const CHARIOT := ["Clic droit sur la menuiserie", "Prendre un chariot, ou le ren
 const BATEAU := ["Clic droit sur des poissons, loin de la rive", "Y aller en bateau, s'il en reste un au camp de pêche"]
 const PILLARD := ["Clic droit sur un pillard", "L'attaquer"]
 const GARDE := ["Combattants : clic droit sur le sol", "Aller garder cet endroit ; ils attaquent d'eux-mêmes les pillards qui approchent"]
+const RAMENER := ["Clic droit, le camp militaire choisi", "Là où iront les soldats formés"]
+const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Ranger les combattants choisis (B, puis une lettre) ; elle compte à partir de 5, serrés"],
+	["Clic droit sur le repaire des pillards", "L'assaillir : ouvrir une brèche, puis abattre la maison du chef. Les raids cessent alors"],
+	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort"], RAMENER]]
 const TOUCHES := [
 	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes celles du même métier à l'écran"],
 		["Maj + clic", "Ajouter ou retirer une personne"], ["Clic sur le sol, ou Échap", "Ne plus rien choisir"]]],
@@ -20,6 +24,7 @@ const TOUCHES := [
 	["Bâtir et chercher", [["Bâtir, un bâtiment, puis clic gauche", "Le poser (Maj : en poser plusieurs à la suite)"], ["Clic droit ou Échap", "Renoncer à le poser"],
 		["Clic droit sur un chantier", "Aider à le bâtir"], ["Clic droit sur des parcelles ou une ferme", "Y travailler"], ["Clic gauche sur un bâtiment", "Voir ses recherches et ses arrivées ; clic sur l'une d'elles : l'annuler"],
 		["B, puis une lettre", "Prendre un bâtiment ou une recherche au clavier"], ["C, ou Route, puis clic gauche et glisser", "Tracer une route : un bâtiment ne sert que relié à la grande tente"], PALISSADE, CHARIOT, BATEAU, ["Clic droit, la grande tente choisie", "Là où iront les personnes qui arrivent"], ["Suppr", "Annuler le chantier ou démolir"], ["T", "Arbre de l'Âge I"]]],
+	ARMEE,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -55,6 +60,8 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
+			if s == ARMEE and Kit.age < 3:
+				continue
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:
 				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE]:

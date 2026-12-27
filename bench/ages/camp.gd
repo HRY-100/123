@@ -303,6 +303,7 @@ func _peupler() -> void:
 	if _repris.has("village"):
 		_numeroter([], _repris.village.batiments)
 		village.lire(_repris.village)
+		combat.repaire.lire((_repris.get("combat", {}) as Dictionary).get("repaire", {}))
 	else:
 		village.creer()
 	monde.calculer_zones()
@@ -330,6 +331,8 @@ func _peupler() -> void:
 				monde.animal(int(g.animal)).gisement = g.n
 		_time = float(_repris.temps)
 		combat.lire(_repris.get("combat", {}))
+		if village.age >= 3:   # partie d'avant l'armée
+			combat.repaire.installer()
 		village.cite.lire((_repris.get("village", {}) as Dictionary).get("cite", {}))
 		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
 	if _repris.has("fertiles"):

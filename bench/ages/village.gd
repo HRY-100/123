@@ -357,6 +357,8 @@ func refus(type: String, p: Vector2) -> String:
 		return "Trop près du bord de la carte"
 	if p.distance_to(monde.site) > territoire():
 		return "Hors du territoire : à moins de %d m du centre administratif" % int(territoire()) + ("" if sait("3A1") else ". L'administration territoriale le double")
+	if gens.combat.repaire.debout() and p.distance_to(gens.combat.repaire.pos) < Age3.REPAIRE_LIBRE:
+		return "À %d m au moins du repaire des pillards" % int(Age3.REPAIRE_LIBRE)
 	for b in batiments.values():
 		var d: Vector2 = (b.pos - p).abs()
 		var e: float = demi + float(infos(b).demi)
@@ -1206,6 +1208,8 @@ func _passer() -> void:
 	age += 1
 	_former()
 	gens.generations()
+	if age == 3:
+		gens.combat.repaire.installer()
 	_dire("passage", {})
 
 

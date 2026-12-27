@@ -98,8 +98,8 @@ const TROC := {"poterie": 100, "tissu": 120}   # nourriture, bois ou pierre reç
 const OR := 5                          # une unité d'or en vaut autant
 
 ## Qui vient pour combattre. Nombres validés le 26 décembre 2026. portee : en parts
-## de la portée de chasse (10 m, 20 avec les Armes de jet) ; 0 : au contact. jet : ce qu'il lance.
-const COMBATTANTS := {
+## de la portée de chasse (10 m, 20 avec les Armes de jet) ; 0 : au contact. jet : ce qu'il lance. age3.gd y ajoute les soldats.
+static var COMBATTANTS := {
 	"defenseur": {"nom": "Défenseur", "vie": 45, "degats": 5.0, "coup_s": 1.2, "portee": 0.0, "jet": "", "demande": "2E1", "prix": {"nourriture": 60, "bois": 20}, "icone": "bouclier", "sert": "Lance et bouclier : il tient tête aux pillards, au contact"},
 	"frondeur": {"nom": "Frondeur", "vie": 30, "degats": 4.0, "coup_s": 1.8, "portee": 1.0, "jet": "caillou", "demande": "2E1", "prix": {"nourriture": 40, "pierre": 20}, "icone": "fronde", "sert": "Il lance ses pierres de loin, même par-dessus la palissade"},
 	"archer": {"nom": "Archer", "vie": 28, "degats": 4.0, "coup_s": 1.5, "portee": 1.3, "jet": "fleche", "demande": "F2", "prix": {"nourriture": 40, "bois": 30}, "icone": "arc", "sert": "Il tire plus vite et de plus loin que le frondeur"},
@@ -133,6 +133,12 @@ static func prix_evo(code: String) -> Dictionary:
 	return {"nourriture": UNITE.nourriture * u, "bois": UNITE.bois * u}
 
 
+## La formation d'un combattant, dans ce type de bâtiment.
+static func recrue(c: String, lieu: String) -> Dictionary:
+	var e: Dictionary = COMBATTANTS[c]
+	return {"nom": e.nom, "court": e.get("court", "Former :\n" + str(e.nom).to_lower()), "lieu": lieu, "demande": e.demande, "prix": e.prix, "temps": e.get("temps", FORMER_S), "icone": e.icone, "sert": e.sert}
+
+
 static func _commandes() -> Dictionary:
 	var d := {
 		"bateau": {"nom": "Bateau de pêche", "court": "Bateau\nde pêche", "lieu": "menuiserie", "demande": "2D2", "prix": {"bois": 100}, "temps": 40.0, "icone": "bateau",
@@ -143,8 +149,7 @@ static func _commandes() -> Dictionary:
 	d["famille"] = {"nom": "Une famille", "court": "Faire venir\nune famille", "lieu": "tente", "demande": "", "prix": {"nourriture": Age1.PERSONNE.nourriture * FAMILLE}, "temps": Age1.PERSONNE_S, "icone": "groupe",
 		"sert": "%d personnes rejoignent le village, s'il y a de quoi les nourrir et les loger" % FAMILLE}
 	for c in COMBATTANTS:
-		var e: Dictionary = COMBATTANTS[c]
-		d[c] = {"nom": e.nom, "court": "Former :\n" + str(e.nom).to_lower(), "lieu": "tente", "demande": e.demande, "prix": e.prix, "temps": FORMER_S, "icone": e.icone, "sert": e.sert}
+		d[c] = recrue(c, "tente")
 	for objet in TROC:
 		for res in ["nourriture", "bois", "pierre", "or"]:
 			var n: int = TROC[objet] if res != "or" else TROC[objet] / OR

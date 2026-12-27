@@ -1,14 +1,14 @@
 extends RefCounted
-## Âge III : le passage, 14 des 16 évolutions et les bâtiments, dont quatre prennent sur place la suite d'un plus
-## ancien. Noms, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
-## (outils/tests/test_age3.gd et test_cite.gd comparent) ; les autres nombres sont proposés [PI], sauf ceux du
-## passage, validés le 26 décembre 2026. Le camp militaire et ses deux évolutions viendront ensuite.
+## Âge III : le passage, les 16 évolutions, les bâtiments, dont quatre prennent sur place la suite d'un plus
+## ancien, et l'armée. Noms, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
+## (outils/tests/test_age3.gd et test_cite.gd comparent) ; les autres nombres ont été validés le 26 décembre
+## 2026, sauf ceux de l'armée et du repaire, proposés [PI].
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 
 const UNITE := {"nourriture": 150, "pierre": 100}
-const BRANCHES := [["A", "Tronc commun"], ["B", "Écrits et commerce"], ["C", "Domaines et cultes"], ["D", "Ouvrages et voisins"]]
+const BRANCHES := [["A", "Tronc commun"], ["B", "Écrits et commerce"], ["C", "Domaines et cultes"], ["D", "Ouvrages et voisins"], ["E", "Armée"]]
 
 ## Comme dans age2.gd : code → nom, lieu de recherche, demandes, taille, effet, icône.
 const EVOS := {
@@ -26,26 +26,31 @@ const EVOS := {
 	"3D2": ["Conduites d'eau", "tente", ["3A2"], "grande", "Ouvre l'aqueduc : habitants par logement + 50 %", "eau"],
 	"3D3": ["Diplomatie", "civique", [], "moyenne", "Ouvre l'alliance : un voisin envoie des renforts et commerce sans taxe", "alliance"],
 	"3D4": ["Araire", "metallurgie", ["3A3", "2D3"], "moyenne", "Le bœuf tire l'outil : 4 paysans font le travail de 5", "araire"],
+	"3E1": ["Infanterie organisée", "camp_militaire", [], "moyenne", "Ouvre l'infanterie légère, l'infanterie lourde et les formations", "formation"],
+	"3E2": ["Machines de siège", "camp_militaire", ["3E1"], "grande", "Ouvre la machine de siège : 5 fois plus de dégâts aux murs", "belier"],
 }
 
 const NOTES := {
 	"3A2": "Pour l'instant, seuls les murs reçoivent des coups. La zone résidentielle viendra avec les zones.",
+	"3E1": "Les formations se choisissent sur l'écran, pour les combattants que l'on a pris ensemble.",
+	"3E2": "Pour l'instant, les seuls murs à abattre sont ceux du repaire des pillards.",
 	"3C2": "Ces habitants s'installent en 4 jours. Ils ne se dirigent pas, mais ils paient l'impôt.",
 	"3D1": "L'outil Route franchit l'eau : le pont se fait tout seul.",
 }
 
-## Les cinq bâtiments neufs. Mêmes champs que dans age1.gd.
+## Les six bâtiments neufs. Mêmes champs que dans age1.gd.
 const BATS := {
 	"marche": {"nom": "Marché", "court": "Marché", "demande": ["3A4"], "sert": "Achète et vend, contre des pièces", "bois": 200, "pierre": 100, "temps": 90.0, "demi": 7.0, "barre": 5.6, "haut": 4.4, "depots": [], "loge": 0, "icone": "pieces", "modele": "age_03/AGE03_MARCHE"},
 	"civique": {"nom": "Bâtiment civique", "court": "Civique", "demande": ["3B1"], "sert": "Lois, impôts, diplomatie", "bois": 100, "pierre": 250, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 6.0, "depots": [], "loge": 0, "icone": "balance", "modele": "age_03/AGE03_CIVIQUE"},
 	"bourg": {"nom": "Village", "court": "Village", "demande": ["3C1"], "sert": "Centre d'une zone agricole éloignée : dépôt et réserves", "bois": 250, "pierre": 100, "temps": 120.0, "demi": 9.0, "barre": 7.2, "haut": 4.6, "depots": Age1.TOUT, "loge": 0, "icone": "hameau", "modele": "age_03/AGE03_VILLAGE"},
 	"temple": {"nom": "Temple", "court": "Temple", "demande": ["3A2"], "sert": "Rassemble la population", "bois": 80, "pierre": 300, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 7.0, "depots": [], "loge": 0, "icone": "colonnes", "modele": "age_03/AGE03_TEMPLE"},
 	"aqueduc": {"nom": "Aqueduc", "court": "Aqueduc", "demande": ["3D2"], "sert": "Amène l'eau de loin", "bois": 60, "pierre": 300, "temps": 120.0, "demi": 5.0, "barre": 3.8, "haut": 6.0, "depots": [], "loge": 0, "icone": "eau", "modele": "age_03/AGE03_AQUEDUC"},
+	"camp_militaire": {"nom": "Camp militaire", "court": "Camp militaire", "demande": [], "sert": "Forme les soldats", "bois": 200, "pierre": 100, "temps": 90.0, "demi": 9.0, "barre": 7.0, "haut": 4.6, "depots": [], "loge": 0, "icone": "formation", "modele": "age_03/AGE03_CAMP_MILITAIRE"},
 }
 const PORTE := {"nom": "Porte du rempart", "sert": "On y passe ; elle se ferme devant les pillards", "barre": 0.0, "modele": "age_03/AGE03_PORTE", "clos": "age_03/AGE03_PORTE_CLOSE"}
 
 ## Menu « Bâtir » de l'Âge III : une page de plus, la première.
-const MENU := [["Cité", ["marche", "civique", "temple", "aqueduc", "bourg", "palissade"]],
+const MENU := [["Cité", ["marche", "civique", "temple", "aqueduc", "bourg", "camp_militaire", "palissade"]],
 	["Maisons et ateliers", ["maison", "stockage", "reserve", "atelier", "poterie", "tissage", "metallurgie", "menuiserie"]],
 	["Nourriture", ["parcelles", "point_eau", "grenier", "garde_manger", "camp_peche", "ferme", "prairie", "enclos", "piege"]]]
 
@@ -64,7 +69,7 @@ const FORMES := {
 	"palissade": {"nom": "Rempart", "court": "Rempart", "demande2": "3A2", "demande": ["3A2"], "sert": "Mur de pierre autour de la cité", "bois": 0, "pierre": 6, "temps": 6.0, "haut": 3.4, "icone": "rempart", "modele": "age_03/AGE03_REMPART"},
 }
 
-# --- Réglages proposés [PI] -----------------------------------------------------------------
+# --- Réglages validés le 26 décembre 2026 -----------------------------------------------------
 const RATION := 0.25                   # nourriture par personne et par jour, pour compter les 30 jours de réserve
 const GRENIER := 2                     # ce qu'un grenier garde de nourriture, par rapport à celui de l'Âge II
 
@@ -109,6 +114,40 @@ const CARAVANE_PRIX := {"bois": 100, "nourriture": 50}
 const ALLIANCE_PRIX := {"or": 150}
 const RENFORTS := 6                    # combattants que l'allié envoie à chaque raid
 
+# --- L'armée [PI] ---------------------------------------------------------------------------
+## Mêmes champs que dans age2.gd, et : allure, par rapport à un marcheur ; mur, dégâts aux murs par rapport à
+## ceux que reçoit une personne ; temps de formation ; rang dans une formation, 0 devant.
+const SOLDATS := {
+	"leger": {"nom": "Infanterie légère", "court": "Infanterie\nlégère", "vie": 50, "degats": 6.0, "coup_s": 1.2, "portee": 0.0, "jet": "", "demande": "3E1", "prix": {"nourriture": 60, "bois": 30}, "temps": 20.0, "allure": 1.2, "mur": 1.0, "rang": 1, "icone": "epee",
+		"sert": "Épée et petit bouclier : la plus rapide à pied, pour poursuivre et contourner"},
+	"lourd": {"nom": "Infanterie lourde", "court": "Infanterie\nlourde", "vie": 90, "degats": 9.0, "coup_s": 1.5, "portee": 0.0, "jet": "", "demande": "3E1", "prix": {"nourriture": 80, "pierre": 60}, "temps": 30.0, "allure": 0.85, "mur": 1.0, "rang": 0, "icone": "hoplite",
+		"sert": "Casque, cuirasse, grand bouclier : lente, elle tient le premier rang"},
+	"machine": {"nom": "Machine de siège", "court": "Machine\nde siège", "vie": 150, "degats": 12.0, "coup_s": 2.4, "portee": 0.0, "jet": "", "demande": "3E2", "prix": {"nourriture": 50, "bois": 200, "pierre": 50}, "temps": 60.0, "allure": 0.6, "mur": 5.0, "rang": 9, "icone": "belier",
+		"sert": "Un bélier sur roues, poussé par une personne. Il ne frappe que les murs"},
+}
+const MUR_JET := 0.25                  # une flèche ou une pierre contre un mur
+
+## Formations : écart entre deux combattants (m), et ce qu'elles changent une fois formées ; leurs rangs : gens.gd.
+const FORMATIONS := {
+	"": {"nom": "Libre", "icone": "groupe", "ecart": 1.6, "sert": "Chacun pour soi"},
+	"ligne": {"nom": "Ligne", "icone": "ligne", "ecart": 1.3, "coups": 1.2, "sert": "Deux rangs de front : dégâts + 20 %"},
+	"colonne": {"nom": "Colonne", "icone": "colonne", "ecart": 1.3, "allure": 1.25, "sert": "Trois de front, pour la route : marche + 25 %"},
+	"carre": {"nom": "Carré", "icone": "carre", "ecart": 1.0, "allure": 0.8, "recus": 0.7, "sert": "Boucliers serrés : dégâts reçus − 30 %, marche − 20 %"},
+}
+const SERRES := 5                      # combattants de la même formation, à moins de SERRES_R, pour qu'elle compte
+const SERRES_R := 8.0
+
+# Le repaire fortifié des pillards.
+const REPAIRE_LOIN := [230.0, 340.0]   # du centre administratif (m)
+const REPAIRE_LIBRE := 60.0            # on ne bâtit pas à moins de … de lui (m)
+const REPAIRE_MUR := 1200.0            # points de vie d'une longueur de son enceinte
+const REPAIRE_MAISON := 2000.0         # et de la maison du chef
+const GARDES := 12                     # ils ont l'arc des vôtres
+const GARDE_PORTEE := 30.0             # m : de l'enceinte, un peu plus loin que vos archers
+const GARDE_COUP_S := 1.5
+const GARDE_ABRI := 0.5                # ce qui le touche d'un trait passé par-dessus l'enceinte
+const RELEVE_J := 1.0                  # jours pour qu'un garde tombé soit remplacé
+
 ## Prénoms des descendants : une racine, puis la fin d'une femme ou d'un homme.
 const RACINES := ["Ael", "Ant", "Aur", "Caec", "Cass", "Claud", "Corn", "Dec", "Dom", "Fab", "Flav", "Hort", "Jul", "Liv",
 	"Luc", "Marc", "Max", "Oct", "Oppid", "Pomp", "Port", "Quint", "Serv", "Sext", "Sulp", "Tib", "Tull", "Ulp", "Val", "Vib"]
@@ -119,6 +158,9 @@ const FINS := [["ia", "ius"], ["illa", "illus"], ["ina", "inus"], ["iana", "ianu
 static func _static_init() -> void:
 	Age2.EVOLUTIONS.merge(EVOS)
 	Age2.BATIMENTS.merge(BATS)
+	Age2.COMBATTANTS.merge(SOLDATS)
+	for c in SOLDATS:
+		Age2.COMMANDES[c] = Age2.recrue(c, "camp_militaire")
 	for c in VOISINES:
 		var v: Array = VOISINES[c]
 		Age2.COMMANDES["caravane>" + c] = {"nom": "Caravane vers " + v[0], "court": "Caravane :\n" + v[0], "lieu": "marche", "demande": "3B3", "prix": CARAVANE_PRIX, "temps": 40.0, "icone": "chariot",

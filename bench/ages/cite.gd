@@ -130,10 +130,14 @@ func gain(vers: String) -> int:
 	return roundi(n / (1.0 - Age3.TAXE)) if allie == vers else n
 
 
-## Par où l'on sort de la carte vers cette cité, depuis p : le bord accessible le plus près de sa direction.
+## Par où l'on sort de la carte vers cette cité, depuis p.
 func sortie(vers: String, p: Vector2) -> Vector2:
+	return bord(Age3.VOISINES[vers][1], p)
+
+
+## Le bord de la carte où l'on peut aller depuis p, le plus près de cette direction.
+func bord(voulu: float, p: Vector2) -> Vector2:
 	var monde: Monde = village.monde
-	var voulu: float = Age3.VOISINES[vers][1]
 	var z: int = monde.zone(p)
 	var m: float = monde.cote * 0.5 - BORD
 	for k in 72:
