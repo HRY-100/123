@@ -440,7 +440,7 @@ Le village devient une cité de l'Antiquité. C'est l'entrée dans l'âge ; ses 
 | Règle | |
 |---|---|
 | Où | La maison communautaire choisie, « Passer à l'Âge III » ; ou la Gestion, « Vers l'Âge III » |
-| Obligatoire | Agriculture, Domestication animale et Techniques de stockage connues ; un grenier et trois champs en service ; 30 jours de nourriture ; 300 habitants |
+| Obligatoire | Agriculture, Domestication animale et Techniques de stockage connues ; un grenier et trois champs en service ; 30 jours de nourriture |
 | Au choix, deux sur quatre | irrigation et point d'eau ; cuivre ; marques administratives et stockage protégé ; poteries et tissus échangés avec des nomades |
 | Prix | 800 nourriture et 600 bois |
 | Durée | 3 jours du jeu, soit 6 minutes ; 4 min 30 avec Transmission des savoirs |
@@ -449,7 +449,7 @@ Le village devient une cité de l'Antiquité. C'est l'entrée dans l'âge ; ses 
 | Choix, validés le 26 décembre 2026 | |
 |---|---|
 | 30 jours de nourriture | 0,25 par personne et par jour : 2 250 pour 300 habitants. Ils doivent rester une fois le passage payé. Personne ne mange encore : « sans famine » est donc toujours vrai |
-| 300 habitants | 320 au plus. « Faire venir une famille », dès l'Âge II : 5 personnes d'un coup, 250 nourriture, 25 secondes, au même prix par personne |
+| Population | aucun nombre d'habitants à atteindre depuis le 27 décembre 2026 (partie 29) ; 320 personnes au plus. « Faire venir une famille », dès l'Âge II : 5 personnes d'un coup, 250 nourriture, 25 secondes, au même prix par personne |
 | Échanges | au moins un échange de poteries et un de tissus, faits à l'atelier |
 
 | Ce qui change | |
@@ -631,7 +631,7 @@ marché, un pouvoir par monument, le coup de main. Ce qui suit marqué [PI] n'y 
 | Zone | S'ouvre | Chacun y bâtit [PI] | Une famille [PI] |
 |---|---|---|---|
 | Agricole | dès l'Âge III, avec un grenier en service | une ferme et son champ : 80 bois, 20 pierre, 40 s | jusqu'à 5 personnes |
-| Résidentielle | à 600 habitants, avec Architecture en pierre | une maison : 60 bois, 60 pierre, 50 s ; il travaille ailleurs dans la cité | jusqu'à 10 personnes |
+| Résidentielle | avec Architecture en pierre et le centre administratif en service | une maison : 60 bois, 60 pierre, 50 s ; il travaille ailleurs dans la cité | jusqu'à 10 personnes |
 
 Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aqueduc augmente la place de moitié : 7 et 15 personnes.
 
@@ -671,7 +671,7 @@ Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aq
   (nombres, tracer, pousser, installer, seuls, vivre, quartier, pouvoirs, ecran, reprise).
 
 **Pas encore là** : les zones suivantes, à partir de l'Âge IV. La transformation rue par rue est dans la partie 22. Les personnes que vous dirigez ne mangent toujours pas.
-Une partie jouée jusqu'à 600 habitants n'a pas été essayée du début à la fin. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+Une partie n'a pas été jouée à la main du début à la fin de l'âge. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 22. Le passage à l'Âge IV (validé par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
@@ -692,7 +692,6 @@ marqué [PI] n'y était pas chiffré.
 | Savoirs de la cité | Administration territoriale, Architecture en pierre et Monnaie connues |
 | Ouvrages | une forge, un grenier et un marché en service |
 | Rempart | 10 longueurs terminées [PI], portes comprises, avec Architecture en pierre |
-| Habitants | 1 000, familles installées et villages compris |
 | Crise | traversée une fois la recherche lancée |
 | Deux au choix sur quatre | trois villages qui se nourrissent seuls ; Lois et fiscalité ; un temple en service et Cultes communs ; une caravane qui circule pendant la crise |
 
@@ -732,7 +731,7 @@ savoirs. Une crise commence aussitôt, tirée au sort. L'infobulle, l'arbre et l
   `outils/blender/ages/age04_ville.py`. Accueil : `bench/accueil/ages/decor_04.gd` et ses ombrages. Essai : `outils/tests/test_age4.gd`, en onze parties
   (texte, conditions, recolte, commerce, raid, defense, passer, rues, ecran, garder, accueil).
 
-**La suite** est dans la partie 24. Une partie jouée à la main jusqu'à 1 000 habitants n'a pas été essayée du début à la fin : la cité d'essai a été bâtie
+**La suite** est dans la partie 24. Une partie n'a pas été jouée à la main du début à la fin de l'âge : la cité d'essai a été bâtie
 par un programme, avec des réserves toujours pleines.
 
 ## 23. Le début de partie : un endroit choisi sur une planète, puis le camp (demandé puis validé par le propriétaire le 27 décembre 2026, avec tous ses choix)
@@ -1032,3 +1031,30 @@ largeur dans leurs propres fichiers. Essais : `outils/tests/test_terrains.gd`, e
 **À savoir** : une route fait 2 m de large. Entre deux rangées de maisons à étage de l'Âge IV, la chaussée se voit mal quand la vue est en travers de la rue.
 
 **Pas encore là** : la fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 29. Plus aucun objectif de population (demandé par le propriétaire le 27 décembre 2026)
+
+Le nombre d'habitants n'ouvre plus rien : ni un âge, ni une zone, ni une évolution, ni un bâtiment.
+
+![Douze personnes, et tout est prêt pour l'Âge III](ages/age3_conditions.jpg)
+![Les conditions de l'Âge IV](ages/population_age4.jpg)
+
+| | Avant | Maintenant |
+|---|---|---|
+| Passer à l'Âge III | 300 habitants, en plus du reste | trois conditions, et deux des quatre savoirs au choix |
+| Passer à l'Âge IV | 1 000 habitants, en plus du reste | trois conditions, deux des quatre autres au choix, et la crise |
+| Zone résidentielle | 600 habitants | l'Architecture en pierre et le centre administratif en service |
+| Âges V à XII, dans l'arbre | de 2 000 à 25 000 habitants | rien |
+| Zones d'un nouveau monde, dans l'arbre | de 30 à 350 habitants | le monument de la zone en service |
+| Victoire Démographie, dans l'arbre | 50 000 habitants | retirée : il reste sept façons de gagner |
+
+- Aucune évolution et aucun bâtiment des quatre premiers âges ne demandait d'habitants.
+- Une recherche de passage ne s'arrête plus quand des habitants partent.
+- Ce qui suit la taille du village n'est pas un objectif et reste : la réserve de 30 jours et la crise se calculent sur ceux qui sont là. À l'Âge I, il faut toujours
+  un logement pour chacun. Les limites restent aussi : 60 personnes au plus à l'Âge I, 320 ensuite, sans compter les familles installées et les villages.
+- Une petite cité passe donc plus vite, et sa crise lui coûte moins cher.
+- Les parties enregistrées se rouvrent telles quelles ; ce qui n'attendait plus que des habitants est aussitôt possible.
+- L'ancienne ville de CITÉ, que seule une vieille sauvegarde ouvre encore, garde ses paliers.
+
+Fichiers : `bench/ages/village.gd` (conditions), `zones.gd`, `age3.gd`, `age4.gd`, `chiffres_camp.gd`. L'arbre : `outils/arbres/donnees.py` et `generer.py`, remis
+d'accord avec les règles des zones de la partie 28, qui n'étaient écrites que dans le document. Essais : `test_age3.gd`, `test_age4.gd`, `test_zones.gd`, `test_commerce.gd`.

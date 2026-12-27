@@ -6,7 +6,7 @@ extends "res://outils/tests/test_zones.gd"
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_age4_*.json.
 
 const Corps := preload("res://bench/ages/corps.gd")
-const OBLIGE4 := ["Savoirs de la cité", "Ouvrages", "Rempart", "Habitants"]
+const OBLIGE4 := ["Savoirs de la cité", "Ouvrages", "Rempart"]
 const CHOIX4 := ["Villages", "Lois", "Cultes", "Caravane"]
 const PRIX4 := {"nourriture": 1200, "pierre": 800}
 
@@ -103,7 +103,7 @@ func grossir(n: int) -> void:
 	z._compter()
 
 
-## Les quatre obligations, sans rien de ce qui est au choix. Tant de familles installées, dans une rue de chaque zone.
+## Les trois obligations, sans rien de ce qui est au choix. Tant de familles installées, dans une rue de chaque zone.
 func preparer(fermes := 0, maisons := 5) -> void:
 	apprendre(["3A1", "3A2", "3A4"])
 	for type in ["metallurgie", "grenier", "marche"]:
@@ -114,7 +114,7 @@ func preparer(fermes := 0, maisons := 5) -> void:
 		loger(g.slice(0, fermes), "agricole", zone("agricole", fermes))
 	if maisons > 0:
 		loger(g.slice(fermes, fermes + maisons), "residentielle", zone("residentielle", maisons))
-	grossir(Age4.HABITANTS)
+	grossir(1000)
 	garnir()
 
 
@@ -133,7 +133,7 @@ func choisir4() -> void:
 ## Prêts : la recherche est lancée, avec cette crise.
 func lancer_avec(quoi: String) -> bool:
 	garnir()
-	grossir(Age4.HABITANTS)
+	grossir(1000)
 	var parti: bool = v.lancer(t, Age2.PASSAGE)
 	cr.commencer(quoi)
 	return parti
@@ -152,7 +152,7 @@ func _texte() -> void:
 	var demandes := trois.get_slice("### Passage à l'Âge IV", 1)
 	check("la recherche : 8 unités, 5 jours, au centre administratif", demandes.contains("**Recherche de passage :** 8 unités, 5 jours, à : Centre administratif.") and Age4.UNITES == 8 and Age4.JOURS == 5.0)
 	check("son prix, en unités de l'Âge III : 1 200 nourriture et 800 pierre", trois.contains("**Unité de coût :** 150 nourriture + 100 pierre.") and Age4.prix() == PRIX4, str(Age4.prix()))
-	check("1 000 habitants, trois villages, 2 au choix sur 4", ["- 1 000 habitants.", "- Trois villages qui se nourrissent seuls.", "**Au choix, 2 sur 4**", "- Forge, grenier, rempart et marché."].all(func(x): return demandes.contains(x)) and [Age4.HABITANTS, Age4.VILLAGES, Age4.SAVOIRS] == [1000, 3, 2])
+	check("trois villages, 2 au choix sur 4", ["- Trois villages qui se nourrissent seuls.", "**Au choix, 2 sur 4**", "- Forge, grenier, rempart et marché."].all(func(x): return demandes.contains(x)) and [Age4.VILLAGES, Age4.SAVOIRS] == [3, 2])
 	check("autant de lignes au choix que dans le document", demandes.get_slice("**Au choix", 1).count("\n- ") == CHOIX4.size())
 	check("les trois crises du document, qui commencent avec la recherche", demandes.contains("(mauvaise récolte, commerce coupé ou pillards)") and demandes.contains("Elle commence quand le joueur lance la recherche de passage") and Age4.CRISES.keys() == ["recolte", "commerce", "pillards"])
 	check("une crise finit avant la recherche la plus rapide", Age4.CRISE_J < Age4.JOURS * 0.75 * Age3.ECRITURE)
@@ -181,7 +181,7 @@ func _texte() -> void:
 
 func _conditions() -> void:
 	c.gens.stock.nourriture = 0
-	check("à l'entrée de l'Âge III : neuf conditions, aucune remplie", v.conditions().map(func(x): return x.nom) == OBLIGE4 + ["Crise"] + CHOIX4 and v.conditions().filter(func(x): return x.choix).map(func(x): return x.nom) == CHOIX4 and remplies4() == [], str(remplies4()))
+	check("à l'entrée de l'Âge III : huit conditions, aucune remplie", v.conditions().map(func(x): return x.nom) == OBLIGE4 + ["Crise"] + CHOIX4 and v.conditions().filter(func(x): return x.choix).map(func(x): return x.nom) == CHOIX4 and remplies4() == [], str(remplies4()))
 	garnir()
 	check("la recherche se refuse, avec la première qui manque", v.empeche(t, Age2.PASSAGE) == "Il manque : administration, architecture en pierre et monnaie" and not v.lancer(t, Age2.PASSAGE), v.empeche(t, Age2.PASSAGE))
 	# Une par une.
@@ -216,12 +216,11 @@ func _conditions() -> void:
 	check("de pierre : une palissade n'est pas un rempart", not bois and "Rempart" in remplies4())
 	peuple(12)
 	loger(g.slice(0, 4), "residentielle", zone("residentielle", 4))
-	grossir(999)
-	var neuf := "Habitants" in remplies4()
-	grossir(1000)
-	check("1 000 habitants, pas 999", not neuf and v.habitants() == 1000 and "Habitants" in remplies4(), str(v.habitants()))
 	garnir()
-	check("les quatre obligations remplies ; la crise vient avec la recherche, et il manque deux choix", remplies4() == OBLIGE4 and v.attend_passage().begins_with("2 des quatre conditions au choix"), "%s %s" % [remplies4(), v.attend_passage()])
+	check("une douzaine de personnes : aucun nombre d'habitants à atteindre", v.habitants() < 20 and remplies4() == OBLIGE4 and not v.conditions().any(func(x): return "habitant" in x.texte), "%d %s" % [v.habitants(), remplies4()])
+	grossir(1000)
+	garnir()
+	check("les trois obligations remplies ; la crise vient avec la recherche, et il manque deux choix", remplies4() == OBLIGE4 and v.attend_passage().begins_with("2 des quatre conditions au choix"), "%s %s" % [remplies4(), v.attend_passage()])
 	# Les choix, un par un.
 	var bourgs := []
 	for i in 200:
@@ -240,7 +239,7 @@ func _conditions() -> void:
 	apprendre(["3C2"])
 	var avec := "Villages" in remplies4()
 	bourgs[2].habitants = 99.0
-	check("trois villages pleins, avec les domaines autonomes", bourgs.size() == 3 and not sans and avec and not "Villages" in remplies4() and "(2)" in v.conditions()[5].texte, "%d %s" % [bourgs.size(), v.conditions()[5].texte])
+	check("trois villages pleins, avec les domaines autonomes", bourgs.size() == 3 and not sans and avec and not "Villages" in remplies4() and "(2)" in v.conditions()[4].texte, "%d %s" % [bourgs.size(), v.conditions()[4].texte])
 	bourgs[2].habitants = 100.0
 	var seul: bool = v.pret_a_passer()
 	apprendre(["3B2"])
@@ -307,9 +306,16 @@ func _conditions() -> void:
 	for q in v.finis("temple"):
 		q.route = true
 	apprendre(["3B2"])
-	grossir(1100)
+	for b in v.batiments.values():   # presque tous partis : la recherche continue
+		if Age3.LOGIS.has(b.type):
+			b.membres = 1.0
+		if b.type == "bourg":
+			b.habitants = 0.0
+	z._compter()
+	v.cite.avancer(0.1)
+	var peu: int = v.habitants()
 	attendre(func(): return v.age == 4, JOUR * 4.0, 5.0)
-	check("au bout des cinq jours : l'Âge IV", v.age == 4 and not v.en_recherche(Age2.PASSAGE), "%d %.2f %s" % [v.age, v.avance(Age2.PASSAGE), v.attend(t)])
+	check("au bout des cinq jours, à quelques personnes : l'Âge IV", v.age == 4 and peu < 60 and not v.en_recherche(Age2.PASSAGE), "%d %.2f %s %d" % [v.age, v.avance(Age2.PASSAGE), v.attend(t), peu])
 	c._parti = true
 
 
@@ -694,12 +700,13 @@ func _ecran() -> void:
 	await touche(KEY_T)
 	await images(3)
 	var arbre_: String = textes(c.hud.arbre)
-	check("l'arbre dit les neuf conditions et la crise", c.hud.arbre.visible and "Vers l'Âge IV · Moyen Âge" in arbre_ and v.conditions().all(func(x): return str(x.texte).replace("\u00a0", " ") in arbre_) and arbre_.count("Au choix : ") == 4 and "La crise est tirée au sort" in arbre_ and "Grand raid : 15 combattants" in arbre_, arbre_.left(900))
+	check("l'arbre dit les huit conditions et la crise", c.hud.arbre.visible and "Vers l'Âge IV · Moyen Âge" in arbre_ and v.conditions().all(func(x): return str(x.texte).replace("\u00a0", " ") in arbre_) and arbre_.count("Au choix : ") == 4 and "La crise est tirée au sort" in arbre_ and "Grand raid : 15 combattants" in arbre_, arbre_.left(900))
 	await touche(KEY_ESCAPE)
 	c.gestion.ouvrir("passage")
 	await images(3)
+	check("la phrase et la fiche de Gestion disent trois conditions, comme les règles", v.conditions().filter(func(x): return not x.choix and not x.get("encours", false)).size() == 3 and v.demande().begins_with("Les trois premières") and str(c.gestion.ch.fiches.passage[6]).begins_with("Trois conditions, "), "%s / %s" % [v.demande(), c.gestion.ch.fiches.passage[6]])
 	var dit_: Array = c.gestion._passage()[3].l.map(func(x): return [x.nom, x.val])
-	check("Gestion : neuf conditions, la crise à prévoir", dit_.map(func(x): return x[0]) == OBLIGE4 + ["Crise"] + CHOIX4 + ["Mauvaise récolte", "Commerce coupé", "Grand raid"] and dit_.slice(9).map(func(x): return x[1]) == ["prêt", "à prévoir", "à prévoir"] and c.gestion.ch.passage_sur() == 7 and c.gestion.ch.passage() == 6, "%d sur %d %s" % [c.gestion.ch.passage(), c.gestion.ch.passage_sur(), dit_])
+	check("Gestion : huit conditions, la crise à prévoir", dit_.map(func(x): return x[0]) == OBLIGE4 + ["Crise"] + CHOIX4 + ["Mauvaise récolte", "Commerce coupé", "Grand raid"] and dit_.slice(8).map(func(x): return x[1]) == ["prêt", "à prévoir", "à prévoir"] and c.gestion.ch.passage_sur() == 6 and c.gestion.ch.passage() == 5, "%d sur %d %s" % [c.gestion.ch.passage(), c.gestion.ch.passage_sur(), dit_])
 	c.gestion.fermer()
 	await images(2)
 	# La crise à l'écran.

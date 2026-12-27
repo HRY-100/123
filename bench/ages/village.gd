@@ -1465,7 +1465,7 @@ func _guetter(b: Dictionary) -> void:
 
 # --- Passage à l'âge suivant -------------------------------------------------------------------------
 
-## Conditions du passage : {nom, texte, rempli, choix, icone}. Celles qui ne sont pas au choix sont obligatoires ;
+## Conditions du passage, sans aucun nombre d'habitants à atteindre : {nom, texte, rempli, choix, icone}. Celles qui ne sont pas au choix sont obligatoires ;
 ## parmi les autres, il en faut VOIES. encours : cela se joue une fois la recherche lancée.
 func conditions() -> Array:
 	var o := []
@@ -1484,20 +1484,17 @@ func conditions() -> Array:
 		dire.call("Savoirs du village", "Agriculture, domestication et stockage connus", ["2A1", "2A2", "2A3"].all(sait), "epi")
 		dire.call("Grenier et champs", "Un grenier et %d champs en service (%d)" % [Age3.CHAMPS, champs], not actifs("grenier").is_empty() and champs >= Age3.CHAMPS, "graine")
 		dire.call("Réserve", "%d jours de nourriture : %d pour %d personnes" % [Age3.RESERVE_JOURS, garde, qui], gens.stock.nourriture >= garde, "viande")
-		dire.call("Habitants", "%d habitants (%d)" % [Age3.HABITANTS, qui], qui >= Age3.HABITANTS, "groupe")
 		dire.call("Irrigation", "Irrigation et point d'eau en service", sait("2B1") and not actifs("point_eau").is_empty(), "eau", true)
 		dire.call("Cuivre", "Cuivre connu", sait("2C3"), "cuivre", true)
 		dire.call("Marques", "Marques administratives et stockage protégé", sait("2B2") and not actifs("stockage").is_empty(), "sceau", true)
 		dire.call("Échanges", "Poteries et tissus échangés avec des nomades", sait("2C1") and sait("2C2") and echanges.poterie > 0 and echanges.tissu > 0, "echange", true)
 	elif age == 3:
-		var qui := habitants()
 		var mur := finis("palissade").size() if sait("3A2") else 0
 		var seuls := actifs("bourg").filter(func(b): return sait("3C2") and b.habitants >= Age3.DOMAINE).size()
 		var bats := ["metallurgie", "grenier", "marche"].filter(func(t): return actifs(t).is_empty()).map(func(t): return str(forme(t).nom).to_lower())
 		dire.call("Savoirs de la cité", "Administration, architecture en pierre et monnaie", ["3A1", "3A2", "3A4"].all(sait), "territoire")
 		dire.call("Ouvrages", "Une forge, un grenier et un marché en service" + ("" if bats.is_empty() else " (il manque : %s)" % ", ".join(bats)), bats.is_empty(), "enclume")
 		dire.call("Rempart", "%d longueurs de rempart (%d)" % [Age4.REMPART, mur], mur >= Age4.REMPART, "rempart")
-		dire.call("Habitants", "%s habitants (%s)" % [milliers(Age4.HABITANTS), milliers(qui)], qui >= Age4.HABITANTS, "groupe")
 		dire.call("Crise", "Une crise traversée, lancée avec la recherche", crise.tenue, "bouclier")
 		o[-1].encours = true
 		dire.call("Villages", "Trois villages qui se nourrissent seuls (%d)" % seuls, seuls >= Age4.VILLAGES, "hameau", true)
@@ -1515,7 +1512,7 @@ static func milliers(n: int) -> String:
 
 ## Ce qu'il faut remplir, en une phrase.
 func demande() -> String:
-	return ["Les trois premières, et l'une des deux voies", "Les quatre premières, et deux des quatre suivantes", "Les quatre premières et deux des quatre dernières ; la crise vient ensuite"][mini(age, 3) - 1]
+	return ["Les trois premières, et l'une des deux voies", "Les trois premières, et deux des quatre suivantes", "Les trois premières et deux des quatre dernières ; la crise vient ensuite"][mini(age, 3) - 1]
 
 
 func pret_a_passer() -> bool:

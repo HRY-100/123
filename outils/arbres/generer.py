@@ -131,15 +131,12 @@ if [round(rend(*x), 1) for x in ((1, 1), (2, 1), (2, 1.5), (1.5, 1.5), (3, 1.5))
 if list(DATES) != ROM or sorted(DATES.values()) != list(DATES.values()): faute("dates")
 
 # 4. Zones et monuments
-entree = {ROM[k + 1]: int(re.sub(r"\D", "", a["pop"].split(",")[0]) or 0) for k, a in enumerate(AGES[:-1])}
 rangs = [ROM.index(z[1]) for z in ZONES]
 if rangs != sorted(rangs): faute("zones : ordre")
 for i, z in enumerate(ZONES):
-    n = z[1]; tout(n, z[4])
-    if z[3] is not None and not entree[n] < z[3] < entree[ROM[ROM.index(n) + 1]]: faute(f"zone {z[0]} : le seuil de {z[3]} habitants ne sert à rien à l'Âge {n}")
-    if MONUMENTS[n][i] != z[4][0]: faute(f"zone {z[0]} : le monument n'ouvre pas la zone")
-    if not re.search(r"\d|tout de suite", z[7]): faute(f"zone {z[0]} : pouvoir sans effet visible")
-if len(SEUILS_NOUVEAU_MONDE) != len(ZONES) or sorted(set(SEUILS_NOUVEAU_MONDE)) != SEUILS_NOUVEAU_MONDE: faute("zones : seuils du nouveau monde")
+    n = z[1]; tout(n, z[2])
+    if MONUMENTS[n][i] != z[2][0]: faute(f"zone {z[0]} : le monument n'ouvre pas la zone")
+    if not re.search(r"\d|tout de suite", z[5]): faute(f"zone {z[0]} : pouvoir sans effet visible")
 if list(MONUMENTS) != ROM[2:9] or list(MONUMENTS_NOUVEAU_MONDE) != ROM[9:]: faute("monuments : âges")
 VIENT = dict(VIENT_DE)
 def suite(c, p):
@@ -176,7 +173,7 @@ for q in EQUIPES:
     if not all(q): faute(f"équipe {q[0]} : case vide")
     if not ici.get(q[4]): faute(f"équipe {q[0]} : bâtiment « {q[3]} » introuvable ({q[4]})")
 # 7. « S'installer » et transformation rue par rue
-noms = {z[6] for z in ZONES} | {e[1] for e in EVO.values()} | {b[0] for b in BAT.values()}
+noms = {z[4] for z in ZONES} | {e[1] for e in EVO.values()} | {b[0] for b in BAT.values()}
 if AIDE[0] in noms: faute(f"« {AIDE[0]} » : nom déjà pris")
 if TOUJOURS_DIRIGES < 1: faute("s'installer : plus personne à diriger")
 debut_rues = ROM.index(ZONES[0][1]) + 1
@@ -251,6 +248,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 8. **Rien ne disparaît.** Les bâtiments restent et se transforment sur place (partie 5). La nouvelle forme garde tout ce que l'ancienne savait faire. On ne revient pas à l'âge précédent.
 9. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 4).
 10. **Pas de route, pas de service.** Dès l'Âge I et à tous les âges, un bâtiment qu'aucune route ne relie au bâtiment principal est inactif : il ne loge, ne reçoit, ne cherche et ne produit rien, et ne compte pas pour passer à l'âge suivant. À l'Âge I, les routes sont gratuites ; à l'Âge II, elles coûtent 1 pierre tous les 2 m, et 2 pierres à l'Âge III, une fois pavées. Décidé par le propriétaire les 24 et 26 décembre 2026.
+11. **Aucun objectif de population.** Le nombre d'habitants n'ouvre ni un âge, ni une zone, ni une évolution, ni un bâtiment, et ne fait pas gagner la partie (demande du propriétaire, 27 décembre 2026).
 
 **Coûts.** Chaque âge a une unité de coût.
 
@@ -265,12 +263,12 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 
 ## 2. Vue d'ensemble
 
-| Âge | Date d'entrée ★ | Unité de coût | Évolutions | Minimum pour passer | Habitants pour passer | Passage |
-|---|---|---|---|---|---|---|"""]
+| Âge | Date d'entrée ★ | Unité de coût | Évolutions | Minimum pour passer | Passage |
+|---|---|---|---|---|---|"""]
 for a in AGES:
     n = sorted(c[0] for c in a["combi"])
     m = "dernier âge" if not n else str(n[0]) if n[0] == n[-1] else f"de {n[0]} à {n[-1]}"
-    o.append(f"| {a['n']} {a['nom']} | {date(a['n'])} | {a['unite']} | {len(a['evos'])} | {m} | {a['pop'] or 'sans objet'} | {str(a['jours']) + ' jours' if a['jours'] else 'sans objet'} |")
+    o.append(f"| {a['n']} {a['nom']} | {date(a['n'])} | {a['unite']} | {len(a['evos'])} | {m} | {str(a['jours']) + ' jours' if a['jours'] else 'sans objet'} |")
 o.append(f"""
 Les onze recherches de passage durent {tj} jours, soit {tj*2//60} h {tj*2%60:02d} à vitesse normale.
 
@@ -308,7 +306,7 @@ for k, a in enumerate(AGES):
         o.append("\n### Zones et monuments\n")
         for z, m in zip(ZONES, MONUMENTS[n]):
             t = f"- **{z[0]} :** {etoile(m)}"
-            if z[1] == n: t += f". **Cette zone s'ouvre ici**, {'à ' + mil(z[3]) + ' habitants' if z[3] else 'dès l’entrée dans l’âge'.replace('’', chr(39))}. Demande : {' + '.join(z[4])}"
+            if z[1] == n: t += f". **Cette zone s'ouvre ici.** Demande : {' + '.join(z[2])}"
             if z[0] == "Commerciale": t += f". Fonction nouvelle : {MARCHE[n][1][0].lower() + MARCHE[n][1][1:]}"
             o.append(t + ".")
     if n in MONUMENTS_NOUVEAU_MONDE:
@@ -319,11 +317,10 @@ for k, a in enumerate(AGES):
         o.append(f"\n### Équipes dirigées\n\nLes civils sont autonomes. Le joueur dirige : {', '.join(q[0].lower() for q in EQUIPES)}. Détail en partie 4.")
     if a["choix"]:
         o.append(f"\n### Passage à l'Âge {ROM[k+1]}\n\n**Obligatoire**\n" + "\n".join("- " + r[0] for r in a["regles"]))
-        if n != "I": o.append("- " + re.sub(r"^([\d ]+)", lambda m: m[1].strip() + " habitants", a["pop"]) + ".")
         if a["rattrape"]: o.append("- À rattraper si ce n'est pas fait : " + ", ".join(f"{EVO[c][1]} (Âge {c[0]})" for c in a["rattrape"]) + ".")
         o.append(f"\n**Au choix, {a['choix']} sur {len(a['voies'])}**\n" + "\n".join("- " + w[0] + (" ◆" if tout(n, w[1]) & AUTRES_CIVILISATIONS else "") + "." for w in a["voies"]))
         o.append(f"\n**Recherche de passage :** 8 unités, {a['jours']} jours, à : {a['base']}.")
-o.append("\n### Fin de partie\n\nL'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils proposés ★).\n\n| Victoire | Condition |\n|---|---|")
+o.append("\n### Fin de partie\n\nL'Âge XII n'a pas de passage. Une seule de ces sept victoires suffit (seuils proposés ★).\n\n| Victoire | Condition |\n|---|---|")
 o += [f"| {x}{civ('fin', x)} | {y} |" for x, y in VICTOIRES]
 o.append("""
 ## 4. Du contrôle individuel au zonage
@@ -332,9 +329,9 @@ Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monum
 
 **Quand chaque zone s'ouvre**
 
-| Zone | Moment | Habitants | Demande | Pourquoi |
-|---|---|---|---|---|""")
-o += [f"| {z[0]} | {z[2]} | {mil(z[3]) if z[3] else 'dès l' + chr(39) + 'entrée dans l' + chr(39) + 'âge'} | {' + '.join(z[4])} | {z[5]} |" for z in ZONES]
+| Zone | Âge | Demande | Pourquoi |
+|---|---|---|---|""")
+o += [f"| {z[0]} | {z[1]} | {' + '.join(z[2])} | {z[3]} |" for z in ZONES]
 o.append("""
 **Ce qui pousse tout seul, ce qui se pose à la main**
 
@@ -363,7 +360,7 @@ o.append(f"""
 
 | Zone | Pouvoir | Effet |
 |---|---|---|""")
-o += [f"| {z[0]} | {z[6]} | {z[7]} |" for z in ZONES]
+o += [f"| {z[0]} | {z[4]} | {z[5]} |" for z in ZONES]
 marche = "\n".join(f"| {n if n != 'X' else 'X à XII'} | {m[0]} | {m[1]} | {m[2]} | {m[3].format(parts=', '.join(str(p[0]) for p in PARTS[:-1]) + ' ou ' + str(PARTS[-1][0]))} |" for n, m in MARCHE.items())
 parts = ", ".join(f"{p} % ({t})" for p, t in PARTS)
 manques = "Matières concernées : " + ", ".join(f"{m} ({n})" for m, n in MANQUES)
@@ -372,20 +369,22 @@ bornes = list(METIERS) + ["X"]
 metiers = " → ".join(f"{m} ({n if ROM[ROM.index(bornes[i + 1]) - 1] == n else n + (' à ' if ROM.index(bornes[i + 1]) - ROM.index(n) > 2 else ' et ') + ROM[ROM.index(bornes[i + 1]) - 1]})" for i, (n, m) in enumerate(METIERS.items()))
 o.append(f"""
 **Comment une zone vit**
-1. Le joueur trace la zone. Il ne pose plus ces bâtiments un par un.
-2. Des travailleurs s'y installent, sur ordre du joueur ou seuls. Ils quittent alors le contrôle direct.
-3. À chaque âge, ses rues se transforment une par une.
-4. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.
+1. Le joueur trace la zone et la paie en la traçant : le prix du bâtiment pour chaque parcelle de terrain nu ★. Il ne pose plus ces bâtiments un par un.
+2. Comme dans CITÉ, des bâtiments de son type y sortent de terre tout seuls, collés à la route et les uns aux autres, en partant du centre : un toutes les 10 secondes dans chaque zone ★. Il n'y a plus rien à payer. Les arbres de la parcelle sont abattus ; la pierre et les baies se récoltent d'abord ★.
+3. À la différence de CITÉ, un bâtiment vide ne sert à rien : une ferme ne produit pas, une boutique ne vend pas, une maison n'attire aucune famille. Les personnes sans ouvrage s'y installent et y travaillent d'elles-mêmes ; le joueur peut aussi y envoyer qui il veut (demandes du propriétaire, 27 décembre 2026).
+4. À chaque âge, ses rues se transforment une par une.
+5. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.
+6. Démolir un bâtiment retire la zone sous lui : rien n'y repousse ★.
 
 **« S'installer » : le travailleur devient habitant**
-1. Le joueur sélectionne des travailleurs, puis fait un clic droit sur la zone.
-2. Chacun marche jusqu'à sa parcelle, prend ses matériaux dans la réserve, bâtit, puis change de tenue.
+1. Le joueur sélectionne des travailleurs, puis fait un clic droit sur un bâtiment vide, ou dans la zone : ils se répartissent, un par bâtiment. Une personne barrée au-dessus d'un bâtiment dit qu'il attend quelqu'un.
+2. Chacun marche jusqu'au sien, aide à le finir s'il est en chantier, puis change de tenue.
 3. Il est alors habitant. Il garde son nom, son âge et sa famille. Il gagne un logement, un métier et, dès que la monnaie existe, un salaire.
 4. Le joueur ne le dirige plus, mais peut cliquer dessus pour suivre sa vie.
 
 - **Où il habite :** le paysan dans sa ferme, l'artisan et le marchand au-dessus de leur boutique. Avec la zone résidentielle, les gens habitent un quartier et vont travailler ailleurs.
-- **Tout seul :** un travailleur sans rien à faire s'installe de lui-même après une demi-journée ({nb(SEUL_APRES * 2)} minute). Ces départs s'arrêtent quand il ne reste que {TOUJOURS_DIRIGES} travailleurs dirigés ★ : il reste toujours quelqu'un pour le bois et la pierre.
-- **Pas d'erreur définitive ★ :** tant que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
+- **Tout seul :** un travailleur sans rien à faire s'installe de lui-même dans un bâtiment vide après une demi-journée ({nb(SEUL_APRES * 2)} minute). Il va là où l'on a le plus besoin de monde : une ferme habitée pour deux maisons, une boutique pour quatre maisons ou fermes ★. Ces départs s'arrêtent quand il ne reste que {TOUJOURS_DIRIGES} travailleurs dirigés ★ : il reste toujours quelqu'un pour le bois et la pierre.
+- **Pas d'erreur définitive ★ :** tant qu'il n'est pas arrivé, ou que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
 - **{AIDE[0]} ★ (Âges {ZONES[0][1]} à {avant_equipes}) :** {AIDE[1]} habitants reviennent sous les ordres du joueur pendant {AIDE[2]} jours, pour un chantier ou une attaque. Leur travail s'arrête pendant ce temps.
 - **À l'Âge {EQUIPES_AGE} ★ :** les derniers travailleurs dirigés deviennent les ouvriers des travaux publics.
 
@@ -441,7 +440,7 @@ Chaque forme ajoute une fonction et garde toutes les précédentes. Acheter et v
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 
-**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les colons s'installent avec le même geste. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à """ + ", ".join(mil(x) for x in SEUILS_NOUVEAU_MONDE[:-1]) + f" puis {mil(SEUILS_NOUVEAU_MONDE[-1])} habitants ★.")
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les colons s'installent avec le même geste. Chacune des cinq zones s'y ouvre dès que son monument est en service.""")
 o.append("\n## 5. Les bâtiments qui se transforment\n\nLe joueur n'a pas à les reconstruire. S'il n'a pas l'ancien, il peut bâtir le nouveau directement.\n")
 debuts = [c for c in dict.fromkeys(VIENT.values()) if c not in VIENT and c in BAT]
 for c in sorted(debuts, key=lambda c: ROM.index(c[0])):

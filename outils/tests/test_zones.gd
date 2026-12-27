@@ -99,10 +99,11 @@ func _nombres() -> void:
 	var l := {}
 	for x in _lignes("**Quand chaque zone s'ouvre**").split("\n"):
 		var e := Array(x.trim_prefix("|").trim_suffix("|").split("|")).map(func(y): return y.strip_edges())
-		if e.size() == 5:
+		if e.size() == 4:
 			l[e[0]] = e
-	check("agricole : dès l'entrée dans l'âge, avec un grenier", l["Agricole"][2] == "dès l'entrée dans l'âge" and l["Agricole"][3] == "Grenier" and Age3.ZONES.agricole.habitants == 0 and Age3.ZONES.agricole.monument == "grenier" and Age3.ZONES.agricole.savoir == "")
-	check("résidentielle : 600 habitants, centre et architecture", l["Résidentielle"][2] == "600" and l["Résidentielle"][3] == "Centre administratif + A2" and Age3.ZONES.residentielle.habitants == 600 and Age3.ZONES.residentielle.monument == "tente" and Age3.ZONES.residentielle.savoir == "3A2")
+	check("agricole : à l'Âge III, avec un grenier", l["Agricole"].slice(1, 3) == ["III", "Grenier"] and Age3.ZONES.agricole.monument == "grenier" and Age3.ZONES.agricole.savoir == "")
+	check("résidentielle : à l'Âge III, avec le centre et l'architecture", l["Résidentielle"].slice(1, 3) == ["III", "Centre administratif + A2"] and Age3.ZONES.residentielle.monument == "tente" and Age3.ZONES.residentielle.savoir == "3A2")
+	check("aucune zone ne demande d'habitants", l.size() == 7 and Age3.ZONES.values().all(func(x): return not x.has("habitants")), str(l.keys()))
 	check("les deux pouvoirs, mot pour mot", tout.contains("| Agricole | Grande moisson | %s |" % Age3.POUVOIRS.moisson.sert) and tout.contains("| Résidentielle | Appel aux familles | %s |" % Age3.POUVOIRS.appel.sert))
 	check("ce que l'appel change est ce qu'il dit", Age3.APPEL == 2.0 and Age3.APPEL_J == 5.0)
 	check("un bâtiment toutes les 10 secondes", tout.contains("un toutes les 10 secondes dans chaque zone") and Age3.POUSSE_S == 10.0)
@@ -121,7 +122,7 @@ func _nombres() -> void:
 	check("plus on prend, moins on est content", Age3.ACCUEIL == [0.5, 1.0, 1.5])
 	check("chaque métier a un nom, chaque poste un bâtiment", Age3.POSTES.keys().all(func(t): return Age2.BATIMENTS.has(t) and Age3.POSTES[t].size() == 3 and Age3.POSTES[t][0] > 0) and Gens.METIERS.keys().all(func(t): return Age3.METIERS.has(t)))
 	check("la maison et son champ tiennent dans la parcelle", ENTRE.all(func(t): return Zones.MAISON[t] * 2.0 + 1.0 >= Age3.LOGIS[Age3.ZONES[t].bat].barre and (Zones.FACE + 0.5) * 2.0 >= Age3.LOGIS[Age3.ZONES[t].bat].barre) and Zones.CHAMP + 2 < Zones.FOND.agricole)
-	check("un texte pour chaque âge d'avant : la note de l'architecture", "600 habitants" in Age3.NOTES["3A2"])
+	check("un texte pour chaque âge d'avant : la note de l'architecture", "zone résidentielle" in Age3.NOTES["3A2"] and not "habitants" in Age3.NOTES["3A2"])
 
 
 # --- Tracer ------------------------------------------------------------------------------------------------------
@@ -129,7 +130,7 @@ func _nombres() -> void:
 func _tracer() -> void:
 	var s: Vector2 = c.monde.site
 	check("sans grenier, la zone agricole attend", z.attend("agricole") == "Demande : Grenier en service", z.attend("agricole"))
-	check("la résidentielle dit ses deux manques", z.attend("residentielle") == "Demande : Architecture en pierre, 600 habitants (%d)" % v.habitants(), z.attend("residentielle"))
+	check("la résidentielle dit ce qui lui manque", z.attend("residentielle") == "Demande : Architecture en pierre", z.attend("residentielle"))
 	var gr := poser("grenier", s, 20.0)
 	c.avancer(1.0)
 	check("le grenier l'ouvre, et le jeu le dit", z.attend("agricole") == "" and dit("zone_ouverte") == [{"type": "agricole"}] and "Zone agricole : ouverte" in message(), message())
@@ -137,10 +138,8 @@ func _tracer() -> void:
 	c.avancer(1.0)
 	check("ouverte, elle le reste", z.attend("agricole") == "" and dit("zone_ouverte").size() == 1)
 	apprendre(["3A2"])
-	check("à 600 habitants moins un, la résidentielle attend encore", z.attend("residentielle").contains("600 habitants"))
-	peuple(600)
 	c.avancer(1.0)
-	check("à 600, elle s'ouvre", z.attend("residentielle") == "" and dit("zone_ouverte").size() == 2, z.attend("residentielle"))
+	check("l'Architecture en pierre l'ouvre, à huit personnes", g.size() == 8 and z.attend("residentielle") == "" and dit("zone_ouverte").size() == 2, z.attend("residentielle"))
 	peuple(8)
 	# Le terrain.
 	var tout: Array = z.rectangle(s - Vector2.ONE * 400.0, s + Vector2.ONE * 400.0)

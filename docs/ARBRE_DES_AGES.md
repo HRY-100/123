@@ -21,6 +21,7 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 8. **Rien ne disparaît.** Les bâtiments restent et se transforment sur place (partie 5). La nouvelle forme garde tout ce que l'ancienne savait faire. On ne revient pas à l'âge précédent.
 9. **Une zone à la fois.** Elle s'ouvre quand faire la même chose à la main devient lassant (partie 4).
 10. **Pas de route, pas de service.** Dès l'Âge I et à tous les âges, un bâtiment qu'aucune route ne relie au bâtiment principal est inactif : il ne loge, ne reçoit, ne cherche et ne produit rien, et ne compte pas pour passer à l'âge suivant. À l'Âge I, les routes sont gratuites ; à l'Âge II, elles coûtent 1 pierre tous les 2 m, et 2 pierres à l'Âge III, une fois pavées. Décidé par le propriétaire les 24 et 26 décembre 2026.
+11. **Aucun objectif de population.** Le nombre d'habitants n'ouvre ni un âge, ni une zone, ni une évolution, ni un bâtiment, et ne fait pas gagner la partie (demande du propriétaire, 27 décembre 2026).
 
 **Coûts.** Chaque âge a une unité de coût.
 
@@ -35,20 +36,20 @@ Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees
 
 ## 2. Vue d'ensemble
 
-| Âge | Date d'entrée ★ | Unité de coût | Évolutions | Minimum pour passer | Habitants pour passer | Passage |
-|---|---|---|---|---|---|---|
-| I Préhistoire | 12 000 av. J.-C. | 50 nourriture + 50 bois | 19 | de 6 à 9 | tous logés | 3 jours |
-| II Néolithique | 8 000 av. J.-C. | 100 nourriture + 75 bois | 14 | de 5 à 7 | 300 | 3 jours |
-| III Antiquité | 800 av. J.-C. | 150 nourriture + 100 pierre | 16 | de 5 à 7 | 1 000 | 5 jours |
-| IV Moyen Âge | 500 | 150 bois + 100 pièces | 12 | de 5 à 6 | 2 000 | 4 jours |
-| V Renaissance | 1450 | 300 pièces + 150 fer | 15 | de 4 à 7 | 3 500 | 4 jours |
-| VI Révolution industrielle | 1800 | 500 pièces + 250 fer | 14 | 7 | 8 000 | 5 jours |
-| VII Ère moderne | 1914 | 800 billets + 400 acier | 13 | 7 | 12 000 | 5 jours |
-| VIII Ère atomique | 1945 | 1 200 billets + 500 acier | 15 | de 5 à 6 | 16 000 | 5 jours |
-| IX Ère numérique | 2000 | 2 000 billets + 800 silicium | 15 | 5 | 20 000 | 6 jours |
-| X Exploitation spatiale | 2040 | 3 000 crédits + 1 000 silicium | 13 | de 6 à 7 | 22 000 | 6 jours |
-| XI Colonisation planétaire | 2100 | 5 000 crédits + 2 000 alliages | 13 | 7 | 25 000, dont 3 000 hors Terre | 8 jours |
-| XII Ère interstellaire | 2300 | 8 000 crédits + 4 000 composants | 12 | dernier âge | sans objet | sans objet |
+| Âge | Date d'entrée ★ | Unité de coût | Évolutions | Minimum pour passer | Passage |
+|---|---|---|---|---|---|
+| I Préhistoire | 12 000 av. J.-C. | 50 nourriture + 50 bois | 19 | de 6 à 9 | 3 jours |
+| II Néolithique | 8 000 av. J.-C. | 100 nourriture + 75 bois | 14 | de 5 à 7 | 3 jours |
+| III Antiquité | 800 av. J.-C. | 150 nourriture + 100 pierre | 16 | de 5 à 7 | 5 jours |
+| IV Moyen Âge | 500 | 150 bois + 100 pièces | 12 | de 5 à 6 | 4 jours |
+| V Renaissance | 1450 | 300 pièces + 150 fer | 15 | de 4 à 7 | 4 jours |
+| VI Révolution industrielle | 1800 | 500 pièces + 250 fer | 14 | 7 | 5 jours |
+| VII Ère moderne | 1914 | 800 billets + 400 acier | 13 | 7 | 5 jours |
+| VIII Ère atomique | 1945 | 1 200 billets + 500 acier | 15 | de 5 à 6 | 5 jours |
+| IX Ère numérique | 2000 | 2 000 billets + 800 silicium | 15 | 5 | 6 jours |
+| X Exploitation spatiale | 2040 | 3 000 crédits + 1 000 silicium | 13 | de 6 à 7 | 6 jours |
+| XI Colonisation planétaire | 2100 | 5 000 crédits + 2 000 alliages | 13 | 7 | 8 jours |
+| XII Ère interstellaire | 2300 | 8 000 crédits + 4 000 composants | 12 | dernier âge | sans objet |
 
 Les onze recherches de passage durent 54 jours, soit 1 h 48 à vitesse normale.
 
@@ -215,7 +216,6 @@ Le camp est devenu un village. La voie choisie à l'Âge I donne déjà A1 (agri
 - Agriculture, domestication et stockage connus.
 - Maison communautaire, grenier et trois champs.
 - 30 jours de nourriture, sans famine.
-- 300 habitants.
 
 **Au choix, 2 sur 4**
 - Irrigation et point d'eau.
@@ -269,8 +269,8 @@ Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
 
 ### Zones et monuments
 
-- **Agricole :** Grenier. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Grenier.
-- **Résidentielle :** Centre administratif. **Cette zone s'ouvre ici**, à 600 habitants. Demande : Centre administratif + A2.
+- **Agricole :** Grenier. **Cette zone s'ouvre ici.** Demande : Grenier.
+- **Résidentielle :** Centre administratif. **Cette zone s'ouvre ici.** Demande : Centre administratif + A2.
 
 ### Passage à l'Âge IV
 
@@ -278,7 +278,6 @@ Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.
 - Administration territoriale, architecture en pierre et monnaie connues.
 - Forge, grenier, rempart et marché.
 - Une crise ★ (mauvaise récolte, commerce coupé ou pillards) traversée sans perdre le centre administratif. Elle commence quand le joueur lance la recherche de passage : il choisit donc son moment.
-- 1 000 habitants.
 
 **Au choix, 2 sur 4**
 - Trois villages qui se nourrissent seuls.
@@ -332,7 +331,7 @@ Les grandes routes de l'Antiquité sont coupées. Les villes font revivre le com
 
 - **Agricole :** Moulin.
 - **Résidentielle :** Bâtiment administratif.
-- **Commerciale :** Grande Halle. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Grande Halle. Fonction nouvelle : commandes.
+- **Commerciale :** Grande Halle. **Cette zone s'ouvre ici.** Demande : Grande Halle. Fonction nouvelle : commandes.
 
 ### Passage à l'Âge V
 
@@ -340,7 +339,6 @@ Les grandes routes de l'Antiquité sont coupées. Les villes font revivre le com
 - Artisanat urbain, réseaux marchands et métallurgie connus.
 - Grande Halle et bâtiment administratif.
 - Commerce bénéficiaire.
-- 2 000 habitants.
 
 **Au choix, 2 sur 4**
 - Imprimerie.
@@ -396,7 +394,7 @@ Les villes sont riches, les livres circulent, les navires partent au loin.
 - **Agricole :** Ferme royale ★.
 - **Résidentielle :** Hôtel de ville.
 - **Commerciale :** Bourse ★. Fonction nouvelle : contrats.
-- **Industrielle :** Manufacture royale. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Manufacture royale.
+- **Industrielle :** Manufacture royale. **Cette zone s'ouvre ici.** Demande : Manufacture royale.
 
 ### Passage à l'Âge VI
 
@@ -404,7 +402,6 @@ Les villes sont riches, les livres circulent, les navires partent au loin.
 - Sciences, mécanismes et production manufacturière connus.
 - Manufacture royale, fer produit et charbon assuré : un gisement trouvé, ou un contrat signé à la Bourse.
 - Moins de la moitié des travailleurs aux champs ★ (A4 aide beaucoup).
-- 3 500 habitants.
 
 **Au choix, 2 sur 4**
 - Trésor de 12 mois de dépenses ★.
@@ -465,7 +462,7 @@ Le charbon est là, les manufactures aussi. Il manque la force pour les faire to
 - **Résidentielle :** Préfecture.
 - **Commerciale :** Grand magasin ★. Fonction nouvelle : rayons.
 - **Industrielle :** Usine sidérurgique.
-- **Bureaux :** Centre de transmissions. **Cette zone s'ouvre ici**, dès l'entrée dans l'âge. Demande : Centre de transmissions + B2.
+- **Bureaux :** Centre de transmissions. **Cette zone s'ouvre ici.** Demande : Centre de transmissions + B2.
 
 ### Équipes dirigées
 
@@ -477,7 +474,6 @@ Les civils sont autonomes. Le joueur dirige : pompiers, police, hôpital, éboue
 - Moteur thermique, machines-outils et standardisation connus.
 - Usine sidérurgique, usine mécanique, gare et centrale électrique.
 - Acier et pétrole livrés sans rupture.
-- 8 000 habitants.
 
 **Au choix, 2 sur 4**
 - Télégraphe.
@@ -542,7 +538,6 @@ Moteurs, acier et pétrole ont changé la ville. Il faut maintenant tout coordon
 - Radio, radar et logistique à grande échelle connus.
 - Poste radar, usine de moteurs et hôpital.
 - Programme de recherche nucléaire ★ et uranium assuré, par un gisement ou par un contrat. Aucune arme n'est demandée.
-- 12 000 habitants.
 
 **Au choix, 2 sur 4**
 - Production standardisée et usine d'avions.
@@ -606,7 +601,6 @@ L'atome est compris, l'électronique arrive. Deux courses commencent : l'énergi
 - Transistors, circuits intégrés et microprocesseurs connus.
 - Centre de recherche informatique ★ et usine de semi-conducteurs.
 - Aucune coupure d'électricité pendant la recherche de passage (A4 aide beaucoup).
-- 16 000 habitants.
 
 **Au choix, 2 sur 4**
 - Réseaux expérimentaux.
@@ -671,7 +665,6 @@ Tout est relié. La ville produit des données autant que des objets.
 - IA industrielle et IA embarquée connues.
 - Centre de robotique, usine robotisée et centre de données.
 - Trois lancements réussis avec un lanceur réutilisable ★.
-- 20 000 habitants.
 - À rattraper si ce n'est pas fait : Fusées (Âge VIII).
 
 **Au choix, 2 sur 4**
@@ -739,7 +732,6 @@ La ville de départ garde ses monuments de l'Âge IX.
 - Matériaux produits sur place et énergie durable dans l'espace.
 - Cinq vaisseaux de transport, un port et un chantier en orbite.
 - Un habitat occupé qui produit la moitié de ce qu'il consomme.
-- 22 000 habitants.
 
 **Au choix, 2 sur 4**
 - Une serre en production.
@@ -807,7 +799,6 @@ La ville de départ garde ses monuments de l'Âge IX.
 - Industrie, énergie, agriculture, transports et robots dans ces colonies.
 - Un dôme habitable durablement.
 - Une sonde interstellaire partie.
-- 25 000 habitants, dont 3 000 hors Terre.
 
 **Au choix, 2 sur 4**
 - Une université hors Terre.
@@ -865,14 +856,13 @@ La ville de départ garde ses monuments de l'Âge IX.
 
 ### Fin de partie
 
-L'Âge XII n'a pas de passage. Une seule de ces huit victoires suffit (seuils proposés ★).
+L'Âge XII n'a pas de passage. Une seule de ces sept victoires suffit (seuils proposés ★).
 
 | Victoire | Condition |
 |---|---|
 | Expansion | Une ville permanente dans 3 systèmes |
 | Science | 5 systèmes étudiés et un avant-poste dans chacun |
 | Économie | 4 routes entre étoiles bénéficiaires |
-| Démographie | 50 000 habitants, dont la moitié hors de la Terre |
 | Industrie | Un vaisseau-monde construit entièrement hors de la Terre |
 | Fédération ◆ | Toutes les civilisations encore présentes alliées |
 | Technologie | Toutes les évolutions des branches A à D recherchées |
@@ -884,13 +874,13 @@ Validé par le propriétaire le 24 décembre 2026 : l'ordre des zones, les monum
 
 **Quand chaque zone s'ouvre**
 
-| Zone | Moment | Habitants | Demande | Pourquoi |
-|---|---|---|---|---|
-| Agricole | Début de l'Âge III | dès l'entrée dans l'âge | Grenier | Trop de champs à poser un par un |
-| Résidentielle | Milieu de l'Âge III | 600 | Centre administratif + A2 | Des dizaines de maisons à placer |
-| Commerciale | Âge IV | dès l'entrée dans l'âge | Grande Halle | Les villes marchandes et leurs foires |
-| Industrielle | Âge V | dès l'entrée dans l'âge | Manufacture royale | Les manufactures remplacent les ateliers |
-| Bureaux | Âge VI | dès l'entrée dans l'âge | Centre de transmissions + B2 | Le télégraphe permet de diriger loin de l'usine |
+| Zone | Âge | Demande | Pourquoi |
+|---|---|---|---|
+| Agricole | III | Grenier | Trop de champs à poser un par un |
+| Résidentielle | III | Centre administratif + A2 | Des dizaines de maisons à placer |
+| Commerciale | IV | Grande Halle | Les villes marchandes et leurs foires |
+| Industrielle | V | Manufacture royale | Les manufactures remplacent les ateliers |
+| Bureaux | VI | Centre de transmissions + B2 | Le télégraphe permet de diriger loin de l'usine |
 
 **Ce qui pousse tout seul, ce qui se pose à la main**
 
@@ -1024,7 +1014,7 @@ Chaque forme ajoute une fonction et garde toutes les précédentes. Acheter et v
 
 **Densité.** Basse à l'ouverture, moyenne à l'Âge VI (Logement ouvrier), haute à l'Âge VII (Béton armé). À l'Âge IX, les robots font travailler les zones la nuit (IA embarquée).
 
-**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les colons s'installent avec le même geste. Les cinq zones s'y ouvrent à nouveau dans le même ordre, à 30, 60, 100, 200 puis 350 habitants ★.
+**Sur un nouveau monde, à partir de l'Âge X.** On recommence avec 8 astronautes dirigés un par un, comme les 8 personnes de l'Âge I. Les colons s'installent avec le même geste. Chacune des cinq zones s'y ouvre dès que son monument est en service.
 
 ## 5. Les bâtiments qui se transforment
 

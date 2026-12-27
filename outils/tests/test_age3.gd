@@ -5,7 +5,7 @@ extends "res://outils/tests/test_village.gd"
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_age3_*.json.
 
 const Age3 := preload("res://bench/ages/age3.gd")
-const OBLIGE := ["Savoirs du village", "Grenier et champs", "Réserve", "Habitants"]
+const OBLIGE := ["Savoirs du village", "Grenier et champs", "Réserve"]
 const CHOIX := ["Irrigation", "Cuivre", "Marques", "Échanges"]
 
 
@@ -36,13 +36,13 @@ func peuple(n: int) -> void:
 		p.pos = c.monde.point_libre(c.monde.site + Vector2.from_angle(p.n * 2.4) * (6.0 + 0.12 * p.n))
 
 
-## Les quatre obligations, sans rien de ce qui est au choix.
+## Les trois obligations, sans rien de ce qui est au choix.
 func obliger() -> void:
 	apprendre(["2A1", "2A2", "2A3"])
 	poser("grenier", c.monde.site, 20.0)
 	while v.actifs("parcelles").size() < Age3.CHAMPS:
 		poser("parcelles", c.monde.fertiles[v.actifs("parcelles").size() % 2].pos)
-	peuple(Age3.HABITANTS)
+	peuple(300)
 	riche(3100)
 
 
@@ -94,9 +94,9 @@ func _texte() -> void:
 	var demandes := deux.get_slice("### Passage à l'Âge III", 1)
 	check("la recherche : 8 unités, 3 jours, à la maison communautaire", demandes.contains("**Recherche de passage :** 8 unités, 3 jours, à : Maison communautaire.") and Age3.UNITES == 8 and Age3.JOURS == 3.0)
 	check("son prix, en unités de l'Âge II : 800 nourriture et 600 bois", deux.contains("**Unité de coût :** 100 nourriture + 75 bois.") and Age3.prix() == {"nourriture": 800, "bois": 600}, str(Age3.prix()))
-	check("300 habitants, trois champs, 30 jours de nourriture, 2 au choix sur 4", ["- 300 habitants.", "grenier et trois champs", "- 30 jours de nourriture", "**Au choix, 2 sur 4**"].all(func(t): return demandes.contains(t)) and [Age3.HABITANTS, Age3.CHAMPS, Age3.RESERVE_JOURS, Age3.SAVOIRS] == [300, 3, 30, 2])
+	check("trois champs, 30 jours de nourriture, 2 au choix sur 4", ["grenier et trois champs", "- 30 jours de nourriture", "**Au choix, 2 sur 4**"].all(func(t): return demandes.contains(t)) and [Age3.CHAMPS, Age3.RESERVE_JOURS, Age3.SAVOIRS] == [3, 30, 2])
 	check("autant de lignes au choix que dans le document", demandes.get_slice("**Au choix", 1).count("\n- ") == CHOIX.size())
-	check("le village peut compter les 300 habitants demandés", Age2.POPULATION_MAX > Age3.HABITANTS)
+	check("aucun objectif de population, à aucun âge ni pour gagner", doc.contains("**Aucun objectif de population.**") and RegEx.create_from_string("(?m)^- [\\d ]+ habitants").search_all(doc).is_empty() and not doc.contains("Démographie") and not doc.contains("Habitants pour passer"))
 	var faux := []
 	for type in Age3.FORMES:
 		var f: Dictionary = Age3.FORMES[type]
@@ -127,7 +127,7 @@ func _recherche() -> void:
 	var t: Dictionary = v.batiments[0]
 	v.acquis.erase("2A1")
 	c.gens.stock.nourriture = 0
-	check("à l'entrée de l'Âge II : huit conditions, aucune remplie", v.conditions().map(func(x): return x.nom) == OBLIGE + CHOIX and v.conditions().filter(func(x): return x.choix).map(func(x): return x.nom) == CHOIX and remplies() == [], str(remplies()))
+	check("à l'entrée de l'Âge II : sept conditions, aucune remplie", v.conditions().map(func(x): return x.nom) == OBLIGE + CHOIX and v.conditions().filter(func(x): return x.choix).map(func(x): return x.nom) == CHOIX and remplies() == [], str(remplies()))
 	riche(3100)
 	check("la recherche se refuse, avec la première qui manque", v.empeche(t, Age2.PASSAGE) == "Il manque : agriculture, domestication et stockage connus" and not v.lancer(t, Age2.PASSAGE), v.empeche(t, Age2.PASSAGE))
 	c.gens.stock.nourriture = 0
@@ -158,13 +158,14 @@ func _recherche() -> void:
 	sans = remplie("Réserve")
 	c.gens.stock.nourriture = 300
 	check("40 personnes : 300 de nourriture en réserve", not sans and remplie("Réserve"))
-	peuple(299)
-	sans = remplie("Habitants")
+	peuple(8)
+	riche(3100)
+	check("à huit, les trois obligations sont remplies : aucun nombre d'habitants à atteindre", g.size() == 8 and remplies() == OBLIGE and not v.conditions().any(func(x): return "habitant" in x.texte), str(remplies()))
 	peuple(300)
-	check("300 habitants, pas 299", not sans and remplie("Habitants"))
+	c.gens.stock.nourriture = 300
 	check("et la réserve à garder suit leur nombre", not remplie("Réserve") and v.conditions()[2].texte.contains("2250 pour 300 personnes"), v.conditions()[2].texte)
 	riche(3100)
-	check("les quatre obligations remplies, et il manque encore les savoirs au choix", remplies() == OBLIGE and v.attend_passage().begins_with("2 des quatre savoirs au choix"), "%s %s" % [remplies(), v.attend_passage()])
+	check("les trois obligations remplies, et il manque encore les savoirs au choix", remplies() == OBLIGE and v.attend_passage().begins_with("2 des quatre savoirs au choix"), "%s %s" % [remplies(), v.attend_passage()])
 	# Les choix, un par un.
 	apprendre(["2B1"])
 	sans = remplie("Irrigation")
@@ -221,17 +222,16 @@ func _recherche() -> void:
 	c.gens.stock.nourriture = 2250
 	c.avancer(60.0)
 	check("la réserve refaite, elle avance aussitôt : un sixième en une demi-journée", absf(v.avance(Age2.PASSAGE) - 1.0 / 6.0) < 0.01, "%.3f" % v.avance(Age2.PASSAGE))
-	peuple(290)
+	peuple(8)
 	c.avancer(30.0)
-	check("des habitants perdus : elle attend et le dit", absf(v.avance(Age2.PASSAGE) - 1.0 / 6.0) < 0.01 and v.attend(t) == "300 habitants (290)", v.attend(t))
-	peuple(300)
+	check("des habitants perdus, il en reste huit : la recherche continue", absf(v.avance(Age2.PASSAGE) - 0.25) < 0.01 and v.attend(t) == "", "%.3f %s" % [v.avance(Age2.PASSAGE), v.attend(t)])
 	savoir(["A5"])
-	var reste: float = v.duree(Age2.PASSAGE) * (1.0 - 60.0 / 360.0)
+	var reste: float = v.duree(Age2.PASSAGE) - 90.0
 	check("avec la Transmission des savoirs : 4 min 30 en tout", v.duree(Age2.PASSAGE) == 270.0, str(v.duree(Age2.PASSAGE)))
-	c.avancer(minf(reste, 208.0))
+	c.avancer(reste - 10.0)
 	var tot: int = v.age
 	c.avancer(20.0)
-	check("puis la cité : Âge III, et de nouvelles conditions pour la suite", tot == 2 and v.age == 3 and v.empeche(t, Age2.PASSAGE) == "Il manque : administration, architecture en pierre et monnaie", "%d %d %s" % [tot, v.age, v.empeche(t, Age2.PASSAGE)])
+	check("puis la cité, à huit personnes : Âge III, et de nouvelles conditions pour la suite", tot == 2 and v.age == 3 and g.size() == 8 and v.empeche(t, Age2.PASSAGE) == "Il manque : administration, architecture en pierre et monnaie", "%d %d %s" % [tot, v.age, v.empeche(t, Age2.PASSAGE)])
 	c._parti = true
 
 
@@ -337,11 +337,12 @@ func _ecran() -> void:
 	await touche(KEY_T)
 	await images(3)
 	var arbre_: String = textes(c.hud.arbre)
-	check("l'arbre dit les huit conditions du passage", c.hud.arbre.visible and "Vers l'Âge III · Antiquité" in arbre_ and "à la maison communautaire" in arbre_ and v.conditions().all(func(x): return x.texte in arbre_) and arbre_.count("Au choix : ") == 4)
+	check("l'arbre dit les sept conditions du passage", c.hud.arbre.visible and "Vers l'Âge III · Antiquité" in arbre_ and "à la maison communautaire" in arbre_ and v.conditions().all(func(x): return x.texte in arbre_) and arbre_.count("Au choix : ") == 4)
 	await touche(KEY_ESCAPE)
 	c.gestion.ouvrir("passage")
 	await images(3)
-	check("Gestion compte les conditions remplies", c.gestion.ch.passage() == 6 and c.gestion.ch.passage_sur() == 6, "%d %d" % [c.gestion.ch.passage(), c.gestion.ch.passage_sur()])
+	check("la phrase et la fiche de Gestion disent trois conditions, comme les règles", v.conditions().filter(func(x): return not x.choix and not x.get("encours", false)).size() == 3 and v.demande().begins_with("Les trois premières") and str(c.gestion.ch.fiches.passage[6]).begins_with("Trois conditions, "), "%s / %s" % [v.demande(), c.gestion.ch.fiches.passage[6]])
+	check("Gestion compte les conditions remplies", c.gestion.ch.passage() == 5 and c.gestion.ch.passage_sur() == 5, "%d %d" % [c.gestion.ch.passage(), c.gestion.ch.passage_sur()])
 	c.gestion.fermer()
 	await images(2)
 	v.lancer(v.batiments[0], Age2.PASSAGE)

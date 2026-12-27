@@ -79,7 +79,7 @@ const PECHE := 3.0                     # en bateau, par rapport à la pêche à 
 const CHARGES := 5                     # ce que porte un chariot, en charges d'une personne
 
 # --- Réglages proposés [PI] -----------------------------------------------------------------
-const POPULATION_MAX := 320            # l'Âge III en demande 300
+const POPULATION_MAX := 320            # une limite, pas un but
 const FAMILLE := 5                     # personnes qui viennent ensemble, dès l'Âge II
 const ARROSE_R := 25.0                 # d'un point d'eau au milieu du champ (m)
 const AU_LARGE := 6                    # bancs de poissons que seul un bateau atteint, apparus avec la Menuiserie

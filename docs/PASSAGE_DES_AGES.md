@@ -4,7 +4,8 @@
 
 - Les techniques et bâtiments cités viennent des fiches civ-1.
 - Le signe ★ marque ce que les fiches ne contiennent pas et que je propose d'ajouter.
-- Tous les nombres (habitants, jours, quantités) sont mes propositions, jamais essayées en partie.
+- Aucun objectif de population : retirés à la demande du propriétaire, le 27 décembre 2026.
+- Tous les nombres (jours, quantités) sont mes propositions, jamais essayées en partie.
 - Exception : le passage I → II suit l'arbre du propriétaire (`docs/ARBRE_AGE_01.md`).
 
 ## 1. La règle commune
@@ -19,19 +20,19 @@ Le joueur ne paie pas un prix pour changer d'âge : sa société doit avoir rée
 
 ## 2. Vue d'ensemble
 
-| Passage | Idée centrale | Habitants | Jours à tenir |
-|---|---|---|---|
-| I → II | Produire sa nourriture | tous logés | 10 |
-| II → III | Des surplus à la cité | 300 | 15 |
-| III → IV | Survivre à la crise | 1 000 | 15 |
-| IV → V | Commerce, villes et savoir | 2 000 | 20 |
-| V → VI | La machine et le charbon | 3 500 | 20 |
-| VI → VII | Moteur, acier et pétrole | 8 000 | 15 |
-| VII → VIII | Reconstruire et maîtriser l'atome | 12 000 | 15 |
-| VIII → IX | L'électronique | 16 000 | 15 |
-| IX → X | Automatiser et sortir de la Terre | 20 000 | 15 |
-| X → XI | Vivre de ce qu'on trouve hors Terre | 22 000 | 20 |
-| XI → XII | Des mondes autonomes | 25 000, dont 3 000 hors Terre | 25 |
+| Passage | Idée centrale | Jours à tenir |
+|---|---|---|
+| I → II | Produire sa nourriture | 10 |
+| II → III | Des surplus à la cité | 15 |
+| III → IV | Survivre à la crise | 15 |
+| IV → V | Commerce, villes et savoir | 20 |
+| V → VI | La machine et le charbon | 20 |
+| VI → VII | Moteur, acier et pétrole | 15 |
+| VII → VIII | Reconstruire et maîtriser l'atome | 15 |
+| VIII → IX | L'électronique | 15 |
+| IX → X | Automatiser et sortir de la Terre | 15 |
+| X → XI | Vivre de ce qu'on trouve hors Terre | 20 |
+| XI → XII | Des mondes autonomes | 25 |
 
 Les durées à tenir font 185 jours de jeu en tout, soit environ 6 h 10 à vitesse normale (un jour = 2 minutes), sans compter le temps de réunir les conditions.
 
@@ -195,7 +196,7 @@ Détail et points à trancher : `docs/ARBRE_AGE_01.md`.
 ### XI → XII : de la Colonisation planétaire à l'Ère interstellaire
 
 **Obligatoire (conditions de votre fiche, chiffrées)**
-- Trois colonies permanentes, avec 3 000 habitants hors Terre en tout.
+- Trois colonies permanentes.
 - Industrie, énergie, agriculture, transports et robotique présents dans ces colonies.
 - Une terraformation engagée ou un dôme urbain habitable durablement.
 - Une sonde interstellaire partie et une recherche sur la propulsion ★.

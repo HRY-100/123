@@ -68,8 +68,6 @@ func attend(type: String) -> String:
 		l.append("%s en service" % village.forme(z.monument).nom)
 	if z.savoir != "" and not village.sait(z.savoir):
 		l.append(village.nom(z.savoir))
-	if village.habitants() < z.habitants:
-		l.append("%d habitants (%d)" % [z.habitants, village.habitants()])
 	return "Demande : " + ", ".join(l) if not l.is_empty() else ""
 
 

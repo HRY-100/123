@@ -80,7 +80,7 @@ func passer_commande(res: String, lots: int) -> Dictionary:
 func _textes() -> void:
 	var tout := FileAccess.get_file_as_string(ARBRE)
 	var zo: Dictionary = Age3.ZONES.commerciale
-	check("la zone : dès l'entrée dans l'âge, avec la Grande Halle", tout.contains("| Commerciale | Âge IV | dès l'entrée dans l'âge | Grande Halle |") and zo.age == 4 and zo.monument == "halle" and zo.habitants == 0 and zo.savoir == "")
+	check("la zone : à l'Âge IV, avec la Grande Halle", tout.contains("| Commerciale | IV | Grande Halle |") and zo.age == 4 and zo.monument == "halle" and zo.savoir == "")
 	check("la foire, mot pour mot", tout.contains("| Commerciale | Foire | %s |" % Age3.POUVOIRS.foire.sert))
 	check("ce qu'elle change est ce qu'elle dit", Age4.FOIRE == 2.0 and Age4.FOIRE_J == 5.0)
 	check("les commandes : cinq jours, deux fois le prix", tout.contains("| IV | Grande Halle | Commandes | Un marchand demande par exemple 200 pains en 5 jours | Payé 2 fois le prix |") and Age4.COMMANDE_J == 5.0 and Age4.COMMANDE_FOIS == 2)

@@ -31,7 +31,7 @@ const EVOS := {
 }
 
 const NOTES := {
-	"3A2": "Pour l'instant, seuls les murs reçoivent des coups. La zone résidentielle s'ouvre à 600 habitants, avec un centre administratif.",
+	"3A2": "Pour l'instant, seuls les murs reçoivent des coups. Ouvre aussi la zone résidentielle, avec le centre administratif.",
 	"3E1": "Les formations se choisissent sur l'écran, pour les combattants que l'on a pris ensemble.",
 	"3E2": "Pour l'instant, les seuls murs à abattre sont ceux du repaire des pillards.",
 	"3C2": "Ces habitants s'installent en 4 jours. Ils ne se dirigent pas, mais ils paient l'impôt.",
@@ -57,7 +57,6 @@ const MENU := [["Cité", ["marche", "civique", "temple", "aqueduc", "bourg", "ca
 const UNITES := 8
 const JOURS := 3.0
 const CHAMPS := 3                      # en service
-const HABITANTS := 300
 const RESERVE_JOURS := 30              # de nourriture
 const SAVOIRS := 2                     # parmi quatre
 
@@ -149,11 +148,11 @@ const GARDE_ABRI := 0.5                # ce qui le touche d'un trait passé par-
 const RELEVE_J := 1.0                  # jours pour qu'un garde tombé soit remplacé
 
 # --- Les zones [PI] -------------------------------------------------------------------------
-## Type → nom, monument (type de bâtiment), habitants et évolution qu'elle demande, ce qui y pousse ; age :
+## Type → nom, monument (type de bâtiment) et évolution qu'elle demande, ce qui y pousse ; age :
 ## celui qui l'ouvre, s'il vient après. age4.gd ajoute la sienne, comme pour les maisons et les pouvoirs.
 static var ZONES := {
-	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "habitants": 0, "savoir": "", "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Des fermes y poussent, chacune avec son champ ; quelqu'un s'y installe et le cultive"},
-	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "habitants": 600, "savoir": "3A2", "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Des maisons y poussent ; qui s'y installe travaille ailleurs dans la cité"},
+	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "savoir": "", "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Des fermes y poussent, chacune avec son champ ; quelqu'un s'y installe et le cultive"},
+	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "savoir": "3A2", "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Des maisons y poussent ; qui s'y installe travaille ailleurs dans la cité"},
 }
 ## Ce qui se bâtit dans les zones, jamais à la main. Mêmes champs que BATS ; famille : personnes par logis ;
 ## varie : un second modèle, « _B », en alterne ; front : demi-longueur du terrain sur la rue, quand il n'est pas carré.

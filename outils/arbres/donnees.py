@@ -8,7 +8,7 @@ fiche : identifiant civ-1 ; "" = ajout proposé (★) ; "-" = document du propri
 M, N, T, C, S, K, E, G, H = "Matières", "Nourriture", "Transport", "Construction", "Savoir", "Combat", "Échanges", "Énergie", "Santé"
 
 AGES = [
- dict(n="I", nom="Préhistoire", base="Grande tente communautaire", unite="50 nourriture + 50 bois", jours=3, pop="tous logés",
+ dict(n="I", nom="Préhistoire", base="Grande tente communautaire", unite="50 nourriture + 50 bois", jours=3,
   depart="8 personnes, 4 hommes et 4 femmes. L'une tire une charrette qui porte de quoi bâtir la grande tente communautaire. Le joueur choisit l'endroit, elles la bâtissent, puis chassent, cueillent, ramassent du bois et de la pierre.",
   bats=[
    ("Grande tente communautaire", [], "Loge 8 personnes, reçoit les récoltes", "-"),
@@ -51,7 +51,7 @@ AGES = [
    ("Pastorale : ferme d'élevage en service", ["Ferme d'élevage primitive"]),
    ("Mixte : les deux. L'agriculture et l'élevage de l'Âge II sont alors déjà acquis", ["Parcelles agricoles primitives", "C3", "Ferme d'élevage primitive"])]),
 
- dict(n="II", nom="Néolithique", base="Maison communautaire", unite="100 nourriture + 75 bois", jours=3, pop="300",
+ dict(n="II", nom="Néolithique", base="Maison communautaire", unite="100 nourriture + 75 bois", jours=3,
   depart="Le camp est devenu un village. La voie choisie à l'Âge I donne déjà A1 (agricole), A2 (pastorale) ou les deux (mixte).",
   bats=[
    ("Maison communautaire", [], "Bâtiment principal : le village se dirige d'ici", "MAISON_COMMUNAUTAIRE"),
@@ -87,7 +87,7 @@ AGES = [
   choix=2, voies=[("Irrigation et point d'eau", ["Point d'eau aménagé"]), ("Cuivre", ["C3"]),
    ("Marques administratives et stockage protégé", ["Espace de stockage protégé"]), ("Poterie et tissage, échangés avec un autre village ou des nomades de passage ★", ["C1", "C2"])]),
 
- dict(n="III", nom="Antiquité", base="Centre administratif", unite="150 nourriture + 100 pierre", jours=5, pop="1 000",
+ dict(n="III", nom="Antiquité", base="Centre administratif", unite="150 nourriture + 100 pierre", jours=5,
   depart="Le village est devenu une cité. Elle a des métiers, des chefs et des voisins.",
   bats=[
    ("Centre administratif", [], "Bâtiment principal", "CENTRE_ADMINISTRATIF"),
@@ -123,7 +123,7 @@ AGES = [
   choix=2, voies=[("Trois villages qui se nourrissent seuls", ["C2"]), ("Lois et fiscalité", ["B2"]),
    ("Un temple et des cultes communs", ["C3"]), ("Une caravane qui circule pendant la crise", ["B3"])]),
 
- dict(n="IV", nom="Moyen Âge", base="Bâtiment administratif", unite="150 bois + 100 pièces", jours=4, pop="2 000",
+ dict(n="IV", nom="Moyen Âge", base="Bâtiment administratif", unite="150 bois + 100 pièces", jours=4,
   depart="Les grandes routes de l'Antiquité sont coupées. Les villes font revivre le commerce avec leurs halles et leurs foires.",
   bats=[
    ("Bâtiment administratif", [], "Bâtiment principal", "BATIMENT_ADMINISTRATIF"),
@@ -157,7 +157,7 @@ AGES = [
   choix=2, voies=[("Imprimerie", ["Atelier d'imprimerie"]), ("Navigation et chantier naval", ["C1"]),
    ("Poudre et artillerie", ["C2"]), ("Un moulin en service", ["Moulin"])]),
 
- dict(n="V", nom="Renaissance", base="Hôtel de ville", unite="300 pièces + 150 fer", jours=4, pop="3 500",
+ dict(n="V", nom="Renaissance", base="Hôtel de ville", unite="300 pièces + 150 fer", jours=4,
   depart="Les villes sont riches, les livres circulent, les navires partent au loin.",
   bats=[
    ("Hôtel de ville", [], "Bâtiment principal", ""),
@@ -192,7 +192,7 @@ AGES = [
   choix=2, voies=[("Trésor de 12 mois de dépenses ★", ["Banque"]), ("Cartographie, galion et commerce lointain", ["B2"]),
    ("Administration et fiscalité", ["C2"]), ("Production régulière de tissus", ["B3"])]),
 
- dict(n="VI", nom="Révolution industrielle", base="Préfecture", unite="500 pièces + 250 fer", jours=5, pop="8 000",
+ dict(n="VI", nom="Révolution industrielle", base="Préfecture", unite="500 pièces + 250 fer", jours=5,
   depart="Le charbon est là, les manufactures aussi. Il manque la force pour les faire tourner.",
   bats=[
    ("Préfecture", [], "Bâtiment principal", ""),
@@ -231,7 +231,7 @@ AGES = [
   choix=2, voies=[("Télégraphe", ["B2"]), ("Antisepsie et hôpital", ["C1"]),
    ("Deux villes reliées par le train", ["B1"]), ("Fort moderne et armée de réserve", ["C2"])]),
 
- dict(n="VII", nom="Ère moderne", base="Centre de contrôle", unite="800 billets + 400 acier", jours=5, pop="12 000",
+ dict(n="VII", nom="Ère moderne", base="Centre de contrôle", unite="800 billets + 400 acier", jours=5,
   depart="Moteurs, acier et pétrole ont changé la ville. Il faut maintenant tout coordonner à distance.",
   bats=[
    ("Centre de contrôle", [], "Bâtiment principal", "CENTRE_CONTROLE"),
@@ -266,7 +266,7 @@ AGES = [
   choix=2, voies=[("Production standardisée et usine d'avions", ["Usine d'avions"]), ("Transmissions et centre radio", ["C1"]),
    ("Antibiotiques à l'hôpital ★", ["D3"]), ("Un port militaire et ses sous-marins", ["E2"])]),
 
- dict(n="VIII", nom="Ère atomique", base="Centre de gouvernement", unite="1 200 billets + 500 acier", jours=5, pop="16 000",
+ dict(n="VIII", nom="Ère atomique", base="Centre de gouvernement", unite="1 200 billets + 500 acier", jours=5,
   depart="L'atome est compris, l'électronique arrive. Deux courses commencent : l'énergie nucléaire et l'espace.",
   bats=[
    ("Centre de gouvernement", [], "Bâtiment principal", ""),
@@ -300,7 +300,7 @@ AGES = [
   choix=2, voies=[("Réseaux expérimentaux", ["C3"]), ("Un satellite en orbite ★", ["C2"]),
    ("Une centrale nucléaire civile sans incident", ["Centrale nucléaire civile"]), ("Silicium et terres rares livrés régulièrement, par gisement ou par contrat", ["B3"])]),
 
- dict(n="IX", nom="Ère numérique", base="Centre de gestion urbaine", unite="2 000 billets + 800 silicium", jours=6, pop="20 000",
+ dict(n="IX", nom="Ère numérique", base="Centre de gestion urbaine", unite="2 000 billets + 800 silicium", jours=6,
   depart="Tout est relié. La ville produit des données autant que des objets.",
   bats=[
    ("Centre de gestion urbaine", [], "Bâtiment principal", "CENTRE_GESTION_URBAINE"),
@@ -335,7 +335,7 @@ AGES = [
   choix=2, voies=[("Une cyberattaque repoussée ★ (exercice lancé par le joueur)", ["B1"]), ("Un système de positionnement", ["B2"]),
    ("Un accord spatial avec une autre civilisation ★", ["Agence spatiale commune"]), ("Lithium, cobalt et nickel livrés, par gisement ou par contrat", ["C1"])]),
 
- dict(n="X", nom="Exploitation spatiale", base="Centre spatial", unite="3 000 crédits + 1 000 silicium", jours=6, pop="22 000",
+ dict(n="X", nom="Exploitation spatiale", base="Centre spatial", unite="3 000 crédits + 1 000 silicium", jours=6,
   depart="Aller dans l'espace ne coûte plus une fortune. Il faut maintenant y travailler. Technologies plausibles.",
   bats=[
    ("Centre spatial", [], "Bâtiment principal", "CENTRE_SPATIAL"),
@@ -369,7 +369,7 @@ AGES = [
   choix=2, voies=[("Une serre en production", ["Serre"]), ("Un vaisseau interplanétaire assemblé en orbite", ["B2"]),
    ("Un module médical", ["Module médical"]), ("Une raffinerie de carburant", ["Raffinerie"])]),
 
- dict(n="XI", nom="Colonisation planétaire", base="Centre administratif planétaire", unite="5 000 crédits + 2 000 alliages", jours=8, pop="25 000, dont 3 000 hors Terre",
+ dict(n="XI", nom="Colonisation planétaire", base="Centre administratif planétaire", unite="5 000 crédits + 2 000 alliages", jours=8,
   depart="Des gens ne viennent plus travailler hors de la Terre : ils viennent y vivre. Technologies plausibles ou spéculatives.",
   bats=[
    ("Centre administratif planétaire", [], "Bâtiment principal de chaque monde", "CENTRE_ADMINISTRATIF_PLANETAIRE"),
@@ -404,7 +404,7 @@ AGES = [
   choix=2, voies=[("Une université hors Terre", ["B1"]), ("Une colonie avec 25 jours de réserves", ["B2"]),
    ("Un gouvernement planétaire et une population satisfaite", ["C1"]), ("Deux mondes reliés par une ligne régulière", ["C2"])]),
 
- dict(n="XII", nom="Ère interstellaire", base="Commandement de système", unite="8 000 crédits + 4 000 composants", jours=0, pop="",
+ dict(n="XII", nom="Ère interstellaire", base="Commandement de système", unite="8 000 crédits + 4 000 composants", jours=0,
   depart="La sonde a trouvé d'autres mondes. Il faut maintenant y envoyer des gens. Technologies spéculatives ; la branche F est de la fiction.",
   bats=[
    ("Commandement de système", [], "Bâtiment principal", "COMMANDEMENT_SYSTEME"),
@@ -431,15 +431,13 @@ AGES = [
   oblig=[], regles=[], choix=0, voies=[]),
 ]
 
-# Zones, dans l'ordre d'ouverture : (nom, âge, moment, habitants ou None = dès l'entrée dans l'âge, demande, pourquoi, pouvoir, effet du pouvoir)
+# Zones, dans l'ordre d'ouverture : (nom, âge, demande, pourquoi, pouvoir, effet du pouvoir)
 ZONES = [
- ("Agricole", "III", "Début de l'Âge III", None, ["Grenier"], "Trop de champs à poser un par un", "Grande moisson", "Tous les champs sont récoltés tout de suite"),
- ("Résidentielle", "III", "Milieu de l'Âge III", 600, ["Centre administratif", "A2"], "Des dizaines de maisons à placer", "Appel aux familles", "Arrivées × 2 pendant 5 jours"),
- ("Commerciale", "IV", "Âge IV", None, ["Grande Halle"], "Les villes marchandes et leurs foires", "Foire", "Ventes × 2 pendant 5 jours ; les caravanes de toutes les villes connues arrivent"),
- ("Industrielle", "V", "Âge V", None, ["Manufacture royale"], "Les manufactures remplacent les ateliers", "Grande commande", "Production × 2 pendant 5 jours, mais 2 fois plus de matières utilisées"),
- ("Bureaux", "VI", "Âge VI", None, ["Centre de transmissions", "B2"], "Le télégraphe permet de diriger loin de l'usine", "Grand projet", "La prochaine recherche prend 2 fois moins de temps")]
-
-SEUILS_NOUVEAU_MONDE = [30, 60, 100, 200, 350]   # ★ habitants pour ouvrir chaque zone sur un nouveau monde
+ ("Agricole", "III", ["Grenier"], "Trop de champs à poser un par un", "Grande moisson", "Tous les champs sont récoltés tout de suite"),
+ ("Résidentielle", "III", ["Centre administratif", "A2"], "Des dizaines de maisons à placer", "Appel aux familles", "Arrivées × 2 pendant 5 jours"),
+ ("Commerciale", "IV", ["Grande Halle"], "Les villes marchandes et leurs foires", "Foire", "Ventes × 2 pendant 5 jours ; les caravanes de toutes les villes connues arrivent"),
+ ("Industrielle", "V", ["Manufacture royale"], "Les manufactures remplacent les ateliers", "Grande commande", "Production × 2 pendant 5 jours, mais 2 fois plus de matières utilisées"),
+ ("Bureaux", "VI", ["Centre de transmissions", "B2"], "Le télégraphe permet de diriger loin de l'usine", "Grand projet", "La prochaine recherche prend 2 fois moins de temps")]
 
 # Formes du monument de chaque zone, d'âge en âge ; « * » = nouvelle forme, absente des bâtiments.
 # La ville de départ garde ses formes de l'Âge IX ; à partir de l'Âge X, chaque nouveau monde a les siennes.
@@ -551,6 +549,6 @@ REGROUPES = [
 
 VICTOIRES = [
  ("Expansion", "Une ville permanente dans 3 systèmes"), ("Science", "5 systèmes étudiés et un avant-poste dans chacun"),
- ("Économie", "4 routes entre étoiles bénéficiaires"), ("Démographie", "50 000 habitants, dont la moitié hors de la Terre"),
+ ("Économie", "4 routes entre étoiles bénéficiaires"),
  ("Industrie", "Un vaisseau-monde construit entièrement hors de la Terre"), ("Fédération", "Toutes les civilisations encore présentes alliées"),
  ("Technologie", "Toutes les évolutions des branches A à D recherchées"), ("Conquête", "Tous les centres principaux adverses pris")]
