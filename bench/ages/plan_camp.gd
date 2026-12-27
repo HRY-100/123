@@ -236,7 +236,7 @@ func _peindre() -> void:
 		_fond.draw_mesh(_arbres, null)
 	var repaire = camp.combat.repaire
 	if libre and repaire.debout():
-		_bloc(repaire.pos, Monde.PAS * 5.5, 5.0, camp.commandes.ENNEMI)
+		_bloc(repaire.pos, Vector2.ONE * Monde.PAS * 5.5, 5.0, camp.commandes.ENNEMI)
 	for x in _dessines:
 		match x[1]:
 			"bat": _batiment(x[2], x[3])
@@ -259,17 +259,17 @@ func couleur_lieu(_q: int, v: PackedFloat32Array) -> Color:
 	return Briques.rampe(Briques.PORTEE, 0.3 + 0.7 * v[_q] / mx)
 
 
-## Demi-côté et hauteur dessinés.
+## Demi-côtés et hauteur dessinés : tout son terrain, contre ceux des voisins.
 func _taille(b: Dictionary) -> Array:
 	var info: Dictionary = camp.village.infos(b)
 	var plat: bool = info.barre == 0.0
-	return [info.demi * 0.92 if plat else info.barre * 0.95, 0.6 if plat else maxf(info.haut * 1.5, 2.4)]
+	return [Vector2.ONE * float(info.barre) * 0.95 if b.type in ["tente", "palissade"] else camp.village.cotes(b) * 0.97, 0.6 if plat else maxf(info.haut * 1.5, 2.4)]
 
 
 func _batiment(b: Dictionary, c: Color) -> void:
 	var t := _taille(b)
 	var p: Vector2 = camp.village.centre(b)
-	var r: float = t[0]
+	var r: Vector2 = t[0]
 	var h: float = t[1]
 	if not b.fini and libre:
 		c = Color(c, 0.55)
@@ -278,18 +278,19 @@ func _batiment(b: Dictionary, c: Color) -> void:
 
 
 ## Un cube posé là, ou un toit pointu.
-func _bloc(p: Vector2, r: float, h: float, c: Color, toit := false) -> void:
+func _bloc(p: Vector2, r: Vector2, h: float, c: Color, toit := false) -> void:
 	var o := _vu(p)
-	_fond.draw_colored_polygon([_p(p.x - r * 1.15, p.y - r * 1.15), _p(p.x + r * 1.15, p.y - r * 1.15), _p(p.x + r * 1.15, p.y + r * 1.15), _p(p.x - r * 1.15, p.y + r * 1.15)], Color(0, 0, 0, 0.3))
-	var g := _p(p.x - r, p.y + r)
-	var a := _p(p.x + r, p.y + r)
-	var d := _p(p.x + r, p.y - r)
+	var b := r + Vector2.ONE * 0.6   # son ombre
+	_fond.draw_colored_polygon([_p(p.x - b.x, p.y - b.y), _p(p.x + b.x, p.y - b.y), _p(p.x + b.x, p.y + b.y), _p(p.x - b.x, p.y + b.y)], Color(0, 0, 0, 0.3))
+	var g := _p(p.x - r.x, p.y + r.y)
+	var a := _p(p.x + r.x, p.y + r.y)
+	var d := _p(p.x + r.x, p.y - r.y)
 	if toit:
 		var s := o + Vector2(0.0, -h * 1.5)
 		_fond.draw_colored_polygon([g, a, s], c)
 		_fond.draw_colored_polygon([a, d, s], c * Color(0.68, 0.68, 0.68, 1.0))
 		return
-	var f := _p(p.x - r, p.y - r)
+	var f := _p(p.x - r.x, p.y - r.y)
 	var m := Vector2(0.0, -h)
 	_fond.draw_colored_polygon([f + m, d + m, a + m, g + m], c)
 	if h > 1.0:
@@ -362,11 +363,11 @@ func _contour(o: int) -> PackedVector2Array:
 		return pts
 	var t := _taille(b)
 	var p: Vector2 = camp.village.centre(b)
-	var r: float = t[0]
+	var r: Vector2 = t[0]
 	var m := Vector2(0.0, -float(t[1]))
 	if b.type in TOITS:
-		return [_p(p.x - r, p.y + r), _p(p.x + r, p.y + r), _p(p.x + r, p.y - r), _vu(p) + m * 1.5, _p(p.x - r, p.y + r)]
-	return [_p(p.x - r, p.y + r), _p(p.x + r, p.y + r), _p(p.x + r, p.y - r), _p(p.x + r, p.y - r) + m, _p(p.x - r, p.y - r) + m, _p(p.x - r, p.y + r) + m, _p(p.x - r, p.y + r)]
+		return [_p(p.x - r.x, p.y + r.y), _p(p.x + r.x, p.y + r.y), _p(p.x + r.x, p.y - r.y), _vu(p) + m * 1.5, _p(p.x - r.x, p.y + r.y)]
+	return [_p(p.x - r.x, p.y + r.y), _p(p.x + r.x, p.y + r.y), _p(p.x + r.x, p.y - r.y), _p(p.x + r.x, p.y - r.y) + m, _p(p.x - r.x, p.y - r.y) + m, _p(p.x - r.x, p.y + r.y) + m, _p(p.x - r.x, p.y + r.y)]
 
 
 func _quartier_de(o: int) -> int:

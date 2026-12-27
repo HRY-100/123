@@ -224,7 +224,7 @@ func _agir(x: Pillard, portes: Array, dt: float) -> void:
 	match x.etat:
 		"vient":
 			var b := _depot(x)
-			if _avancer_vers(x, monde.autour(village.centre(b), village.rayon_depot(b), x.pos), 2.0, portes, dt):
+			if _avancer_vers(x, village.aupres(b, x.pos), 2.0, portes, dt):
 				x.etat = "siege" if bilan.get("grand", false) else "pille"
 				x.temps = 0.0
 		"siege":

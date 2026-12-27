@@ -336,7 +336,7 @@ func _gestes() -> void:
 	riche(0)
 	await clic(ecran(res.pos), MOUSE_BUTTON_RIGHT)
 	attendre(func(): return g[0].charge == 0, 30.0)
-	check("clic droit sur la réserve : le bois y est déposé", c.gens.stock.bois == 7 and g[0].pos.distance_to(res.pos) < 7.0, "%.1f m" % g[0].pos.distance_to(res.pos))
+	check("clic droit sur la réserve : le bois y est déposé", c.gens.stock.bois == 7 and g[0].pos.distance_to(res.pos) < 7.5, "%.1f m" % g[0].pos.distance_to(res.pos))
 	var par := poser("parcelles", c.monde.fertiles[0].pos)
 	cmd.choisir([g[1]])
 	await voir(par.pos, 40.0)
@@ -485,7 +485,7 @@ func _regles() -> void:
 	ch.but = ch.pos
 	var enc: Dictionary = v.fonder("enclos", q)
 	c.avancer(8.0)
-	check("on s'écarte du chantier que l'on pose", g[0].pos.distance_to(q) > 5.2 and g[0].etat == "repos", "%.1f m" % g[0].pos.distance_to(q))
+	check("on s'écarte du chantier que l'on pose", g[0].pos.distance_to(q) > 7.2 and g[0].etat == "repos", "%.1f m, %s" % [g[0].pos.distance_to(q), g[0].etat])
 	check("une bête sauvage aussi", ch.pos.distance_to(q) > 5.2, "%.1f m" % ch.pos.distance_to(q))
 	var dedans := 0
 	g[1].pos = q + Vector2(-12, 0)

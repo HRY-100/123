@@ -12,6 +12,7 @@ const Repaire := preload("res://bench/ages/repaire.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Zones := preload("res://bench/ages/zones.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
 const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_effacer": ""}   # ni pour une zone
@@ -41,6 +42,7 @@ var _troncon_vu := ""            # ce pour quoi elles ont été cherchées
 var _zone: Array = []            # mailles que l'on ajoute à une zone ou que l'on en retire
 var _zone_lots: Array = []       # parcelles qui y tiendront
 var _zone_dit := ""
+var _zone_manque := ""           # ce qu'il manque pour la payer
 var _zone_vu := ""
 var _zone_ici := ""              # zone où les travailleurs choisis s'installeraient d'un clic droit
 var _peche := [0, -10000, ""]    # banc visé, quand on l'a regardé, ce que l'on y ferait
@@ -146,9 +148,13 @@ func sous(e: Vector2, ennemi := false) -> Dictionary:
 		var char_: Dictionary = camp.village.charrette
 		if not char_.is_empty() and sol.distance_to(char_.pos) < 1.7:
 			return {"genre": "charrette", "n": 0}
-		for b in camp.village.batiments.values():
-			if (b.n > 0 or not b.fini) and _touche_batiment(b, sol, de, dir):
-				return {"genre": "batiment", "n": b.n}
+		for b in camp.village.batiments.values():   # le plus proche de l'œil cache les autres
+			var loin := _touche_batiment(b, sol, de, dir) if b.n > 0 or not b.fini else INF
+			if loin < tmin:
+				tmin = loin
+				mieux = {"genre": "batiment", "n": b.n}
+		if not mieux.is_empty():
+			return mieux
 		if not camp.village.monte():
 			return {}
 		var c: Vector2 = camp.monde.site + Monde.TENTE
@@ -159,18 +165,23 @@ func sous(e: Vector2, ennemi := false) -> Dictionary:
 	return mieux
 
 
-## Le terrain du bâtiment, ou ce qui dépasse au-dessus.
-func _touche_batiment(b: Dictionary, sol: Vector2, de: Vector3, dir: Vector3) -> bool:
+## À quelle distance de l'œil on touche ce bâtiment, par ses murs ou par son terrain ; INF : à côté.
+func _touche_batiment(b: Dictionary, sol: Vector2, de: Vector3, dir: Vector3) -> float:
 	var info: Dictionary = camp.village.infos(b)
-	if info.barre == 0.0:
-		return maxf(absf(sol.x - b.pos.x), absf(sol.y - b.pos.y)) < info.demi * 0.96
-	if sol.distance_to(b.pos) < info.barre + 0.5:
-		return true
-	if info.haut < 1.5 or info.barre > 5.0:   # enclos et ferme : bas et larges
-		return false
+	var c: Vector2 = camp.village.cotes(b)
 	var y: float = camp.hauteur(b.pos)
-	var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(b.pos.x, y, b.pos.y), Vector3(b.pos.x, y + info.haut, b.pos.y))
-	return pts[0].distance_to(pts[1]) < info.barre * lerpf(1.0, 0.45, clampf((pts[1].y - y) / info.haut, 0.0, 1.0))
+	var d := (sol - Vector2(b.pos)).abs()
+	if b.type == "palissade":   # en biais aussi, et mince
+		if sol.distance_to(b.pos) < info.barre + 0.5:
+			return de.distance_to(Vector3(sol.x, y, sol.y))
+		var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(b.pos.x, y, b.pos.y), Vector3(b.pos.x, y + info.haut, b.pos.y))
+		return de.distance_to(pts[0]) if pts[0].distance_to(pts[1]) < info.barre * lerpf(1.0, 0.45, clampf((pts[1].y - y) / info.haut, 0.0, 1.0)) else INF
+	if d.x < c.x and d.y < c.y:
+		return de.distance_to(Vector3(sol.x, y, sol.y))
+	if info.barre == 0.0 or info.haut < 1.5 or info.barre > 5.0:   # un champ, un enclos, une cour : bas et larges
+		return INF
+	var ou = AABB(Vector3(b.pos.x - c.x, y, b.pos.y - c.y), Vector3(c.x * 2.0, info.haut * 0.75, c.y * 2.0)).grow(-0.3).intersects_ray(de, dir)
+	return de.distance_to(ou) if ou != null else INF
 
 
 ## À quelle distance de l'œil on touche la maison du chef ou cette longueur de l'enceinte ; INF : à côté.
@@ -232,12 +243,12 @@ func intention() -> String:
 			return "Capturer la chèvre (Ctrl : la chasser)" if _capturable(survol.n) else "Chasser la chèvre"
 		"batiment":
 			var b: Dictionary = camp.village.batiments[survol.n]
+			if Zones.vide(b) and not ouvriers().is_empty():
+				return "S'installer ici : %s" % str(camp.village.infos(b).nom).to_lower()
 			if not b.fini:
 				return "Bâtir : %s" % camp.village.infos(b).nom
 			if b.type == "piege":
 				return "Prendre la chèvre" if _dans_le_piege(b) > 0 else "Aller au piège"
-			if _maison_vide(b):
-				return "S'installer dans cette maison vide"
 			if not camp.village.en_service(b):
 				return "Inactif : " + camp.village.defaut(b)
 			if b.get("chez", 0) > 0:
@@ -259,16 +270,10 @@ func _dire_installer(type: String) -> String:
 	var z = camp.village.zones
 	if z.attend(type) != "":
 		return z.attend(type)
-	var n: int = z.libres(type).size()
+	var n: int = z.vides(type).size()
 	if n == 0:
-		return "Aucune parcelle libre au bord d'une route dans cette zone"
-	var qui := ouvriers().filter(func(p): return not p.renfort).size()
-	return "S'installer : %s, pour %s" % ["%d parcelles libres" % n if n > 1 else "1 parcelle libre", Village.dire_prix(camp.village.prix_bat(Age3.ZONES[type].bat))] \
-		+ (" chacun" if qui > 1 else "") + "  ·  Ctrl : y aller seulement"
-
-
-static func _maison_vide(b: Dictionary) -> bool:
-	return Age3.LOGIS.has(b.type) and b.fini and b.habitant == 0 and b.membres < 1.0
+		return "Aucun bâtiment n'attend quelqu'un ici" + (" : le prochain sort bientôt de terre" if not z.libres(type).is_empty() else "")
+	return "S'installer : %s quelqu'un  ·  Ctrl : y aller seulement" % ("%d bâtiments attendent" % n if n > 1 else "1 bâtiment attend")
 
 
 ## Attaquer quelqu'un ; un garde derrière son mur ne s'atteint que de loin.
@@ -478,17 +483,18 @@ func _tendre_route(p: Vector2) -> void:
 		_troncon_dit += "  ·  ne mène pas encore " + camp.village.a_la_maison()
 
 
-## Zone : le rectangle du point pressé jusqu'à la souris, et combien de parcelles il donnerait.
+## Zone : le rectangle du point pressé jusqu'à la souris, son prix et combien de bâtiments y pousseraient.
 func _tendre_zone(p: Vector2) -> void:
 	var z = camp.village.zones
 	var type: String = ZONAGE[pose]
 	var de := _trace if _trace != Vector2.INF else p
-	var vu := "%s %s %s %d %d %d %d" % [pose, camp.monde.maille(de), camp.monde.maille(p), z.mailles.size(), camp.village.batiments.size(), camp.village.routes.mailles.size(), int(_trace == Vector2.INF)]
+	var vu := "%s %s %s %d %d %d %d %s" % [pose, camp.monde.maille(de), camp.monde.maille(p), z.mailles.size(), camp.village.batiments.size(), camp.village.routes.mailles.size(), int(_trace == Vector2.INF), "%s %s" % [camp.gens.stock.bois, camp.gens.stock.pierre] if _zone_manque != "" else ""]
 	if vu == _zone_vu:
 		return
 	_zone_vu = vu
 	_zone = z.rectangle(de, p).filter(func(c): return z.mailles.get(c, "") != type)
 	_zone_lots = []
+	_zone_manque = ""
 	if type != "" and z.attend(type) != "":
 		_zone = []
 		_zone_vu = ""   # cela peut changer d'un instant à l'autre
@@ -507,7 +513,13 @@ func _tendre_zone(p: Vector2) -> void:
 		return
 	_zone_lots = z.tiendraient(type, _zone)
 	var plus: int = _zone_lots.size() - z.libres(type).size()
-	_zone_dit = "Déjà dans cette zone, ou hors du territoire" if _zone.is_empty() else ("%d parcelles de plus" % plus if plus > 1 else ("1 parcelle de plus" if plus == 1 else "Aucune parcelle de plus : il faut une route en service, et de la place le long d'elle"))
+	var prix: Dictionary = z.prix(type, _zone)
+	_zone_manque = camp.village.manque_pour(prix)
+	_zone_dit = "Déjà dans cette zone, ou hors du territoire"
+	if not _zone.is_empty():
+		_zone_dit = ("%s  ·  " % Village.dire_prix(prix) if not prix.values().all(func(n): return n == 0) else "") + ("%d bâtiments de plus y pousseront" % plus if plus > 1 else ("1 bâtiment de plus y poussera" if plus == 1 else "Rien n'y poussera : il faut une route en service, et de la place le long d'elle"))
+	if _zone_manque != "":
+		_zone_dit += "  ·  i" + _zone_manque.substr(1).trim_suffix(".")
 
 
 ## Fin du tracé d'une route : elle est là, ou n'est plus là, aussitôt.
@@ -539,8 +551,8 @@ func _tracer(e: Vector2, maj: bool) -> void:
 		var type: String = ZONAGE[pose]
 		if type != "" and camp.village.zones.attend(type) != "":
 			camp.hud.dire(camp.village.zones.attend(type) + ".")
-		else:
-			camp.village.zones.tracer(type, _trace, p)
+		elif camp.village.zones.tracer(type, _trace, p) == 0 and _zone_manque != "":
+			camp.hud.dire(_zone_manque)
 		_trace = Vector2.INF
 		return
 	_trace = Vector2.INF
@@ -563,6 +575,7 @@ func _tracer(e: Vector2, maj: bool) -> void:
 ## Bâtiment choisi : chantier annulé, ou démolition.
 func retirer() -> void:
 	if objet.get("genre", "") == "batiment" and camp.village.batiments.has(objet.n):
+		camp.village.zones.oublier(camp.village.batiments[objet.n])
 		camp.village.retirer(camp.village.batiments[objet.n])
 		objet = {}
 
@@ -704,7 +717,7 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 			camp.gens.assaillir(choix, s.n, maj)
 		"batiment":
 			var b: Dictionary = camp.village.batiments[s.n]
-			if _maison_vide(b) and not ouvriers().is_empty():
+			if Zones.vide(b) and not ouvriers().is_empty():
 				installer(Age3.ZONES.keys().filter(func(z): return Age3.ZONES[z].bat == b.type)[0], b.pos, maj)
 				return
 			var prise := _dans_le_piege(b) if b.type == "piege" else 0
@@ -716,7 +729,8 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 				camp.gens.employer(choix, b, maj)
 		_:
 			camp.gens.recolter(choix, camp.monde.gisements[s.n], maj)
-	camp.dessin.reperer(place_objet(s), camp.village.infos(camp.village.batiments[s.n]).demi if s.genre == "batiment" else (Repaire.MAISON_R + 0.6 if s.genre == "repaire" and camp.combat.repaire.pieces[s.n].type == "maison" else Dessin.rayon(s.genre)), true)
+	var r: float = Repaire.MAISON_R + 0.6 if s.genre == "repaire" and camp.combat.repaire.pieces[s.n].type == "maison" else Dessin.rayon(s.genre)
+	camp.dessin.reperer(place_objet(s), r, true, camp.village.cotes(camp.village.batiments[s.n]) if s.genre == "batiment" else (Vector2.ONE * r if s.genre == "repaire" else Vector2.ZERO))
 
 
 func arreter() -> void:
@@ -1032,12 +1046,11 @@ func _draw() -> void:
 			if b.type != "palissade" or b.fait > 0.0:   # une ligne en a des dizaines : seulement celles où l'on travaille
 				_barre(b, b.fait, Kit.IVOIRE)
 			continue
+		var signe := il_manque(b)
+		if signe != "":
+			_signe(b, signe)
 		if not camp.village.en_service(b):
-			if b.get("chez", 0) == 0:
-				_signe(b, "road")
 			continue
-		if b.get("nourri", 1.0) < 0.5:
-			_signe(b, "epi")
 		var rangs: Array = camp.village.en_cours(b)
 		for k in rangs.size():
 			_barre(b, b.file[rangs[k]].t / camp.village.duree(b.file[rangs[k]].quoi), Kit.LIMBE, k)
@@ -1095,7 +1108,16 @@ func _barre_a(c: Vector2, haut: float, part: float, col: Color, rang := 0) -> vo
 	draw_rect(Rect2(r.position, Vector2(l * clampf(part, 0.0, 1.0), 8.0)), col)
 
 
-## Ce qui manque à ce bâtiment, barré, au-dessus de lui : une route qui le touche, ou de quoi manger.
+## L'image de ce qui manque à un bâtiment terminé : la route, quelqu'un, de quoi manger ; vide s'il ne manque rien.
+func il_manque(b: Dictionary) -> String:
+	if not camp.village.en_service(b):
+		return "road" if b.get("chez", 0) == 0 else ""
+	if Zones.vide(b):
+		return "groupe"
+	return "epi" if b.get("nourri", 1.0) < 0.5 else ""
+
+
+## Ce qui manque à ce bâtiment, barré, au-dessus de lui : une route qui le touche, quelqu'un, ou de quoi manger.
 func _signe(b: Dictionary, icone: String) -> void:
 	var c: Vector2 = camp.village.centre(b)
 	var m := Vector3(c.x, camp.hauteur(c) + camp.village.infos(b).haut + 1.0, c.y)

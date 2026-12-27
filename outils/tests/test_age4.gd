@@ -333,7 +333,7 @@ func _recolte() -> void:
 	garnir()
 	# Hors crise, la réserve ne nourrit pas les familles.
 	z.vivres = 0.0
-	var l: Array = v.batiments.values().filter(func(b): return Age3.LOGIS.has(b.type))
+	var l: Array = v.batiments.values().filter(func(b): return Age3.LOGIS.has(b.type) and b.habitant > 0)   # les autres attendent quelqu'un
 	for b in l:
 		b.jeune = JOUR * 0.9
 	c.avancer(JOUR * 0.5)

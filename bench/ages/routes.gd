@@ -22,16 +22,15 @@ var ponts: Array[Dictionary] = []      # {a, b : mailles des deux rives, mailles
 
 ## Mailles du terrain d'un bâtiment (0), ou celles qui en font le tour (1).
 func terrain(b: Dictionary, tour := 0) -> Array:
-	var demi: float = village.infos(b).demi
-	var dehors := demi + Monde.PAS * tour
+	var demi: Vector2 = village.cotes(b)
+	var dehors := demi + Vector2.ONE * Monde.PAS * tour
 	var out := []
-	var a := monde.maille(b.pos - Vector2.ONE * dehors)
-	var z := monde.maille(b.pos + Vector2.ONE * dehors)
+	var a := monde.maille(b.pos - dehors)
+	var z := monde.maille(b.pos + dehors)
 	for y in range(a.y, z.y + 1):
 		for x in range(a.x, z.x + 1):
 			var d := (monde.centre(Vector2i(x, y)) - Vector2(b.pos)).abs()
-			var m := maxf(d.x, d.y)
-			if m < dehors and (tour == 0 or m >= demi):
+			if d.x < dehors.x and d.y < dehors.y and (tour == 0 or d.x >= demi.x or d.y >= demi.y):
 				out.append(Vector2i(x, y))
 	return out
 

@@ -50,19 +50,68 @@ def perche(m, a, b, r=0.05, mat="bois_brut", n=5):
     m.barre(a, b, r, mat, n, r * 0.72)
 
 
+def _cotes(rx, ry):
+    """Les quatre côtés d'un rectangle : début et fin sur son pourtour (0 à 1), longueur."""
+    p = 4.0 * (rx + ry)
+    s, out = 0.0, []
+    for long in (2 * rx, 2 * ry, 2 * rx, 2 * ry):
+        out.append((s, s + long / p, long))
+        s += long / p
+    return out
+
+
+def sur_rectangle(rx, ry, s):
+    """Point du pourtour d'un rectangle centré ; s de 0 à 1 depuis le coin avant gauche, par la droite."""
+    d = (s % 1.0) * 4.0 * (rx + ry)
+    for (x, y, ux, uy, long) in ((-rx, -ry, 1, 0, 2 * rx), (rx, -ry, 0, 1, 2 * ry), (rx, ry, -1, 0, 2 * rx), (-rx, ry, 0, -1, 2 * ry)):
+        if d <= long:
+            return (x + ux * d, y + uy * d)
+        d -= long
+    return (-rx, -ry)
+
+
+def pieux_carres(R, w, n):
+    """Places des n pieux d'une clôture carrée de demi-côté R, ouverte de 2 w devant ; un pieu à chaque coin."""
+    sommets = [(w, -R), (R, -R), (R, R), (-R, R), (-R, -R), (-w, -R)]
+    longs = [abs(b[0] - a[0]) + abs(b[1] - a[1]) for (a, b) in zip(sommets, sommets[1:])]
+    nb = [max(1, int((n - 1) * long / sum(longs))) for long in longs]
+    while sum(nb) < n - 1:                         # le reste va aux travées les plus longues
+        nb[max(range(5), key=lambda i: longs[i] / nb[i])] += 1
+    pts = [sommets[0]]
+    for (a, b, k) in zip(sommets, sommets[1:], nb):
+        pts += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(1, k + 1)]
+    return pts
+
+
+TERRAIN = None    # demi-côtés du terrain du jeu (colle.py) : le sol le remplit alors jusqu'aux bords
+
+
 def sol(m, rng, rx, ry=None, mat="terre_battue", z=0.05, cx=0.0, cy=0.0, n=30, irreg=0.07, herbe=True):
-    """Tache de sol propre à l'âge, au contour souple et au bord abattu (pas d'arête visible)."""
+    """Terrain rectangulaire du bâtiment (demi-côtés rx et ry), propre à l'âge : bords droits s'il est pavé, un peu
+    ondulés, toujours vers l'intérieur, s'il est en terre. Le bord est abattu : pas d'arête visible."""
     ry = ry or rx
+    if TERRAIN and cx == 0.0 and cy == 0.0:
+        (rx, ry), irreg, herbe = TERRAIN, 0.0, False
     n = 18 if m.nom.endswith("_lod1") else (n if rx < 7 else n * 2)
     ph = [(k, rng.uniform(0, 6.28), irreg / k ** 0.6) for k in (2, 3, 5)]
-    f = [1.0 - irreg + sum(a * math.sin(k * 2 * math.pi * i / n + p) for (k, p, a) in ph) for i in range(n)]
-    def tour(e, h):
-        return [(cx + rx * f[i] * e * math.cos(2 * math.pi * i / n), cy + ry * f[i] * e * math.sin(2 * math.pi * i / n), h)
-                for i in range(n)]
-    m.loft([tour(1.0, 0.0), tour(0.9, z)], mat, fermer_debut=False)
+    pave = mat == "sol"
+    creux = 0.0 if pave else 0.6 * min(rx, ry)
+    def bord(s, dedans, h):
+        """Point du pourtour ; s de 0 à 1 depuis le coin avant gauche, « dedans » en retrait du bord."""
+        d = dedans + creux * sum(a * (0.5 + 0.5 * math.sin(k * 2 * math.pi * s + q)) for (k, q, a) in ph) / 1.8
+        x, y = sur_rectangle(rx, ry, s)
+        return (cx + x * (1 - d / rx), cy + y * (1 - d / ry), h)
+    pas = []                                       # les quatre coins y sont toujours
+    for (s0, s1, long) in _cotes(rx, ry):
+        nb = 1 if pave else max(2, round(long / (2.0 if m.nom.endswith("_lod1") else 0.8)))
+        pas += [s0 + (s1 - s0) * i / nb for i in range(nb)]
+    if TERRAIN and cx == 0.0 and cy == 0.0:        # plein, le bord d'aplomb : la route et le voisin le touchent
+        m.loft([[bord(s, 0.0, -0.25) for s in pas], [bord(s, 0.0, z) for s in pas]], mat, fermer_debut=False)
+        return
+    m.loft([[bord(s, 0.0, 0.0) for s in pas], [bord(s, 0.14 if pave else 0.35, z) for s in pas]], mat, fermer_debut=False)
     if m.nom.endswith("_lod1") or not herbe:
         return
-    for i, (x, y, _z) in enumerate(tour(0.98, 0.0)):
+    for (x, y, _z) in [bord((i + 0.5) / n, 0.08, 0.0) for i in range(n)]:
         if rng.random() < 0.45:
             continue
         for _ in range(5):                    # touffe : cinq brins
@@ -297,8 +346,8 @@ def fanions(m, a, b, n, h=0.34, mat="camp"):
 
 
 def cloture(m, r, R, rangs, trou=16, n=22, h=1.15):
-    """Clôture ronde de pieux et de branches ; ouverture devant, fermée de deux perches."""
-    pts = [pol(0, 0, R * r.uniform(0.985, 1.015), trou + (360 - 2 * trou) * i / (n - 1)) for i in range(n)]
+    """Clôture carrée (demi-côté R) de pieux et de branches ; ouverture devant, fermée de deux perches."""
+    pts = [(x * k, y * k) for ((x, y), k) in zip(pieux_carres(R, R * math.sin(math.radians(trou)), n), [r.uniform(0.99, 1.01) for _ in range(n)])]
     for (x, y) in pts:
         m.barre((x, y, -0.1), (x + r.uniform(-0.05, 0.05), y + r.uniform(-0.05, 0.05), h * r.uniform(0.95, 1.2)), 0.07, "bois_brut", 6, 0.05)
     for k in range(rangs):
@@ -360,6 +409,18 @@ def toit(m, cx, cy, w, d, z, h, mat, deb=0.45, ep=0.18, axe="X", croupe=0.0, pig
     m.barre(P(-A - deb * 0.8, 0, z + h + ep), P(A + deb * 0.8, 0, z + h + ep), 0.12, mat, 5)
     if pignon:
         m.loft([[P(a, b, zz) for (b, zz) in ((-B, z), (B, z), (0.0, z + h))] for a in (-A, A)], pignon)
+
+
+def bas_cote(m, x0, x1, y, D, z0, z1, toit_, bois="bois_taille", ep=0.12):
+    """Passage couvert le long d'une maison : un pan de toit de son mur (x0, à z0) au bord du terrain (x1, à z1), sur poteaux."""
+    s = 1 if x1 > x0 else -1
+    a, b = y - D * 0.5, y + D * 0.5
+    m.loft([[(x0, q, z0), (x1, q, z1), (x1, q, z1 + ep), (x0, q, z0 + ep)] for q in (a - 0.25, b + 0.15)], toit_)
+    for i in range(4):
+        q = a + 0.1 + (D - 0.2) * i / 3
+        m.boite((x1 - s * 0.12, q, z1 * 0.5), (0.16, 0.16, z1), bois, 0.02)
+        m.barre((x1 - s * 0.12, q, z1 - 0.05), (x0, q, z0 - 0.05), 0.055, bois, 4)
+    m.boite((x1 - s * 0.12, y, z1 - 0.06), (0.16, D + 0.2, 0.16), bois, 0.02)
 
 
 def fen(m, cote, t, z, l, h, cad="bois_sombre", verre="vitre_fenetre", ep=0.12, bord=0.10, croix=(1, 1), piece=0, appui=None):

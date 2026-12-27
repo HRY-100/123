@@ -1,6 +1,7 @@
 extends RefCounted
-## Les zones, dès l'Âge III. Le joueur les trace ; des travailleurs s'y installent, sur son ordre ou seuls, et
-## deviennent habitants : chacun bâtit sur une parcelle au bord d'une route, garde son nom, prend un métier, voit
+## Les zones, dès l'Âge III, comme dans CITÉ : le joueur les trace et les paie, puis des bâtiments de leur type y
+## sortent de terre l'un après l'autre, serrés le long des routes. Vides, ils ne servent à rien : qui n'a pas d'ouvrage
+## s'y installe de lui-même, ou sur l'ordre du joueur. Il devient habitant : il garde son nom, prend un métier, voit
 ## sa famille grandir, va au marché, et ne se dirige plus. Le marché reçoit les récoltes des paysans : une part
 ## pour la réserve, le reste pour nourrir la ville. À l'Âge IV, on achète aussi dans les boutiques : ce qu'elles
 ## gagnent est dans commerce.gd. Sans affichage. Les textes et les nombres sont dans age3.gd et age4.gd ; les pas
@@ -32,6 +33,8 @@ var vivres := 0.0                      # nourriture au marché, pour les habitan
 var attente := {}                      # pouvoir → s avant de pouvoir le relancer
 var appel := 0.0                       # s d'Appel aux familles qui restent
 var _lots := {}                        # type → parcelles libres, tant que rien n'a changé
+var _vides := {}                       # type → bâtiments où personne n'habite ni ne va
+var _pousse := 0.0                     # s depuis le dernier chantier sorti de terre
 var _hauteurs := {}                    # maille → hauteur du sol
 var _t := 0.0
 var _du := 0.0                         # part d'unité déjà due à la réserve
@@ -85,24 +88,47 @@ func rectangle(a: Vector2, b: Vector2) -> Array:
 	return out
 
 
-## Trace une zone dans ce rectangle, à la place d'une autre ; type vide : l'efface. Ce qui est bâti reste.
+## Ce que coûte cette zone sur ces mailles : le prix du bâtiment par parcelle de terrain nu. Il n'y a plus rien à payer ensuite.
+func prix(type: String, l: Array) -> Dictionary:
+	var pris := _pris()
+	var n := l.filter(func(c): return not pris.has(c) and not village.routes.mailles.has(c)).size()
+	var d := {}
+	var p: Dictionary = village.prix_bat(Age3.ZONES[type].bat)
+	for r in p:
+		d[r] = ceili(float(p[r]) * n / ((FACE * 2 + 1) * int(FOND[type])))
+	return d
+
+
+## Trace une zone dans ce rectangle, à la place d'une autre, si la réserve peut la payer ; type vide : l'efface.
+## Ce qui est bâti reste. Rend le nombre de mailles.
 func tracer(type: String, a: Vector2, b: Vector2) -> int:
 	var l := rectangle(a, b).filter(func(c): return mailles.get(c, "") != type)
+	var cout := prix(type, l) if type != "" else {}
+	if l.is_empty() or village.manque_pour(cout) != "":
+		return 0
+	village._payer(cout)
+	_peindre(type, l)
+	return l.size()
+
+
+func _peindre(type: String, l: Array) -> void:
 	for c in l:
 		if type == "":
 			mailles.erase(c)
 		else:
 			mailles[c] = type
-	if l.is_empty():
-		return 0
 	perimer()
-	for p in village.gens.gens.duplicate():   # sa parcelle n'est plus dans la zone : il n'y va plus
-		var o: Dictionary = p.ordre
-		if o.get("type", "") == "installer" and not o.has("b") and not _sol(o.z, o.pos, o.tour).all(func(c): return mailles.get(c, "") == o.z):
-			renoncer(p)
-			village.gens._suivant(p)
 	village._dire("zone", {"type": type, "mailles": l})
-	return l.size()
+
+
+## Le joueur démolit ce bâtiment : sa parcelle quitte la zone, rien n'y repousse.
+func oublier(b: Dictionary) -> void:
+	b = _bat(int(b.get("chez", 0))) if b.get("chez", 0) > 0 else b
+	for type in Age3.ZONES if Age3.LOGIS.has(b.get("type", "")) else {}:
+		if Age3.ZONES[type].bat == b.type:
+			var l := _sol(type, b.pos, b.tour).filter(func(c): return mailles.get(c, "") == type)
+			if not l.is_empty():
+				_peindre("", l)
 
 
 ## La zone qui passe ici, ou rien.
@@ -112,16 +138,42 @@ func en(q: Vector2) -> String:
 
 # --- Les parcelles ------------------------------------------------------------------------------------
 
-## Une route, un bâtiment ou une zone a changé : les parcelles libres sont à recompter.
+## Une route, un bâtiment, une zone ou un ordre a changé : tout est à recompter.
 func perimer() -> void:
 	_lots.clear()
+	_vides.clear()
 
 
-## Parcelles où l'on peut s'installer : {pos, tour}, et b si la maison y est déjà, vide.
+## Parcelles où un bâtiment va sortir de terre : {pos, tour}.
 func libres(type: String) -> Array:
 	if not _lots.has(type):
 		_lots[type] = _chercher(type, mailles)
 	return _lots[type]
+
+
+## Bâtiments de cette zone, terminés ou non, qui attendent quelqu'un.
+func vides(type: String) -> Array:
+	if not _vides.has(type):
+		var promis := {}
+		for p in village.gens.gens:
+			for o in [p.ordre] + p.file:
+				if o.get("type", "") == "installer":
+					promis[int(o.b)] = true
+		_vides[type] = village.batiments.values().filter(func(b): return b.type == Age3.ZONES[type].bat and vide(b) and not promis.has(b.n))
+	return _vides[type]
+
+
+## Personne n'y habite : il ne sert à rien.
+static func vide(b: Dictionary) -> bool:
+	return Age3.LOGIS.has(b.get("type", "")) and b.habitant == 0 and b.membres < 1.0
+
+
+func _pris() -> Dictionary:
+	var pris := {}
+	for b in village.batiments.values():
+		for c in village.routes.terrain(b):
+			pris[c] = true
+	return pris
 
 
 ## Les parcelles libres que l'on aurait si l'on traçait cette zone sur ces mailles.
@@ -156,24 +208,11 @@ static func _vers_le_fond(tour: float) -> Vector2i:
 	return Vector2i(roundi(-sin(tour)), roundi(-cos(tour)))
 
 
-## Le long des routes en service, d'un bout à l'autre et de chaque côté, sans rien chevaucher.
+## Le long des routes en service, d'un bout à l'autre et de chaque côté, sans rien chevaucher ni laisser entre deux.
 func _chercher(type: String, ou: Dictionary) -> Array:
 	var monde: Monde = village.monde
-	var pris := {}
+	var pris := _pris()
 	var out := []
-	for b in village.batiments.values():
-		for c in village.routes.terrain(b):
-			pris[c] = true
-		if b.type == Age3.ZONES[type].bat and b.fini and b.habitant == 0 and b.membres < 1.0 and ou.get(monde.maille(b.pos), "") == type:
-			out.append({"pos": b.pos, "tour": b.tour, "b": b.n})
-	for p in village.gens.gens:
-		for o in [p.ordre] + p.file:
-			if o.get("type", "") == "installer":
-				if o.has("b"):
-					out = out.filter(func(l): return l.b != o.b)
-				else:
-					for c in _sol(o.z, o.pos, o.tour):
-						pris[c] = true
 	var rangs := {}                    # le long de chaque bord de route : on avance sans laisser de trou
 	for r: Vector2i in village.routes.reliees:
 		for k in SENS.size():
@@ -188,7 +227,7 @@ func _chercher(type: String, ou: Dictionary) -> Array:
 		var q: Vector2i = rangs[cle][0]
 		var u: Vector2i = rangs[cle][1]
 		var l := _dessin(type, q, u)
-		if not l.all(func(c): return ou.get(c, "") == type and not pris.has(c) and not village.routes.mailles.has(c) and monde.libre(c)):
+		if not l.all(func(c): return ou.get(c, "") == type and not pris.has(c) and not village.routes.mailles.has(c) and monde.terre_ferme(monde.centre(c))):
 			continue
 		if not _plat(l):
 			continue
@@ -197,8 +236,49 @@ func _chercher(type: String, ou: Dictionary) -> Array:
 			continue
 		for c in l:
 			pris[c] = true
-		out.append({"pos": pos, "tour": atan2(-u.x, -u.y)})
+		var lot := {"pos": pos, "tour": atan2(-u.x, -u.y)}
+		if _defrichable(type, lot, l):   # sinon la place est gardée : les voisins restent collés quand la pierre ou les baies sont prises
+			out.append(lot)
 	return out
+
+
+## Rien n'y pousse que des arbres : on les abat pour bâtir. La pierre et les baies, elles, se récoltent d'abord.
+func _defrichable(type: String, lot: Dictionary, l: Array) -> bool:
+	var monde: Monde = village.monde
+	if l.all(monde.libre):
+		return true
+	var ici := _gisements(type, lot)
+	if ici.is_empty() or not ici.all(func(g): return g.genre == "arbre"):
+		return false
+	var arbres := {}
+	for g in ici:
+		arbres[monde.maille(g.pos)] = true
+	return l.all(func(c): return monde.libre(c) or arbres.has(c))
+
+
+## Ce qui se récolte sur cette parcelle.
+func _gisements(type: String, lot: Dictionary) -> Array:
+	var c := milieu(type, lot)
+	var u := Vector2(_vers_le_fond(lot.tour))
+	var cotes := Vector2(FACE + 0.5, int(FOND[type]) * 0.5) * Monde.PAS + Vector2.ONE * 1.5   # une pierre déborde de sa maille
+	return village.monde.pres(c, cotes.length()).filter(func(g):
+		var d: Vector2 = g.pos - c
+		return absf(d.dot(u.orthogonal())) < cotes.x and absf(d.dot(u)) < cotes.y)
+
+
+## Au plus près du centre, un bâtiment de cette zone sort de terre, avec son champ si c'est une ferme.
+func _pousser(type: String) -> void:
+	if libres(type).is_empty():
+		return
+	var monde: Monde = village.monde
+	var lot := _proche(libres(type), monde.site)
+	var sol := _sol(type, lot.pos, lot.tour)
+	for g in _gisements(type, lot).filter(func(x): return sol.has(monde.maille(x.pos))):
+		monde.epuiser(g)
+		village._dire("defriche", {"g": g})
+	var b: Dictionary = village.pousser(Age3.ZONES[type].bat, lot.pos, lot.tour)
+	if type == "agricole":
+		b.champ = village.semer(b, monde.centre(monde.maille(lot.pos) + _vers_le_fond(lot.tour) * (CHAMP - int(MAISON[type])))).n
 
 
 func _plat(l: Array) -> bool:
@@ -213,46 +293,35 @@ func _plat(l: Array) -> bool:
 	return haut - bas <= PENTE
 
 
-## Quelqu'un va s'installer sur ce terrain.
-func promise(type: String, p: Vector2, sauf = null) -> bool:
-	var ici := {}
-	for q in village.gens.gens:
-		for o in [q.ordre] + q.file:
-			if q != sauf and o.get("type", "") == "installer" and not o.has("b"):
-				for c in _sol(o.z, o.pos, o.tour):
-					ici[c] = true
-	return not ici.is_empty() and village.routes.terrain({"type": type, "pos": p}).any(func(c): return ici.has(c))
-
-
 # --- « S'installer » ------------------------------------------------------------------------------------
 
-## Ces travailleurs s'installent dans cette zone, au plus près de q, chacun sur sa parcelle. Rend combien y vont.
+## Ces travailleurs s'installent dans les bâtiments vides de cette zone, au plus près de q, un par bâtiment. Rend
+## combien y vont.
 func installer(qui: Array, type: String, q: Vector2, ajouter := false) -> int:
 	var reste := qui.filter(func(p): return p.arme == "" and not p.renfort and p.habitant == 0)
 	var nb := reste.size()
-	var l := libres(type).duplicate()
+	if not ajouter:                    # ce qu'ils avaient à faire, ils ne le feront plus
+		for p in reste:
+			p.file.clear()
+			if p.ordre.get("type", "") == "installer":
+				village.gens.arreter([p])
+	perimer()
+	var l := vides(type).duplicate()
 	l.sort_custom(func(a, b): return a.pos.distance_squared_to(q) < b.pos.distance_squared_to(q))
-	for lot in l.slice(0, nb):
+	for b in l.slice(0, nb):
 		var mieux = reste[0]
 		for p in reste:
-			if p.pos.distance_squared_to(lot.pos) < mieux.pos.distance_squared_to(lot.pos):
+			if p.pos.distance_squared_to(b.pos) < mieux.pos.distance_squared_to(b.pos):
 				mieux = p
 		reste.erase(mieux)
-		village.gens.ordonner(mieux, _ordre(type, lot), ajouter)
+		village.gens.ordonner(mieux, {"type": "installer", "b": b.n, "pos": b.pos}, ajouter)
 	perimer()
 	if not reste.is_empty():
-		village._dire("zone_pleine", {"type": type, "nb": reste.size(), "lots": l.size()})
+		village._dire("zone_pleine", {"type": type, "nb": reste.size()})
 	return nb - reste.size()
 
 
-static func _ordre(type: String, lot: Dictionary) -> Dictionary:
-	var o := {"type": "installer", "z": type, "pos": lot.pos, "tour": lot.tour}
-	if lot.has("b"):
-		o["b"] = lot.b
-	return o
-
-
-## Va là où ce qu'il fait l'appelle : prendre ses matériaux, puis sa parcelle ; ou le marché, son poste, sa porte.
+## Va là où ce qu'il fait l'appelle : le bâtiment qui l'attend, le marché, son poste, sa porte.
 func partir(p) -> void:
 	var o: Dictionary = p.ordre
 	var monde: Monde = village.monde
@@ -261,13 +330,11 @@ func partir(p) -> void:
 	var but := Vector2.INF
 	match o.type:
 		"installer":
-			if not o.has("b"):
-				but = monde.point_libre(o.pos, z) if o.has("prix") else village.depot(p.pos, "arbre")[1]
-			elif not b.is_empty() and b.habitant == 0:
+			if vide(b):
 				but = porte(b) if b.fini else village.place(b, p.pos, _places(b, p), z)
 		"courses":
 			if not b.is_empty():
-				but = devanture(b, monde.alea.randf_range(-1.6, 1.6)) if b.type == "boutique" else monde.autour(village.centre(b), village.rayon_depot(b), p.pos)
+				but = devanture(b, monde.alea.randf_range(-1.6, 1.6)) if b.type == "boutique" else village.aupres(b, p.pos)
 		"tenir" when b.get("habitant", 0) == p.n:   # le marchand, à côté de son étal
 			but = devanture(b, 2.4)
 		"tenir":
@@ -282,7 +349,6 @@ func partir(p) -> void:
 	if but == Vector2.INF or (p.pos.distance_to(but) > 0.15 and not village.gens._marcher_vers(p, but)):
 		if o.type == "installer":
 			village._dire("impossible", {"p": p})
-			renoncer(p)
 		p.poste = 0
 		village.gens._suivant(p)
 
@@ -293,7 +359,7 @@ func _places(b: Dictionary, sauf) -> Array:
 
 ## Devant la porte.
 func porte(b: Dictionary) -> Vector2:
-	return Vector2(b.pos) + Vector2(sin(b.tour), cos(b.tour)) * (float(village.infos(b).barre) + 0.5)
+	return village.devant(b, village.AU_MUR)
 
 
 ## Le long de la façade, à x m de la porte.
@@ -308,23 +374,13 @@ func vivre(p, dt: float) -> void:
 	p.temps += dt
 	match o.type:
 		"installer":
-			if o.has("b"):
-				if b.is_empty() or b.habitant > 0:   # chantier retiré, ou maison prise
-					o.erase("b")
-					perimer()
-					village.gens._suivant(p)
-					return
-				village.gens._regarder(p, b.pos, dt)
-				if b.fini:
-					_emmenager(p, b)
-			elif o.has("prix"):
-				_fonder(p)
-			else:   # il attend que la réserve ait de quoi
-				var prix: Dictionary = village.prix_bat(Age3.ZONES[o.z].bat)
-				if village.manque_pour(prix) == "":
-					village._payer(prix)
-					o["prix"] = prix
-					partir(p)
+			if not vide(b):   # démoli, ou pris
+				perimer()
+				village.gens._suivant(p)
+				return
+			village.gens._regarder(p, b.pos, dt)
+			if b.fini:
+				_emmenager(p, b)
 		"courses":
 			village.gens._regarder(p, b.pos if not b.is_empty() else o.pos, dt)
 			if p.temps >= ACHATS_S:
@@ -349,50 +405,6 @@ static func _ordre_chez(b: Dictionary, sac := false) -> Dictionary:
 	return {"type": "chez", "b": b.n, "pos": b.pos, "sac": sac}
 
 
-## Pose sa maison, et son champ derrière, sur la parcelle ; si on a bâti là entre-temps, il en prend une autre.
-func _fonder(p) -> void:
-	var o: Dictionary = p.ordre
-	var type: String = Age3.ZONES[o.z].bat
-	var place: Vector2 = village.monde.centre(village.monde.maille(o.pos) + _vers_le_fond(o.tour) * (CHAMP - int(MAISON[o.z])))
-	if village.refus(type, o.pos, p) != "" or (o.z == "agricole" and village.refus("parcelles", place, p) != ""):
-		perimer()
-		var l := libres(o.z).filter(func(e): return not e.has("b"))
-		if l.is_empty():
-			renoncer(p)
-			village._dire("zone_pleine", {"type": o.z, "nb": 1, "lots": 0})
-			village.gens._suivant(p)
-			return
-		l.sort_custom(func(a, b): return a.pos.distance_squared_to(p.pos) < b.pos.distance_squared_to(p.pos))
-		o.pos = l[0].pos
-		o.tour = l[0].tour
-		perimer()
-		partir(p)
-		return
-	village._payer(o.prix, 1)          # fonder reprend le prix, et le rendra si le chantier est retiré
-	var b: Dictionary = village.fonder(type, o.pos, {"tour": o.tour}, p)
-	if b.is_empty():
-		o.erase("prix")
-		partir(p)
-		return
-	if o.z == "agricole":
-		b.champ = village.semer(b, place).n
-	o["b"] = b.n
-	o.erase("prix")
-	partir(p)
-
-
-## Un nouvel ordre, un chantier impossible : ce qu'il avait pris revient à la réserve.
-func renoncer(p) -> void:
-	var o: Dictionary = p.ordre
-	var b: Dictionary = _bat(int(o.get("b", 0)))
-	if not b.is_empty() and not b.fini:
-		village.retirer(b)
-	elif o.has("prix") and not o.has("b"):
-		village._payer(o.prix, 1)
-	o.erase("prix")
-	perimer()
-
-
 ## Sa maison est bâtie : il est habitant.
 func _emmenager(p, b: Dictionary) -> void:
 	village.gens.rendre_chariot(p)
@@ -405,6 +417,7 @@ func _emmenager(p, b: Dictionary) -> void:
 	b.membres = 1.0
 	b.nourri = 1.0
 	b.jeune = Age.JOUR * 0.5
+	p.oisif = 0.0
 	village.gens._repos(p)
 	perimer()
 	_compter()
@@ -518,7 +531,7 @@ func debouche(p) -> Array:
 	if p.porte != "grain" or _marches.is_empty() or maison(p).champ == 0:
 		return []
 	var b := _proche(_relais, p.pos)
-	return [b, village.monde.autour(village.centre(b), village.rayon_depot(b), p.pos)]
+	return [b, village.aupres(b, p.pos)]
 
 
 ## Il y est : rend ce qui est allé dans la réserve.
@@ -556,12 +569,7 @@ func _manger(b: Dictionary, recolte := 0.0) -> float:
 func activite(p) -> String:
 	var la: bool = p.etat == "travail"
 	match p.ordre.type:
-		"installer":
-			if p.bat() > 0:
-				return "Bâtit sa maison" if la else "Va bâtir sa maison"
-			if p.ordre.has("prix"):
-				return "Porte ses matériaux à sa parcelle"
-			return "Attend ses matériaux : " + village.manque_pour(village.prix_bat(Age3.ZONES[p.ordre.z].bat)).to_lower().trim_suffix(".") if la else "Va prendre ses matériaux"
+		"installer": return "Finit de bâtir sa maison" if la else "Va s'installer"
 		"courses": return "Au marché" if la else "Va au marché"
 		"chez": return "Chez " + ("elle" if p.femme else "lui") if la else "Rentre à la maison"
 		"flaner": return "Cherche un métier"
@@ -624,15 +632,15 @@ func _compter() -> void:
 			_familles += maxi(0, int(b.membres) - int(b.habitant > 0))
 
 
-## Ce que l'on sait de cette zone : maisons habitées, chantiers, parcelles libres, habitants, et combien de chaque humeur.
+## Ce que l'on sait de cette zone : maisons habitées, chantiers, maisons vides, celles où personne ne va encore, parcelles libres, habitants, et combien de chaque humeur.
 func bilan(type: String) -> Dictionary:
-	var d := {"maisons": 0, "chantiers": 0, "vides": 0, "libres": libres(type).size() if attend(type) == "" else 0, "habitants": 0, "humeurs": [0, 0, 0], "affames": 0}
+	var d := {"maisons": 0, "chantiers": 0, "vides": 0, "attendent": vides(type).size(), "libres": libres(type).size() if attend(type) == "" else 0, "habitants": 0, "humeurs": [0, 0, 0], "affames": 0}
 	for b in village.batiments.values():
 		if b.type != Age3.ZONES[type].bat:
 			continue
 		if not b.fini:
 			d.chantiers += 1
-		elif b.habitant == 0 and b.membres < 1.0:
+		elif vide(b):
 			d.vides += 1
 		else:
 			d.maisons += 1
@@ -660,7 +668,6 @@ func deloger(b: Dictionary) -> void:
 		p.habitant = 0
 		p.poste = 0
 		p.prete = 0.0
-		p.oisif = 0.0
 		village.gens._repos(p)
 
 
@@ -698,8 +705,15 @@ func avancer(dt: float) -> void:
 		attente[k] = maxf(0.0, attente[k] - t)
 	var arrivees := Age3.ARRIVEES * t / Age.JOUR * (Age3.APPEL if appel > 0.0 else 1.0)
 	appel = maxf(0.0, appel - t)
+	_pousse += t
+	if _pousse >= Age3.POUSSE_S:
+		_pousse = 0.0
+		for type in ouvertes:
+			_pousser(type)
 	for b in village.batiments.values():
-		if Age3.LOGIS.has(b.type) and b.fini:
+		if not b.fini and (Age3.LOGIS.has(b.type) or b.get("chez", 0) > 0):   # il se bâtit seul ; qui y est envoyé aide
+			village.batir(b, 1, t)
+		elif Age3.LOGIS.has(b.type):
 			_tenir(b, t, arrivees)
 	_compter()
 	_suivre_chacun(t)
@@ -724,12 +738,12 @@ func _tenir(b: Dictionary, t: float, arrivees: float) -> void:
 		b.membres = maxf(b.membres, minf(famille_max(b), b.membres + arrivees * Age3.ACCUEIL[humeur(b)[0]]))
 
 
-## Qui aide finit par rentrer ; qui n'a rien à faire depuis une demi-journée s'installe.
+## Le salaire de la journée ; qui aide finit par rentrer ; qui est sans ouvrage depuis une demi-journée s'installe.
 func _suivre_chacun(t: float) -> void:
 	var gens = village.gens
+	var rentres := 0
 	var diriges := 0
 	var oisifs := []
-	var rentres := 0
 	for p in gens.gens.duplicate():
 		if p.habitant > 0:
 			p.compte += t
@@ -750,29 +764,35 @@ func _suivre_chacun(t: float) -> void:
 					oisifs.append(p)
 	if rentres > 0:
 		village._dire("aide_finie", {"nb": rentres})
-	if diriges > Age3.DIRIGES and not oisifs.is_empty():
-		_partir_seul(oisifs[0])
+	if diriges > Age3.DIRIGES:
+		_peupler(oisifs)
 
 
-## Vers la zone qui en a besoin, s'il y a une parcelle et de quoi bâtir pour lui après ceux qui sont déjà en route.
-func _partir_seul(p) -> void:
-	var n := {"fermette": 0, "logis": 0, "boutique": 0}
-	for b in village.batiments.values():
-		if n.has(b.type):
-			n[b.type] += 1
-	var ordre := ["agricole", "residentielle"] if n.fermette * 2 <= n.logis else ["residentielle", "agricole"]
-	ordre.insert(0 if (n.boutique + 1) * Age4.BOUTIQUE_POUR <= n.fermette + n.logis else 2, "commerciale")
-	for type in ordre:
-		if not ouvertes.has(type) or libres(type).is_empty():
-			continue
-		var prix := {"bois": 0, "pierre": 0}
-		for z in [type] + village.gens.gens.filter(func(q): return q.ordre.get("type", "") == "installer" and not q.ordre.has("prix") and not q.ordre.has("b")).map(func(q): return q.ordre.z):
-			for r in village.prix_bat(Age3.ZONES[z].bat):
-				prix[r] += village.prix_bat(Age3.ZONES[z].bat)[r]
-		if village.manque_pour(prix) == "" or _proche(libres(type), p.pos).has("b"):
-			if installer([p], type, p.pos) > 0:
+## L'une de ces personnes sans ouvrage va d'elle-même habiter le bâtiment vide le plus proche, là où l'on a le plus besoin de monde.
+func _peupler(oisifs: Array) -> void:
+	var monde: Monde = village.monde
+	var l := _besoins() if not oisifs.is_empty() else []
+	for p in oisifs if not l.is_empty() else []:
+		var ici := monde.zone(p.pos)
+		for type in l:
+			var la := vides(type).filter(func(b): return monde.zone(porte(b)) == ici)   # pas de l'autre côté de l'eau
+			if not la.is_empty():
+				installer([p], type, _proche(la, p.pos).pos)
+				p.oisif = 0.0
 				village._dire("part_seul", {"p": p, "type": type})
-			return
+				return
+
+
+## Les zones qui ont un bâtiment vide, celle qui a le plus besoin de monde d'abord.
+func _besoins() -> Array:
+	var tenus := {}                    # par zone, les bâtiments habités, ou près de l'être
+	for type in Age3.ZONES:
+		tenus[type] = village.batiments.values().filter(func(b): return b.type == Age3.ZONES[type].bat).size() - vides(type).size()
+	var logis: int = tenus.residentielle
+	var fermes: int = tenus.agricole
+	var ordre := ["agricole", "residentielle"] if fermes * 2 <= logis else ["residentielle", "agricole"]
+	ordre.insert(0 if (int(tenus.commerciale) + 1) * Age4.BOUTIQUE_POUR <= fermes + logis else 2, "commerciale")
+	return ordre.filter(func(type): return ouvertes.has(type) and not vides(type).is_empty())
 
 
 # --- Pouvoirs, coup de main ----------------------------------------------------------------------------------

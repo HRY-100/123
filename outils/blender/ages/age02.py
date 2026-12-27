@@ -140,7 +140,7 @@ def maison_communautaire(m, d, r):
 def champ(m, d, r):
     """Champ : quatorze sillons profonds et droits, talus, haies de clayonnage. Les plants viennent du jeu."""
     n = 28
-    p.sol(m, r, 6.2, 6.15, z=0.04, n=40, irreg=0.02)
+    p.sol(m, r, 4.95, 4.95, z=0.04, n=40, irreg=0.02)
     for k in range(14):
         x = -4.225 + 0.65 * k
         secs = []
@@ -174,8 +174,8 @@ def champ(m, d, r):
 def enclos_elevage(m, d, r):
     """Enclos d'élevage : lisses de bois fendu, étable de terre et de chaume ouverte sur la cour, auges, foin, jarres de lait."""
     p.sol(m, r, 6.5, 6.4, irreg=0.04)
-    R, N, trou = 5.7, 26, 13
-    pts = [p.pol(0, 0, R * r.uniform(0.992, 1.008), trou + (360 - 2 * trou) * i / (N - 1)) for i in range(N)]
+    R, N = 5.3, 26
+    pts = [(x * k, y * k) for ((x, y), k) in zip(p.pieux_carres(R, 1.28, N), [r.uniform(0.994, 1.006) for _ in range(N)])]
     for (x, y) in pts:
         m.barre((x, y, -0.1), (x, y, r.uniform(1.18, 1.28)), 0.085, "bois_brut", 7, 0.075)
     for z in (0.35, 0.72, 1.07):
@@ -206,17 +206,17 @@ def enclos_elevage(m, d, r):
     p.auge(m, -3.6, -0.6, 2.0, 75)
     p.auge(m, 3.7, -0.4, 2.0, 100)
     p.meule(m, r, 4.0, -6.2, 0.75, 1.15)
-    p.meule(m, r, 5.35, -5.6, 0.55, 0.85)
+    p.meule(m, r, 5.4, -6.0, 0.55, 0.85)
     for (x, y, h) in ((-2.2, -6.25, 0.72), (-2.85, -6.0, 0.58), (-2.5, -6.75, 0.46)):
         jarre(m, x, y, h)
     p.panier(m, -3.5, -6.3, 0.32, 0.36, "chaume")
     # Toison qui sèche sur sa perche.
-    for x in (-5.4, -3.95):
-        m.barre((x, -5.2, 0), (x, -5.2, 1.45), 0.05, "bois_brut", 5)
-    m.barre((-5.5, -5.2, 1.42), (-3.85, -5.2, 1.42), 0.045, "bois_brut", 5)
-    m.revolution([(0.0, -0.5), (0.1, -0.5), (0.13, 0.0), (0.1, 0.5), (0.0, 0.5)], (-4.65, -5.2, 1.44), "lin", 8, "X")
+    for x in (-4.7, -3.25):
+        m.barre((x, -4.5, 0), (x, -4.5, 1.45), 0.05, "bois_brut", 5)
+    m.barre((-4.8, -4.5, 1.42), (-3.15, -4.5, 1.42), 0.045, "bois_brut", 5)
+    m.revolution([(0.0, -0.5), (0.1, -0.5), (0.13, 0.0), (0.1, 0.5), (0.0, 0.5)], (-3.95, -4.5, 1.44), "lin", 8, "X")
     for s in (-1, 1):
-        g = [[(-5.1 + 0.18 * i, -5.2 + s * (0.1 + 0.05 * j), 1.46 - 0.27 * j + r.uniform(-0.03, 0.03) - (0.05 if i in (0, 5) else 0)) for i in range(6)] for j in range(4)]
+        g = [[(-4.4 + 0.18 * i, -4.5 + s * (0.1 + 0.05 * j), 1.46 - 0.27 * j + r.uniform(-0.03, 0.03) - (0.05 if i in (0, 5) else 0)) for i in range(6)] for j in range(4)]
         for j in range(3):
             for i in range(5):
                 m.face([g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]], "lin", (0, s, 0.1))

@@ -503,6 +503,7 @@ func _zones() -> void:
 	await tailles("zones : l'outil", c.hud, courts, Callable(), libre)
 	c.commandes.pose = ""
 	z.ouvertes = {"agricole": true, "residentielle": true}
+	c.gens.stock = {"nourriture": 900, "bois": 90000, "pierre": 90000, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
 	for k in 16:   # une rue où il y a de la place
 		var u := Vector2.from_angle(TAU * k / 16.0)
 		v.routes.poser(v.routes.trace(s + Vector2(0, 12), s + u * 14.0))
@@ -512,6 +513,7 @@ func _zones() -> void:
 			break
 	c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
 	var p = c.gens.gens[0]
+	z._pousser("agricole")
 	z.installer([p], "agricole", s)
 	for k in 600:
 		if p.habitant > 0:

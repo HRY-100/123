@@ -56,72 +56,78 @@ def _etagere(m, x, y, L, h, rangs=2, rot=0.0):
 def maison(m, d, r):
     """Maison en matériaux locaux : torchis, poteaux, chaume. Dix personnes."""
     p.sol(m, r, 4.6, 4.5, irreg=0.07)
-    W, D, cy, h = 4.3, 5.0, 0.35, 1.95
+    W, D, cy, h = 9.7, 5.0, -2.1, 2.3                      # d'un voisin à l'autre, le long de la route
     _murs(m, 0, cy, W, D, h)
-    m.loft([[(x, y, z) for (x, z) in ((-W * 0.5, h - 0.05), (W * 0.5, h - 0.05), (0, h + 2.45))] for y in (cy - D * 0.5 + 0.03, cy + D * 0.5 - 0.03)], "torchis")
-    _chaume(m, r, 0, cy, W, D, h, 2.5, 0.6, 5, "Y", 16)
-    _charpente(m, 0, cy, W, D, h, 2.5, "Y", 5)
+    m.loft([[(x, y, z) for (y, z) in ((cy - D * 0.5, h - 0.05), (cy + D * 0.5, h - 0.05), (cy, h + 2.25))] for x in (-W * 0.5 + 0.03, W * 0.5 - 0.03)], "torchis")
+    _chaume(m, r, 0, cy, W, D, h, 2.3, 0.42, 5, "X", 30)
+    _charpente(m, 0, cy, W, D, h, 2.3, "X", 9)
     f = cy - D * 0.5
     for s in (-1, 1):
-        for i in range(4):
-            y = f + 0.2 + (D - 0.4) * i / 3
-            m.barre((s * (W * 0.5 + 0.05), y, 0), (s * (W * 0.5 + 0.04), y, h - 0.1), 0.095, "bois_brut", 7, 0.08)
-        m.barre((s * W * 0.5, f - 0.3, h - 0.05), (s * W * 0.5, cy + D * 0.5 + 0.3, h - 0.05), 0.085, "bois_brut", 6)
-        m.barre((s * 0.5, f - 0.36, h + 2.2), (-s * 0.55, f - 0.36, h + 3.45), 0.075, "bois_taille", 6, 0.05)
-    m.barre((-W * 0.5, f - 0.04, h), (W * 0.5, f - 0.04, h), 0.09, "bois_brut", 6)
+        y = cy + s * (D * 0.5 + 0.05)
+        for i in range(8):
+            x = -W * 0.5 + 0.2 + (W - 0.4) * i / 7
+            m.barre((x, y, 0), (x, y, h - 0.1), 0.095, "bois_brut", 7, 0.08)
+        m.barre((-W * 0.5, y, h - 0.05), (W * 0.5, y, h - 0.05), 0.085, "bois_brut", 6)
+        for x in (-W * 0.32, W * 0.32):                     # les chevrons se croisent au faîte
+            m.barre((x, cy + s * 0.5, h + 2.0), (x, cy - s * 0.55, h + 3.2), 0.075, "bois_taille", 6, 0.05)
     m.boite((0, f - 0.005, 0.62), (W, 0.04, 0.3), "camp")
     C = cotes(0, cy, W, D)
-    p.huis(m, C[0], -0.55, 1.05, 1.55, "ombre", "bois_taille", 0.2, z=0.1)
-    p.huis(m, C[0], 1.3, 0.42, 0.42, "ombre", "bois_taille", 0.15, z=1.05, bord=0.08)
-    p.huis(m, C[1], 0.0, 0.42, 0.42, "ombre", "bois_taille", 0.15, z=1.05, bord=0.08)
-    m.boite((1.45, f - 0.32, 0.2), (1.2, 0.45, 0.4), "torchis", 0.07)
-    for (x, y, h_) in ((-1.95, -3.0, 0.7), (-2.4, -2.55, 0.5)):
+    p.huis(m, C[0], -0.72, 1.15, 1.7, "ombre", "bois_taille", 0.2, z=0.1)
+    for (c, t) in ((0, -3.45), (0, 1.35), (0, 3.45), (1, -2.1), (1, 2.1)):
+        p.huis(m, C[c], t, 0.5, 0.5, "ombre", "bois_taille", 0.15, z=1.15, bord=0.08)
+    m.boite((1.35, f - 0.2, 0.2), (1.5, 0.4, 0.4), "torchis", 0.07)
+    for (x, y, h_) in ((-3.9, 1.3, 0.75), (-4.25, 1.95, 0.55), (-3.4, 1.6, 0.45)):
         jarre(m, x, y, h_)
-    p.tas_bois(m, r, 3.1, 1.2, 1.4, True, 90)
-    p.panier(m, 2.5, -2.9, 0.3, 0.36, "chaume")
-    p.rocher(m, r, (-3.3, 2.6, 0.18), 0.42)
+    p.tas_bois(m, r, 3.6, 2.5, 1.6, True, 90)
+    p.panier(m, 1.7, 1.4, 0.32, 0.38, "chaume")
+    p.panier(m, 2.35, 1.6, 0.28, 0.34)
+    p.rocher(m, r, (-3.3, 3.4, 0.18), 0.42)
 
 
 def maison_brique(m, d, r):
     """La même, en brique crue : murs plus hauts, toit-terrasse où l'on dort l'été, échelle. Quinze personnes."""
     p.sol(m, r, 4.6, 4.5, irreg=0.07)
-    W, D, cy, h = 4.5, 5.0, 0.35, 2.35
+    W, D, cy, h = 9.7, 5.0, -2.1, 2.35
     _murs(m, 0, cy, W, D, h, "brique_crue")
     for (x, y, w, l) in ((0, cy - D * 0.5 + 0.13, W, 0.26), (0, cy + D * 0.5 - 0.13, W, 0.26), (-W * 0.5 + 0.13, cy, 0.26, D), (W * 0.5 - 0.13, cy, 0.26, D)):
         m.boite((x, y, h + 0.17), (w, l, 0.34), "torchis", 0.06)
     m.boite((0, cy, h + 0.02), (W - 0.4, D - 0.4, 0.05), "terre_battue")
-    w2, d2, y2, h2 = 2.5, 2.3, cy + D * 0.5 - 1.2, 1.85     # chambre haute
-    m.boite((-0.95, y2, h + h2 * 0.5), (w2, d2, h2), "brique_crue", 0.07)
-    m.boite((-0.95, y2, h + h2 + 0.1), (w2 + 0.3, d2 + 0.3, 0.2), "torchis", 0.06)
+    w2, d2, x2, y2, h2 = 4.4, 2.6, -2.5, cy + D * 0.5 - 1.35, 1.85     # chambre haute
+    m.boite((x2, y2, h + h2 * 0.5), (w2, d2, h2), "brique_crue", 0.07)
+    m.boite((x2, y2, h + h2 + 0.1), (w2 + 0.3, d2 + 0.3, 0.2), "torchis", 0.06)
     f = cy - D * 0.5
-    for i in range(7):                                       # bouts des poutres du plafond
-        x = -W * 0.5 + 0.35 + (W - 0.7) * i / 6
+    for i in range(14):                                      # bouts des poutres du plafond
+        x = -W * 0.5 + 0.35 + (W - 0.7) * i / 13
         for e in (-1, 1):
             m.barre((x, cy + e * D * 0.5 - e * 0.1, h - 0.16), (x, cy + e * D * 0.5 + e * 0.32, h - 0.16), 0.075, "bois_brut", 6)
-    for i in range(4):
-        m.barre((-0.95 - w2 * 0.5 + 0.3 + (w2 - 0.6) * i / 3, y2 - d2 * 0.5 - 0.25, h + h2 - 0.1), (-0.95 - w2 * 0.5 + 0.3 + (w2 - 0.6) * i / 3, y2, h + h2 - 0.1), 0.06, "bois_brut", 5)
+    for i in range(7):
+        x = x2 - w2 * 0.5 + 0.3 + (w2 - 0.6) * i / 6
+        m.barre((x, y2 - d2 * 0.5 - 0.25, h + h2 - 0.1), (x, y2, h + h2 - 0.1), 0.06, "bois_brut", 5)
     m.boite((0, f - 0.005, 0.66), (W, 0.04, 0.32), "camp")
     C = cotes(0, cy, W, D)
-    p.huis(m, C[0], -0.6, 1.05, 1.6, "ombre", "bois_taille", 0.2, z=0.1)
-    p.huis(m, C[0], 1.35, 0.42, 0.42, "ombre", "bois_taille", 0.15, z=1.25, bord=0.08)
-    p.huis(m, C[1], 0.0, 0.42, 0.42, "ombre", "bois_taille", 0.15, z=1.25, bord=0.08)
-    p.huis(m, cotes(-0.95, y2, w2, d2)[0], 0.25, 0.8, 1.4, "ombre", "bois_taille", 0.16, z=h + 0.05, bord=0.1)
-    for s in (-1, 1):                                        # échelle vers la terrasse
-        m.barre((W * 0.5 + 0.95, -0.3 + s * 0.26, 0), (W * 0.5 + 0.08, -0.3 + s * 0.24, h + 1.0), 0.05, "bois_brut", 5)
+    p.huis(m, C[0], -0.75, 1.15, 1.7, "ombre", "bois_taille", 0.2, z=0.1)
+    for (c, t) in ((0, -3.6), (0, -2.2), (0, 1.5), (0, 3.5), (1, -2.4), (1, 0.6)):
+        p.huis(m, C[c], t, 0.48, 0.48, "ombre", "bois_taille", 0.15, z=1.25, bord=0.08)
+    p.huis(m, cotes(x2, y2, w2, d2)[0], 1.1, 0.85, 1.45, "ombre", "bois_taille", 0.16, z=h + 0.05, bord=0.1)
+    p.huis(m, cotes(x2, y2, w2, d2)[0], -1.0, 0.45, 0.45, "ombre", "bois_taille", 0.15, z=h + 0.8, bord=0.08)
+    g = cy + D * 0.5
+    for s in (-1, 1):                                        # échelle de la cour à la terrasse
+        m.barre((3.6 + s * 0.26, g + 0.95, 0), (3.6 + s * 0.24, g + 0.08, h + 1.0), 0.05, "bois_brut", 5)
     for k in range(8):
         t = 0.08 + 0.115 * k
-        m.barre((W * 0.5 + 0.95 - 0.87 * t, -0.58, (h + 1.0) * t), (W * 0.5 + 0.95 - 0.87 * t, -0.02, (h + 1.0) * t), 0.032, "bois_taille", 4)
-    for x in (0.75, 2.0):                                    # abri de toile sur la terrasse
+        m.barre((3.32, g + 0.95 - 0.87 * t, (h + 1.0) * t), (3.88, g + 0.95 - 0.87 * t, (h + 1.0) * t), 0.032, "bois_taille", 4)
+    for x in (0.75, 2.6):                                    # abri de toile sur la terrasse
         for y in (y2 - 0.9, y2 + 0.9):
             m.barre((x, y, h), (x, y, h + 1.65), 0.045, "bois_brut", 5)
-    m.loft([[(x, y2 + 1.15 * (j / 4 * 2 - 1), h + 1.7 - 0.14 * math.sin(math.pi * j / 4)) for j in range(5)] for x in (0.55, 2.2)], "lin", False, False)
-    m.loft([[(x, y2 + 1.15 * (1 - j / 4 * 2), h + 1.67 - 0.14 * math.sin(math.pi * j / 4)) for j in range(5)] for x in (0.55, 2.2)], "lin", False, False)
-    for (x, y, h_) in ((1.6, 0.2, 0.55), (1.15, -0.35, 0.42)):
+    m.loft([[(x, y2 + 1.15 * (j / 4 * 2 - 1), h + 1.7 - 0.14 * math.sin(math.pi * j / 4)) for j in range(5)] for x in (0.55, 2.8)], "lin", False, False)
+    m.loft([[(x, y2 + 1.15 * (1 - j / 4 * 2), h + 1.67 - 0.14 * math.sin(math.pi * j / 4)) for j in range(5)] for x in (0.55, 2.8)], "lin", False, False)
+    for (x, y, h_) in ((1.6, -3.3, 0.6), (1.1, -3.75, 0.45), (4.1, -3.8, 0.5)):
         m.revolution([(h_ * 0.2, 0), (h_ * 0.4, h_ * 0.34), (h_ * 0.42, h_ * 0.52), (h_ * 0.3, h_ * 0.8), (h_ * 0.19, h_ * 0.9), (h_ * 0.25, h_)], (x, y, h + 0.03), "argile", 10)
-    m.boite((1.45, f - 0.32, 0.2), (1.2, 0.45, 0.4), "brique_crue", 0.07)
-    for (x, y, h_) in ((-2.1, -3.0, 0.75), (-2.6, -2.5, 0.5)):
+    m.boite((0.95, f - 0.2, 0.2), (1.3, 0.4, 0.4), "brique_crue", 0.07)
+    for (x, y, h_) in ((-3.7, 1.3, 0.85), (-4.2, 1.9, 0.6), (-3.1, 1.7, 0.5)):
         jarre(m, x, y, h_)
-    p.panier(m, 2.7, -2.9, 0.3, 0.36, "chaume")
+    p.panier(m, 1.9, 1.5, 0.32, 0.38, "chaume")
+    p.tas_bois(m, r, -0.6, 3.6, 1.8, True, 0)
 
 
 def point_eau(m, d, r):

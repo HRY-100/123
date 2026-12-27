@@ -27,7 +27,7 @@ def abri_chasse(m, d, r):
 
 def abri_prehistorique(m, d, r):
     """Abri préhistorique : hutte en os de mammouth couverte de peaux, entrée entre deux défenses."""
-    p.sol(m, r, 4.3, 4.3)
+    p.sol(m, r, 4.2, 4.2)
     n = 16 if d else 9
     prof = [(3.05, 0.0), (3.0, 0.75), (2.7, 1.45), (2.05, 2.1), (1.15, 2.5), (0.35, 2.62)]
     if not d:

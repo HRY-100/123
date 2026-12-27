@@ -229,7 +229,7 @@ func _ateliers() -> void:
 	await clic(ecran(po.pos), MOUSE_BUTTON_RIGHT)
 	c.avancer(20.0)
 	check("deux personnes au plus y travaillent, la troisième l'apprend", c.gens.occupes(po.n, "fabriquer") == 2 and g.filter(func(p): return p.ordre.get("type", "") == "fabriquer").size() == 2, str(c.gens.occupes(po.n, "fabriquer")))
-	check("elles se tiennent devant l'atelier, là où sont les pots", g.filter(func(p): return p.ordre.get("type", "") == "fabriquer").all(func(p): return p.pos.y > v.centre(po).y + 2.0), str([g[0].pos, g[1].pos, v.centre(po)]))
+	check("elles se tiennent devant l'atelier, là où sont les pots", g.filter(func(p): return p.ordre.get("type", "") == "fabriquer").all(func(p): return absf((p.pos - po.pos).rotated(po.tour).y - v.infos(po).demi - v.AU_MUR) < 0.2), str([g[0].pos, g[1].pos, v.centre(po)]))
 	attendre(func(): return c.gens.stock.poterie >= 2, 60.0, 0.1)
 	var t := attendre(func(): return c.gens.stock.poterie >= 4, 60.0, 0.1)
 	check("une poterie par personne toutes les 15 secondes, pour 2 bois", absf(t - 15.0) < 1.0 and c.gens.stock.bois == 1, "%.1f s, %d bois" % [t, c.gens.stock.bois])

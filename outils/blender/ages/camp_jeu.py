@@ -61,6 +61,7 @@ import age04_ville as ville  # noqa: E402
 import age04_batir as bourg  # noqa: E402
 import age04_armee as siege  # noqa: E402
 import age04_commerce as negoce  # noqa: E402
+import colle  # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -138,7 +139,10 @@ def souche(m, d, r):
 
 def abri(m, d, r):
     """Abri familial (terrain de 6 m) : la hutte d'os et de peaux du référentiel, ramenée à quatre personnes."""
+    t = p.TERRAIN
+    p.TERRAIN = t and (t[0] / 0.7, t[1] / 0.7)
     age01.abri_prehistorique(m, d, r)
+    p.TERRAIN = t
     for v in m.bm.verts:
         v.co *= 0.70
         v.co.z *= 1.12
@@ -221,7 +225,7 @@ def enclos(m, d, r):
 def ferme(m, d, r):
     """Ferme d'élevage : clôture, grand abri pour les bêtes, deux auges, réserve d'herbe, peaux et paniers."""
     p.sol(m, r, 6.4, 6.3, irreg=0.05)
-    p.cloture(m, r, 5.7, 3, 13, 26, 1.2)
+    p.cloture(m, r, 5.3, 3, 14, 26, 1.2)
     p.auvent(m, r, 0.0, 3.1, 6.6, 2.7, 2.2, d, "feuille_seche", 0, False)
     p.auge(m, -3.6, -0.6, 2.0, 75)
     p.auge(m, 3.7, -0.4, 2.0, 100)
@@ -229,13 +233,13 @@ def ferme(m, d, r):
     p.meule(m, r, 4.0, -6.2, 0.7, 1.0)
     p.panier(m, -2.0, -6.3, 0.32, 0.4, "feuille_seche")
     p.panier(m, -2.7, -6.1, 0.28, 0.34)
-    p.peau_tendue(m, -4.6, -5.3, 1.3, 1.6, -30)
+    p.peau_tendue(m, -4.2, -4.4, 1.3, 1.6, -30)
 
 
 def parcelles(m, d, r):
     """Parcelles agricoles : dix sillons buttés, bordure de branches et de pierres. Les plants viennent du jeu."""
     n = 26
-    p.sol(m, r, 5.6, 5.5, z=0.04, n=40, irreg=0.035)
+    p.sol(m, r, 4.95, 4.95, z=0.04, n=40, irreg=0.02)
     for k in range(10):
         x = -4.05 + 0.9 * k
         secs = []
@@ -329,10 +333,9 @@ def chantier(m, d, r):
     """Début d'un chantier de 10 m : le terrain nettoyé, les piquets, le bois et les peaux apportés."""
     p.sol(m, r, 4.7, 4.6, irreg=0.05)
     for k in range(8):
-        a = 45 * k + 22.5
-        x, y = p.pol(0, 0, 3.7, a)
+        x, y = p.sur_rectangle(4.2, 4.2, k / 8)
         m.barre((x, y, 0), (x, y, r.uniform(0.7, 1.0)), 0.06, "bois_brut", 5, 0.04)
-        x1, y1 = p.pol(0, 0, 3.7, a + 45)
+        x1, y1 = p.sur_rectangle(4.2, 4.2, (k + 1) / 8)
         m.barre((x, y, 0.55), (x1, y1, 0.55), 0.014, "corde", 3)
     p.tas_bois(m, r, -1.4, -0.9, 2.2, True, 12)
     p.tas_bois(m, r, 1.5, 1.2, 1.8, True, -30)
@@ -410,6 +413,7 @@ if AGE == 4:
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
+COLLES = {nom for (nom, _fab) in BATIMENTS} | {"GRANDE_TENTE", "MAISON_COMMUNAUTAIRE", "CENTRE_ADMINISTRATIF", "BATIMENT_ADMINISTRATIF", "CHAMP", "CHANTIER"}
 if AGE == 1:                        # la grande tente se bâtit, comme les autres
     MODELES.append(("GRANDE_TENTE_OS", grande_tente_os, True))
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER
@@ -425,7 +429,10 @@ def main() -> None:
     for (nom, fab, os_) in MODELES:      # les niveaux de détail sont faits par Godot à l'import
         ident = "AGE%02d_%s" % (AGE, nom)
         m = p.MaillageAge(ident)
+        p.TERRAIN = colle.terrain(AGE, nom.removesuffix("_OS")) if (nom.removesuffix("_OS") in COLLES) else None
         fab(m, True, p.alea(nom.removesuffix("_OS")))
+        if p.TERRAIN:                   # la façade sur la route, les murs contre les voisins
+            colle.coller(m, AGE, nom)
         if os_:                         # ce qui se monte d'abord : le sol, les bois, les pierres
             garder(m, lambda x: x in CHARPENTE)
         garder(m, lambda x: x != "flamme")   # les feux sont animés par le jeu

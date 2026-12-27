@@ -226,7 +226,7 @@ func accueillir(b: Dictionary, arme := "") -> Personne:
 	var p := _nouvelle()
 	p.arme = arme
 	p.vie = village.vie_max(p)
-	var devant := monde.site + Vector2(0.0, 9.0) if b.type == "tente" else Vector2(b.pos) + Vector2(0.0, float(village.infos(b).barre) + 1.0)
+	var devant := monde.site + Vector2(0.0, 9.0) if b.type == "tente" else village.devant(b)
 	p.pos = monde.point_libre(devant + Vector2.from_angle(p.n * 2.4) * 0.8)
 	var r: Dictionary = b.ralliement
 	if r.has("g") and monde.gisements.has(r.g):
@@ -408,7 +408,7 @@ func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 	elif not village.en_service(b) or b.get("chez", 0) > 0:   # rien à y faire : on va seulement devant
 		if not village.en_service(b):
 			_dire("inactif", {"b": b})
-		aller(qui, b.pos + Vector2(0.0, village.infos(b).demi + 1.0), ajouter)
+		aller(qui, village.devant(b), ajouter)
 	elif METIERS.has(b.type):
 		_au_batiment(METIERS[b.type], qui, b, ajouter)
 	elif b.type == "menuiserie" and (b.chariots > 0 or qui.any(func(p): return p.chariot)):
@@ -418,7 +418,7 @@ func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 	else:
 		var charges := qui.filter(func(p): return p.charge > 0 and p.porte in village.infos(b).depots)
 		deposer(charges, ajouter, b.n)
-		aller(qui.filter(func(p): return not p in charges), b.pos + Vector2(0.0, village.infos(b).demi + 1.0), ajouter)
+		aller(qui.filter(func(p): return not p in charges), village.devant(b), ajouter)
 
 
 func _au_batiment(type: String, qui: Array, b: Dictionary, ajouter: bool) -> void:
@@ -507,7 +507,7 @@ func deposer(qui: Array, ajouter := false, voulu := -1) -> void:
 
 
 func arreter(qui: Array) -> void:
-	village.zones.perimer()   # une parcelle qui attendait quelqu'un se libère
+	village.zones.perimer()   # une maison qui attendait quelqu'un redevient libre
 	for p: Personne in qui:
 		p.file.clear()
 		_lacher(p)
@@ -683,12 +683,17 @@ func _autre_batiment(p: Personne, sauf: Dictionary) -> void:
 
 
 ## Un chantier commence ici : qui s'y trouve en sort, et les chemins le contournent.
-func degager(c: Vector2, r: float) -> void:
+func degager(c: Vector2, r: float, b := {}) -> void:   # b : le bâtiment qui remplit ce carré
+	var plein := not b.is_empty()
+	var pris := []
 	for p in gens:
-		if p.etat in ["repos", "travail"] and p.pos.distance_to(c) < r + 0.3:
+		var e: Vector2 = (p.pos - c).abs()
+		if p.etat in ["repos", "travail"] and (maxf(e.x, e.y) if plein else e.length()) < r + 0.3:
 			var d := (p.pos - c).normalized() if p.pos.distance_to(c) > 0.1 else Vector2.DOWN
 			if p.etat == "repos":
-				aller([p], c + d * (r + 1.5))
+				var q: Vector2 = village.au_mur(b, p.pos, 0, pris) if plein else c + d * (r + 1.5)
+				pris.append(q)
+				aller([p], q if q != Vector2.INF else c + d * (r * 1.4 + 1.5))
 			else:
 				_commencer(p, p.ordre)
 		elif not p.chemin.is_empty() and p.pas < p.chemin.size():
@@ -1241,7 +1246,7 @@ func _mener(p: Personne) -> void:
 	p.ordre.b = e.n
 	p.ordre.pos = e.pos
 	p.etat = "mene"
-	if not _marcher_vers(p, monde.autour(e.pos, village.rayon_depot(e), p.pos)):
+	if not _marcher_vers(p, village.aupres(e, p.pos)):
 		_dire("impossible", {"p": p})
 		_lacher(p)
 		_suivant(p)
@@ -1269,7 +1274,7 @@ func _conduire(p: Personne, dt: float) -> void:
 ## La bête que menait p est lâchée : elle reste où elle est, en liberté.
 func _lacher(p: Personne) -> void:
 	if p.ordre.get("type", "") == "installer":
-		village.zones.renoncer(p)
+		village.zones.perimer()
 	if p.ordre.get("type", "") != "mener":
 		return
 	var a := monde.animal(int(p.ordre.a))
@@ -1435,6 +1440,11 @@ static func _lire_ordre(d: Dictionary) -> Dictionary:
 	return o
 
 
+## Partait bâtir elle-même sur une parcelle nue : les zones le font seules depuis.
+static func _d_avant(o: Dictionary) -> bool:
+	return o.get("type", "") == "installer" and not o.has("b")
+
+
 func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
@@ -1469,10 +1479,13 @@ func lire(d: Dictionary) -> void:
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])
 		p.quai = Vector2(quai_[0], quai_[1])
-		p.file.assign((e.file as Array).map(_lire_ordre))
+		p.file.assign((e.file as Array).map(_lire_ordre).filter(func(o): return not _d_avant(o)))
 		gens.append(p)
 		_numero = maxi(_numero, p.n + 1)
-		if not (e.ordre as Dictionary).is_empty():
+		if _d_avant(e.ordre):
+			for r in e.ordre.get("prix", {}):   # les matériaux qu'elle portait reviennent
+				d.stock[r] = int(d.stock.get(r, 0)) + int(e.ordre.prix[r])
+		elif not (e.ordre as Dictionary).is_empty():
 			reprendre(p, _lire_ordre(e.ordre))
 	for k in stock:
 		stock[k] = int(d.stock.get(k, 0))

@@ -616,6 +616,8 @@ Assauts simulés, trois tirages chacun, sans évolution d'armes en plus : ce son
 
 ## 21. Les zones de l'Âge III (validées par le propriétaire le 27 décembre 2026, avec tous leurs nombres)
 
+> La façon dont une zone se remplit a changé depuis, à la demande du propriétaire : elle est dans la partie 28. Les lignes d'ici sont à jour.
+
 Les règles sont celles que le propriétaire a validées le 24 décembre (`docs/ARBRE_DES_AGES.md`, partie 4) : deux zones, « S'installer », la part du
 marché, un pouvoir par monument, le coup de main. Ce qui suit marqué [PI] n'y était pas chiffré.
 
@@ -635,17 +637,17 @@ Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aq
 
 | Geste | Effet |
 |---|---|
-| V, ou l'outil Zones, puis glisser | Tracer une zone le long d'une route ; les parcelles se rangent au bord. Le pointeur dit combien |
+| V, ou l'outil Zones, puis glisser | Tracer une zone le long d'une route, et la payer. Le pointeur dit combien de parcelles, et leur prix. Les bâtiments y poussent seuls |
 | Effacer une zone | Le tracé disparaît, ce qui est bâti reste |
-| Des travailleurs, clic droit dans la zone | S'installer. Un combattant y va seulement. Avec Ctrl, tous y vont seulement |
-| Un nouvel ordre avant que la maison soit finie | L'installation est annulée, les matériaux reviennent |
+| Des travailleurs, clic droit sur un bâtiment vide ou dans la zone | S'installer, un par bâtiment. Un combattant y va seulement. Avec Ctrl, tous y vont seulement |
+| Un nouvel ordre avant que la maison soit finie | L'installation est annulée, le bâtiment attend quelqu'un d'autre |
 | Clic sur un habitant, une ferme, le sol d'une zone | Sa vie, qui y habite, ce que la zone contient |
 | Coup de main, dans l'outil Zones | 10 habitants, les plus proches du centre, se dirigent de nouveau pendant 2 jours |
 | Clic sur le grenier, sur le centre administratif | Grande moisson, Appel aux familles ; 15 jours d'attente entre deux |
 
 | La vie d'un habitant [PI] | |
 |---|---|
-| Seul | un travailleur sans rien à faire depuis une minute s'installe, s'il y a une parcelle et de quoi bâtir. Il en reste toujours 8 |
+| Sans ouvrage | un travailleur sans rien à faire depuis une minute s'installe de lui-même dans un bâtiment vide. Il en reste toujours 8 à diriger |
 | Métier | paysan dans sa ferme ; dans le quartier, d'abord les champs, l'élevage et les ateliers libres, puis le marché et les bâtiments publics |
 | Places | marché et bâtiment civique 4 ; temple, forge, menuiserie, stockage et grenier 2 |
 | Salaire | 15 pièces pour un jour entier de travail, dès la monnaie ; un paysan vend sa récolte au marché |
@@ -659,13 +661,14 @@ Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aq
 - Une ferme et son champ ne vont pas l'un sans l'autre : démolir l'un démolit l'autre, et la personne redevient travailleur.
 - Les habitants installés ne prennent plus de place dans vos logements et ne font plus grossir les raids. En haut de l'écran : ceux que vous logez, et
   dessous tous les habitants de la cité.
-- Une parcelle demande une route en service, un sol presque plat et aucun arbre. Les maisons suivent la route, chacune a sa porte devant.
+- Une parcelle demande une route en service, un sol presque plat, ni pierre ni baies. Ses arbres sont abattus quand le bâtiment pousse. Les maisons
+  suivent la route, chacune a sa porte devant.
 - Fermes et maisons ont chacune deux modèles. Les paysans portent un chapeau de paille.
 - Le Cadran a un neuvième outil, Zones, dès l'Âge III. Gestion a une ligne de plus, Zones, avec ses couleurs sur le plan. L'aide aussi.
 - Sauvegarde au format 10. Les parties d'avant se rouvrent, sans zone tracée.
 - Fichiers : `bench/ages/age3.gd` (nombres), `zones.gd` (règles), `dessin_zones.gd` (tracé au sol), `gens.gd`, `village.gd`, `commandes.gd`, `ordres.gd`,
-  `hud.gd`, `gestion_camp.gd`, `plan_camp.gd`. Modèles : `outils/blender/ages/age03_zones.py`. Essai : `outils/tests/test_zones.gd`, en neuf parties
-  (nombres, tracer, installer, seuls, vivre, quartier, pouvoirs, ecran, reprise).
+  `hud.gd`, `gestion_camp.gd`, `plan_camp.gd`. Modèles : `outils/blender/ages/age03_zones.py`. Essai : `outils/tests/test_zones.gd`, en dix parties
+  (nombres, tracer, pousser, installer, seuls, vivre, quartier, pouvoirs, ecran, reprise).
 
 **Pas encore là** : les zones suivantes, à partir de l'Âge IV. La transformation rue par rue est dans la partie 22. Les personnes que vous dirigez ne mangent toujours pas.
 Une partie jouée jusqu'à 600 habitants n'a pas été essayée du début à la fin. La fluidité n'a pas été mesurée sur le PC du propriétaire.
@@ -939,18 +942,18 @@ La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses
 ![Deux marchands attendent leur commande](ages/commerce_commandes.jpg)
 ![Les zones dans Gestion](ages/commerce_gestion.jpg)
 
-**Ouvrir et tracer** : la zone s'ouvre à l'Âge IV dès que la Grande Halle est en service. On la trace comme les deux autres : outil Zones (V), puis un rectangle le long d'une route. On y envoie des travailleurs d'un clic droit.
+**Ouvrir et tracer** : la zone s'ouvre à l'Âge IV dès que la Grande Halle est en service. On la trace comme les deux autres : outil Zones (V), puis un rectangle le long d'une route. Les boutiques y poussent seules ; les travailleurs sans ouvrage viennent les tenir, ou ceux que vous y envoyez d'un clic droit (partie 28).
 
 | Boutique [PI] | |
 |---|---|
-| Prix | 100 bois, 60 pierre, un quart de moins avec Outils de construction ; 60 s de travaux |
+| Prix | 100 bois, 60 pierre par parcelle, payés en traçant, un quart de moins avec Outils de construction ; 60 s de travaux |
 | Qui l'habite | le marchand et sa famille, au-dessus : dix personnes, vingt avec les Techniques de construction, qui ajoutent un étage |
 | Son métier | il tient sa boutique, debout près de sa porte. On ne le dirige plus. Il vit de ses ventes, sans salaire |
 | Ses clients | les habitants des trois zones, chez la boutique la plus proche, à 60 m au plus ; quarante clients au plus |
 | Ses ventes | une pièce par client et par jour. Votre part (10, 20 ou 30 %, réglée à la Grande Halle) va dans la caisse, le reste au marchand |
 | Ce qu'elle apporte | une famille qui a une boutique tout près est aussi contente que près du marché ; elle y fait ses courses |
-| Fermée | si son marchand meurt ou part donner un coup de main |
-| Seuls | les travailleurs sans ouvrage en ouvrent une pour quatre maisons ou fermes |
+| Fermée | tant que personne ne s'y installe, si son marchand meurt ou s'il part donner un coup de main |
+| Sans ouvrage | les travailleurs sans rien à faire en tiennent une pour quatre maisons ou fermes habitées |
 
 | Commandes, à la Grande Halle | |
 |---|---|
@@ -976,3 +979,56 @@ La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses
   commandes, foire, menus, garder).
 
 **Pas encore là** : les autres sortes de boutiques et les fonctions suivantes du marché, prévues aux Âges V à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 28. Des bâtiments collés, et des zones qui se bâtissent et se peuplent seules (demandés par le propriétaire le 27 décembre 2026, choix à valider)
+
+Quatre demandes du même jour : l'emplacement des bâtiments est carré ou rectangulaire ; ils touchent la route et se touchent entre eux ; les zones
+marchent comme dans CITÉ, et les personnes sans ouvrage les peuplent et y travaillent d'elles-mêmes. Ce qui est marqué [PI] est un choix à valider.
+
+![Une rue où tout se touche](ages/colle_rue.jpg)
+![Des fermes de l'Âge III des deux côtés d'une route](ages/colle_age3.jpg)
+
+Les images plus anciennes de ce document, sauf celles des fermes, du quartier et de la rue commerçante, montrent encore des emplacements ronds et espacés.
+
+**Le terrain et la route**
+
+| | |
+|---|---|
+| Emplacement | carré à tous les âges, un rectangle de 10 m sur 6 pour les fermes [PI]. Le sol du bâtiment le remplit jusqu'aux quatre coins |
+| Route | elle vient jusqu'au bord du terrain. La façade ou la clôture est au bord, sans herbe entre les deux |
+| Voisins | les murs vont d'un voisin à l'autre. Une cour reste derrière la maison, close d'un mur, jamais entre deux maisons |
+| Clôtures | branches à l'Âge I, torchis et chaume à l'Âge II, enduit et tuiles à l'Âge III, moellons et tuiles à l'Âge IV [PI] |
+| Poser à la main | le bâtiment se cale contre la route et contre le voisin, tourné vers la route |
+| Y travailler | les personnes s'arrêtent devant la façade, au bord du terrain. Le terrain entier est occupé : on n'y passe plus, sauf sous les deux passages couverts d'une ferme, qui mènent au champ |
+| Ce qu'on voit | cadre carré autour d'un bâtiment choisi et pour l'ordre donné ; un anneau pour une personne, un arbre ou un simple déplacement |
+
+- Les grands centres (grande tente, maison communautaire, centre et bâtiment administratifs) gardent leur place ouverte autour d'eux : seul leur sol va au bord.
+- Les huttes et le grenier de l'Âge I restent ronds ; leur emplacement est carré.
+- Le château fort avait huit côtés. Son enceinte est maintenant carrée, avec ses six tours, son châtelet et son donjon [PI].
+- Un vide reste possible quand il est plus étroit qu'une parcelle : au coude d'une route, au bord de l'eau, contre un ancien bâtiment.
+- Ce qui a été posé en biais dans une ancienne partie se redresse à l'ouverture. Deux anciens bâtiments voisins peuvent garder l'écart qu'ils avaient.
+
+**Les zones**
+
+| | Dans CITÉ | Dans Age Of Serenity |
+|---|---|---|
+| Tracer | on peint une zone le long d'une route | pareil ; la zone se paie en la traçant, au prix du bâtiment pour chaque parcelle de terrain nu [PI] |
+| Bâtir | des bâtiments du type de la zone apparaissent seuls | pareil ; un toutes les 10 secondes dans chaque zone, en partant du centre [PI] |
+| Habiter | les gens arrivent d'eux-mêmes | les personnes sans ouvrage s'y installent d'elles-mêmes. Vous pouvez aussi en choisir, puis clic droit sur un bâtiment vide ou dans la zone |
+
+- Une personne barrée, au-dessus d'un bâtiment, dit qu'il attend quelqu'un.
+- Un travailleur part s'installer après une minute sans rien à faire, vers le bâtiment vide le plus proche dans la zone qui a le plus besoin de monde :
+  une ferme habitée pour deux maisons, une boutique pour quatre maisons ou fermes [PI]. Il en reste toujours 8 à diriger ; un ordre donné avant l'arrivée l'arrête.
+  Les combattants restent à leur poste.
+- Une ferme sans paysan ne produit pas, une boutique sans marchand ne vend pas, une maison sans habitant n'attire aucune famille.
+- Les arbres de la parcelle sont abattus quand le bâtiment sort de terre. La pierre et les baies se récoltent d'abord ; la place les attend [PI].
+- Démolir un bâtiment retire la zone sous lui : rien n'y repousse [PI]. Effacer une zone laisse ce qui est bâti.
+- Un ordre « s'installer » donné dans une ancienne partie est annulé à l'ouverture, et ses matériaux sont rendus.
+
+Fichiers : `bench/ages/village.gd` (terrain, façade, calage), `routes.gd`, `dessin_routes.gd`, `dessin.gd`, `monde.gd`, `gens.gd`, `zones.gd`, `commandes.gd`,
+`plan_camp.gd`. Modèles : `outils/blender/ages/colle.py` amène chaque bâtiment aux bords de son terrain ; les maisons, fermes et boutiques sont redessinées à cette
+largeur dans leurs propres fichiers. Essais : `outils/tests/test_terrains.gd`, en trois parties (modeles, jeu, colle), et les parties « pousser » et « seuls » de `test_zones.gd`.
+
+**À savoir** : une route fait 2 m de large. Entre deux rangées de maisons à étage de l'Âge IV, la chaussée se voit mal quand la vue est en travers de la rue.
+
+**Pas encore là** : la fluidité n'a pas été mesurée sur le PC du propriétaire.

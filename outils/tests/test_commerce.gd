@@ -58,12 +58,11 @@ func halle() -> void:
 func quartier(vendent: int, habitent: int) -> Array:
 	peuple(9 + vendent + habitent)
 	c.gens.arreter(g)
-	for p in g:
-		p.oisif = 0.0
+	z._pousse = -1.0e9                 # les essais comptent les boutiques : aucune autre ne pousse
 	var q := zone("commerciale", vendent + 2)
 	var l := [loger(g.slice(0, vendent), "commerciale", q)]
 	z.ouvertes["residentielle"] = true
-	z.tracer("residentielle", q + axe * 48.0 - Vector2.ONE * 36.0, q + axe * 48.0 + Vector2.ONE * 36.0)
+	peindre("residentielle", q + axe * 48.0, 36.0)
 	l.append(loger(g.slice(vendent, vendent + habitent), "residentielle", q + axe * 24.0))
 	return l
 
@@ -121,16 +120,22 @@ func _boutiques() -> void:
 	peuple(14)
 	c.gens.arreter(g)
 	var q := zone("commerciale", 9)
-	riche(1000)
-	var avant := [s_de("bois"), s_de("pierre")]
-	check("deux personnes vont s'y installer", z.installer(g.slice(0, 2), "commerciale", q) == 2)
-	attendre(func(): return g.slice(0, 2).all(func(p): return p.bat() > 0), 120.0)
 	var prix: Dictionary = v.prix_bat("boutique")
-	check("chacune prend son prix, un quart de moins avec les Outils de construction", prix == {"bois": 75, "pierre": 45} and avant[0] - s_de("bois") == 150 and avant[1] - s_de("pierre") == 90, "%s %d %d" % [prix, avant[0] - s_de("bois"), avant[1] - s_de("pierre")])
+	var nues: Array = z.mailles.keys().slice(0, 25).filter(func(m): return not v.routes.mailles.has(m))
+	check("une parcelle coûte une boutique, un quart de moins avec les Outils de construction", prix == {"bois": 75, "pierre": 45} and z.prix("commerciale", nues) == {"bois": ceili(nues.size() * 3.0), "pierre": ceili(nues.size() * 1.8)}, "%s %s" % [prix, z.prix("commerciale", nues)])
+	riche(0)
+	c.avancer(21.0)
+	var neuves: Array = z.vides("commerciale")
+	check("deux boutiques sortent de terre toutes seules", neuves.size() == 2 and neuves.all(func(x): return x.type == "boutique"), str(neuves.size()))
+	v.batir(neuves[0], 1, 1.0e5)
+	z.relever()
+	co.compter()
+	check("terminée mais vide, elle ne vend rien", neuves[0].fini and z.boutiques().is_empty() and co.par_jour() == 0.0)
+	check("deux personnes vont s'y installer", z.installer(g.slice(0, 2), "commerciale", q) == 2)
 	var t0 := attendre(func(): return g.slice(0, 2).all(func(p): return p.habitant > 0), 300.0)
 	var p = g[0]
 	var b: Dictionary = z.maison(p)
-	check("elles bâtissent leur boutique et y habitent", t0 < 200.0 and b.type == "boutique" and b.fini and b.habitant == p.n and z.maison(g[1]) != b, "%.0f s" % t0)
+	check("elles les finissent et y habitent, une chacune", t0 < 200.0 and b.type == "boutique" and b.fini and b.habitant == p.n and z.maison(g[1]) != b, "%.0f s" % t0)
 	check("les voilà marchands", z.metier(p) == ("Marchande" if p.femme else "Marchand") and p.poste == b.n, z.metier(p))
 	attendre(func(): return p.ordre.get("type", "") == "tenir" and p.etat == "travail", 120.0)
 	c.avancer(2.0)
@@ -148,30 +153,31 @@ func _boutiques() -> void:
 	apprendre(["4A4"])
 	await images(4)
 	check("les Techniques de construction lui donnent un étage", z.famille_max(b) == 20 and "BOUTIQUE_ETAGE" in modele(b).resource_path, "%d %s" % [z.famille_max(b), modele(b).resource_path])
-	# Seuls : une boutique pour quatre maisons. Les maisons de plus sont écrites dans la ville, loin de la rue.
+	# Sans ouvrage : une boutique pour quatre maisons ou fermes habitées. Les maisons de plus sont écrites dans la ville, loin de la rue.
 	var seul = g.filter(func(x): return x.obeit() and x.habitant == 0)[0]
-	z.ouvertes.erase("commerciale")    # que personne n'en ouvre une autre pendant le compte
-	c.gens.arreter(g.filter(func(x): return x.obeit()))   # un chantier que l'on quitte disparaît
-	z.ouvertes["commerciale"] = true
-	var l: Array = v.batiments.values().filter(func(x): return x.type == "boutique")
-	check("cinq boutiques au moins", l.size() >= 5, str(l.size()))
+	c.gens.arreter(g.filter(func(x): return x.obeit()))
+	z._pousse = -1.0e9
+	batir_zone("commerciale", z.vides("commerciale").size() + 1)
 	z.ouvertes["residentielle"] = true
-	var bout_: Vector2 = Zones.milieu("commerciale", z.libres("commerciale")[-1])
-	z.tracer("residentielle", bout_ - Vector2.ONE * 14.0, bout_ + Vector2.ONE * 14.0)
-	check("de la place dans les deux zones", not z.libres("residentielle").is_empty() and not z.libres("commerciale").is_empty(), "%d %d" % [z.libres("residentielle").size(), z.libres("commerciale").size()])
+	var vide_ := b.merged({"n": 89999, "type": "logis", "habitant": 0, "membres": 0.0}, true)
+	v.batiments[89999] = vide_
+	z.perimer()
+	var tenues: int = v.batiments.values().filter(func(x): return x.type == "boutique" and not Zones.vide(x)).size()
+	var de_trop: int = (tenues + 1) * Age4.BOUTIQUE_POUR - v.batiments.values().filter(func(x): return x.type in ["logis", "fermette"] and not Zones.vide(x)).size()
 	var vers := {}
-	var de_trop: int = (l.size() + 1) * Age4.BOUTIQUE_POUR - v.batiments.values().filter(func(x): return x.type in ["logis", "fermette"]).size()
 	for n in [0, de_trop - 1, de_trop]:
 		for i in n:
-			v.batiments[90000 + i] = b.merged({"n": 90000 + i, "type": "logis", "pos": Vector2(b.pos) + Vector2(900, 900)}, true)
-		riche(5000)
-		z._partir_seul(seul)
-		vers[n] = seul.ordre.get("z", "")
-		c.gens.arreter([seul])
+			v.batiments[90000 + i] = vide_.merged({"n": 90000 + i, "habitant": 1, "membres": 1.0}, true)
 		z.perimer()
+		dits = []
+		z._peupler([seul])
+		vers[n] = dit("part_seul")[0].type
+		c.gens.arreter([seul])
 		for i in n:
 			v.batiments.erase(90000 + i)
-	check("seul, on va d'abord vers les maisons ; quatre maisons par boutique, et il en faut une de plus", vers.values() == ["residentielle", "residentielle", "commerciale"], "%s, %d boutiques" % [vers, l.size()])
+	v.batiments.erase(89999)
+	z.perimer()
+	check("sans ouvrage, on va d'abord vers les maisons ; une boutique de plus pour quatre maisons ou fermes habitées", tenues >= 5 and vers.values() == ["residentielle", "residentielle", "commerciale"], "%s, %d boutiques" % [vers, tenues])
 	c._parti = true
 
 
@@ -462,16 +468,19 @@ func _menus() -> void:
 	check("glisser la trace", z.mailles.values().has("commerciale") and not z.libres("commerciale").is_empty(), str(z.mailles.size()))
 	check("elle est dessinée", c.dessin.zones._cadres.commerciale.visible)
 	await clic(ecran(q), MOUSE_BUTTON_RIGHT)
-	z.tracer("commerciale", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
+	peindre("commerciale", q, 60.0)
+	batir_zone("commerciale", 1)
+	z._pousse = -1.0e9
 	var ici: Vector2 = Zones.milieu("commerciale", z.libres("commerciale")[0])
 	await voir(ici, 45.0)
 	c.commandes.choisir([g[0]])
 	await bouger(ecran(ici))
 	await images(3)
-	check("le pointeur propose de s'installer, au prix d'une boutique", c.commandes.intention().begins_with("S'installer : ") and "pour 75 bois et 45 pierre" in c.commandes.intention(), c.commandes.intention())
+	check("le pointeur propose de s'installer", c.commandes.intention().begins_with("S'installer : 1 bâtiment attend quelqu'un"), c.commandes.intention())
 	await clic(ecran(ici), MOUSE_BUTTON_RIGHT)
-	check("un clic droit : il s'installe", g[0].ordre.get("type", "") == "installer" and g[0].ordre.get("z", "") == "commerciale", str(g[0].ordre))
-	var bo: Dictionary = loger([g[0]], "commerciale", q)[0]
+	check("un clic droit : il s'installe", g[0].ordre.get("type", "") == "installer" and v.batiments[g[0].ordre.b].type == "boutique", str(g[0].ordre))
+	attendre(func(): return g[0].habitant > 0, 120.0)
+	var bo: Dictionary = z.maison(g[0])
 	bo.membres = 5.0
 	co.compter()
 	# Les fiches.

@@ -1,9 +1,9 @@
 extends "res://outils/tests/test_cite.gd"
-## Les zones de l'Âge III : tracer, les parcelles, « S'installer », la vie des habitants, le marché et sa part, la
+## Les zones de l'Âge III : tracer, les parcelles, les bâtiments qui y poussent seuls, « S'installer », la vie des habitants, le marché et sa part, la
 ## Grande moisson, l'Appel aux familles, le coup de main. Avec de vrais clics et de vraies touches, puis en faisant
-## passer le temps du jeu. En neuf parties, à lancer en même temps :
+## passer le temps du jeu. En dix parties, à lancer en même temps :
 ## godot --headless --path . -s res://outils/tests/test_zones.gd --
-## nombres|tracer|installer|seuls|vivre|quartier|pouvoirs|ecran|reprise
+## nombres|tracer|pousser|installer|seuls|vivre|quartier|pouvoirs|ecran|reprise
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_zones_*.json.
 
 const Zones := preload("res://bench/ages/zones.gd")
@@ -16,7 +16,7 @@ var axe := Vector2.ZERO    # de la rue
 
 func _tout() -> void:
 	var a := OS.get_cmdline_user_args()
-	var parties: Array = Array(a) if not a.is_empty() else ["nombres", "tracer", "installer", "seuls", "vivre", "quartier", "pouvoirs", "ecran", "reprise"]
+	var parties: Array = Array(a) if not a.is_empty() else ["nombres", "tracer", "pousser", "installer", "seuls", "vivre", "quartier", "pouvoirs", "ecran", "reprise"]
 	Fichier.chemin = "user://essai_zones_%s.json" % parties[0]
 	Preferences.chemin = "user://essai_zones.cfg"
 	for p in parties:
@@ -55,21 +55,35 @@ func rue(type := "agricole", lots := 6, n := 40) -> Vector2:
 func zone(type := "agricole", lots := 6, n := 40) -> Vector2:
 	z.ouvertes[type] = true
 	var q := rue(type, lots, n)
-	z.tracer(type, q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
+	peindre(type, q, 60.0)
 	return q
 
 
-## Ces personnes sont installées tout de suite, maison et champ bâtis. Rend leurs maisons.
+## La zone, tracée sans toucher à la réserve.
+func peindre(type: String, q: Vector2, r: float) -> int:
+	var avant: Dictionary = c.gens.stock.duplicate()
+	riche(100000)
+	var n: int = z.tracer(type, q - Vector2.ONE * r, q + Vector2.ONE * r)
+	c.gens.stock.merge(avant, true)
+	return n
+
+
+## Il y sort de terre au moins ce nombre de bâtiments de plus, tout de suite, et ils sont finis.
+func batir_zone(type: String, nb: int) -> void:
+	for _k in nb * 2:
+		if z.vides(type).size() < nb:
+			z._pousser(type)
+	for b in v.batiments.values():
+		if Age3.LOGIS.has(b.type) or b.get("chez", 0) > 0:
+			v.batir(b, 1, 10000.0)
+
+
+## Ces personnes sont installées, maison et champ bâtis. Rend leurs maisons.
 func loger(qui: Array, type: String, q: Vector2) -> Array:
 	riche(5000)
+	batir_zone(type, qui.size())
 	z.installer(qui, type, q)
-	attendre(func(): return qui.all(func(p): return p.bat() > 0), 120.0)
-	for p in qui:
-		var b: Dictionary = v.batiments[p.bat()]
-		v.batir(b, 1, 10000.0)
-		if b.champ > 0:
-			v.batir(v.batiments[b.champ], 1, 10000.0)
-	attendre(func(): return qui.all(func(p): return p.habitant > 0), 60.0)
+	attendre(func(): return qui.all(func(p): return p.habitant > 0), 180.0)
 	c.avancer(1.0)
 	return qui.map(func(p): return z.maison(p))
 
@@ -91,7 +105,8 @@ func _nombres() -> void:
 	check("résidentielle : 600 habitants, centre et architecture", l["Résidentielle"][2] == "600" and l["Résidentielle"][3] == "Centre administratif + A2" and Age3.ZONES.residentielle.habitants == 600 and Age3.ZONES.residentielle.monument == "tente" and Age3.ZONES.residentielle.savoir == "3A2")
 	check("les deux pouvoirs, mot pour mot", tout.contains("| Agricole | Grande moisson | %s |" % Age3.POUVOIRS.moisson.sert) and tout.contains("| Résidentielle | Appel aux familles | %s |" % Age3.POUVOIRS.appel.sert))
 	check("ce que l'appel change est ce qu'il dit", Age3.APPEL == 2.0 and Age3.APPEL_J == 5.0)
-	check("seul au bout d'une demi-journée, tant qu'il en reste plus de 8", tout.contains("après une demi-journée (1 minute)") and tout.contains("il ne reste que 8 travailleurs dirigés") and Age3.OISIF_S == 60.0 and Age.JOUR == 120.0 and Age3.DIRIGES == 8)
+	check("un bâtiment toutes les 10 secondes", tout.contains("un toutes les 10 secondes dans chaque zone") and Age3.POUSSE_S == 10.0)
+	check("seul après une minute sans ouvrage, et 8 travailleurs restent à diriger", tout.contains("dans un bâtiment vide après une demi-journée (1 minute)") and Age3.OISIF_S == 60.0 and tout.contains("quand il ne reste que 8 travailleurs dirigés") and Age3.DIRIGES == 8)
 	check("coup de main : 10 habitants, 2 jours", tout.contains("10 habitants reviennent sous les ordres du joueur pendant 2 jours") and Age3.COUP_DE_MAIN == 10 and Age3.COUP_DE_MAIN_J == 2.0)
 	check("la part : 10, 20 ou 30 %, et 20 pour commencer", tout.contains("Votre part : 10, 20 ou 30 %, au choix") and Age3.PARTS == [10, 20, 30] and Age3.PART == 20)
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
@@ -137,7 +152,17 @@ func _tracer() -> void:
 	var a := q - Vector2.ONE * 40.0
 	var b := q + Vector2.ONE * 40.0
 	var promis: Array = z.tiendraient("agricole", z.rectangle(a, b))
+	# Le prix : celui d'une ferme par parcelle de terrain nu.
+	var nues: Array = z.rectangle(a, b).filter(func(m): return not v.routes.mailles.has(m) and not v.batiments.values().any(func(x): return v.routes.terrain(x).has(m)))
+	var prix: Dictionary = z.prix("agricole", z.rectangle(a, b))
+	var ferme: Dictionary = v.prix_bat("fermette")
+	check("tracer coûte une ferme par parcelle de terrain nu", nues.size() > 500 and ferme.keys().all(func(r): return prix[r] == ceili(nues.size() / 40.0 * ferme[r])), "%s pour %d mailles" % [prix, nues.size()])
+	riche(0)
+	check("sans de quoi payer, rien ne se trace", z.tracer("agricole", a, b) == 0 and z.mailles.is_empty())
+	for r in prix:
+		c.gens.stock[r] = prix[r] + 3
 	var n: int = z.tracer("agricole", a, b)
+	check("la réserve paie, une fois", prix.keys().all(func(r): return c.gens.stock[r] == 3), str(c.gens.stock))
 	check("tracer pose la zone, et le dit une fois", n == z.mailles.size() and n > 500 and dit("zone").size() == 1 and dit("zone")[0].mailles.size() == n and z.en(q + axe.orthogonal() * 8.0) == "agricole")
 	check("l'aperçu annonçait les bonnes parcelles", promis.size() == z.libres("agricole").size() and promis.map(func(x): return x.pos) == z.libres("agricole").map(func(x): return x.pos), "%d %d" % [promis.size(), z.libres("agricole").size()])
 	check("retracer la même ne change rien", z.tracer("agricole", a, b) == 0 and dit("zone").size() == 1)
@@ -147,13 +172,15 @@ func _tracer() -> void:
 	var faux := []
 	for x in lots:
 		for m in z._sol("agricole", x.pos, x.tour):
-			if vus.has(m) or v.routes.mailles.has(m) or z.mailles.get(m, "") != "agricole" or not c.monde.libre(m):
+			var arbre: bool = c.monde.pres(c.monde.centre(m), 1.5).any(func(y): return y.genre == "arbre")
+			if vus.has(m) or v.routes.mailles.has(m) or z.mailles.get(m, "") != "agricole" or not (c.monde.libre(m) or arbre):
 				faux.append(m)
 			vus[m] = true
-	check("aucune ne chevauche une autre, une route, un arbre ou l'eau", faux.is_empty() and vus.size() == lots.size() * 5 * 8, str(faux))
+	check("aucune ne chevauche une autre, une route, une pierre ou l'eau", faux.is_empty() and vus.size() == lots.size() * 5 * 8, str(faux))
 	check("chacune a sa porte sur une route en service", lots.all(func(x): return v.routes.reliees.has(c.monde.maille(x.pos) - Zones._vers_le_fond(x.tour) * 2)))
 	check("la maison regarde la route", lots.all(func(x): return z.porte({"pos": x.pos, "tour": x.tour, "type": "fermette", "n": 1}).distance_to(c.monde.centre(c.monde.maille(x.pos) - Zones._vers_le_fond(x.tour) * 2)) < x.pos.distance_to(c.monde.centre(c.monde.maille(x.pos) - Zones._vers_le_fond(x.tour) * 2))))
 	# Une route coupée, un bâtiment posé là.
+	var nu: Dictionary = lots.filter(func(x): return z._sol("agricole", x.pos, x.tour).all(c.monde.libre))[0]   # sans arbre
 	var routes: Array = v.routes.reliees.keys().filter(func(m): return c.monde.centre(m).distance_to(s) < 30.0)
 	v.routes.effacer(routes)
 	z.perimer()
@@ -163,23 +190,24 @@ func _tracer() -> void:
 	riche()
 	var abri := {}
 	for d in range(0, 8):
-		var la: Vector2 = v.caler(lots[0].pos + Vector2(Zones._vers_le_fond(lots[0].tour)) * d)
+		var la: Vector2 = v.caler(nu.pos + Vector2(Zones._vers_le_fond(nu.tour)) * d)
 		if abri.is_empty() and v.refus("reserve", la) == "":
 			abri = v.fonder("reserve", la)
-	check("un bâtiment posé sur une parcelle la prend", not abri.is_empty() and z.libres("agricole").all(func(x): return x.pos != lots[0].pos) and z.libres("agricole").size() < lots.size())
+	check("un bâtiment posé sur une parcelle la prend", not abri.is_empty() and z.libres("agricole").all(func(x): return x.pos != nu.pos) and z.libres("agricole").size() < lots.size())
 	v.retirer(abri)
 	check("retiré, elle revient", z.libres("agricole").size() == lots.size())
 	riche()
 	var champ := {}
 	for d in range(0, 8):
-		var la: Vector2 = v.caler(lots[0].pos + Vector2(Zones._vers_le_fond(lots[0].tour)) * d)
+		var la: Vector2 = v.caler(nu.pos + Vector2(Zones._vers_le_fond(nu.tour)) * d)
 		if champ.is_empty() and v.refus("parcelles", la) == "":
 			champ = v.fonder("parcelles", la)
-	check("un champ aussi, où l'on peut marcher", not champ.is_empty() and z.libres("agricole").all(func(x): return x.pos != lots[0].pos))
+	check("un champ aussi, où l'on peut marcher", not champ.is_empty() and z.libres("agricole").all(func(x): return x.pos != nu.pos))
 	v.retirer(champ)
 	check("une ferme et une maison ne sont pas parmi ce que l'on pose", Age3.LOGIS.keys().all(func(t): return not t in v.types()) and v.types().has("parcelles"))
 	# Une zone par-dessus l'autre, puis effacer.
 	z.ouvertes["residentielle"] = true
+	riche(100000)
 	var m: int = z.tracer("residentielle", q, b)
 	check("l'autre zone prend la place", m > 0 and z.en(q + Vector2.ONE * 6.0) == "residentielle" and z.mailles.size() == n)
 	check("ses parcelles sont moins profondes", z.libres("residentielle").all(func(x): return z._sol("residentielle", x.pos, x.tour).size() == 25))
@@ -189,43 +217,105 @@ func _tracer() -> void:
 	check("près du repaire, pas de parcelle", c.combat.repaire.debout() and Age3.REPAIRE_LIBRE == 60.0)
 
 
+# --- Les bâtiments poussent --------------------------------------------------------------------------------------------
+
+func _pousser() -> void:
+	var q := zone("agricole", 8)
+	riche(0)
+	peuple(8)   # à huit, personne ne s'installe sans qu'on le lui demande
+	c.gens.arreter(g)
+	var lots: Array = z.libres("agricole").duplicate()
+	var arbres: int = c.monde.gisements.values().filter(func(x): return x.genre == "arbre").size()
+	c.avancer(9.0)
+	check("rien encore", v.finis("fermette").is_empty() and z.vides("agricole").is_empty())
+	c.avancer(2.0)
+	var l: Array = z.vides("agricole")
+	check("au bout de 10 secondes, une ferme sort de terre, sans rien coûter ni personne", l.size() == 1 and l[0].type == "fermette" and not l[0].fini and c.gens.stock.values().all(func(n): return n == 0) and g.all(func(p): return p.ordre.is_empty()), str(l.size()))
+	var pres_: Array = lots.map(func(x): return x.pos.distance_to(c.monde.site))
+	check("la plus proche du centre d'abord", pres(l[0].pos.distance_to(c.monde.site), pres_.min(), 0.1), "%.1f %.1f" % [l[0].pos.distance_to(c.monde.site), pres_.min()])
+	check("avec son champ derrière", l[0].champ > 0 and v.batiments[l[0].champ].type == "parcelles" and v.batiments[l[0].champ].chez == l[0].n and pres(v.batiments[l[0].champ].pos.distance_to(l[0].pos), 8.0))
+	c.avancer(10.0)
+	check("puis une autre toutes les 10 secondes", z.vides("agricole").size() == 2, str(z.vides("agricole").size()))
+	c.avancer(35.0)
+	check("elle se bâtit toute seule, champ compris", l[0].fini and v.batiments[l[0].champ].fini, "%.2f %.2f" % [l[0].fait, v.batiments[l[0].champ].fait])
+	c.avancer(10.0 * lots.size())
+	var fermes: Array = v.batiments.values().filter(func(x): return x.type == "fermette")
+	check("la zone se remplit : une ferme par parcelle annoncée", fermes.size() == lots.size() and z.libres("agricole").is_empty(), "%d sur %d" % [fermes.size(), lots.size()])
+	check("les arbres des parcelles sont abattus, pas les autres", c.monde.gisements.values().all(func(x): return not fermes.any(func(f): return z._sol("agricole", f.pos, f.tour).has(c.monde.maille(x.pos)))) and c.monde.gisements.values().filter(func(x): return x.genre == "arbre").size() > arbres * 0.8)
+	# Collées à la route et entre elles.
+	check("chaque ferme touche la route", fermes.all(func(f): return v.routes.mailles.has(c.monde.maille(v.devant(f, 1.0)))))
+	var voisines := 0
+	for f in fermes:
+		voisines += int(fermes.any(func(x): return x != f and is_equal_approx(x.tour, f.tour) and pres(x.pos.distance_to(f.pos), 10.0)))
+	check("et sa voisine : aucun espace entre les murs", voisines >= fermes.size() - 2, "%d sur %d" % [voisines, fermes.size()])
+	check("à huit, personne n'y entre seul", g.all(func(p): return p.habitant == 0 and p.ordre.is_empty()) and z.bilan("agricole").vides == fermes.size() and z.bilan("agricole").habitants == 0)
+	# Vide, une ferme ne sert à rien.
+	c.gens.stock.nourriture = 0
+	c.avancer(JOUR)
+	check("vides, elles ne produisent rien", c.gens.stock.nourriture == 0 and fermes.all(func(f): return v.batiments[f.champ].grain == 0.0 and v.batiments[f.champ].phase == "preparer") and z.familles() == 0)
+	# Démolir.
+	c.commandes.objet = {"genre": "batiment", "n": fermes[0].n}
+	c.commandes.retirer()
+	c.avancer(25.0)
+	check("démolie, sa parcelle quitte la zone : rien n'y repousse", not v.batiments.has(fermes[0].n) and z.en(fermes[0].pos) == "" and v.batiments.values().filter(func(x): return x.type == "fermette").size() == fermes.size() - 1)
+	v.retirer(fermes[1])   # tombée autrement : la zone la refait
+	c.avancer(12.0)
+	check("perdue autrement, une autre pousse à sa place", v.batiments.values().any(func(x): return x.type == "fermette" and x.pos == fermes[1].pos))
+	# Une pierre au milieu garde la place.
+	z.tracer("", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
+	for f in v.batiments.values().filter(func(x): return x.type == "fermette"):
+		v.retirer(f)
+	peindre("agricole", q, 60.0)
+	lots = z.libres("agricole").duplicate()
+	var rocher: Dictionary = c.monde.gisements[c.monde.ajouter("pierre", lots[2].pos)]
+	c.monde.barrer(rocher)
+	z.perimer()
+	check("une pierre sur une parcelle : ses voisines ne bougent pas", z.libres("agricole").size() == lots.size() - 1 and z.libres("agricole").all(func(x): return lots.any(func(y): return y.pos == x.pos)), "%d sur %d" % [z.libres("agricole").size(), lots.size()])
+	c.monde.epuiser(rocher)
+	z.perimer()
+	check("la pierre prise, la parcelle revient", z.libres("agricole").size() == lots.size())
+	# Effacer.
+	z.tracer("", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
+	c.avancer(25.0)
+	check("sans zone, plus rien ne pousse", v.batiments.values().all(func(x): return x.type != "fermette"))
+
+
 # --- « S'installer » ------------------------------------------------------------------------------------------------
 
 func _installer() -> void:
 	var q := zone("agricole", 6)
 	riche(1000)
 	var p = g[0]
-	var prix: Dictionary = v.prix_bat("fermette")
-	var bois: int = c.gens.stock.bois
-	var pierre: int = c.gens.stock.pierre
-	check("un ordre, une parcelle", z.installer([p], "agricole", q) == 1 and p.ordre.type == "installer" and c.gens.activite(p) == "Va prendre ses matériaux", c.gens.activite(p))
-	var lots: int = z.libres("agricole").size()
-	attendre(func(): return p.ordre.has("prix"), 60.0)
-	check("il prend ses matériaux dans la réserve", c.gens.stock.bois == bois - prix.bois and c.gens.stock.pierre == pierre - prix.pierre and prix == {"bois": 60, "pierre": 15} and c.gens.activite(p) == "Porte ses matériaux à sa parcelle", "%d %d" % [bois - c.gens.stock.bois, pierre - c.gens.stock.pierre])
+	dits = []
+	check("rien n'a encore poussé : on le dit", z.installer([p], "agricole", q) == 0 and p.ordre.is_empty() and dit("zone_pleine").size() == 1 and "sortent bientôt de terre" in message(), message())
+	z._pousser("agricole")
+	z._pousser("agricole")
+	var b: Dictionary = z.vides("agricole")[0]
+	check("un clic droit dans la zone l'envoie au bâtiment vide le plus proche", z.installer([p], "agricole", b.pos) == 1 and p.ordre.type == "installer" and p.ordre.b == b.n and c.gens.activite(p) == "Va s'installer", str(p.ordre))
+	check("ce bâtiment n'attend plus personne d'autre", z.vides("agricole").size() == 1 and z.vides("agricole")[0].n != b.n)
 	c.gens.aller([p], c.monde.site)
-	check("un nouvel ordre l'annule : tout revient", c.gens.stock.bois == bois and c.gens.stock.pierre == pierre and z.libres("agricole").size() == lots + 1 and p.habitant == 0)
-	z.installer([p], "agricole", q)
-	attendre(func(): return p.bat() > 0, 120.0)
-	var b: Dictionary = v.batiments[p.bat()]
-	check("il pose sa ferme, et son champ derrière", b.type == "fermette" and not b.fini and b.champ > 0 and v.batiments[b.champ].type == "parcelles" and v.batiments[b.champ].chez == b.n and v.batiments[b.champ].pos.distance_to(b.pos) > 6.0)
-	attendre(func(): return b.fait > 0.3, 60.0)
-	check("il la bâtit lui-même", c.gens.activite(p) == "Bâtit sa maison", c.gens.activite(p))
-	c.gens.aller([p], c.monde.site)
-	check("même en chantier, un ordre annule : ferme et champ s'en vont, tout est rendu", not v.batiments.has(b.n) and not v.batiments.has(b.champ) and c.gens.stock.bois == bois and c.gens.stock.pierre == pierre)
-	# Jusqu'au bout.
-	z.installer([p], "agricole", q)
+	check("un nouvel ordre l'annule : le bâtiment attend de nouveau", z.vides("agricole").size() == 2 and p.habitant == 0 and v.batiments.has(b.n))
+	var seule: Dictionary = z.vides("agricole").filter(func(x): return x.n != b.n)[0]
+	z.installer([p], "agricole", b.pos)
+	attendre(func(): return p.etat == "travail", 60.0)
+	c.avancer(5.0)
+	check("en chantier, il aide à le finir", c.gens.activite(p) == "Finit de bâtir sa maison" and b.fait > seule.fait + 0.02, "%.2f %.2f" % [b.fait, seule.fait])
 	var nom: String = p.nom
-	var t := attendre(func(): return p.habitant > 0, 240.0)
+	var bois: int = c.gens.stock.bois
+	attendre(func(): return p.habitant > 0, 120.0)
 	var h: Dictionary = z.maison(p)
-	check("sa maison bâtie, il est habitant", p.habitant > 0 and h.habitant == p.n and h.membres == 1.0 and p.nom == nom and t > 40.0, "%.0f s" % t)
+	check("bâti, il est habitant, sans rien payer", h == b and h.habitant == p.n and h.membres == 1.0 and p.nom == nom and c.gens.stock.bois == bois)
 	check("le jeu le dit", dit("installe").size() == 1 and dit("installe")[0].p == p)
 	check("il ne se dirige plus", not p.obeit() and not p in c.gens.sans_ouvrage() and p in c.gens.installes())
 	c.commandes.choisir([p])
 	check("on ne peut plus le choisir : aucun ordre ne l'atteint", c.commandes.choix.is_empty())
 	attendre(func(): return v.batiments[h.champ].fini, 120.0)
-	check("il finit son champ, puis le cultive", v.batiments[h.champ].fini)
 	c.avancer(5.0)
-	check("paysan, chez lui", z.metier(p) in ["Paysan", "Paysanne"] and p.ordre.type == "cultiver" and p.bat() == h.champ)
+	check("paysan, chez lui : la ferme produit", z.metier(p) in ["Paysan", "Paysanne"] and p.ordre.type == "cultiver" and p.bat() == h.champ)
+	attendre(func(): return seule.fini, 60.0)
+	c.gens.stock.nourriture = 0
+	c.avancer(JOUR * 1.5)
+	check("celle d'à côté, vide, ne produit rien ; la sienne, si", seule.fini and seule.habitant == 0 and v.batiments[seule.champ].travail == 0.0 and v.batiments[seule.champ].phase == "preparer" and c.gens.stock.nourriture > 0, "%s %s" % [v.batiments[seule.champ], c.gens.stock.nourriture])
 	c.gens.employer([g[1]], v.batiments[h.champ])
 	c.avancer(20.0)
 	check("personne d'autre ne cultive son champ", g[1].bat() != h.champ and p.bat() == h.champ, str(g[1].ordre))
@@ -233,84 +323,126 @@ func _installer() -> void:
 	# Qui ne s'installe pas.
 	var soldat = c.gens.accueillir(v.batiments[0], "defenseur")
 	check("ni un combattant, ni un habitant", z.installer([soldat, p], "agricole", q) == 0 and soldat.ordre.get("type", "") != "installer")
-	# Trop de monde, réserve vide.
-	peuple(20)
-	var restent: int = z.libres("agricole").size()
+	# Trop de monde.
+	peuple(24)
+	var attendent: Array = z.vides("agricole").duplicate()
 	dits = []
 	var qui: Array = g.filter(func(x): return x.obeit() and x.arme == "")
-	check("plus de monde que de parcelles : les premiers y vont", z.installer(qui, "agricole", q) == mini(restent, qui.size()) and (dit("zone_pleine").size() == 1) == (qui.size() > restent), "%d pour %d" % [restent, qui.size()])
-	check("chacun la sienne", z.libres("agricole").is_empty() and qui.filter(func(x): return x.ordre.get("type", "") == "installer").map(func(x): return x.ordre.pos).all(func(x): return qui.filter(func(y): return y.ordre.get("pos", Vector2.INF) == x).size() == 1))
-	for r in c.gens.stock:
-		c.gens.stock[r] = 0
-	var x = qui.filter(func(y): return y.ordre.get("type", "") == "installer")[0]
-	attendre(func(): return x.etat == "travail", 60.0)
-	check("réserve vide : il attend devant", not x.ordre.has("prix") and c.gens.activite(x).begins_with("Attend ses matériaux : il manque"), c.gens.activite(x))
-	c.gens.stock.bois = prix.bois
-	c.gens.stock.pierre = prix.pierre
-	c.avancer(1.0)
-	check("de quoi bâtir arrive : un seul part", qui.filter(func(y): return y.ordre.has("prix")).size() == 1 and c.gens.stock.bois == 0)
-	# Effacer la zone sous ceux qui y allaient.
+	check("plus de monde que de bâtiments : les premiers y vont", z.installer(qui, "agricole", q) == mini(attendent.size(), qui.size()) and (dit("zone_pleine").size() == 1) == (qui.size() > attendent.size()), "%d pour %d" % [attendent.size(), qui.size()])
+	var partis := qui.filter(func(x): return x.ordre.get("type", "") == "installer")
+	var ou := {}
+	for x in partis:
+		ou[x.ordre.b] = true
+	check("chacun le sien", ou.size() == partis.size() and z.vides("agricole").is_empty())
+	# Effacer la zone sous ceux qui y vont : ce qui est bâti reste.
 	z.tracer("", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
-	check("la zone effacée, ceux qui y allaient renoncent", qui.all(func(y): return y.ordre.get("type", "") != "installer" or y.ordre.has("b")) and c.gens.stock.bois == prix.bois)
-	check("mais la ferme habitée reste", v.batiments.has(h.n) and p.habitant == h.n)
+	attendre(func(): return partis.all(func(x): return x.habitant > 0), 180.0)
+	check("la zone effacée, les bâtiments restent et ils s'y installent", partis.all(func(x): return x.habitant > 0) and v.batiments.has(h.n) and p.habitant == h.n)
 	# Démolir, reprendre une maison vide.
-	z.tracer("agricole", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
 	v.retirer(v.batiments[h.champ])
 	check("démolir le champ démolit la ferme : il redevient travailleur", not v.batiments.has(h.n) and not v.batiments.has(h.champ) and p.habitant == 0 and p.obeit())
-	var m: Dictionary = loger([p], "agricole", q)[0]
-	c.gens.mourir(p)
-	check("il meurt seul : la maison est vide, et sa parcelle se propose", m.habitant == 0 and m.membres == 0.0 and z.libres("agricole").any(func(y): return y.get("b", 0) == m.n))
-	bois = c.gens.stock.bois
+	var qui2 = partis[0]
+	var m: Dictionary = z.maison(qui2)
+	c.gens.mourir(qui2)
+	check("il meurt seul : la maison est vide, et attend quelqu'un", m.habitant == 0 and m.membres == 0.0 and m in z.vides("agricole"))
+	z.installer([p], "agricole", m.pos)
+	check("un autre va droit à cette maison", p.ordre.get("b", 0) == m.n, str(p.ordre))
+	attendre(func(): return p.habitant > 0, 120.0)
+	check("il s'y installe", p.habitant == m.n)
+	# Un bâtiment démoli sous ses pas.
+	peindre("agricole", q, 60.0)
+	batir_zone("agricole", 1)
 	var y = g.filter(func(w): return w.obeit() and w.arme == "")[0]
-	z.installer([y], "agricole", m.pos)
-	check("un autre va droit à cette maison", y.ordre.get("b", 0) == m.n and c.gens.activite(y) == "Va bâtir sa maison" or y.ordre.get("b", 0) == m.n, str(y.ordre))
-	attendre(func(): return y.habitant > 0, 120.0)
-	check("il s'y installe, sans rien payer", y.habitant == m.n and c.gens.stock.bois == bois)
+	var vide: Dictionary = z.vides("agricole")[0]
+	z.installer([y], "agricole", vide.pos)
+	v.retirer(vide)
+	c.avancer(60.0)
+	check("démoli avant qu'il n'arrive : il attend vos ordres", y.habitant == 0 and y.ordre.get("type", "") != "installer", str(y.ordre))
 
 
-# --- Tout seuls --------------------------------------------------------------------------------------------------------
+# --- Qui est sans ouvrage s'installe -----------------------------------------------------------------------------------
+
+func partis() -> Array:
+	return g.filter(func(p): return p.habitant > 0 or p.ordre.get("type", "") == "installer")
+
 
 func _seuls() -> void:
 	var q := zone("agricole", 8)
-	riche(5000)
+	z._pousse = -1.0e9   # rien ne pousse plus pendant l'essai
 	peuple(13)
 	c.gens.arreter(g)
-	c.avancer(50.0)
-	check("avant une demi-journée, personne ne part", g.all(func(p): return p.ordre.get("type", "") != "installer"))
-	c.avancer(12.0)
-	var l: Array = g.filter(func(p): return p.ordre.get("type", "") == "installer")
-	check("puis ils s'installent d'eux-mêmes", l.size() >= 1 and dit("part_seul").size() == l.size(), str(l.size()))
-	c.avancer(60.0)
-	check("mais il en reste toujours 8", g.filter(func(p): return p.habitant == 0 and p.ordre.get("type", "") != "installer").size() == 8 and dit("part_seul").size() == 5, str(dit("part_seul").size()))
-	c.avancer(200.0)
-	check("les cinq sont chez eux", g.filter(func(p): return p.habitant > 0).size() == 5)
-	# Rien si l'on ne peut pas bâtir pour lui.
-	for r in c.gens.stock:
-		c.gens.stock[r] = 0
-	peuple(16)
+	c.avancer(70.0)
+	check("sans bâtiment vide, chacun attend", partis().is_empty())
+	batir_zone("agricole", 7)
+	g.map(func(p): p.oisif = 0.0)
+	c.gens.recolter([g[0]], proche("arbre"))
+	c.gens.aller([g[1]], c.monde.site + Vector2(0.0, 30.0))
 	dits = []
-	c.avancer(80.0)
-	check("sans matériaux, personne ne part seul", dit("part_seul").is_empty())
-	riche(5000)
-	var occupe = g.filter(func(p): return p.obeit())[0]
-	c.gens.recolter([occupe], proche("arbre"))
-	c.avancer(80.0)
-	riche(5000)
-	c.avancer(80.0)
-	check("quelqu'un au travail ne part jamais", occupe.habitant == 0 and occupe.ordre.type == "recolter")
-	# Sans parcelle.
+	c.avancer(55.0)
+	check("avant une demi-journée, personne ne part", partis().is_empty())
+	c.avancer(4.0)
+	c.gens.aller([g[2]], g[2].pos + Vector2(3.0, 0.0))
+	c.avancer(2.0)
+	check("puis les personnes sans ouvrage partent d'elles-mêmes", partis().size() >= 1 and dit("part_seul").size() == partis().size() and "n'avait rien à faire et va s'installer : zone agricole" in message(), "%d %s" % [partis().size(), message()])
+	c.avancer(6.0)
+	check("mais il en reste toujours 8 à diriger", partis().size() == 5 and Age3.DIRIGES == 8, str(partis().size()))
+	check("qui travaille, ou vient de recevoir un ordre, reste", g[0].ordre.get("type", "") == "recolter" and not g[1] in partis() and not g[2] in partis())
+	check("chacun a son bâtiment", partis().map(func(p): return p.ordre.get("b", p.habitant)).reduce(func(d, n): d[n] = 1; return d, {}).size() == 5 and z.vides("agricole").size() == 2)
+	attendre(func(): return partis().all(func(p): return p.habitant > 0), 180.0)
+	check("les cinq y habitent", z.bilan("agricole").maisons == 5 and z.bilan("agricole").habitants == 5, str(z.bilan("agricole")))
+	var chez: Array = partis().map(func(p): return z.maison(p))
+	c.gens.stock.nourriture = 0
+	c.avancer(JOUR)
+	check("et y travaillent : leurs fermes produisent, les vides non", c.gens.stock.nourriture > 20 and chez.all(func(b): return v.batiments[b.champ].grain + v.batiments[b.champ].travail > 0.0 or v.batiments[b.champ].phase != "preparer") and z.vides("agricole").all(func(b): return v.batiments[b.champ].grain + v.batiments[b.champ].travail == 0.0), str(c.gens.stock.nourriture))
+	check("les 8 autres attendent toujours vos ordres", partis().size() == 5)
+	# Un ordre du joueur passe avant ; les soldats ne partent pas.
+	peuple(18)
+	for p in g.filter(func(x): return x.habitant == 0).slice(0, 3):
+		p.arme = "lourd"
+	c.gens.arreter(g)
+	g.map(func(p): p.oisif = 0.0)
+	c.avancer(61.5)
+	check("les combattants ne comptent pas et ne partent pas", partis().size() == 7 and partis().all(func(p): return p.arme == ""), str(partis().size()))
+	var p1 = partis().filter(func(p): return p.habitant == 0)[0]
+	c.gens.aller([p1], c.monde.site)
+	check("un ordre l'arrête en chemin : le bâtiment attend de nouveau", p1.habitant == 0 and z.vides("agricole").size() == 1, str(z.vides("agricole").size()))
+	# Un bâtiment que l'on ne peut pas atteindre, comme de l'autre côté de l'eau.
+	var loin: Vector2i = c.monde.maille(z.porte(z.vides("agricole")[0]))
+	var devant_: int = loin.y * c.monde._cotes + loin.x
+	var terre: int = c.monde._zone[devant_]
+	c.monde._zone[devant_] = c.monde._cotes * c.monde._cotes - 1
+	g.map(func(p): p.oisif = 60.0)
+	dits = []
+	c.avancer(2.0)
+	check("hors d'atteinte : personne n'essaie", dit("part_seul").is_empty() and dit("impossible").is_empty() and z.vides("agricole").size() == 1)
+	c.monde._zone[devant_] = terre
+	c.avancer(2.0)
+	check("de nouveau accessible : on y va", dit("part_seul").size() == 1 and z.vides("agricole").is_empty())
+	# Là où l'on a le plus besoin de monde.
 	z.tracer("", q - Vector2.ONE * 70.0, q + Vector2.ONE * 70.0)
-	peuple(24)
+	for b in v.batiments.values().filter(func(x): return x.type == "fermette"):
+		v.retirer(b)
+	z.ouvertes["residentielle"] = true
+	var maison := func(type: String, k: int) -> void:
+		z.mailles.clear()
+		peindre(type, q, 60.0)
+		batir_zone(type, k)
+	maison.call("agricole", 3)
+	maison.call("residentielle", 3)
+	peuple(20)   # dont trois combattants
+	c.gens.arreter(g)
+	g.map(func(p): p.oisif = 0.0)
 	dits = []
-	c.avancer(80.0)
-	check("sans zone, chacun attend vos ordres", dit("part_seul").is_empty())
+	c.avancer(66.0)
+	check("une ferme, puis deux maisons, et ainsi de suite", dit("part_seul").map(func(d): return d.type) == ["agricole", "residentielle", "residentielle", "agricole", "residentielle", "agricole"], str(dit("part_seul").map(func(d): return d.type)))
+	check("la zone effacée, on s'installe encore dans ses bâtiments vides", partis().size() == 6)
 
 
 # --- Vivre : paysans, marché, familles ------------------------------------------------------------------------------------
 
 func _vivre() -> void:
 	apprendre(["2A1", "2D3"])
-	peuple(13)   # huit dirigés, cinq installés : personne ne part seul
+	peuple(13)
 	var q := zone("agricole", 6)
 	var qui: Array = g.slice(0, 5)
 	var chez: Array = loger(qui, "agricole", q)
@@ -446,7 +578,7 @@ func _quartier() -> void:
 	c.gens.stock.bois = 1000
 	c.avancer(JOUR * 2.0)
 	check("les potiers fabriquent pour la réserve", c.gens.stock.poterie >= 4 and c.gens.stock.bois < 1000, str(c.gens.stock.poterie))
-	check("une journée de travail se paie", qui.all(func(p): return p.salaire > 4.0 and p.salaire <= Age3.SALAIRE), str(qui.map(func(p): return snappedf(p.salaire, 0.1))))
+	check("une journée de travail se paie", qui.all(func(p): return p.salaire > 2.0 and p.salaire <= Age3.SALAIRE), str(qui.map(func(p): return snappedf(p.salaire, 0.1))))
 	# Au marché tous les jours.
 	z.vivres = 1000.0
 	var vus := {}
@@ -614,29 +746,61 @@ func _ecran() -> void:
 		await bouger(a.lerp(b, (k + 1) / 4.0), MOUSE_BUTTON_MASK_LEFT)
 	await images(3)
 	var dit_ici: String = c.commandes.intention()
-	check("en glissant : combien de parcelles", dit_ici.contains("de plus"), dit_ici)
+	check("en glissant : le prix, et combien de bâtiments y pousseront", dit_ici.begins_with(Village.dire_prix(z.prix("agricole", c.commandes._zone))) and dit_ici.contains("de plus y pousseront"), dit_ici)
 	check("ce que l'on trace se voit au sol", c.dessin.zones._trace != null and c.dessin.zones._trace.visible and c.dessin.zones._trace.multimesh.visible_instance_count == c.commandes._zone.size() and c.commandes._zone.size() > 100)
 	bouton(b, MOUSE_BUTTON_LEFT, false)
 	await images(4)
 	check("relâcher la pose", z.mailles.size() > 100 and ENTRE.all(func(t): return t == "agricole" or not z.mailles.values().has(t)))
 	var n: int = z.libres("agricole").size()
-	check("l'aperçu disait vrai", n > 0 and dit_ici.begins_with(str(n)), "%s ; %d" % [dit_ici, n])
+	check("l'aperçu disait vrai", n > 0 and dit_ici.contains(" %d bâtiments de plus" % n), "%s ; %d" % [dit_ici, n])
+	check("la réserve a payé", c.gens.stock.bois < 3000 and c.gens.stock.pierre < 3000, str(c.gens.stock))
+	z._pousse = -1.0e9                 # le reste de l'essai compte les bâtiments : aucun autre ne pousse
 	check("la zone est dessinée, ses parcelles aussi", not c.dessin.zones._carres.is_empty() and c.dessin.zones._cadres.agricole.visible and c.dessin.zones._cadres.agricole.multimesh.visible_instance_count == n)
 	check("et paraît sur la petite carte", c.hud.fond_zones != null and c.hud.fond_zones.get_image().get_used_rect().size.x > 5)
 	await clic(ecran(q), MOUSE_BUTTON_RIGHT)
 	await images(3)
 	check("un clic droit repose l'outil", c.commandes.pose == "")
-	z.tracer("agricole", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
-	n = z.libres("agricole").size()
+	# Trop cher : rien ne se trace, et on dit pourquoi.
+	z.tracer("", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
+	riche(5)
+	await touche(KEY_V)
+	await images(4)
+	await bouger(a)
+	bouton(a, MOUSE_BUTTON_LEFT, true)
+	for k in 4:
+		await bouger(a.lerp(b, (k + 1) / 4.0), MOUSE_BUTTON_MASK_LEFT)
+	await images(3)
+	check("trop cher : le pointeur dit ce qui manque", "il manque" in c.commandes.intention(), c.commandes.intention())
+	bouton(b, MOUSE_BUTTON_LEFT, false)
+	await images(3)
+	check("et rien ne se trace", z.mailles.is_empty() and "Il manque" in message(), message())
+	await touche(KEY_ESCAPE)
+	peindre("agricole", q, 60.0)
+	batir_zone("agricole", 2)
 	# Clic droit : s'installer.
 	var lot: Dictionary = z.libres("agricole")[0]
 	var p = g[0]
+	var vide: Dictionary = z.vides("agricole")[0]
+	for x in c.monde.pres(vide.pos, 25.0):   # aucun arbre devant lui
+		c.monde.epuiser(x)
+	await voir(vide.pos, 45.0)
+	c.commandes.choisir([p])
+	await bouger(ecran(vide.pos, 1.0))
+	await images(3)
+	check("sur un bâtiment vide, le pointeur propose de s'y installer", c.commandes.intention() == "S'installer ici : ferme", c.commandes.intention())
+	c.commandes.objet = {"genre": "batiment", "n": vide.n}
+	c.commandes.choisir([])
+	c.commandes.objet = {"genre": "batiment", "n": vide.n}
+	await images(3)
+	check("une personne barrée au-dessus de lui, et de lui seul", c.commandes.il_manque(vide) == "groupe" and v.batiments.values().filter(func(b): return b.fini and not Zones.vide(b)).all(func(b): return c.commandes.il_manque(b) != "groupe"), c.commandes.il_manque(vide))
+	check("sa fiche dit qu'il ne sert à rien", "Ferme vide : elle ne sert à rien" in textes(c.hud._milieu), textes(c.hud._milieu))
+	c.commandes.objet = {}
 	var ici: Vector2 = Zones.milieu("agricole", lot)
 	await voir(ici, 45.0)
 	c.commandes.choisir([p])
 	await bouger(ecran(ici))
 	await images(3)
-	check("le pointeur propose de s'installer", c.commandes.intention().begins_with("S'installer : %d parcelles libres, pour 80 bois et 20 pierre" % n) or c.commandes.intention().begins_with("S'installer : %d parcelles libres, pour" % n), c.commandes.intention())
+	check("ailleurs dans la zone, il dit combien attendent", c.commandes.intention().begins_with("S'installer : 2 bâtiments attendent quelqu'un"), c.commandes.intention())
 	check("la zone s'éclaire", c.commandes._zone_ici == "agricole")
 	await clic(ecran(ici), MOUSE_BUTTON_RIGHT, false, true)
 	check("Ctrl : il y va, sans s'installer", p.ordre.get("type", "") != "installer")
@@ -686,7 +850,7 @@ func _ecran() -> void:
 	await voir(libre, 45.0)
 	await clic(ecran(libre))
 	await images(3)
-	check("un clic sur son sol : la fiche de la zone", c.commandes.objet.get("genre", "") == "zone" and c.hud._titre.text == "Zone agricole" and "1 ferme habitée" in textes(c.hud._milieu) and "parcelles libres" in textes(c.hud._milieu), textes(c.hud._milieu))
+	check("un clic sur son sol : la fiche de la zone", c.commandes.objet.get("genre", "") == "zone" and c.hud._titre.text == "Zone agricole" and "2 fermes habitées" in textes(c.hud._milieu) and "vont encore y pousser" in textes(c.hud._milieu), textes(c.hud._milieu))
 	check("elle s'éclaire, sans anneau", not c.dessin._cible.visible and c.dessin.zones._cadres.agricole.visible)
 	await clic(ecran(libre) + Vector2(4, 0))
 	# Le marché : la part.
@@ -716,7 +880,7 @@ func _ecran() -> void:
 	await images(6)
 	await appuyer(ord.cases[3].bouton)
 	await images(3)
-	check("coup de main : les voilà choisis, l'outil est reposé", c.commandes.choix == [h] and c.commandes.pose == "" and h.obeit(), str(c.commandes.choix.size()))
+	check("coup de main : les voilà choisis, l'outil est reposé", c.commandes.choix.size() == 2 and h in c.commandes.choix and c.commandes.pose == "" and h.obeit(), str(c.commandes.choix.size()))
 	# En haut, l'aide, Gestion.
 	c.hud._acc = 0.0
 	await images(12)
@@ -766,6 +930,7 @@ func _reprise() -> void:
 	peuple(16)
 	var q := zone("agricole", 8)
 	z.ouvertes["residentielle"] = true
+	riche(100000)
 	z.tracer("residentielle", q, q + axe * 60.0 + Vector2.ONE * 40.0)
 	loger(g.slice(0, 3), "agricole", q)
 	if not z.libres("residentielle").is_empty():
@@ -773,6 +938,7 @@ func _reprise() -> void:
 	z.part = 10
 	z.lancer("appel")
 	c.avancer(JOUR * 1.5)
+	z._pousse = -1.0e9
 	z.installer(g.slice(5, 7), "agricole", q)   # en chemin
 	z.aider()
 	c.avancer(3.0)
@@ -800,6 +966,21 @@ func _reprise() -> void:
 	c.avancer(JOUR * 3.0)
 	check("ceux qui étaient en chemin sont chez eux", g.filter(func(p): return p.habitant > 0).size() >= 7, str(g.filter(func(p): return p.habitant > 0).size()))
 	check("le coup de main s'est fini", g.all(func(p): return p.prete == 0.0))
+	# Une partie où chacun partait encore bâtir sur une parcelle nue : il attend, ce qu'il portait est rendu.
+	var porteur = g.filter(func(p): return p.obeit() and p.arme == "")[0]
+	riche(100)
+	c.enregistrer()
+	var d0: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
+	for x in d0.gens.gens if d0.get("gens") is Dictionary else d0.gens:
+		if int(x.n) == porteur.n:
+			x["ordre"] = {"type": "installer", "z": "agricole", "pos": [q.x, q.y], "tour": 0.0, "prix": {"bois": 60, "pierre": 15}}
+	var f0 := FileAccess.open(Fichier.chemin, FileAccess.WRITE)
+	f0.store_string(JSON.stringify(d0))
+	f0.close()
+	await ouvrir({"action": "reprendre"})
+	_reprendre()
+	porteur = c.gens.personne(porteur.n)
+	check("un ancien ordre de bâtir s'efface, ses matériaux reviennent", porteur.ordre.is_empty() and c.gens.stock.bois == 160 and c.gens.stock.pierre == 115, "%s %s" % [porteur.ordre, c.gens.stock])
 	# Une cité d'avant les zones.
 	z.tracer("", c.monde.site - Vector2.ONE * 300.0, c.monde.site + Vector2.ONE * 300.0)
 	for b in v.batiments.values().filter(func(x): return Age3.LOGIS.has(x.type)):

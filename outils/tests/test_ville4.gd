@@ -325,7 +325,7 @@ func _navires() -> void:
 	check("loin de l'eau, pas de chantier naval", v.refus("chantier_naval", endroit("universite", c.monde.site, 26.0)) != "")
 	var na := naval()
 	var eau: Vector2 = c.monde.vers_l_eau(na.pos, 13.0)
-	check("il est au bord de l'eau, et la regarde", eau != Vector2.ZERO and Vector2(sin(na.tour), cos(na.tour)).dot(eau) > 0.99, "%s %.2f" % [eau, na.tour])
+	check("il est au bord de l'eau, et la regarde, d'un quart de tour à l'autre", eau != Vector2.ZERO and Vector2(sin(na.tour), cos(na.tour)).dot(eau) > 0.7 and is_equal_approx(na.tour, snappedf(na.tour, PI * 0.5)), "%s %.2f" % [eau, na.tour])
 	check("un navire demande la navigation", v.empeche(na, "navire>korra") == "Demande : Navigation maritime et fluviale", v.empeche(na, "navire>korra"))
 	check("elle se cherche au chantier naval", v.empeche(na, "4C1") == "", v.empeche(na, "4C1"))
 	apprendre(["4C1"])

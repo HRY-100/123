@@ -131,17 +131,15 @@ def camp_militaire(m, d, r):
         m.revolution([(0.0, -0.03), (0.15, -0.03), (0.15, 0.03), (0.0, 0.03)], (s * 1.75, -6.42, 4.12), "bronze", 12, "Y")
     n = 40
     for i in range(n):
-        a = 360.0 * (i + 0.5) / n
-        x, y = p.pol(0, 0, 7.7, a)
+        x, y = p.sur_rectangle(7.7, 7.7, (i + 0.5) / n)
         if y < -5.0 and abs(x) < 2.6:
             continue
-        u, v = x / 7.7, y / 7.7
+        u, v = (math.copysign(1.0, x), 0.0) if abs(x) > abs(y) else (0.0, math.copysign(1.0, y))     # vers le dehors
         for k in (-0.09, 0.09):
             xx, yy = x - v * k * 3.2, y + u * k * 3.2
             m.barre((xx, yy, -0.1), (xx + u * 0.3, yy + v * 0.3, 1.15 + r.uniform(-0.08, 0.08)), 0.07, "bois_taille", 5, 0.012)
-        b = 360.0 / n * 0.55
-        x0, y0 = p.pol(0, 0, 7.7, a - b)
-        x1, y1 = p.pol(0, 0, 7.7, a + b)
+        x0, y0 = p.sur_rectangle(7.7, 7.7, (i - 0.05) / n)
+        x1, y1 = p.sur_rectangle(7.7, 7.7, (i + 1.05) / n)
         m.barre((x0 * 1.015, y0 * 1.015, 0.55), (x1 * 1.015, y1 * 1.015, 0.55), 0.04, "bois_taille", 5)
         m.loft([[(X * 0.9, Y * 0.9, 0.0), (X * 0.97, Y * 0.97, 0.26), (X * 1.03, Y * 1.03, 0.26), (X * 1.09, Y * 1.09, 0.0)] for (X, Y) in ((x0, y0), (x1, y1))], "terre_battue")
 

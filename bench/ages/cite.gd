@@ -157,7 +157,7 @@ func atteler(b: Dictionary, vers: String, navire := false) -> void:
 
 
 func _devant(b: Dictionary) -> Vector2:
-	return village.monde.point_libre(Vector2(b.pos) + Vector2(0.0, village.infos(b).demi - 0.5))
+	return village.monde.point_libre(village.devant(b))
 
 
 ## Ce que rapporte un voyage vers cette cité, taxe retirée ou non.

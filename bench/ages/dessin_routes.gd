@@ -1,6 +1,6 @@
 extends Node3D
-## Les routes sur le sol : de la terre tassée, aux bords irréguliers, qui va jusqu'aux bâtiments qu'elle
-## touche. Un maillage par carré de 16 m, refait quand une route ou un bâtiment y change. Avec l'Ingénierie
+## Les routes sur le sol : de la terre tassée, aux bords irréguliers dans l'herbe, et qui vient toucher le terrain
+## des bâtiments qu'elle longe, sans rien entre les deux. Un maillage par carré de 16 m, refait quand une route ou un bâtiment y change. Avec l'Ingénierie
 ## civile (Âge III) : des pavés aux bords nets, et des ponts de pierre.
 
 const Monde := preload("res://bench/ages/monde.gd")
@@ -11,6 +11,7 @@ const PAVES := "res://modeles/age_03/tex_sol%s.jpg"
 const CARRE := 16.0                    # m
 const FIN := 2.0                       # points du maillage par mètre
 const DEMI := 0.95                     # demi-largeur de la route (m) [PI]
+const SOUS := 0.5                      # la terre passe sous le bord du terrain qu'elle touche (m)
 const FLOU := 0.3                      # m : la terre se perd dans l'herbe
 const TERRE := "res://modeles/age_01/tex_terre_battue%s.jpg"
 const POSER := Color(0.55, 0.95, 0.62, 0.5)
@@ -95,9 +96,10 @@ func _sol(q: Vector2) -> float:
 	return camp.monde.sol.call(q.x, q.y)
 
 
-## Un bâtiment est apparu ou parti : la route qui le touche va jusqu'à lui, ou n'y va plus.
+## Un bâtiment est apparu ou parti : la route qui le longe va jusqu'à lui, ou n'y va plus.
 func autour_de(b: Dictionary) -> void:
-	_marquer(b.pos, float(camp.village.infos(b).demi) + Monde.PAS * 2.0)
+	var c: Vector2 = camp.village.cotes(b)
+	_marquer(b.pos, maxf(c.x, c.y) + Monde.PAS * 2.0)
 
 
 func _marquer(p: Vector2, r: float) -> void:
@@ -123,7 +125,7 @@ func sans_herbe(coin: Vector2, cote: float) -> Dictionary:
 	return out
 
 
-## Traits de terre qui passent dans ce rectangle : d'une maille à la voisine, et jusqu'aux bâtiments touchés.
+## Traits de terre qui passent dans ce rectangle, d'une maille à la voisine.
 func _traits(r: Rect2) -> Array:
 	var l := []
 	var monde: Monde = camp.monde
@@ -142,18 +144,26 @@ func _traits(r: Rect2) -> Array:
 					seule = false
 			if seule:
 				l.append([monde.centre(c), monde.centre(c)])
+	return l
+
+
+## Le long des bâtiments, la terre remplit la maille, de l'axe de la route jusque sous le bord de leur terrain.
+func _bandes(r: Rect2) -> Array[Rect2]:
+	var l: Array[Rect2] = []
+	var monde: Monde = camp.monde
+	var m: Dictionary = camp.village.routes.mailles
 	for e in camp.village.batiments.values():
-		var info: Dictionary = camp.village.infos(e)
-		if e.type == "palissade" or not r.grow(info.demi).has_point(e.pos):
+		var c: Vector2 = camp.village.cotes(e) if e.type != "palissade" else Vector2.ZERO
+		if c == Vector2.ZERO or not r.grow(maxf(c.x, c.y) + Monde.PAS).has_point(e.pos):
 			continue
-		var pres := Vector2.INF
-		for c in camp.village.routes.terrain(e, 1):
-			var q := monde.centre(c)
-			if m.has(c) and q.distance_squared_to(e.pos) < pres.distance_squared_to(e.pos):
-				pres = q
-		if pres != Vector2.INF:
-			var loin: float = pres.distance_to(e.pos) - maxf(info.barre, info.demi * 0.85) + 0.3
-			l.append([pres, pres.move_toward(e.pos, maxf(loin, 0.0))])
+		for x: Vector2i in camp.village.routes.terrain(e, 1):
+			var q := monde.centre(x)
+			var d: Vector2 = q - e.pos
+			if not m.has(x) or monde.ponts.has(x) or (absf(d.x) >= c.x and absf(d.y) >= c.y):
+				continue
+			var u := Vector2(0.0, -signf(d.y)) if absf(d.x) < c.x else Vector2(-signf(d.x), 0.0)
+			var v := u.orthogonal().abs() * Monde.PAS * 0.5
+			l.append(Rect2(q - v, Vector2.ZERO).expand(q + v).expand(q + v + u * (Monde.PAS * 0.5 + SOUS)))
 	return l
 
 
@@ -173,6 +183,12 @@ func _refaire(ici: Vector2i) -> void:
 			for x in range(int(bas.x), int(haut.x) + 1):
 				var q := Vector2(x, y) / FIN
 				loin[y * n + x] = minf(loin[y * n + x], q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)))
+	for r in _bandes(Rect2(coin, Vector2.ONE * CARRE).grow(Monde.PAS)):
+		var bas := ((r.position - coin) * FIN).ceil().max(Vector2.ZERO)
+		var haut := ((r.end - coin) * FIN).floor().min(Vector2.ONE * (n - 1))
+		for y in range(int(bas.y), int(haut.y) + 1):
+			for x in range(int(bas.x), int(haut.x) + 1):
+				loin[y * n + x] = 0.0
 	var rang := {}
 	var pts := PackedVector3Array()
 	var cols := PackedColorArray()

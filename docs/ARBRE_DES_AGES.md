@@ -941,20 +941,22 @@ Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII
 | Bureaux | Grand projet | La prochaine recherche prend 2 fois moins de temps |
 
 **Comment une zone vit**
-1. Le joueur trace la zone. Il ne pose plus ces bâtiments un par un.
-2. Des travailleurs s'y installent, sur ordre du joueur ou seuls. Ils quittent alors le contrôle direct.
-3. À chaque âge, ses rues se transforment une par une.
-4. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.
+1. Le joueur trace la zone et la paie en la traçant : le prix du bâtiment pour chaque parcelle de terrain nu ★. Il ne pose plus ces bâtiments un par un.
+2. Comme dans CITÉ, des bâtiments de son type y sortent de terre tout seuls, collés à la route et les uns aux autres, en partant du centre : un toutes les 10 secondes dans chaque zone ★. Il n'y a plus rien à payer. Les arbres de la parcelle sont abattus ; la pierre et les baies se récoltent d'abord ★.
+3. À la différence de CITÉ, un bâtiment vide ne sert à rien : une ferme ne produit pas, une boutique ne vend pas, une maison n'attire aucune famille. Les personnes sans ouvrage s'y installent et y travaillent d'elles-mêmes ; le joueur peut aussi y envoyer qui il veut (demandes du propriétaire, 27 décembre 2026).
+4. À chaque âge, ses rues se transforment une par une.
+5. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.
+6. Démolir un bâtiment retire la zone sous lui : rien n'y repousse ★.
 
 **« S'installer » : le travailleur devient habitant**
-1. Le joueur sélectionne des travailleurs, puis fait un clic droit sur la zone.
-2. Chacun marche jusqu'à sa parcelle, prend ses matériaux dans la réserve, bâtit, puis change de tenue.
+1. Le joueur sélectionne des travailleurs, puis fait un clic droit sur un bâtiment vide, ou dans la zone : ils se répartissent, un par bâtiment. Une personne barrée au-dessus d'un bâtiment dit qu'il attend quelqu'un.
+2. Chacun marche jusqu'au sien, aide à le finir s'il est en chantier, puis change de tenue.
 3. Il est alors habitant. Il garde son nom, son âge et sa famille. Il gagne un logement, un métier et, dès que la monnaie existe, un salaire.
 4. Le joueur ne le dirige plus, mais peut cliquer dessus pour suivre sa vie.
 
 - **Où il habite :** le paysan dans sa ferme, l'artisan et le marchand au-dessus de leur boutique. Avec la zone résidentielle, les gens habitent un quartier et vont travailler ailleurs.
-- **Tout seul :** un travailleur sans rien à faire s'installe de lui-même après une demi-journée (1 minute). Ces départs s'arrêtent quand il ne reste que 8 travailleurs dirigés ★ : il reste toujours quelqu'un pour le bois et la pierre.
-- **Pas d'erreur définitive ★ :** tant que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
+- **Tout seul :** un travailleur sans rien à faire s'installe de lui-même dans un bâtiment vide après une demi-journée (1 minute). Il va là où l'on a le plus besoin de monde : une ferme habitée pour deux maisons, une boutique pour quatre maisons ou fermes ★. Ces départs s'arrêtent quand il ne reste que 8 travailleurs dirigés ★ : il reste toujours quelqu'un pour le bois et la pierre.
+- **Pas d'erreur définitive ★ :** tant qu'il n'est pas arrivé, ou que sa maison n'est pas bâtie, un nouvel ordre annule l'installation. Pour un soldat, un clic droit sur une zone reste un simple déplacement.
 - **Coup de main ★ (Âges III à V) :** 10 habitants reviennent sous les ordres du joueur pendant 2 jours, pour un chantier ou une attaque. Leur travail s'arrête pendant ce temps.
 - **À l'Âge VI ★ :** les derniers travailleurs dirigés deviennent les ouvriers des travaux publics.
 

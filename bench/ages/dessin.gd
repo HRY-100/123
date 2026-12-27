@@ -137,8 +137,10 @@ var _feu: OmniLight3D            # allumé quand la grande tente est debout
 var _charrette := {}             # celle du premier jour : noeud, corps, roues, charge, pos, tour
 var _repere: MeshInstance3D          # là où l'ordre a été donné
 var _repere_t := 1.0
-var _repere_r := 1.0
+var _repere_r := Vector2.ONE
 var _cible: MeshInstance3D           # ce que la souris vise, ou la chose choisie
+var _cible_formes: Array = []        # l'anneau, puis le cadre carré des bâtiments
+var _repere_formes: Array = []
 
 
 ## Derrière la planète, chaque étape laisse passer des images (camp._souffler).
@@ -172,7 +174,9 @@ func preparer(c) -> void:
 		z.position = Vector3(f.pos.x, camp.hauteur(f.pos) + 0.09, f.pos.y)
 		_zones.append(z)
 	_repere = _anneau(1.0, 0.13, ALLER)
+	_repere_formes = [_repere.mesh, _cadre(0.13, ALLER)]
 	_cible = _anneau(1.0, 0.05, CHOIX)
+	_cible_formes = [_cible.mesh, _cadre(0.05, CHOIX)]
 
 
 ## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux des Âges III et IV
@@ -390,7 +394,7 @@ func _edifier(b: Dictionary) -> void:
 	var mi := MeshInstance3D.new()
 	if v.etape == 0 and b.type != "piege":
 		mi.mesh = _maille("CHANTIER")
-		mi.scale = Vector3(info.demi / 5.0, 1.0, info.demi / 5.0)
+		mi.scale = Vector3(info.get("front", info.demi) / 5.0, 1.0, info.demi / 5.0)
 	elif (v.etape == 1 or rue == 1) and ResourceLoader.exists(_chemin(nom + "_OS")):
 		mi.mesh = _maille(nom + "_OS")
 	else:
@@ -624,9 +628,9 @@ func semer(bande: Array) -> void:
 
 ## L'herbe s'efface sous les bâtiments ; elle revient s'ils disparaissent. c, demi : terrain changé. Les
 ## carrés touchés se refont une seule fois par image, même si toute une palissade vient d'être posée.
-func tondre(c: Vector2, demi: float) -> void:
-	var a := (c - Vector2.ONE * demi) / PRE
-	var b := (c + Vector2.ONE * demi) / PRE
+func tondre(c: Vector2, demi: Vector2) -> void:
+	var a := (c - demi) / PRE
+	var b := (c + demi) / PRE
 	for z in range(floori(a.y), floori(b.y) + 1):
 		for x in range(floori(a.x), floori(b.x) + 1):
 			_a_tondre[Vector2i(x, z)] = true
@@ -635,11 +639,11 @@ func tondre(c: Vector2, demi: float) -> void:
 ## À l'ouverture : sous tout ce qui est déjà bâti et sur toutes les routes.
 func tout_tondre() -> void:
 	for b in camp.village.batiments.values():
-		tondre(b.pos, camp.village.infos(b).demi)
+		tondre(b.pos, camp.village.cotes(b))
 	for c in camp.village.routes.mailles:
-		tondre(camp.monde.centre(c), Monde.PAS * 1.5)
+		tondre(camp.monde.centre(c), Vector2.ONE * Monde.PAS * 1.5)
 	if _repaire_la():
-		tondre(camp.combat.repaire.pos, Repaire.EMPRISE)
+		tondre(camp.combat.repaire.pos, Vector2.ONE * Repaire.EMPRISE)
 
 
 ## La terre du repaire reste nue, même quand il est détruit.
@@ -656,10 +660,9 @@ func _tondre_carre(ici: Vector2i) -> void:
 	for e in camp.village.batiments.values():
 		var d: Vector2 = (e.pos - coin - Vector2.ONE * PRE * 0.5).abs()
 		if maxf(d.x, d.y) < PRE * 0.5 + 9.0:
-			var plein: bool = e.type in ["parcelles", "prairie", "palissade"]   # tout le carré du terrain, pas le rond
-			sous.append([e.pos, float(Age2.BATIMENTS[e.type].demi) * (0.95 if plein else 0.9), plein])
+			sous.append([e.pos, camp.village.etendue(Age2.BATIMENTS[e.type], e.tour)])   # tout le terrain, jusqu'au bord
 	if _repaire_la():
-		sous.append([camp.combat.repaire.pos, Armee.DEMI, true])
+		sous.append([camp.combat.repaire.pos, Vector2.ONE * Armee.DEMI])
 	var terre: Dictionary = routes.sans_herbe(coin, PRE)
 	for k in 2:
 		if carre[k] == null:
@@ -673,7 +676,7 @@ func _tondre_carre(ici: Vector2i) -> void:
 				continue
 			for e in sous:
 				var d: Vector2 = (q - e[0]).abs()
-				if (maxf(d.x, d.y) if e[2] else d.length()) < e[1]:
+				if d.x < e[1].x and d.y < e[1].y:
 					for j in [0, 1, 2, 4, 5, 6, 8, 9, 10]:
 						places[i + j] = 0.0
 					break
@@ -815,6 +818,19 @@ func _nager(g: Dictionary, n: Node3D) -> void:
 
 # --- Anneaux au sol ------------------------------------------------------------------------
 
+## Cadre carré de demi-côté 1, bord extérieur compris : le terrain d'un bâtiment.
+func _cadre(large: float, col: Color) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var i := PackedInt32Array()
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var s := v.size()
+		var t := (s + 2) % 8
+		v.append(Vector3(c.x, 0, c.y) * (1.0 - large))
+		v.append(Vector3(c.x, 0, c.y))
+		i.append_array([s, s + 1, t, t, s + 1, t + 1])
+	return _plat(v, i, col)
+
+
 func _anneau(r: float, large: float, col: Color) -> MeshInstance3D:
 	var v := PackedVector3Array()
 	var i := PackedInt32Array()
@@ -825,6 +841,16 @@ func _anneau(r: float, large: float, col: Color) -> MeshInstance3D:
 		var s := k * 2
 		var t := (k + 1) % 40 * 2
 		i.append_array([s, s + 1, t, t, s + 1, t + 1])
+	var mi := MeshInstance3D.new()
+	mi.mesh = _plat(v, i, col)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	add_child(mi)
+	return mi
+
+
+## Maille à plat, d'une seule couleur, sans ombre ni lumière.
+func _plat(v: PackedVector3Array, i: PackedInt32Array, col: Color) -> ArrayMesh:
 	var tab := []
 	tab.resize(Mesh.ARRAY_MAX)
 	tab[Mesh.ARRAY_VERTEX] = v
@@ -837,19 +863,15 @@ func _anneau(r: float, large: float, col: Color) -> MeshInstance3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_color = col
 	me.surface_set_material(0, m)
-	var mi := MeshInstance3D.new()
-	mi.mesh = me
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visible = false
-	add_child(mi)
-	return mi
+	return me
 
 
-## Repère d'ordre : l'anneau se referme sur le point ou sur la chose visée.
-func reperer(p: Vector2, rayon := 0.75, agir := false) -> void:
+## Repère d'ordre : l'anneau se referme sur le point ou sur la chose visée ; un cadre carré pour un bâtiment.
+func reperer(p: Vector2, rayon := 0.75, agir := false, cotes := Vector2.ZERO) -> void:
+	_repere.mesh = _repere_formes[int(cotes != Vector2.ZERO)]
 	_repere.position = Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.12, p.y)
 	_repere_t = 0.0
-	_repere_r = rayon
+	_repere_r = cotes if cotes != Vector2.ZERO else Vector2.ONE * rayon
 	(_repere.mesh.surface_get_material(0) as StandardMaterial3D).albedo_color = AGIR if agir else ALLER
 
 
@@ -863,13 +885,16 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"route":
 			routes.changer(d.mailles)
 			for c in d.mailles:
-				tondre(camp.monde.centre(c), Monde.PAS * 1.5)
+				tondre(camp.monde.centre(c), Vector2.ONE * Monde.PAS * 1.5)
+			for b in d.tournes:   # la façade se tourne vers la route qui arrive
+				if _batis.has(b.n):
+					_batis[b.n].noeud.rotation.y = b.tour
 		"zone":
 			zones.changer(d.mailles)
 		"chantier":
 			_edifier(d.b)
 			routes.autour_de(d.b)
-			tondre(d.b.pos, camp.village.infos(d.b).demi)
+			tondre(d.b.pos, camp.village.cotes(d.b))
 		"bati":
 			_edifier(d.b)
 		"halle":
@@ -884,7 +909,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 				_batis[d.b.n].noeud.queue_free()
 				_batis.erase(d.b.n)
 			routes.autour_de(d.b)
-			tondre(d.b.pos, camp.village.infos(d.b).demi)
+			tondre(d.b.pos, camp.village.cotes(d.b))
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
 			for b in camp.village.batiments.values():
 				if (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES].any(func(f): return f.get(b.type, {}).get("demande2", "") == d.code) \
@@ -915,7 +940,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			for g in d.otes:
 				_oter(g)
 			armee.refaire()   # s'il y en a eu un autre
-			tondre(camp.combat.repaire.pos, Repaire.EMPRISE)
+			tondre(camp.combat.repaire.pos, Vector2.ONE * Repaire.EMPRISE)
 		"repaire_breche":
 			armee.ouvrir(d.m.n)
 		"repaire_refait":
@@ -937,6 +962,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 				_abattre(d.g)
 			elif d.g.genre == "pierre":
 				_tailler(d.g)
+		"defriche":   # abattu pour bâtir, dans une zone
+			_oter(d.g)
 		"fini":
 			var g: Dictionary = d.g
 			match g.genre:
@@ -1098,8 +1125,6 @@ func _personne(p, dt: float) -> void:
 		"travail", "vers":
 			var la: bool = p.etat == "travail"
 			match p.ordre.type:
-				"installer" when p.bat() <= 0:   # en chemin avec ses matériaux
-					sac = "bois" if p.ordre.has("prix") else ""
 				"courses", "tenir":   # penchée sur les paniers, puis elle parle
 					geste = ("cueillir" if fposmod(p.temps, 7.0) < 3.0 else "parler") if la else geste
 				"chez":   # il revient du marché
@@ -1473,16 +1498,22 @@ func _montrer_choix() -> void:
 		q = Vector2.INF
 	_cible.visible = q != Vector2.INF   # rien : cueilli, abattu ou démoli à l'instant
 	if q != Vector2.INF:
-		var r := rayon(o.genre)
-		if o.genre == "batiment":
-			r = camp.village.infos(camp.village.batiments[o.n]).demi * 0.98
+		var r := Vector2.ONE * rayon(o.genre)
+		var b: Dictionary = camp.village.batiments.get(0 if o.genre == "tente" else (o.n if o.genre == "batiment" else -1), {})
+		if not b.is_empty():   # le terrain d'un bâtiment est carré
+			r = Vector2(camp.village.infos(b).get("front", camp.village.infos(b).demi), camp.village.infos(b).demi)
+			q = b.pos
+		elif o.genre == "repaire":
+			b = camp.combat.repaire.pieces[o.n]
+		_cible.mesh = _cible_formes[int(not b.is_empty())]
+		_cible.rotation.y = b.get("tour", 0.0)
 		_cible.position = Vector3(q.x, maxf(camp.hauteur(q), camp.WATER_Y) + 0.1, q.y)
-		_cible.scale = Vector3(r, 1.0, r)
+		_cible.scale = Vector3(r.x, 1.0, r.y)
 		_cible.transparency = 0.0 if o == cmd.objet else 0.5
 	_repere_t += get_process_delta_time()
 	_repere.visible = _repere_t < 0.55
 	var x := clampf(_repere_t / 0.55, 0.0, 1.0)
-	_repere.scale = Vector3.ONE * lerpf(_repere_r * 1.5, _repere_r * 0.75, ease(x, 0.4))
+	_repere.scale = Vector3(_repere_r.x, 1.0, _repere_r.y) * lerpf(1.5, 0.75, ease(x, 0.4))
 	_repere.transparency = smoothstep(0.55, 1.0, x)
 
 

@@ -1,7 +1,7 @@
 extends Node3D
 ## Les zones sur le sol : un liseré toujours visible, pâle, et une teinte rayée quand on trace, quand la zone est
 ## choisie ou quand des travailleurs peuvent s'y installer. Un maillage par carré de 16 m, refait quand la zone y
-## change. Dessine aussi ce que l'on trace, et les parcelles où quelqu'un peut s'installer.
+## change. Dessine aussi ce que l'on trace, et les parcelles où un bâtiment va pousser.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Zones := preload("res://bench/ages/zones.gd")

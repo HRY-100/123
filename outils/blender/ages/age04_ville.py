@@ -1,5 +1,5 @@
-# Âge IV, Moyen Âge : le bâtiment administratif et ce qui se refait rue par rue. Deux fermes à toit de chaume (6 m sur
-# 6), deux maisons de quartier et la maison posée à la main (10 m sur 10). Soubassement de moellons, pans de bois et
+# Âge IV, Moyen Âge : le bâtiment administratif et ce qui se refait rue par rue. Deux fermes à toit de chaume (10 m sur
+# 6), deux maisons de quartier et la maison posée à la main (10 m sur 10), toutes d'un voisin à l'autre. Soubassement de moellons, pans de bois et
 # chaux, étage en saillie sur la rue, pignon aigu, tuile ou chaume. Façade vers -Y, sur la route. Les Techniques de
 # construction ajoutent un étage aux maisons (« _ETAGE »).
 
@@ -141,72 +141,71 @@ def _bottes(m, r, x, y, n=3):
 # --- Les fermes ------------------------------------------------------------------------------------
 
 def fermette(m, d, r):
-    """Chaumière : solin de moellons, pans de bois et torchis, toit de chaume jusqu'aux portes, bûches et gerbes."""
-    p.sol(m, r, 3.1, 3.0, "terre_battue", irreg=0.05)
-    x, y, W, D = -0.35, 0.65, 4.5, 3.1
+    """Chaumière le long de la route : solin de moellons, pans de bois et torchis ; le même toit de chaume couvre, de
+    chaque côté, le passage vers le champ."""
+    p.sol(m, r, 2.95, 2.95, "terre_battue", irreg=0.05)
+    x, y, W, D, h = 0.0, -0.25, 5.9, 4.6, 2.35
     m.boite((x, y, 0.35), (W + 0.12, D + 0.12, 0.7), "moellons", 0.03)
-    _pans(m, x, y, W, D, 0.7, 1.35, 0.9, True, "torchis")
+    _pans(m, x, y, W, D, 0.7, h - 0.7, 0.9, True, "torchis")
     C = cotes(x, y, W, D)
-    p.huis(m, C[0], -0.35, 0.85, 1.7, "bois_taille", "bois_sombre", 0.17, z=0.08, bord=0.12)
-    for t in (-1.55, 1.25):
-        p.fen(m, C[0], t, 1.0, 0.5, 0.6, "bois_sombre", "ombre", 0.12, 0.08, (1, 1))
-        _volets(m, C[0], t, 1.0, 0.5, 0.6)
+    p.huis(m, C[0], -0.45, 0.9, 1.8, "bois_taille", "bois_sombre", 0.17, z=0.08, bord=0.12)
+    for t in (-2.1, 1.35):
+        p.fen(m, C[0], t, 1.0, 0.6, 0.7, "bois_sombre", "ombre", 0.12, 0.08, (1, 1))
+        _volets(m, C[0], t, 1.0, 0.6, 0.7)
     for k in (2, 3):
         p.fen(m, C[k], 0.0, 1.05, 0.45, 0.5, "bois_sombre", "ombre", 0.12, 0.08, (1, 1))
-    for s in (-1, 1):                                                             # pignons
-        q = x + s * (W * 0.5 - 0.05)
-        m.loft([[(q - s * e, yy, zz) for (yy, zz) in ((y - D * 0.5, 2.05), (y + D * 0.5, 2.05), (y, 4.1))] for e in (0.0, 0.1)], "torchis")
-        m.barre((q + s * 0.03, y, 2.05), (q + s * 0.03, y, 4.0), 0.07, "bois_sombre", 4)
-        m.barre((q + s * 0.03, y - 0.75, 3.05), (q + s * 0.03, y + 0.75, 3.05), 0.07, "bois_sombre", 4)
-    _chaume(m, x, y, W, D, 2.05, 2.1, "X", 0.42)
-    _cheminee(m, x + 1.25, y + 0.55, 2.4, 4.75, 0.5)
-    _bois(m, 2.15, 1.0, 1.4)
-    for (a, b) in ((2.35, -0.55), (2.6, -0.95), (2.15, -1.0)):
+    for q in (-4.88, -W * 0.5 + 0.05, W * 0.5 - 0.05, 4.88):                      # pignons, poteaux des passages
+        if abs(q) > 4.0:
+            for i in range(3):
+                m.boite((q - 0.06 * (1 if q > 0 else -1), y + (i - 1) * (D * 0.5 - 0.1), h * 0.5), (0.18, 0.18, h), "bois_sombre", 0.02)
+        else:
+            m.loft([[(q - e, yy, zz) for (yy, zz) in ((y - D * 0.5, h), (y + D * 0.5, h), (y, h + 2.45))] for e in (0.0, 0.1)], "torchis")
+        m.barre((q, y - D * 0.5, h), (q, y + D * 0.5, h), 0.08, "bois_sombre", 4)
+        m.barre((q, y, h), (q, y, h + 2.4), 0.07, "bois_sombre", 4)
+        m.barre((q, y - 1.1, h + 1.2), (q, y + 1.1, h + 1.2), 0.07, "bois_sombre", 4)
+    _chaume(m, x, y, 9.4, D, h, 2.5, "X", 0.4)
+    _cheminee(m, x + 1.6, y + 0.75, 2.9, 5.6, 0.55)
+    _bois(m, 3.05, 0.6, 1.5)
+    for (a, b) in ((-3.25, 1.2), (-3.3, 0.7), (-3.25, 0.2)):
         _ble(m, a, b, 0.85)
-    m.boite((-1.75, -1.35, 0.3), (1.1, 0.32, 0.08), "bois_taille", 0.02)
-    for s in (-1, 1):
-        m.boite((-1.75 + s * 0.42, -1.35, 0.13), (0.09, 0.28, 0.26), "bois_taille", 0.01)
-    _tonneau(m, 1.35, -1.35, 0.27, 0.7)
-    _choux(m, r, -1.9, -2.2, 4, 2, 0.36)
+    _tonneau(m, -3.35, -1.2, 0.27, 0.7)
+    _tonneau(m, 3.35, -0.9, 0.27, 0.7)
 
 
 def fermette_b(m, d, r):
-    """Longère, le pignon sur la route : la grange ouverte sur ses gerbes, un potager clos, trois ruches de paille."""
-    p.sol(m, r, 3.1, 3.0, "terre_battue", irreg=0.05)
-    x, y, W, D = 1.15, 0.35, 3.0, 4.6
+    """Longère, le pignon et la porte de grange sur la route ; un bas-côté de chaume de chaque côté, ses ruches de paille."""
+    p.sol(m, r, 2.95, 2.95, "terre_battue", irreg=0.05)
+    x, y, W, D, h = 0.0, -0.2, 5.7, 4.8, 2.5
     m.boite((x, y, 0.35), (W + 0.12, D + 0.12, 0.7), "moellons", 0.03)
-    _pans(m, x, y, W, D, 0.7, 1.45, 0.95, True, "torchis")
+    _pans(m, x, y, W, D, 0.7, h - 0.7, 0.95, True, "torchis")
     C = cotes(x, y, W, D)
-    p.huis(m, C[0], 0.0, 1.5, 1.9, "bois_taille", "bois_sombre", 0.17, z=0.06, bord=0.13)   # la grange
-    commun._piece_sur_cote(m, C[0], 0.0, 1.0, 0.05, 1.85, 0.09, 0.05, "ombre")
-    p.huis(m, C[2], 1.0, 0.8, 1.65, "bois_taille", "bois_sombre", 0.17, z=0.08, bord=0.11)
-    for t in (-1.2,):
-        p.fen(m, C[2], t, 1.0, 0.5, 0.6, "bois_sombre", "ombre", 0.12, 0.08, (1, 1))
-        _volets(m, C[2], t, 1.0, 0.5, 0.6)
+    p.huis(m, C[0], 0.95, 1.9, 2.0, "bois_taille", "bois_sombre", 0.17, z=0.06, bord=0.13)   # la grange
+    commun._piece_sur_cote(m, C[0], 0.95, 1.05, 0.05, 1.95, 0.09, 0.05, "ombre")
+    p.huis(m, C[0], -1.75, 0.85, 1.75, "bois_taille", "bois_sombre", 0.17, z=0.08, bord=0.11)
     for t in (-1.2, 1.0):
+        p.fen(m, C[2], t, 1.05, 0.45, 0.5, "bois_sombre", "ombre", 0.12, 0.08, (1, 1))
         p.fen(m, C[3], t, 1.05, 0.45, 0.5, "bois_sombre", "ombre", 0.12, 0.08, (1, 1))
     for s in (-1, 1):
-        _pignon(m, x, y + s * D * 0.5, W, 2.15, 2.15, s, True, "torchis")
-    p.fen(m, C[0], 0.0, 2.55, 0.6, 0.7, "bois_sombre", "ombre", 0.12, 0.08, (0, 0))       # le foin rentre par là
-    m.barre((x, y - D * 0.5, 3.75), (x, y - D * 0.5 - 0.75, 3.75), 0.07, "bois_sombre", 5)
-    m.barre((x, y - D * 0.5 - 0.68, 3.75), (x, y - D * 0.5 - 0.68, 2.2), 0.014, "corde", 4)
-    _chaume(m, x, y, W, D, 2.15, 2.15, "Y", 0.38)
-    _cheminee(m, x + 0.55, y + 1.2, 2.6, 4.85, 0.5)
-    _claie_basse(m, r, (-2.8, -1.9), (-2.8, 2.5))
-    _claie_basse(m, r, (-2.8, 2.5), (-0.55, 2.5))
-    _claie_basse(m, r, (-2.8, -1.9), (-1.6, -1.9))
-    _choux(m, r, -1.75, 1.6, 4, 3, 0.4)
-    _choux(m, r, -2.0, 0.25, 2, 2, 0.4)
+        _pignon(m, x, y + s * D * 0.5, W, h, 3.0, s, True, "torchis")
+    p.fen(m, C[0], 0.0, h + 0.45, 0.7, 0.8, "bois_sombre", "ombre", 0.12, 0.08, (0, 0))       # le foin rentre par là
+    m.barre((x, y - D * 0.5, h + 2.0), (x, y - D * 0.5 - 0.75, h + 2.0), 0.07, "bois_sombre", 5)
+    m.barre((x, y - D * 0.5 - 0.68, h + 2.0), (x, y - D * 0.5 - 0.68, h + 0.5), 0.014, "corde", 4)
+    _chaume(m, x, y, W, D, h, 3.0, "Y", 0.3)
+    _cheminee(m, x + 1.2, y + 1.2, 3.3, 6.0, 0.55)
+    for s in (-1, 1):
+        p.bas_cote(m, s * (W * 0.5 - 0.05), s * 4.97, y, D, 2.35, 1.95, "chaume", "bois_sombre", 0.26)
     for i in range(3):                                                             # ruches
-        m.boite((-2.35 + 0.6 * i, -1.05, 0.2), (0.45, 0.45, 0.06), "bois_taille", 0.01)
-        m.revolution([(0.19, 0.0), (0.21, 0.14), (0.17, 0.3), (0.07, 0.41), (0.0, 0.43)], (-2.35 + 0.6 * i, -1.05, 0.23), "chaume", 10)
-        m.boite((-2.35 + 0.6 * i, -1.26, 0.28), (0.08, 0.04, 0.05), "ombre")
-    _bottes(m, r, -0.95, -0.35, 2)
+        m.boite((-3.2, 0.2 + 0.6 * i, 0.2), (0.45, 0.45, 0.06), "bois_taille", 0.01)
+        m.revolution([(0.19, 0.0), (0.21, 0.14), (0.17, 0.3), (0.07, 0.41), (0.0, 0.43)], (-3.2, 0.2 + 0.6 * i, 0.23), "chaume", 10)
+        m.boite((-3.41, 0.2 + 0.6 * i, 0.28), (0.04, 0.08, 0.05), "ombre")
+    m.barre((3.2, 0.1, 0.27), (3.2, 0.9, 0.27), 0.25, "chaume", 9)
+    m.barre((3.2, 1.0, 0.27), (3.2, 1.8, 0.27), 0.25, "chaume", 9)
+    m.barre((3.2, 0.5, 0.7), (3.2, 1.4, 0.7), 0.24, "chaume", 9)
 
 
 # --- Les maisons de ville ------------------------------------------------------------------------------
 
-def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, moellons=True, toile="camp", d=True, etages=1):
+def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, moellons=True, toile="camp", d=True, etages=1, etal=1.15):
     """Pignon sur la rue : rez-de-chaussée de moellons, étages en saillie à pans de bois, toit aigu de tuiles."""
     if moellons:
         m.boite((x, y, h1 * 0.5), (W, D, h1), "moellons", 0.03)
@@ -222,9 +221,9 @@ def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, m
     for k in range(3):
         commun._piece_sur_cote(m, C[0], porte, 0.45 + 0.6 * k, 0.8, 0.06, 0.09, 0.05, "fer_forge")
     if boutique is not None:
-        _echoppe(m, C[0], boutique, 1.15, toile=toile)
+        _echoppe(m, C[0], boutique, etal, toile=toile)
     y2, D2, W2 = y - saillie * 0.5, D + saillie, W + 0.16
-    _corbeaux(m, x, y - D * 0.5, W, h1, saillie)
+    _corbeaux(m, x, y - D * 0.5, W, h1, saillie, 6)
     _pans(m, x, y2, W2, D2, h1, h2, 0.95)
     E = cotes(x, y2, W2, D2)
     for (i, t) in enumerate(_baies(W2, 0.95)):
@@ -234,7 +233,7 @@ def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, m
             p.fen(m, E[k], t, h1 + 0.8, 0.55, 0.9, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 1), piece=(k * 5 + int(t * 4)) % 16)
     z = h1 + h2
     if etages > 1:                                                                # le second, en saillie sur le premier
-        _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.3)
+        _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.3, 6)
         y2, D2, h2 = y2 - 0.13, D2 + 0.26, 2.05
         _pans(m, x, y2, W2, D2, z, h2, 0.95)
         E = cotes(x, y2, W2, D2)
@@ -255,12 +254,12 @@ def logis(m, d, r, etages=1):
     """Deux maisons mitoyennes, le pignon sur la rue, une échoppe chacune ; derrière, la cour, le puits et le bois."""
     p.sol(m, r, 4.95, 4.95, "sol", irreg=0.03)
     _dallage(m, r, 4.6, 4.6, 1.2)
-    _maison(m, -1.75, -0.55, 3.35, 5.7, 2.6, 2.3, 3.0, 0.4, -0.95, 0.65, etages=etages)
-    _maison(m, 1.8, -0.75, 3.3, 5.3, 2.5, 2.1, 2.7, 0.35, 0.95, -0.65, False, "lin", etages=etages)
-    _cheminee(m, -0.05, 0.9, 2.4, 5.9 + 2.1 * etages)
+    _maison(m, -2.47, -1.45, 4.76, 6.4, 2.6, 2.3, 3.7, 0.4, -1.5, 0.65, etages=etages, etal=2.1)
+    _maison(m, 2.47, -1.7, 4.76, 5.9, 2.5, 2.1, 3.4, 0.35, 1.5, -0.65, False, "lin", etages=etages, etal=2.1)
+    _cheminee(m, 0.0, 0.3, 2.4, 6.6 + 2.1 * etages)
     # L'enseigne en potence, à la couleur du joueur.
-    m.barre((-0.05, -3.6, 4.2), (-0.05, -4.45, 4.2), 0.035, "fer_forge", 5)
-    p.banniere(m, -0.05, -4.05, 4.18, 0.55, 0.85, (1, 0))
+    m.barre((0.0, -4.9, 4.2), (0.0, -5.95, 4.2), 0.035, "fer_forge", 5)
+    p.banniere(m, 0.0, -5.55, 4.18, 0.55, 0.85, (1, 0))
     m.revolution([(0.62, 0.0), (0.64, 0.68), (0.46, 0.7), (0.44, 0.35)], (-1.5, 3.55, 0.05), "moellons", 12)   # puits
     m.cylindre((-1.5, 3.55, 0.42), 0.45, 0.03, "eau", 12)
     for s in (-1, 1):
@@ -271,48 +270,46 @@ def logis(m, d, r, etages=1):
     p.tas_bois(m, r, 1.2, 3.0, 1.6, True, 90)
     _tonneau(m, 2.9, 2.7)
     _tonneau(m, 3.45, 3.0, 0.27, 0.7)
-    _claie_basse(m, r, (0.2, 4.45), (4.3, 4.45), 0.9)
-    _claie_basse(m, r, (4.3, 2.4), (4.3, 4.45), 0.9)
 
 
 def logis_b(m, d, r, etages=1):
     """Une grande maison d'angle, sa tourelle d'escalier et son jardin clos de murs."""
     p.sol(m, r, 4.95, 4.95, "sol", irreg=0.03)
     _dallage(m, r, 4.6, 4.6, 1.2)
-    _maison(m, -1.05, -0.6, 4.4, 5.9, 2.7, 2.35, 3.5, 0.45, 1.35, -0.75, etages=etages)
+    _maison(m, -1.97, -1.4, 5.76, 6.4, 2.7, 2.35, 4.0, 0.45, 1.95, -0.85, etages=etages, etal=2.4)
+    _maison(m, 2.97, -1.95, 3.76, 5.3, 2.5, 2.0, 2.7, 0.3, -1.0, 0.75, False, "lin", etages=etages, etal=1.4)
     haut = 2.05 * (etages - 1)
-    _cheminee(m, -2.35, 1.3, 4.6 + haut, 8.9 + haut)
+    _cheminee(m, -3.7, 0.7, 4.6 + haut, 9.2 + haut)
     # Tourelle d'escalier, au coin.
-    m.cylindre((1.75, 0.6, 2.95 + haut * 0.5), 0.95, 5.9 + haut, "moellons", 14)
+    tx, ty = 1.3, 1.35
+    m.cylindre((tx, ty, 2.95 + haut * 0.5), 0.95, 5.9 + haut, "moellons", 14)
     for (a, z) in ((60, 1.1), (100, 2.6), (60, 4.1), (100, 5.6), (60, 7.1))[:2 + etages + (etages > 1)]:
-        x, y = p.pol(1.75, 0.6, 0.95, a)
-        m.boite((x, y, z), (0.22, 0.22, 0.6), "ombre", 0.02, math.radians(a))
-    m.revolution([(1.2, 0.0), (0.95, 0.25), (0.45, 1.5), (0.0, 2.6)], (1.75, 0.6, 5.85 + haut), "tuile_ocre", 14)
-    m.sphere((1.75, 0.6, 8.5 + haut), 0.1, "bronze", 8, 6)
-    # Le jardin, derrière son mur bas.
-    for (a, b, w, l) in ((3.0, -2.1, 2.6, 0.26), (4.25, 0.9, 0.26, 6.2), (1.9, 4.0, 4.9, 0.26)):
-        m.boite((a, b, 0.55), (w, l, 1.1), "moellons", 0.03)
-        m.boite((a, b, 1.13), (w + 0.12, l + 0.12, 0.09), "tuile_ocre", 0.02)
-    _choux(m, r, 3.05, -0.75, 4, 3, 0.4)
-    _choux(m, r, 3.2, 2.0, 3, 3, 0.4)
-    m.barre((1.9, 2.95, 0.0), (1.98, 2.98, 1.5), 0.13, "bois_brut", 7, 0.08)              # pommier
+        x, y = p.pol(tx, ty, 0.95, a + 60)
+        m.boite((x, y, z), (0.22, 0.22, 0.6), "ombre", 0.02, math.radians(a + 60))
+    m.revolution([(1.2, 0.0), (0.95, 0.25), (0.45, 1.5), (0.0, 2.6)], (tx, ty, 5.85 + haut), "tuile_ocre", 14)
+    m.sphere((tx, ty, 8.5 + haut), 0.1, "bronze", 8, 6)
+    # Le jardin, derrière, clos de murs par colle.py.
+    _choux(m, r, 3.5, 1.9, 5, 3, 0.4)
+    _choux(m, r, 3.5, 3.7, 5, 4, 0.4)
+    ax, ay = -2.9, 3.3
+    m.barre((ax - 0.08, ay - 0.03, 0.0), (ax, ay, 1.5), 0.13, "bois_brut", 7, 0.08)       # pommier
     for i in range(6):
-        x, y = p.pol(1.98, 2.98, 0.5, 60 * i)
+        x, y = p.pol(ax, ay, 0.5, 60 * i)
         m.boule((x, y, 1.95 + 0.2 * (i % 2)), 0.5, "feuillage", 1, (1, 1, 0.8), 0.2, r)
-    m.boule((1.98, 2.98, 2.35), 0.55, "feuillage_clair", 1, (1, 1, 0.8), 0.2, r)
+    m.boule((ax, ay, 2.35), 0.55, "feuillage_clair", 1, (1, 1, 0.8), 0.2, r)
     for i in range(12):
-        x, y = p.pol(1.98, 2.98, 0.88, 30 * i + r.uniform(-9, 9))
+        x, y = p.pol(ax, ay, 0.88, 30 * i + r.uniform(-9, 9))
         m.boule((x, y, r.uniform(1.7, 2.35)), 0.06, "baie", 0)
-    m.barre((1.25, -2.5, 4.35), (1.25, -4.45, 4.35), 0.035, "fer_forge", 5)
-    p.banniere(m, 1.25, -4.05, 4.32, 0.6, 1.0, (1, 0))
-    _tonneau(m, 0.95, 2.95)
+    m.barre((1.02, -4.8, 4.35), (1.02, -5.95, 4.35), 0.035, "fer_forge", 5)
+    p.banniere(m, 1.02, -5.5, 4.32, 0.6, 1.0, (1, 0))
+    _tonneau(m, -0.6, 2.6)
 
 
 def maison(m, d, r, etages=1):
     """La maison que l'on bâtit soi-même : trois niveaux, toit à deux pans sur la rue, lucarnes, galerie sur la cour."""
     p.sol(m, r, 4.7, 4.6, "sol", irreg=0.05)
     _dallage(m, r, 4.2, 4.2, 1.2)
-    x, y, W, D = 0.0, 0.0, 6.4, 4.6
+    x, y, W, D = 0.0, -1.95, 9.7, 5.4
     m.boite((x, y, 1.3), (W, D, 2.6), "moellons", 0.03)
     for (a, b) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         for k in range(6):
@@ -320,13 +317,13 @@ def maison(m, d, r, etages=1):
             m.boite((x + a * (W * 0.5 - l * 0.5 + 0.03), y + b * (D * 0.5 - 0.1), 0.24 + 0.42 * k), (l, 0.3, 0.34), "pierre_taille", 0.02)
     C = cotes(x, y, W, D)
     p.huis(m, C[0], 0.0, 1.2, 2.05, "bois_taille", "pierre_taille", 0.2, z=0.06, bord=0.2)
-    for s in (-1, 1):
-        p.fen(m, C[0], s * 1.9, 0.95, 1.05, 1.05, "pierre_taille", ep=0.12, bord=0.12, croix=(1, 1), piece=4 + s)
-        _volets(m, C[0], s * 1.9, 0.95, 1.05, 1.05)
+    for t in (-3.7, -1.85, 1.85, 3.7):
+        p.fen(m, C[0], t, 0.95, 0.85, 1.05, "pierre_taille", ep=0.12, bord=0.12, croix=(1, 1), piece=4 + int(t))
+        _volets(m, C[0], t, 0.95, 0.85, 1.05)
     for k in (1, 2, 3):
         p.fen(m, C[k], 0.0, 1.1, 0.7, 0.9, "pierre_taille", ep=0.12, bord=0.1, croix=(1, 1), piece=k)
     y2, D2, W2 = y - 0.2, D + 0.4, W + 0.2
-    _corbeaux(m, x, y - D * 0.5, W, 2.6, 0.4, 7)
+    _corbeaux(m, x, y - D * 0.5, W, 2.6, 0.4, 11)
     _pans(m, x, y2, W2, D2, 2.6, 2.2, 0.95)
     E = cotes(x, y2, W2, D2)
     for (i, t) in enumerate(_baies(W2, 0.95)):
@@ -335,9 +332,9 @@ def maison(m, d, r, etages=1):
     for k in (2, 3):
         for t in _baies(D2, 0.95, (1, 3)):
             p.fen(m, E[k], t, 3.4, 0.6, 0.9, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 1), piece=k + 6)
-    z, ht = 4.8, 3.3
+    z, ht = 4.8, 3.7
     if etages > 1:                                                                 # un étage de plus, en saillie
-        _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.3, 7)
+        _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.3, 11)
         y2, D2 = y2 - 0.13, D2 + 0.26
         _pans(m, x, y2, W2, D2, z, 2.1, 0.95)
         E = cotes(x, y2, W2, D2)
@@ -354,23 +351,23 @@ def maison(m, d, r, etages=1):
         for (a, b) in (((-1, 0), (0, 1)), ((1, 0), (0, 1)), ((0, 0), (0, 1)), ((-0.55, 0.45), (0.55, 0.45)), ((-0.5, 0), (-0.5, 0.45)), ((0.5, 0), (0.5, 0.45))):
             m.barre((q + s * 0.03, y2 + a[0] * D2 * 0.5, z + a[1] * ht), (q + s * 0.03, y2 + b[0] * D2 * 0.5, z + b[1] * ht), 0.075, "bois_sombre", 4)
     p.toit(m, x, y2, W2, D2, z, ht, "tuile_ocre", 0.32, 0.17, "X")
-    for s in (-1, 1):                                                              # lucarnes
-        lx, ly = x + s * 1.55, y2 - D2 * 0.5 + 0.75
+    for s in (-1, 0, 1):                                                           # lucarnes
+        lx, ly = x + s * 3.0, y2 - D2 * 0.5 + 0.75
         m.boite((lx, ly + 0.3, z + 0.95), (0.95, 1.7, 1.2), "enduit_chaux")
         L = cotes(lx, ly + 0.3, 0.95, 1.7)
         p.fen(m, L[0], 0.0, z + 0.65, 0.5, 0.7, "bois_sombre", ep=0.12, bord=0.1, croix=(1, 1), piece=11)
         _pignon(m, lx, ly - 0.55, 0.95, z + 1.55, 0.65, -1)
         p.toit(m, lx, ly + 0.45, 0.95, 2.0, z + 1.55, 0.65, "tuile_ocre", 0.16, 0.12, "Y")
     for s in (-1, 1):
-        _cheminee(m, x + s * 2.35, y2 + 0.75, z + 1.6, z + 4.15)
-    m.barre((1.05, -2.6, 4.4), (1.05, -3.75, 4.4), 0.035, "fer_forge", 5)
-    p.banniere(m, 1.05, -3.3, 4.37, 0.6, 1.0, (1, 0))
+        _cheminee(m, x + s * 3.9, y2 + 0.75, z + 1.6, z + 4.55)
+    m.barre((0.95, -4.9, 4.4), (0.95, -6.0, 4.4), 0.035, "fer_forge", 5)
+    p.banniere(m, 0.95, -5.55, 4.37, 0.6, 1.0, (1, 0))
     p.tas_bois(m, r, -2.0, 3.1, 1.7, True, 0)
     _tonneau(m, 1.9, 2.95)
     _tonneau(m, 2.55, 2.9, 0.27, 0.7)
-    m.boite((-1.5, -3.0, 0.4), (1.3, 0.34, 0.08), "bois_taille", 0.02)
+    m.boite((-0.4, 1.2, 0.4), (1.3, 0.34, 0.08), "bois_taille", 0.02)
     for s in (-1, 1):
-        m.boite((-1.5 + s * 0.5, -3.0, 0.2), (0.1, 0.3, 0.34), "bois_taille", 0.01)
+        m.boite((-0.4 + s * 0.5, 1.2, 0.2), (0.1, 0.3, 0.34), "bois_taille", 0.01)
 
 
 def logis_etage(m, d, r):

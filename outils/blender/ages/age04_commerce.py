@@ -9,7 +9,7 @@ import commun
 import pieces as p
 from age03_cite import _dallage
 from age04_batir import _ballot, _coffre, _sac
-from age04_ville import _baies, _cheminee, _corbeaux, _pans, _pignon, _rives, _tonneau, _travees, _volets
+from age04_ville import _baies, _cheminee, _corbeaux, _maison, _pans, _pignon, _rives, _tonneau, _travees, _volets
 from commun import cotes
 
 
@@ -92,7 +92,7 @@ def drapier(m, d, r, etages=1):
     """Large maison à deux devantures, le toit parallèle à la rue, son grand pignon-lucarne ; derrière, le dépôt."""
     p.sol(m, r, 4.95, 4.95, "sol", irreg=0.03)
     _dallage(m, r, 4.7, 4.7, 1.2)
-    x, y, W, D, h1 = 0.0, -0.75, 6.7, 4.9, 2.75
+    x, y, W, D, h1 = 0.0, -2.0, 9.7, 5.3, 2.75
     m.boite((x, y, h1 * 0.5), (W, D, h1), "moellons", 0.03)
     for a in (-1, 1):
         for b in (-1, 1):
@@ -103,15 +103,15 @@ def drapier(m, d, r, etages=1):
     p.huis(m, C[0], 0.0, 1.05, 2.1, "bois_taille", "pierre_taille", 0.2, z=0.06, bord=0.16)
     for k in range(3):
         commun._piece_sur_cote(m, C[0], 0.0, 0.45 + 0.65 * k, 0.9, 0.06, 0.09, 0.05, "fer_forge")
-    for (s, n) in ((-1, 5), (1, 5)):
-        (bx, by, bz) = _devanture(m, C[0], s * 1.95, 1.9, "camp" if s < 0 else "guede")
+    for (s, n) in ((-1, 8), (1, 8)):
+        (bx, by, bz) = _devanture(m, C[0], s * 2.8, 3.0, "camp" if s < 0 else "guede")
         _draps(m, bx, by, bz, n)
     p.huis(m, C[1], 1.2, 1.3, 2.0, "bois_taille", "bois_sombre", 0.16, z=0.06, bord=0.12)      # la porte du dépôt, sur la cour
     y2, D2, W2, z = y - 0.2, D + 0.4, W + 0.2, h1
-    _corbeaux(m, x, y - D * 0.5, W, h1, 0.4, 8)
+    _corbeaux(m, x, y - D * 0.5, W, h1, 0.4, 11)
     for e in range(etages):
         if e:
-            _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.28, 8)
+            _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.28, 11)
             y2, D2 = y2 - 0.12, D2 + 0.24
         _etage(m, x, y2, W2, D2, z, 2.2 if e == 0 else 2.05, 4 + 5 * e, "enduit_ocre")
         z += 2.2 if e == 0 else 2.05
@@ -134,8 +134,8 @@ def drapier(m, d, r, etages=1):
     m.barre((0.0, ly - 1.32, z + 1.98), (0.0, ly - 1.32, z + 0.72), 0.014, "corde", 4)
     _ballot(m, 0.0, ly - 1.32, z + 0.58, 0.75, "enduit_rouge")
     for s in (-1, 1):
-        _cheminee(m, x + s * 2.4, y2 + 0.8, z + 1.2, z + 3.95)
-    _enseigne(m, 3.1, y2 - D2 * 0.5 + 0.1, h1 + 1.9, "draps")
+        _cheminee(m, x + s * 3.9, y2 + 0.8, z + 1.2, z + 3.95)
+    _enseigne(m, 0.95, y2 - D2 * 0.5 + 0.1, h1 + 1.9, "draps")
     # La cour : coffres, ballots, sacs, et la claie où sèche une pièce de drap.
     for (a, b, q) in ((-3.0, 2.6, 0.0), (-3.0, 3.25, 0.1), (-2.1, 2.75, 0.2)):
         _coffre(m, a, b, q)
@@ -152,26 +152,27 @@ def drapier(m, d, r, etages=1):
 
 
 def boulanger(m, d, r, etages=1):
-    """Pignon sur la rue, l'étage avancé sur des poteaux : l'étal de pains est à l'abri dessous. Le four derrière."""
+    """Pignon sur la rue, l'étage avancé sur des poteaux : l'étal de pains est à l'abri dessous. La maison du mitron
+    à côté, le four derrière."""
     p.sol(m, r, 4.95, 4.95, "sol", irreg=0.03)
     _dallage(m, r, 4.7, 4.7, 1.2)
-    x, y, W, D, h1 = -0.55, -0.35, 5.2, 4.9, 2.65
+    x, y, W, D, h1 = -1.75, -1.4, 6.2, 5.5, 2.65
     m.boite((x, y, 0.25), (W + 0.08, D + 0.08, 0.5), "moellons", 0.03)
     _pans(m, x, y, W, D, 0.5, h1 - 0.5, 1.0)
     C = cotes(x, y, W, D)
-    p.huis(m, C[0], 1.55, 1.0, 2.0, "bois_taille", "bois_sombre", 0.18, z=0.06, bord=0.13)
-    p.huis(m, C[0], -0.75, 2.6, 1.3, "ombre", "bois_sombre", 0.16, z=0.88, bord=0.12)
+    p.huis(m, C[0], 2.05, 1.05, 2.0, "bois_taille", "bois_sombre", 0.18, z=0.06, bord=0.13)
+    p.huis(m, C[0], -0.85, 3.3, 1.3, "ombre", "bois_sombre", 0.16, z=0.88, bord=0.12)
     f = y - D * 0.5
-    m.boite((x - 0.75, f - 0.3, 0.84), (2.8, 0.62, 0.09), "bois_taille", 0.015)
+    m.boite((x - 0.85, f - 0.3, 0.84), (3.5, 0.62, 0.09), "bois_taille", 0.015)
     for s in (-1, 1):
-        m.boite((x - 0.75 + s * 1.2, f - 0.42, 0.42), (0.12, 0.12, 0.8), "bois_sombre", 0.02)
-    _pains(m, r, x - 0.75, f - 0.3, 0.9, 8)
+        m.boite((x - 0.85 + s * 1.55, f - 0.42, 0.42), (0.12, 0.12, 0.8), "bois_sombre", 0.02)
+    _pains(m, r, x - 0.85, f - 0.3, 0.9, 11)
     p.huis(m, C[1], -1.2, 0.95, 1.95, "bois_taille", "bois_sombre", 0.16, z=0.06, bord=0.12)
     # L'étage avancé, sur trois poteaux de bois et leurs aisseliers.
     saillie = 1.0
     y2, D2, W2, z = y - saillie * 0.5, D + saillie, W + 0.16, h1
     bord = y2 - D2 * 0.5 + 0.12
-    for a in (-W * 0.5 + 0.1, 0.55, W * 0.5 - 0.1):
+    for a in (-W * 0.5 + 0.1, -0.85, 1.25, W * 0.5 - 0.1):
         m.boite((x + a, bord, 0.16), (0.36, 0.36, 0.32), "pierre_taille", 0.03)
         m.boite((x + a, bord, 0.32 + (h1 - 0.42) * 0.5), (0.2, 0.2, h1 - 0.42), "bois_sombre", 0.02)
         for s in (-1, 1):
@@ -187,14 +188,15 @@ def boulanger(m, d, r, etages=1):
             y2, D2 = y2 - 0.11, D2 + 0.22
         _etage(m, x, y2, W2, D2, z, 2.2 if e == 0 else 2.05, 2 + 6 * e, volets=False)
         z += 2.2 if e == 0 else 2.05
-    ht = 3.35
+    ht = 3.95
     for s in (-1, 1):
         _pignon(m, x, y2 + s * D2 * 0.5, W2, z, ht, s)
     E = cotes(x, y2, W2, D2)
     p.fen(m, E[0], 0.0, z + ht * 0.14, 0.6, 0.8, "bois_sombre", ep=0.16, bord=0.08, croix=(1, 1), piece=9)
     p.toit(m, x, y2, W2, D2, z, ht, "tuile_ocre", 0.32, 0.17, "Y")
     _rives(m, x, y2, W2, D2, z, ht, 0.32)
-    _enseigne(m, 1.98, bord + 0.05, h1 + 1.7, "pain")
+    _enseigne(m, 1.5, bord + 0.05, h1 + 1.7, "pain")
+    _maison(m, 3.16, -1.85, 3.44, 5.3, h1, 2.1, 2.7, 0.35, 0.95, -0.65, True, "lin", etages=etages, etal=1.35)
     # Le four, sa voûte, sa cheminée et son bois.
     m.boite((-1.5, 3.05, 0.5), (2.3, 1.9, 1.0), "moellons", 0.04)
     m.revolution([(1.0, 0.0), (0.98, 0.3), (0.78, 0.72), (0.42, 0.98), (0.0, 1.05)], (-1.5, 3.1, 0.98), "torchis", 16)
@@ -205,14 +207,14 @@ def boulanger(m, d, r, etages=1):
     m.barre((0.35, 2.35, 0.1), (0.05, 2.5, 2.0), 0.028, "bois_taille", 5)                    # la pelle à pain
     m.boite((0.02, 2.52, 2.12), (0.3, 0.04, 0.34), "bois_taille", 0.01)
     # Les sacs de farine sous un appentis, et la charrette à bras.
-    for (a, b, c) in ((3.0, 0.6, 0.05), (3.55, 0.75, 0.05), (3.2, 1.2, 0.05), (3.25, 0.85, 0.5)):
+    for (a, b, c) in ((3.0, 3.2, 0.05), (3.55, 3.35, 0.05), (3.2, 3.8, 0.05), (3.25, 3.45, 0.5)):
         _sac(m, r, a, b, c, 0.31)
-    for (a, b) in ((2.4, -0.1), (4.3, -0.1), (4.3, 1.8)):
+    for (a, b) in ((2.4, 2.5), (4.5, 2.5), (2.4, 4.5), (4.5, 4.5)):
         m.boite((a, b, 1.05), (0.13, 0.13, 2.1), "bois_sombre", 0.02)
-    m.loft([[(q, -0.45, 1.98), (q, 2.1, 2.42), (q, 2.1, 2.54), (q, -0.45, 2.1)] for q in (2.0, 4.6)], "tuile_ocre")
-    for (a, b) in ((3.0, -2.2), (3.65, -2.35)):
+    m.loft([[(q, 2.15, 1.98), (q, 4.75, 2.42), (q, 4.75, 2.54), (q, 2.15, 2.1)] for q in (2.1, 4.8)], "tuile_ocre")
+    for (a, b) in ((4.35, 1.45), (3.7, 1.35)):
         _tonneau(m, a, b)
-    p.panier(m, 3.35, -1.55, 0.3, 0.34, "chaume")
+    p.panier(m, 2.5, 1.4, 0.3, 0.34, "chaume")
 
 
 def drapier_etage(m, d, r):

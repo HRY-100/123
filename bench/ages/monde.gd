@@ -114,14 +114,15 @@ func libre(c: Vector2i) -> bool:
 	return _terre[i] == 1 and _bloque[i] == 0
 
 
-## Obstacle rond, posé (1) ou retiré (−1).
-func bloquer(p: Vector2, rayon: float, plus: int) -> void:
+## Obstacle rond, ou carré (rayon : son demi-côté), posé (1) ou retiré (−1).
+func bloquer(p: Vector2, rayon: float, plus: int, carre := false) -> void:
 	var a := maille(p - Vector2.ONE * rayon)
 	var b := maille(p + Vector2.ONE * rayon)
 	for z in range(a.y, b.y + 1):
 		for x in range(a.x, b.x + 1):
 			var c := Vector2i(x, z)
-			if c == maille(p) or centre(c).distance_to(p) < rayon:
+			var d := (centre(c) - p).abs()
+			if c == maille(p) or (maxf(d.x, d.y) if carre else d.length()) < rayon:
 				var i := z * _cotes + x
 				_bloque[i] = maxi(0, _bloque[i] + plus)
 				if _terre[i] == 1:
@@ -217,6 +218,9 @@ func _recoudre(c: Vector2i) -> void:
 ## Maille d'où l'on part. Pris dans une poche entre des bâtiments, on se faufile dehors.
 func _depart(p: Vector2, r: int) -> Vector2i:
 	var c := maille_libre(p, r)
+	var ici := maille(p)
+	if c.x < 0 and mini(ici.x, ici.y) >= 0 and maxi(ici.x, ici.y) < _cotes and _terre[ici.y * _cotes + ici.x] == 1:   # au milieu d'un bâtiment ou d'un enclos
+		c = maille_libre(p, SORTIR)
 	if c.x < 0 or _racine(_zone[c.y * _cotes + c.x]) < _cotes * _cotes:
 		return c
 	var mieux := c
@@ -255,14 +259,14 @@ func maille_libre(p: Vector2, r := 2, meme := 0) -> Vector2i:
 
 # --- Chemins ---------------------------------------------------------------------------
 
-## Points de passage de a à b, ou rien si aucun chemin n'existe.
-func chemin(a: Vector2, b: Vector2) -> PackedVector2Array:
+## Points de passage de a à b, ou rien si aucun chemin n'existe. enclos : b est derrière une clôture, où les bêtes entrent.
+func chemin(a: Vector2, b: Vector2, enclos := false) -> PackedVector2Array:
 	var vide := PackedVector2Array()
-	var ca := _depart(a, 3)
+	var ca := _depart(a if libre(maille(a)) else a + (b - a).limit_length(PAS * 0.6), 3)   # d'un terrain bâti, on sort du côté où l'on va
 	if ca.x < 0:
 		return vide
 	var z := _racine(_zone[ca.y * _cotes + ca.x])
-	var cb := maille_libre(b, 2, z)
+	var cb := maille_libre(b, SORTIR if enclos else 2, z)
 	if cb.x < 0:
 		return vide
 	if ca == cb or (vue_libre(a, b) and (paves.is_empty() or a.distance_to(b) < 12.0)):

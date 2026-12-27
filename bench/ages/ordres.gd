@@ -363,7 +363,7 @@ func _aide_zone(type: String) -> String:
 	if type == "":
 		return "Appuyer, glisser, relâcher : la zone disparaît sous le rectangle.\nLes maisons et les champs restent."
 	var z: Dictionary = Age3.ZONES[type]
-	var t := "%s\n%s : %s.\nAppuyer, glisser, relâcher : les parcelles se rangent au bord des routes.\nPuis choisir des travailleurs et cliquer à droite dans la zone. Sans rien à faire, ils s'y installent seuls." % [z.nom, z.sert, prix_texte(camp.village.prix_bat(z.bat))]
+	var t := "%s\n%s : %s par bâtiment, à payer en traçant.\nAppuyer, glisser, relâcher : les bâtiments poussent seuls, serrés au bord des routes.\nLes personnes sans ouvrage s'y installent ; clic droit dans la zone pour y envoyer celles que l'on choisit.\nSans personne, un bâtiment ne sert à rien." % [z.nom, z.sert, prix_texte(camp.village.prix_bat(z.bat))]
 	return t + ("\n" + camp.village.zones.attend(type) if camp.village.zones.attend(type) != "" else "")
 
 

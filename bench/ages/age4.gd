@@ -113,7 +113,7 @@ const METIERS := {"echoppe": ["Artisan", "Artisane"], "imprimerie": ["Imprimeur"
 # --- La zone commerciale, les commandes, la foire [PI] ------------------------------------------
 ## Voir age3.gd.
 const ZONES := {
-	"commerciale": {"nom": "Zone commerciale", "court": "Zone\ncommerciale", "age": 4, "monument": "halle", "habitants": 0, "savoir": "", "bat": "boutique", "icone": "shop", "couleur": Color(0.95, 0.42, 0.74), "sert": "Chacun y bâtit sa boutique et vit au-dessus avec sa famille"},
+	"commerciale": {"nom": "Zone commerciale", "court": "Zone\ncommerciale", "age": 4, "monument": "halle", "habitants": 0, "savoir": "", "bat": "boutique", "icone": "shop", "couleur": Color(0.95, 0.42, 0.74), "sert": "Des boutiques y poussent ; un marchand s'y installe et vit au-dessus avec sa famille"},
 }
 const LOGIS := {
 	"boutique": {"nom": "Boutique", "court": "Boutique", "demande": [], "sert": "Un marchand vend au rez-de-chaussée et vit au-dessus avec sa famille", "bois": 100, "pierre": 60, "temps": 60.0, "demi": 5.0, "barre": 3.6, "haut": 7.6, "depots": [], "loge": 0, "famille": 10, "icone": "shop", "modele": "age_04/AGE04_BOUTIQUE", "varie": true},
@@ -125,7 +125,7 @@ const FOIRE_J := 5.0
 const FOIRE := 2.0
 const CLIENT := 1.0                    # pièces que chaque habitant dépense par jour à la boutique la plus proche
 const CLIENTS := 40                    # habitants qu'une boutique sert au plus
-const BOUTIQUE_POUR := 4               # maisons et fermes : une boutique de plus, et l'on s'y installe seul
+const BOUTIQUE_POUR := 4               # maisons et fermes habitées : une boutique de plus, et l'on s'y installe seul
 const COMMANDE_J := 5.0                # jours que le marchand attend
 const COMMANDE_FOIS := 2               # par rapport au prix normal du marché, taxe comprise
 const COMMANDE_REPIT_J := 2.0          # jours entre deux marchands

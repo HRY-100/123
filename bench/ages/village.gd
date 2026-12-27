@@ -21,6 +21,7 @@ const Commerce := preload("res://bench/ages/commerce.gd")
 const Chateau := preload("res://bench/ages/chateau.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
+const AU_MUR := 0.6                    # du mur d'un bâtiment à qui se tient contre lui (m)
 const QUAI_R := 18.0                   # du bâtiment à l'eau assez profonde (m)
 const SUIVANT := {1: "Âge II", 2: "Âge III", 3: "Âge IV"}   # où mène le passage ; rien au-delà
 const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS, Age4.EVOS]   # celles de chaque âge
@@ -260,6 +261,7 @@ func relier(changees := []) -> void:
 		monde.paver(routes.mailles, Age3.PAVE)
 	var gagnes := []
 	var perdus := []
+	var tournes := []
 	for b in batiments.values():
 		if b.type in SANS_ROUTE:
 			continue
@@ -267,6 +269,8 @@ func relier(changees := []) -> void:
 		if r == b.route:
 			continue
 		b.route = r
+		if r and _faire_face(b):
+			tournes.append(b)
 		if b.fini and b.get("chez", 0) == 0:
 			(gagnes if r else perdus).append(b)
 	for b in perdus:
@@ -274,7 +278,7 @@ func relier(changees := []) -> void:
 			gens.sans_bateau(b.n)
 	zones.perimer()
 	zones.relever()
-	_dire("route", {"mailles": changees, "gagnes": gagnes, "perdus": perdus})
+	_dire("route", {"mailles": changees, "gagnes": gagnes, "perdus": perdus, "tournes": tournes})
 
 
 ## Une route le touche ; le champ d'une ferme a celle de la ferme.
@@ -440,9 +444,10 @@ func _payer(prix: Dictionary, sens := -1) -> void:
 
 # --- Bâtir ---------------------------------------------------------------------------------
 
-## Raison de ne pas pouvoir bâtir ici ; vide si l'endroit convient. pour : la personne à qui la parcelle est promise.
-func refus(type: String, p: Vector2, pour = null) -> String:
+## Raison de ne pas pouvoir bâtir ici ; vide si l'endroit convient.
+func refus(type: String, p: Vector2, tour := 0.0) -> String:
 	var demi: float = Age2.BATIMENTS[type].demi
+	var large := etendue(Age2.BATIMENTS[type], tour)
 	if absf(p.x) > monde.cote * 0.5 - demi - 4.0 or absf(p.y) > monde.cote * 0.5 - demi - 4.0:
 		return "Trop près du bord de la carte"
 	if p.distance_to(monde.site) > territoire():
@@ -451,17 +456,15 @@ func refus(type: String, p: Vector2, pour = null) -> String:
 		return "À %d m au moins du repaire des pillards" % int(Age3.REPAIRE_LIBRE)
 	for b in batiments.values():
 		var d: Vector2 = (b.pos - p).abs()
-		var e: float = demi + float(infos(b).demi)
-		if d.x < e - 0.1 and d.y < e - 0.1:
+		var e := large + cotes(b)
+		if d.x < e.x - 0.1 and d.y < e.y - 0.1:
 			return "Trop près d'un autre bâtiment"
-	if age >= 3 and zones.promise(type, p, pour):
-		return "Quelqu'un va s'installer ici"
 	var bas := INF
 	var haut := -INF
 	var c := monde.maille(p)
-	var k := floori(demi / Monde.PAS)
-	for z in range(-k, k + 1):
-		for x in range(-k, k + 1):
+	var k := Vector2i((large / Monde.PAS).floor())
+	for z in range(-k.y, k.y + 1):
+		for x in range(-k.x, k.x + 1):
 			var m := c + Vector2i(x, z)
 			var q := monde.centre(m)
 			if routes.mailles.has(m) and type != "palissade":
@@ -492,10 +495,69 @@ func caler(p: Vector2) -> Vector2:
 	return monde.centre(monde.maille(p))
 
 
-## Un camp de pêche, un aqueduc regardent l'eau.
+## Demi-côtés du terrain d'un bâtiment, le long de x et de y : un carré, sauf la ferme, plus large que profonde.
+func cotes(b: Dictionary) -> Vector2:
+	return etendue(infos(b), float(b.get("tour", 0.0)))
+
+
+static func etendue(info: Dictionary, tour: float) -> Vector2:
+	var c := Vector2(info.get("front", info.demi), info.demi)
+	return c if absf(cos(tour)) > 0.7 else Vector2(c.y, c.x)
+
+
+## Il remplit son terrain, collé à la route et à ses voisins : on en fait le tour, on ne le traverse pas.
+func rempli(b: Dictionary) -> bool:
+	return infos(b).barre > 0.0 and not b.type in ["tente", "palissade"]
+
+
+## À d m devant sa façade.
+func devant(b: Dictionary, d := 1.0) -> Vector2:
+	return Vector2(b.pos) + Vector2(sin(b.tour), cos(b.tour)) * (float(infos(b).demi) + d)
+
+
+## Un camp de pêche, un aqueduc regardent l'eau ; les autres, la route qui les longe. D'un quart de tour à l'autre : les terrains restent alignés.
 func orienter(type: String, p: Vector2) -> float:
-	var u := monde.vers_l_eau(p, 13.0) if type in AU_BORD else Vector2.ZERO
-	return atan2(u.x, u.y) if u != Vector2.ZERO else 0.0
+	if type in AU_BORD:
+		var u := monde.vers_l_eau(p, 13.0)
+		return snappedf(atan2(u.x, u.y), PI * 0.5) if u != Vector2.ZERO else 0.0
+	var info: Dictionary = Age2.BATIMENTS[type]
+	var mieux := 0.0
+	if info.barre == 0.0 or info.has("front") or type in ["tente", "palissade"]:
+		return mieux
+	var nb := 0
+	for tour: float in [0.0, PI, PI * 0.5, -PI * 0.5]:
+		var n := _longe(info, p, tour)
+		if n > nb:
+			nb = n
+			mieux = tour
+	return mieux
+
+
+## Mailles de route le long de sa façade, s'il est tourné ainsi.
+func _longe(info: Dictionary, p: Vector2, tour: float) -> int:
+	var u := Vector2i(roundi(sin(tour)), roundi(cos(tour)))
+	var k := floori(float(info.demi) / Monde.PAS)
+	return range(-k, k + 1).filter(func(t): return routes.mailles.has(monde.maille(p) + u * (k + 1) + Vector2i(u.y, u.x) * t)).size()
+
+
+## La route passe derrière ou sur le côté : il se tourne vers elle. Rend vrai s'il a tourné.
+func _faire_face(b: Dictionary) -> bool:
+	if not rempli(b) or b.type in AU_BORD or infos(b).has("front") or _longe(infos(b), b.pos, b.tour) > 0:
+		return false
+	var tour := orienter(b.type, b.pos)
+	if is_equal_approx(tour, b.tour):
+		return false
+	b.tour = tour
+	return true
+
+
+## Ce que ses murs barrent, posé (1) ou retiré (−1).
+func _barrer(b: Dictionary, sens := 1) -> void:
+	var info := infos(b)
+	if b.n == 0:
+		monde.barrer_camp(sens)
+	elif info.barre > 0.0:
+		monde.bloquer(b.pos, info.demi if rempli(b) else info.barre, sens, rempli(b))
 
 
 func _ferme_pour(p: Vector2) -> Dictionary:
@@ -510,10 +572,10 @@ func _ferme_pour(p: Vector2) -> Dictionary:
 
 ## Pose le chantier et le paie. Rend le bâtiment, ou rien (dire pourquoi : verrou, manque_pour, refus).
 ## plus : ce qui le distingue des autres du même type (une longueur de palissade a son sens et sa porte) ; pour : voir refus.
-func fonder(type: String, p: Vector2, plus := {}, pour = null) -> Dictionary:
+func fonder(type: String, p: Vector2, plus := {}) -> Dictionary:
 	p = caler(p)
 	var prix := prix_bat(type)
-	if verrou(type) != "" or manque_pour(prix) != "" or refus(type, p, pour) != "" or (type == "tente" and batiments.has(0)):
+	if verrou(type) != "" or manque_pour(prix) != "" or refus(type, p, plus.get("tour", 0.0)) != "" or (type == "tente" and batiments.has(0)):
 		return {}
 	_payer(prix)
 	var b := _neuf(_suivant if type != "tente" else 0, type, p, orienter(type, p))
@@ -523,6 +585,14 @@ func fonder(type: String, p: Vector2, plus := {}, pour = null) -> Dictionary:
 		b.refait = true
 	if type == "prairie":
 		b.ferme = _ferme_pour(p).n
+	return _planter(b)
+
+
+## Un bâtiment sort de terre dans une zone, qui a payé pour lui.
+func pousser(type: String, p: Vector2, tour: float) -> Dictionary:
+	var b := _neuf(_suivant, type, caler(p), tour)
+	if age >= 4 and Age4.REFAITS.has(type):
+		b.refait = true
 	return _planter(b)
 
 
@@ -540,16 +610,20 @@ func _planter(b: Dictionary) -> Dictionary:
 	var p: Vector2 = b.pos
 	if b.n == 0:   # le milieu du camp est là où on le pose
 		monde.site = p
-		monde.barrer_camp()
+		_barrer(b)
 		for o in [[p + Monde.TENTE, Monde.TENTE_R], [p + Monde.FEU, Monde.FEU_R]]:
 			gens.degager(o[0], o[1])
 			monde.ecarter_betes(o[0], o[1])
 			if charrette.get("par", 0) == 0 and not charrette.is_empty() and charrette.pos.distance_to(o[0]) < o[1] + 1.0:
 				charrette.pos = monde.autour(o[0], o[1] + 2.0, charrette.pos)
 	elif infos(b).barre > 0.0:
-		monde.bloquer(p, infos(b).barre, 1)
-		gens.degager(p, infos(b).barre)
-		monde.ecarter_betes(p, infos(b).barre)
+		_barrer(b)
+		if rempli(b):
+			gens.degager(p, infos(b).demi, b)
+			monde.ecarter_betes(p, infos(b).demi * 1.3)   # jusqu'aux coins, ou presque
+		else:
+			gens.degager(p, infos(b).barre)
+			monde.ecarter_betes(p, infos(b).barre)
 	zones.perimer()
 	if b.type != "palissade" and batiments.values().any(func(q): return q.type == "palissade"):
 		monde.calculer_zones()   # ce bâtiment ferme peut-être un passage
@@ -639,10 +713,7 @@ func retirer(b: Dictionary) -> void:
 		_payer(b.paye, 1)
 	batiments.erase(b.n)
 	zones.perimer()
-	if b.n == 0:
-		monde.barrer_camp(-1)
-	elif infos(b).barre > 0.0:
-		monde.bloquer(b.pos, infos(b).barre, -1)
+	_barrer(b, -1)
 	for a in monde.animaux:   # ses bêtes : un autre enclos, sinon elles repartent
 		if a.lieu == b.n:
 			_loger_bete(a, _place_libre(a))
@@ -922,10 +993,10 @@ func depot(p: Vector2, genre: String, voulu := -1) -> Array:
 		var d := p.distance_to(centre(b)) - rayon_depot(b)
 		if b.n == voulu:
 			d = -INF
-		if d < dmin and monde.zone(p) == monde.zone(monde.autour(centre(b), rayon_depot(b), p)):
+		if d < dmin and monde.zone(p) == monde.zone(aupres(b, p)):
 			dmin = d
 			mieux = b
-	return [mieux, monde.autour(centre(mieux), rayon_depot(mieux), p)]
+	return [mieux, aupres(mieux, p)]
 
 
 func centre(b: Dictionary) -> Vector2:
@@ -933,7 +1004,35 @@ func centre(b: Dictionary) -> Vector2:
 
 
 func rayon_depot(b: Dictionary) -> float:
-	return Monde.DEPOT_R if b.type == "tente" else float(infos(b).barre) + 1.0
+	if b.type == "tente":
+		return Monde.DEPOT_R
+	return float(infos(b).demi) + AU_MUR if rempli(b) else float(infos(b).barre) + 1.0
+
+
+## Où se tenir pour y déposer, y entrer ou l'attaquer, en venant de p.
+func aupres(b: Dictionary, p: Vector2) -> Vector2:
+	if not rempli(b):
+		return monde.autour(centre(b), rayon_depot(b), p)
+	var q := au_mur(b, p, monde.zone(p))
+	return q if q != Vector2.INF else au_mur(b, p)
+
+
+## La place libre la plus près de p, au pied de ses murs ; z : dans ce morceau de terre ; pris : pas à côté de celles-là.
+func au_mur(b: Dictionary, p: Vector2, z := 0, pris := []) -> Vector2:
+	var demi: float = infos(b).demi
+	var mieux := Vector2.INF
+	var dmin := INF
+	for cote in 4:
+		var u := Vector2.from_angle(cote * PI * 0.5)
+		var v := u.orthogonal()
+		var la := clampf((p - b.pos).dot(v), 0.4 - demi, demi - 0.4)   # juste en face, puis tout le long
+		for t: float in [la] + range(floori(demi)).map(func(k): return k * 2.0 + 1.0 - demi):
+			var q := Vector2(b.pos) + u * (demi + AU_MUR) + v * t
+			var d := q.distance_to(p)
+			if d < dmin and monde.libre(monde.maille(q)) and (z == 0 or monde.zone(q) == z) and not pris.any(func(o): return o.distance_to(q) < 0.85):
+				dmin = d
+				mieux = q
+	return mieux
 
 
 ## Où se tenir pour bâtir ou soigner les bêtes : autour ; pour fabriquer : devant ; pour cultiver : dans le champ.
@@ -952,9 +1051,9 @@ func place(b: Dictionary, de: Vector2, pris: Array, z: int, dedans := false) -> 
 				dmin = d
 				mieux = q
 		return mieux
+	if rempli(b):   # à l'atelier : devant la façade
+		return au_mur(b, devant(b) if b.fini and objet_de(b.type) != "" else de, z, pris)
 	var r: float = info.barre + 0.9 if info.barre > 0.0 else maxf(info.demi * 0.75, 0.9)
-	if b.fini and objet_de(b.type) != "":   # à l'atelier : devant, là où sont les pots et les métiers
-		de = centre(b) + Vector2(0.0, r + 1.0)
 	var a0 := (de - centre(b)).angle()
 	for k in 20:
 		var q := centre(b) + Vector2.from_angle(a0 + TAU * k / 20.0) * r
@@ -1243,7 +1342,7 @@ func parquer(a: Dictionary, b: Dictionary, chez := b) -> void:
 	a.foyer = b.pos
 	a.rayon = maxf(float(infos(b).barre) - 1.5, 5.0 if b.type == "prairie" else 1.0)
 	var q: Vector2 = a.foyer + Vector2.from_angle(monde.alea.randf() * TAU) * a.rayon * sqrt(monde.alea.randf())
-	a.trajet = monde.chemin(a.pos, q) if a.pos.distance_to(b.pos) > a.rayon + 1.0 else PackedVector2Array([q])
+	a.trajet = monde.chemin(a.pos, q, true) if a.pos.distance_to(b.pos) > a.rayon + 1.0 else PackedVector2Array([q])
 	if a.trajet.is_empty():
 		a.trajet = PackedVector2Array([q])
 
@@ -1490,7 +1589,7 @@ func lire(d: Dictionary) -> void:
 	_former()
 	batiments = {}
 	for e in d.batiments:
-		var b := _neuf(int(e.n), str(e.type), Vector2(e.pos[0], e.pos[1]), float(e.tour))
+		var b := _neuf(int(e.n), str(e.type), Vector2(e.pos[0], e.pos[1]), snappedf(e.tour, PI * 0.5) if e.type in AU_BORD else float(e.tour))   # avant, en biais
 		for k in e:
 			if k in ["n", "type", "pos", "tour"]:
 				continue
@@ -1502,8 +1601,8 @@ func lire(d: Dictionary) -> void:
 					b.ralliement[k] = int(b.ralliement[k])
 		batiments[b.n] = b
 		_suivant = maxi(_suivant, b.n + 1)
-		if b.n > 0 and infos(b).barre > 0.0:
-			monde.bloquer(b.pos, infos(b).barre, 1)
+		if b.n > 0:
+			_barrer(b)
 	zones.lire(d.get("zones", {}))   # absentes avant la version 10
 	crise.lire(d.get("crise", {}))
 	rues.lire(d.get("rues", {}))

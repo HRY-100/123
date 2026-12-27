@@ -16,12 +16,12 @@ const CHATEAU := ["Clic droit sur le château fort", "S'y abriter ; clic gauche 
 const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Ranger les combattants choisis (B, puis une lettre) ; elle compte à partir de 5, serrés"],
 	["Clic droit sur le repaire des pillards", "L'assaillir : ouvrir une brèche, puis abattre la maison du chef. Les raids cessent alors"],
 	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort. Contre la pierre, il faut une bombarde"], RAMENER, CHATEAU]]
-const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; les parcelles se rangent au bord"],
-	["Travailleurs choisis, clic droit dans une zone", "S'y installer : chacun bâtit sa maison, puis vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
-	["Clic droit sur une maison vide", "S'y installer"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ses parcelles libres et ses habitants"],
+const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; elle se paie au tracé, puis ses bâtiments poussent seuls"],
+	["Travailleurs choisis, clic droit dans une zone", "S'y installer, un par bâtiment vide : chacun vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
+	["Clic droit sur un bâtiment vide", "S'y installer : sans personne, il ne sert à rien"], ["Travailleurs sans ouvrage depuis une minute", "Ils s'installent d'eux-mêmes, s'il en reste plus de 8 à diriger"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ce qui va encore y pousser et ses habitants"],
 	["Une famille a faim", "Il faut un marché, et assez de fermes : chacune nourrit sa famille et 4 autres habitants"],
 	["Zones, puis Coup de main", "10 habitants installés se dirigent de nouveau pendant 2 jours"], ["Clic sur le grenier ou le centre administratif", "Lancer la Grande moisson ou l'Appel aux familles"]]]
-const COMMERCE := ["Le commerce", [["Zones, puis Zone commerciale", "Chacun y bâtit sa boutique ; les habitants à moins de 60 m y achètent, et vous touchez votre part des ventes"],
+const COMMERCE := ["Le commerce", [["Zones, puis Zone commerciale", "Des boutiques y poussent ; tenues par quelqu'un, les habitants à moins de 60 m y achètent, et vous touchez votre part des ventes"],
 	["Clic sur la Grande Halle, puis Commandes et foire", "Livrer à un marchand de passage ce qu'il cherche, à deux fois le prix ; ouvrir la foire"]]]
 const DEBUT := ["Le premier jour", [["Personnes choisies, Bâtir, puis la grande tente", "La poser où l'on veut ; la charrette y va seule, et porte de quoi la bâtir"],
 	["Clic droit sur la charrette", "La tirer, ou y rapporter ce que l'on porte"]]]

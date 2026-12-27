@@ -470,9 +470,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_peindre_zones()
 			_montre = REFAIRE
 		"zone_ouverte":
-			dire("%s : ouverte.\nTracez-la le long d'une route (V), puis envoyez-y des travailleurs d'un clic droit.\n%s." % [Age3.ZONES[d.type].nom, Age3.ZONES[d.type].sert], 9.0)
+			dire("%s : ouverte.\nTracez-la le long d'une route (V) : les bâtiments y poussent seuls.\nVides, ils ne servent à rien : les personnes sans ouvrage s'y installent, ou celles que vous y envoyez d'un clic droit.\n%s." % [Age3.ZONES[d.type].nom, Age3.ZONES[d.type].sert], 9.0)
 		"zone_pleine":
-			dire("%s : pas de parcelle libre pour %s. Agrandissez-la, ou menez-y une route." % [Age3.ZONES[d.type].nom, _pluriel(d.nb, "personne")])
+			dire("%s : pas de bâtiment vide pour %s. %s" % [Age3.ZONES[d.type].nom, _pluriel(d.nb, "personne"),
+				"D'autres sortent bientôt de terre." if not camp.village.zones.libres(d.type).is_empty() else "Agrandissez-la, ou menez-y une route."])
 		"part_seul":
 			if float(_repete.get(quoi, 0.0)) <= 0.0:
 				dire("%s n'avait rien à faire et va s'installer : %s." % [d.p.nom, str(Age3.ZONES[d.type].nom).to_lower()])
@@ -1018,7 +1019,9 @@ func _etat_zone(type: String) -> String:
 		return z.attend(type)
 	var nom: String = {"agricole": "ferme", "commerciale": "boutique"}.get(type, "maison")
 	var l := [("1 %s habitée" % nom if d.maisons == 1 else "%d %ss habitées" % [d.maisons, nom]) + (", %d en chantier" % d.chantiers if d.chantiers > 0 else "") + (", %d vide%s" % [d.vides, "s" if d.vides > 1 else ""] if d.vides > 0 else ""),
-		"Pas de parcelle libre : agrandissez la zone le long d'une route" if d.libres == 0 else ("1 parcelle libre" if d.libres == 1 else "%d parcelles libres" % d.libres)]
+		"Plus de place : agrandissez la zone le long d'une route" if d.libres == 0 else ("1 bâtiment va encore y pousser" if d.libres == 1 else "%d bâtiments vont encore y pousser" % d.libres)]
+	if d.attendent > 0:
+		l.append("%s quelqu'un : une personne sans ouvrage, ou celle que vous y envoyez" % ("1 bâtiment attend" if d.attendent == 1 else "%d bâtiments attendent" % d.attendent))
 	if d.habitants > 0:
 		l.append("%s : %d contents, %d mécontents" % [_pluriel(d.habitants, "habitant"), d.humeurs[2], d.humeurs[0]])
 	if type == "commerciale" and d.maisons > 0:
@@ -1044,7 +1047,7 @@ func _etat_logis(b: Dictionary) -> String:
 	var z = camp.village.zones
 	var vend: bool = b.type == "boutique"
 	if b.habitant == 0:
-		return "%s vide\nClic droit avec un travailleur : il s'y installe" % ("Boutique" if vend else "Maison") if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
+		return "%s vide : elle ne sert à rien\nUne personne sans ouvrage y viendra. Travailleur choisi, clic droit ici : il s'y installe" % {"boutique": "Boutique", "fermette": "Ferme"}.get(b.type, "Maison") if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
 	var p = camp.gens.personne(b.habitant)
 	var clients: int = camp.village.commerce.clients.get(b.n, 0)
 	return "%s, %s  ·  %d personnes sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), int(b.membres), z.famille_max(b), z.dire_humeur(b)] \

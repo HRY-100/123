@@ -180,10 +180,10 @@ def arsenal(m, d, r):
 # --- Le château fort ---------------------------------------------------------------------------------------
 
 def chateau_fort(m, d, r):
-    """Enceinte à huit côtés, six tours, le châtelet et ses deux tours, le donjon carré à tourelles, le logis, la cour."""
-    p.sol(m, r, 11.0, 10.9, "terre_battue", irreg=0.04)
-    R, h = 9.0, 5.2
-    S = [_cercle(0, 0, R, 22.5 + 45 * k) for k in range(8)]                            # sommets ; le côté 5 → 6 est la façade
+    """Enceinte carrée, comme son terrain : six tours, le châtelet et ses deux tours, le donjon carré à tourelles, le logis, la cour."""
+    p.sol(m, r, 10.95, 10.9, "terre_battue", irreg=0.04)
+    R, h = 9.25, 5.2                                                                  # sommets ; le côté 5 → 6 est la façade
+    S = [(R, 0.6), (R, R), (-R, R), (-R, 0.6), (-R, -9.0), (-3.44, -9.0), (3.44, -9.0), (R, -9.0)]
     for k in range(8):
         a, b = S[k], S[(k + 1) % 8]
         u = (b[0] - a[0], b[1] - a[1])
@@ -204,7 +204,7 @@ def chateau_fort(m, d, r):
             c = M(0.55, 3.3)
             _archere(m, c[0] + u[0] * t, c[1] + u[1] * t, 3.3, math.degrees(math.atan2(n[1], n[0])))
     for k in (0, 1, 2, 3, 4, 7):
-        a = 22.5 + 45 * k
+        a = (0, 45, 135, 180, 225, 0, 0, 315)[k]
         _tour_ronde(m, *S[k], 1.45, 7.4, 14, 8, 2.9 if k in (1, 2) else 0.0, "ardoise", ((a - 35, 2.9), (a + 35, 2.9), (a, 5.2)))
     # Le châtelet : deux tours, la porte en arc, le pont-levis baissé, la bannière.
     for q in (S[5], S[6]):

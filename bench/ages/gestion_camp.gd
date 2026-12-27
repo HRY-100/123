@@ -469,7 +469,9 @@ func _explication() -> String:
 					l.append("%s : pas encore ouverte. %s." % [z.nom, v.zones.attend(type)])
 					continue
 				var d: Dictionary = v.zones.bilan(type)
-				l.append("%s : %s, %s." % [z.nom, _n(d.habitants, "habitant"), "aucune parcelle libre" if d.libres == 0 else _n(d.libres, "parcelle") + (" libre" if d.libres == 1 else " libres")])
+				l.append("%s : %s, %s." % [z.nom, _n(d.habitants, "habitant"), "plus de place pour bâtir" if d.libres == 0 else "encore %s à venir" % _n(d.libres, "bâtiment")])
+				if d.attendent > 0:
+					l.append("%s quelqu'un." % (_n(d.attendent, "bâtiment") + (" attend" if d.attendent == 1 else " attendent")))
 				if d.affames > 0:
 					l.append("%s faim." % ("1 famille a" if d.affames == 1 else "%d familles ont" % d.affames))
 				if type == "commerciale" and d.maisons > 0:
@@ -521,7 +523,7 @@ func _actions() -> Array:
 	var dit := ""
 	var ouvertes: Array = v.zones.types().filter(func(t): return v.zones.attend(t) == "")
 	if calque == "zones" and not ouvertes.is_empty():
-		return ["Tracez une zone le long d'une route, puis envoyez-y des travailleurs d'un clic droit.",
+		return ["Tracez une zone le long d'une route : ses bâtiments poussent seuls, et les personnes sans ouvrage s'y installent. Un clic droit y envoie qui vous voulez.",
 			ouvertes.map(func(t): return ["Tracer : " + str(Age3.ZONES[t].nom).to_lower(), "", Age3.ZONES[t].icone, _tracer.bind("zone_" + t)])]
 	var types: Array = BATIR_IV[calque] if v.age > 3 and BATIR_IV.has(calque) else (BATIR if v.age == 1 else BATIR_II)[calque]
 	for t in types:

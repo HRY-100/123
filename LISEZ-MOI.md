@@ -17,6 +17,7 @@ bâtir la grande tente. Quatorzième, validée le 27 décembre 2026 : la ville d
 Grande Halle, le moulin et les maisons à étages. Quinzième, validée le 27 décembre 2026 : les mouvements des personnes viennent de la Universal Animation Library de Quaternius (CC0).
 Seizième, validée le 27 décembre 2026 : l'armée de l'Âge IV ; arsenal, château fort où l'on s'abrite, arbalétrier, chevalier, bombarde, et le fort de pierre des pillards.
 Dix-septième, à valider : la zone commerciale de l'Âge IV ; des boutiques, des marchands de passage qui paient deux fois le prix, et la foire de la Grande Halle.
+Dix-huitième, à valider : des terrains carrés, des bâtiments collés à la route et entre eux ; des zones comme dans CITÉ, où les bâtiments poussent seuls, et où les personnes sans ouvrage viennent habiter et travailler.
 Les Âges V à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 

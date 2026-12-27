@@ -340,9 +340,9 @@ def aqueduc(m, d, r):
     _cypres(m, 3.5, -2.0, 3.6)
 
 
-def _maisonnette(m, x, y, W, D, h, rot, porte, r):
+def _maisonnette(m, x, y, W, D, h, rot, porte, r, axe=None, rangs=6):
     """Petite maison du village : enduit, soubassement rouge, tuiles."""
-    axe = "X" if W >= D else "Y"
+    axe = axe or ("X" if W >= D else "Y")
     m.boite((x, y, 0.1), (W + 0.25, D + 0.25, 0.2), "pierre_taille", 0.03)
     m.boite((x, y, 0.1 + h * 0.5), (W, D, h), "enduit_ocre")
     m.boite((x, y, 0.45), (W + 0.05, D + 0.05, 0.7), "enduit_rouge")
@@ -352,7 +352,7 @@ def _maisonnette(m, x, y, W, D, h, rot, porte, r):
         if k != porte and C[k][2] > 2.0:
             p.fen(m, C[k], 0.0, 1.15, 0.5, 0.55, "bois_taille", "ombre", 0.1, 0.09, (1, 1))
     zt = 0.1 + h
-    _tuiles(m, x, y, W, D, zt, 0.27 * min(W, D), 0.32, axe, 6)
+    _tuiles(m, x, y, W, D, zt, 0.27 * min(W, D), 0.32, axe, rangs)
     ht = 0.27 * min(W, D)
     if axe == "X":
         for s in (-1, 1):

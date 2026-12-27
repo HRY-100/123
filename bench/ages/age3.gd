@@ -149,20 +149,21 @@ const GARDE_ABRI := 0.5                # ce qui le touche d'un trait passé par-
 const RELEVE_J := 1.0                  # jours pour qu'un garde tombé soit remplacé
 
 # --- Les zones [PI] -------------------------------------------------------------------------
-## Type → nom, monument (type de bâtiment), habitants et évolution qu'elle demande, ce que chacun y bâtit ; age :
+## Type → nom, monument (type de bâtiment), habitants et évolution qu'elle demande, ce qui y pousse ; age :
 ## celui qui l'ouvre, s'il vient après. age4.gd ajoute la sienne, comme pour les maisons et les pouvoirs.
 static var ZONES := {
-	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "habitants": 0, "savoir": "", "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Chacun y bâtit sa ferme et son champ, puis y vit avec sa famille"},
-	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "habitants": 600, "savoir": "3A2", "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Chacun y bâtit sa maison ; il travaille ailleurs dans la cité"},
+	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "habitants": 0, "savoir": "", "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Des fermes y poussent, chacune avec son champ ; quelqu'un s'y installe et le cultive"},
+	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "habitants": 600, "savoir": "3A2", "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Des maisons y poussent ; qui s'y installe travaille ailleurs dans la cité"},
 }
 ## Ce qui se bâtit dans les zones, jamais à la main. Mêmes champs que BATS ; famille : personnes par logis ;
-## varie : un second modèle, « _B », en alterne.
+## varie : un second modèle, « _B », en alterne ; front : demi-longueur du terrain sur la rue, quand il n'est pas carré.
 static var LOGIS := {
-	"fermette": {"nom": "Ferme", "court": "Ferme", "demande": [], "sert": "Une famille de paysans et son champ", "bois": 80, "pierre": 20, "temps": 40.0, "demi": 3.0, "barre": 2.3, "haut": 3.6, "depots": [], "loge": 0, "famille": 5, "icone": "epi", "modele": "age_03/AGE03_FERMETTE", "varie": true},
+	"fermette": {"nom": "Ferme", "court": "Ferme", "demande": [], "sert": "Une famille de paysans et son champ", "bois": 80, "pierre": 20, "temps": 40.0, "demi": 3.0, "front": 5.0, "barre": 2.3, "haut": 3.6, "depots": [], "loge": 0, "famille": 5, "icone": "epi", "modele": "age_03/AGE03_FERMETTE", "varie": true},
 	"logis": {"nom": "Maison du quartier", "court": "Maison", "demande": [], "sert": "Une famille, qui travaille ailleurs dans la cité", "bois": 60, "pierre": 60, "temps": 50.0, "demi": 5.0, "barre": 3.6, "haut": 5.0, "depots": [], "loge": 0, "famille": 10, "icone": "home", "modele": "age_03/AGE03_LOGIS", "varie": true},
 }
 const OISIF_S := 60.0                  # une demi-journée sans rien à faire, et l'on s'installe seul
 const DIRIGES := 8                     # travailleurs qui ne partent jamais d'eux-mêmes
+const POUSSE_S := 10.0                 # s entre deux chantiers qui sortent de terre dans une même zone
 const PARTS := [10, 20, 30]            # votre part des récoltes (%) : contents, ni l'un ni l'autre, mécontents
 const PART := 20
 const REPAS := 5.0                     # nourriture que mange un habitant installé, par jour
