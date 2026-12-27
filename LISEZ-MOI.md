@@ -14,8 +14,8 @@ Onzième, validée le 27 décembre 2026 : les zones agricole et résidentielle (
 Douzième, validée le 27 décembre 2026 : le passage à l'Âge IV ; une crise à traverser, puis la ville se refait rue par rue aux couleurs du Moyen Âge.
 Treizième, validée le 27 décembre 2026 : « Nouvelle partie » mène au choix d'un endroit sur une planète, comme dans CITÉ, puis à l'Âge I : huit personnes et une charrette qui porte de quoi
 bâtir la grande tente. Quatorzième, validée le 27 décembre 2026 : la ville de l'Âge IV, neuf évolutions, l'atelier, l'imprimerie, l'université, le domaine, le chantier naval et ses navires, la
-Grande Halle, le moulin et les maisons à étages. Quinzième, à valider : les mouvements des personnes viennent de la Universal Animation Library de Quaternius (CC0).
-Seizième, à valider : l'armée de l'Âge IV ; arsenal, château fort où l'on s'abrite, arbalétrier, chevalier, bombarde, et le fort de pierre des pillards.
+Grande Halle, le moulin et les maisons à étages. Quinzième, validée le 27 décembre 2026 : les mouvements des personnes viennent de la Universal Animation Library de Quaternius (CC0).
+Seizième, validée le 27 décembre 2026 : l'armée de l'Âge IV ; arsenal, château fort où l'on s'abrite, arbalétrier, chevalier, bombarde, et le fort de pierre des pillards.
 La zone commerciale de l'Âge IV, puis les Âges V à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 

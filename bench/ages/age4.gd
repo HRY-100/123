@@ -2,7 +2,7 @@ extends RefCounted
 ## Âge IV : le passage, la crise que la cité doit traverser pour y arriver, la ville refaite rue par rue, puis les
 ## évolutions et les bâtiments de la ville. Noms, lieux, demandes, tailles et effets sont ceux de
 ## docs/ARBRE_DES_AGES.md (outils/tests/test_ville4.gd compare). Les nombres du passage et de la crise ont été
-## validés le 27 décembre 2026, ceux de la ville aussi ; ceux de l'armée, plus bas, sont proposés [PI].
+## validés le 27 décembre 2026, ceux de la ville et de l'armée aussi.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -82,7 +82,7 @@ const RUES_J := 4.0                    # jours pour refaire toute la ville
 const RUE_MAX := 8                     # maisons d'une rue ; plus longue, elle se refait en plusieurs fois [PI]
 const RUE_PIERRE := 5                  # par maison [PI]
 
-# --- La ville [PI] --------------------------------------------------------------------------
+# --- La ville --------------------------------------------------------------------------
 const RESEAUX := 1.5                   # Réseaux marchands : pièces de chaque vente
 const FER := 1.5                       # Métallurgie : pierre et fer récoltés
 const CHARRUE := 1.25                  # récolte de tous les champs
@@ -108,7 +108,7 @@ const POSTES := {
 }
 const METIERS := {"echoppe": ["Artisan", "Artisane"], "imprimerie": ["Imprimeur", "Imprimeuse"]}
 
-# --- L'armée [PI] -----------------------------------------------------------------------------
+# --- L'armée -----------------------------------------------------------------------------
 ## Mêmes champs que dans age3.gd, et : lieu, où il se forme ; armure, dégâts à qui en porte une ; siege, ne vise que
 ## les murs ; perce, la pierre ne l'arrête pas.
 const SOLDATS := {

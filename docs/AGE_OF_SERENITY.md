@@ -838,7 +838,7 @@ viendra ensuite.
 
 **Pas encore là** : la zone commerciale, ses commandes et ses foires ; le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
 
-## 25. Les personnes et leurs mouvements (demandé par le propriétaire le 27 décembre 2026, à valider)
+## 25. Les personnes et leurs mouvements (demandés puis validés par le propriétaire le 27 décembre 2026)
 
 Le propriétaire a demandé que les mouvements des personnes viennent de la **Universal Animation Library** de Quaternius. Sa version libre est
 sous licence CC0 : elle peut servir, être modifiée et diffusée sans condition. Les Crédits du jeu la citent.
@@ -862,7 +862,7 @@ sous licence CC0 : elle peut servir, être modifiée et diffusée sans condition
 
 **Pas encore là** : les gestes de ferme, de coupe et de combat de la deuxième bibliothèque du même auteur, que cette machine ne peut pas télécharger.
 
-## 26. L'armée de l'Âge IV (27 décembre 2026, à valider)
+## 26. L'armée de l'Âge IV (validée par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
 Les trois dernières évolutions, l'arsenal et le château fort de `docs/ARBRE_DES_AGES.md`. Ce qui est marqué [PI] n'y était pas chiffré.
 
