@@ -1,6 +1,7 @@
 extends RefCounted
 ## Corps animés du camp : personnes vêtues de peaux à l'Âge I, de tissu à l'Âge II, de tuniques teintes à l'Âge III, de cottes, de chausses et de coiffes à l'Âge IV, cerfs et chèvres. Chaque corps est un seul
-## maillage souple posé sur un squelette ; les gestes (marche, coupe, cueillette…) sont calculés.
+## maillage souple posé sur un squelette. Marche, course, attente, coups d'épée et chutes viennent de la Universal
+## Animation Library (Quaternius, CC0), transposée par outils/animations/transposer.gd ; les gestes des métiers sont calculés.
 ## Mètres, debout sur l'origine, tourné vers +Z.
 
 const PEAU := [Color(0.62, 0.43, 0.31), Color(0.53, 0.35, 0.24), Color(0.68, 0.49, 0.36), Color(0.45, 0.29, 0.2)]
@@ -28,7 +29,9 @@ const SQUELETTE := [["bassin", -1, Vector3(0, 0.93, 0)], ["torse", 0, Vector3(0,
 	["bras_g", 1, Vector3(0.185, 1.4, 0)], ["avant_g", 3, Vector3(0.21, 1.13, 0)],
 	["bras_d", 1, Vector3(-0.185, 1.4, 0)], ["avant_d", 5, Vector3(-0.21, 1.13, 0)],
 	["cuisse_g", 0, Vector3(0.095, 0.9, 0)], ["jambe_g", 7, Vector3(0.1, 0.49, 0)],
-	["cuisse_d", 0, Vector3(-0.095, 0.9, 0)], ["jambe_d", 9, Vector3(-0.1, 0.49, 0)]]
+	["cuisse_d", 0, Vector3(-0.095, 0.9, 0)], ["jambe_d", 9, Vector3(-0.1, 0.49, 0)],
+	["main_g", 4, Vector3(0.216, 0.9, 0.006)], ["main_d", 6, Vector3(-0.216, 0.9, 0.006)],
+	["pied_g", 8, Vector3(0.1, 0.07, -0.01)], ["pied_d", 10, Vector3(-0.1, 0.07, -0.01)]]
 const BASSIN := 0
 const TORSE := 1
 const TETE := 2
@@ -40,6 +43,11 @@ const CUISSE_G := 7
 const JAMBE_G := 8
 const CUISSE_D := 9
 const JAMBE_D := 10
+const MAIN_G := 11
+const MAIN_D := 12
+const PIED_G := 13
+const PIED_D := 14
+const GESTES := "res://modeles/gens/gestes.res"
 
 const SQUELETTE_CERF := [["corps", -1, Vector3(0, 0.95, 0)], ["cou", 0, Vector3(0, 1.12, 0.48)], ["tete", 1, Vector3(0, 1.5, 0.72)],
 	["av_g", 0, Vector3(0.13, 0.88, 0.42)], ["av_g2", 3, Vector3(0.13, 0.46, 0.43)],
@@ -51,6 +59,14 @@ static var _matiere: StandardMaterial3D
 static var _matiere_gens: StandardMaterial3D
 static var _matiere_pillards: StandardMaterial3D
 static var _mailles := {}
+static var _gestes: AnimationLibrary
+
+
+## Un mouvement de la bibliothèque : piste k, l'os k ; la dernière, la place du bassin.
+static func geste(nom: String) -> Animation:
+	if _gestes == null:
+		_gestes = load(GESTES)
+	return _gestes.get_animation(nom)
 
 
 static func matiere() -> StandardMaterial3D:
@@ -209,6 +225,9 @@ class Mailleur:
 ## Les os que suit un point d'une jupe : le bassin, et la cuisse de son côté.
 static func _pan(q: Vector3, cuisses: float) -> Array:
 	var gauche := clampf(0.5 + q.x / 0.16, 0.0, 1.0)
+	if q.y < 0.5:   # sous le genou, une robe longue suit les jambes : elle ne passe pas sous terre quand on s'agenouille
+		var bas := smoothstep(0.5, 0.36, q.y) * 0.9
+		return [[CUISSE_G if gauche > 0.5 else CUISSE_D, 1.0 - bas], [JAMBE_G, bas * gauche], [JAMBE_D, bas * (1.0 - gauche)]]
 	return [[BASSIN, 1.0 - cuisses], [CUISSE_G, cuisses * gauche], [CUISSE_D, cuisses * (1.0 - gauche)]]
 
 
@@ -244,6 +263,7 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 	for s in [1.0, -1.0]:
 		var c := CUISSE_G if s > 0.0 else CUISSE_D
 		var j := c + 1
+		var pi_ := PIED_G if s > 0.0 else PIED_D
 		m.tube([[Vector3(s * 0.082, 0.94, 0), 0.072, 0.085, chausse, [[c, 0.6], [BASSIN, 0.4]]],
 			[Vector3(s * 0.095, 0.8, 0.005), 0.082, 0.088, chausse, [[c, 1.0]]],
 			[Vector3(s * 0.098, 0.62, 0.005), 0.066, 0.07, chausse, [[c, 1.0]]],
@@ -251,9 +271,9 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 			[Vector3(s * 0.1, 0.42, 0.0), 0.06, 0.064, mollet, [[j, 1.0]], 0.12 * pli],
 			[Vector3(s * 0.1, 0.33, -0.012), 0.062, 0.07, mollet, [[j, 1.0]], 0.1 * pli],
 			[Vector3(s * 0.1, 0.18, -0.005), 0.047, 0.05, mollet, [[j, 1.0]], 0.1 * pli],
-			[Vector3(s * 0.1, 0.07, 0.0), 0.043, 0.048, sombre, [[j, 1.0]]]], 9)
-		m.tube([[Vector3(s * 0.1, 0.05, -0.07), 0.035, 0.035, sombre, [[j, 1.0]]], [Vector3(s * 0.1, 0.055, -0.02), 0.045, 0.05, sombre, [[j, 1.0]]],
-			[Vector3(s * 0.105, 0.045, 0.07), 0.048, 0.04, sombre, [[j, 1.0]]], [Vector3(s * 0.11, 0.03, 0.15), 0.04, 0.026, sombre, [[j, 1.0]]]], 8)
+			[Vector3(s * 0.1, 0.07, 0.0), 0.043, 0.048, sombre, [[j, 0.4], [pi_, 0.6]]]], 9)
+		m.tube([[Vector3(s * 0.1, 0.05, -0.07), 0.035, 0.035, sombre, [[pi_, 1.0]]], [Vector3(s * 0.1, 0.055, -0.02), 0.045, 0.05, sombre, [[pi_, 1.0]]],
+			[Vector3(s * 0.105, 0.045, 0.07), 0.048, 0.04, sombre, [[pi_, 1.0]]], [Vector3(s * 0.11, 0.03, 0.15), 0.04, 0.026, sombre, [[pi_, 1.0]]]], 8)
 	# Tronc (peau), puis vêtement par-dessus.
 	m.tube([[Vector3(0, 0.88, 0), 0.14 * l, 0.1, peau, [[BASSIN, 1.0]]], [Vector3(0, 1.0, 0), 0.145 * l, 0.1, peau, [[BASSIN, 0.7], [TORSE, 0.3]]],
 		[Vector3(0, 1.12, 0.004), 0.125 * l, 0.092, peau, [[TORSE, 1.0]]], [Vector3(0, 1.28, 0.012), 0.16 * l, 0.115, peau, [[TORSE, 1.0]]],
@@ -266,7 +286,8 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 		bas = 0.14 if femme else (0.52 if habit == "paysan" else 0.44)
 	var jupe := []
 	var ourlet := 0.25 if antique and femme else 0.215
-	for a in [[bas, ourlet, 0.65], [lerpf(bas, 0.82, 0.5), lerpf(ourlet, 0.19, 0.55), 0.6], [0.82, 0.19, 0.45], [0.92, 0.175, 0.15], [1.0, 0.158 * l, 0.0]]:   # hauteur, largeur, part des cuisses
+	for a in ([[bas, ourlet, 0.8], [0.36, lerpf(ourlet, 0.19, 0.3), 0.85], [0.52, lerpf(ourlet, 0.19, 0.55), 0.9]] if bas < 0.3 else
+			[[bas, ourlet, 0.8], [lerpf(bas, 0.82, 0.5), lerpf(ourlet, 0.19, 0.55), 0.85]]) + [[0.82, 0.19, 0.75], [0.92, 0.175, 0.3], [1.0, 0.158 * l, 0.0]]:   # hauteur, largeur, part des cuisses
 		jupe.append([Vector3(0, a[0], 0.004), a[1], a[1] * 0.86, cuir if a[0] > bas else cuir.darkened(0.15), _pan.bind(float(a[2])), 0.16 if a[0] == bas and not antique else 0.04])
 	jupe.append([Vector3(0, 1.05, 0.004), 0.15 * l, 0.108, cuir, [[TORSE, 0.6], [BASSIN, 0.4]], 0.03])
 	if femme or tisse or k % 2 == 0:   # tunique jusqu'aux épaules ; sinon torse nu et peau de bête sur l'épaule
@@ -294,11 +315,13 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 	for s in [1.0, -1.0]:
 		var b := BRAS_G if s > 0.0 else BRAS_D
 		var a := b + 1
+		var h := MAIN_G if s > 0.0 else MAIN_D
 		m.tube([[Vector3(s * 0.165, 1.42, 0), 0.05, 0.055, manche, [[TORSE, 0.6], [b, 0.4]]], [Vector3(s * 0.19, 1.37, 0), 0.056 * l, 0.06, manche, [[b, 1.0]]],
 			[Vector3(s * 0.2, 1.26, 0), 0.048 * l, 0.053, manche, [[b, 1.0]]], [Vector3(s * 0.21, 1.13, 0), 0.038, 0.04, manche, [[b, 0.5], [a, 0.5]]],
 			[Vector3(s * 0.213, 1.05, 0.004), 0.041 * l, 0.043, manche, [[a, 1.0]]], [Vector3(s * 0.216, 0.95, 0.006), 0.036, 0.037, sombre, [[a, 1.0]], 0.06],
-			[Vector3(s * 0.216, 0.9, 0.006), 0.03, 0.032, sombre, [[a, 1.0]], 0.06]], 8)
-		m.boule(Vector3(s * 0.216, 0.845, 0.01), Vector3(0.026, 0.062, 0.042), peau, [[a, 1.0]], 7, 5)
+			[Vector3(s * 0.216, 0.9, 0.006), 0.03, 0.032, sombre, [[a, 0.5], [h, 0.5]], 0.06]], 8)
+		m.boule(Vector3(s * 0.216, 0.845, 0.01), Vector3(0.026, 0.062, 0.042), peau, [[h, 1.0]], 7, 5)
+		m.boule(Vector3(s * 0.2, 0.858, 0.046), Vector3(0.013, 0.034, 0.015), peau, [[h, 1.0]], 6, 4)   # le pouce
 	# Tête.
 	var t := [[TETE, 1.0]]
 	m.tube([[Vector3(0, 1.535, 0.05), 0.03, 0.035, peau, t], [Vector3(0, 1.56, 0.04), 0.058, 0.062, peau, t], [Vector3(0, 1.6, 0.02), 0.072, 0.086, peau, t],
@@ -573,6 +596,13 @@ static func _objet(cle: String) -> ArrayMesh:
 
 ## Corps, outil en main et charge portée. poser() place les os selon le geste.
 class Figure extends Node3D:
+	const FONDU_S := 0.18           # pour passer d'un geste à l'autre
+	const COURT := 2.4               # au-delà, elle court (m/s) ; elle marche de nouveau sous MARCHE
+	const MARCHE := 2.0
+	const PAUME := Vector3(0.001, -0.055, 0.014)   # dans la main
+	const HAMPES := ["lance", "pique"]
+	const HAUTE := 0.41               # cuisse, puis jambe jusqu'à la cheville (m)
+	const BASSE := 0.42
 	const Corps := preload("res://bench/ages/corps.gd")
 	var sk: Skeleton3D
 	var _main: BoneAttachment3D
@@ -587,7 +617,15 @@ class Figure extends Node3D:
 	var habit := ""
 	var _phase := 0.0
 	var _chute := 0.0
-	var _angles := {}          # os → angles actuels : le geste change sans à-coup
+	var _geste := ""           # mouvement en cours
+	var _foulee := 0.0         # part de la foulée en cours
+	var _fondu := 1.0          # de la pose quittée à celle du geste
+	var _pose: Array[Quaternion] = []
+	var _quittee: Array[Quaternion] = []
+	var _but: Array[Quaternion] = []
+	var _hanches := Vector3(0.0, 0.93, 0.0)
+	var _hanches_quittees := _hanches
+	var _hanches_but := _hanches
 
 	func _init(femme: bool, k: int, age := 1, pillard := false, avec := "") -> void:
 		_femme = femme
@@ -597,20 +635,25 @@ class Figure extends Node3D:
 		add_child(sk)
 		var main := BoneAttachment3D.new()
 		sk.add_child(main)
-		main.bone_name = "avant_d"
+		main.bone_name = "main_d"
 		_main = main
 		_outil = MeshInstance3D.new()
-		_outil.position = Vector3(-0.005, -0.285, 0.02)
+		_outil.position = PAUME
 		main.add_child(_outil)
 		_charge = MeshInstance3D.new()
 		sk.add_child(_charge)
 		_phase = k * 0.37
+		_foulee = fposmod(_phase, 1.0)
+		for o in Corps.SQUELETTE.size():
+			_pose.append(Quaternion.IDENTITY)
+		_quittee = _pose.duplicate()
+		_but = _pose.duplicate()
 
 	func tenir(outil: String) -> void:
 		if outil != _tenu:
 			_tenu = outil
 			_outil.mesh = Corps._objet(outil) if not outil in ["", "barre", "brancards"] else null   # dessinés avec la machine ou la charrette
-			_main.bone_name = "avant_g" if outil == "arc" else "avant_d"   # l'arc se tient à gauche
+			_main.bone_name = "main_g" if outil == "arc" else "main_d"   # l'arc se tient à gauche
 
 	## Bouclier au bras gauche et armure, selon l'arme ; rien pour les autres.
 	func equiper(arme: String) -> void:
@@ -635,24 +678,13 @@ class Figure extends Node3D:
 			_armure.visible = quoi[1] != ""
 			_armure.mesh = Corps.maille_armure(quoi[1], _femme) if quoi[1] != "" else null
 
-	## Tombe à la renverse, puis s'enfonce dans l'herbe. Vrai quand il n'y a plus rien à voir.
+	## Tombe, puis s'enfonce dans l'herbe. Vrai quand il n'y a plus rien à voir.
 	func tomber(dt: float) -> bool:
 		_chute += dt
-		var e := pow(minf(1.0, _chute * 1.9), 2.0)
-		sk.rotation.x = -e * PI * 0.49
-		sk.position = Vector3(0.0, e * 0.11 - maxf(0.0, _chute - 9.0) * 0.12, e * 0.5)
-		if _chute < 1.0:
-			var k := 1.0 - exp(-9.0 * dt)
-			_os(Corps.TORSE, 0.05, 0.12, 0.0, k)
-			_os(Corps.TETE, 0.15, 0.5, 0.0, k)
-			_os(Corps.BRAS_G, -0.35, 0.0, 0.95, k)
-			_os(Corps.BRAS_D, 0.1, 0.0, -0.8, k)
-			_os(Corps.AVANT_G, -0.5, 0.0, 0.0, k)
-			_os(Corps.AVANT_D, -0.35, 0.0, 0.0, k)
-			_os(Corps.CUISSE_G, -0.35, 0.0, 0.12, k)
-			_os(Corps.CUISSE_D, 0.0, 0.0, -0.1, k)
-			_os(Corps.JAMBE_G, 0.6, 0.0, 0.0, k)
-			_os(Corps.JAMBE_D, 0.05, 0.0, 0.0, k)
+		_changer("mort")
+		_jouer("mort", minf(_chute, Corps.geste("mort").length))
+		_poser_les_os(dt)
+		sk.position.y = -maxf(0.0, _chute - 9.0) * 0.12
 		return _chute > 12.0
 
 	func porter(quoi: String) -> void:
@@ -661,179 +693,197 @@ class Figure extends Node3D:
 			_charge.mesh = Corps._objet(quoi) if quoi != "" else null
 			_charge.position = Vector3(0, 1.06, 0.27)
 
-	func _os(o: int, x: float, y := 0.0, z := 0.0, vite := 12.0) -> void:
-		var but := Vector3(x, y, z)
-		var a: Vector3 = _angles.get(o, but)
-		a = a.lerp(but, minf(1.0, vite))
-		_angles[o] = a
-		sk.set_bone_pose_rotation(o, Quaternion.from_euler(a))
+	## Un autre mouvement commence : on part de la pose du moment.
+	func _changer(nom: String) -> void:
+		if nom == _geste:
+			return
+		_geste = nom
+		_quittee = _pose.duplicate()
+		_hanches_quittees = _hanches
+		_fondu = 0.0
 
-	## geste : "" (debout), "marche", "hache", "pic", "cueillir", "lance", "arc", "pecher". t : secondes. Au
-	## combat, "estoc", "frappe", "fronde" et "pousser" : t est la part du temps entre deux coups ; le coup part à 1.
+	## La pose de la bibliothèque à cette seconde.
+	func _jouer(nom: String, s: float) -> void:
+		var a: Animation = Corps.geste(nom)
+		for o in _but.size():
+			_but[o] = a.rotation_track_interpolate(o, s)
+		_hanches_but = a.position_track_interpolate(_but.size(), s)
+
+	func _poser_les_os(dt: float) -> void:
+		_fondu = minf(1.0, _fondu + dt / FONDU_S)
+		var f := smoothstep(0.0, 1.0, _fondu)
+		for o in _but.size():
+			_pose[o] = _but[o] if f >= 1.0 else _quittee[o].slerp(_but[o], f)
+			sk.set_bone_pose_rotation(o, _pose[o])
+		_hanches = _hanches_quittees.lerp(_hanches_but, f)
+		sk.set_bone_pose_position(Corps.BASSIN, _hanches)
+
+	func _os(o: int, x: float, y := 0.0, z := 0.0) -> void:
+		_but[o] = Quaternion.from_euler(Vector3(x, y, z))
+
+	## geste : "" (debout), "marche", "parler", "cueillir" et "frappe" sont ceux de la bibliothèque ; "hache", "pic",
+	## "lance", "arc", "pecher" sont calculés. t : secondes. Au combat, "estoc", "frappe", "fronde" et "pousser" :
+	## t est la part du temps entre deux coups ; le coup part à 1.
 	func poser(geste: String, t: float, vitesse: float, dt: float) -> void:
-		var k := 1.0 - exp(-14.0 * dt)
-		var haut := 0.0
 		var c := t + _phase
-		if geste == "marche":
-			_phase += 0.0
-			var w := sin(c * 4.6 * vitesse / 1.6)
-			var w2 := cos(c * 4.6 * vitesse / 1.6)
-			var a := 0.62 if vitesse > 2.0 else 0.5
-			haut = absf(w2) * 0.035 - 0.03
-			_os(Corps.BASSIN, 0.0, w * 0.1, 0.0, k)
-			_os(Corps.TORSE, 0.13 if _porte == "" else 0.02, -w * 0.16, 0.0, k)
-			_os(Corps.TETE, -0.1, w * 0.06, 0.0, k)
-			_os(Corps.CUISSE_G, -w * a, 0.0, 0.0, k)
-			_os(Corps.CUISSE_D, w * a, 0.0, 0.0, k)
-			_os(Corps.JAMBE_G, 0.15 + maxf(0.0, w2) * 1.05, 0.0, 0.0, k)
-			_os(Corps.JAMBE_D, 0.15 + maxf(0.0, -w2) * 1.05, 0.0, 0.0, k)
-			if _porte != "":
-				_bras_charges(k)
-			elif _tenu == "barre":        # il pousse une machine
-				_os(Corps.TORSE, 0.36, 0.0, 0.0, k)
-				_os(Corps.BRAS_G, -1.5, 0.0, 0.0, k)
-				_os(Corps.BRAS_D, -1.5, 0.0, 0.0, k)
-				_os(Corps.AVANT_G, -0.45, 0.0, 0.0, k)
-				_os(Corps.AVANT_D, -0.45, 0.0, 0.0, k)
-			elif _tenu == "brancards":    # il tire la charrette, la barre devant lui
-				_os(Corps.TORSE, 0.24, -w * 0.05, 0.0, k)
-				_os(Corps.BRAS_G, -0.3, 0.0, 0.1, k)
-				_os(Corps.BRAS_D, -0.3, 0.0, -0.1, k)
-				_os(Corps.AVANT_G, -1.05, 0.0, 0.0, k)
-				_os(Corps.AVANT_D, -1.05, 0.0, 0.0, k)
-			else:
-				_os(Corps.BRAS_G, w * 0.6, 0.0, 0.08, k)
-				_os(Corps.BRAS_D, -w * (0.6 if _tenu == "" else 0.3), 0.0, -0.08, k)
-				_os(Corps.AVANT_G, -0.6, 0.0, 0.0, k)
-				_os(Corps.AVANT_D, -0.6 if _tenu == "" else -1.2, 0.0, 0.0, k)
-		else:
-			var j := 0.0      # flexion des genoux
-			match geste:
-				"hache":      # grands coups de côté
-					var f := fposmod(c * 0.95, 1.0)
-					var coup := smoothstep(0.0, 0.55, f) - smoothstep(0.62, 0.74, f)
-					_os(Corps.TORSE, 0.2 - coup * 0.12, -0.55 + coup * 1.25, 0.0, k)
-					_os(Corps.TETE, 0.05, 0.25 - coup * 0.6, 0.0, k)
-					_os(Corps.BRAS_D, -1.05 - coup * 0.9, 0.0, -0.25, k)
-					_os(Corps.BRAS_G, -1.15 - coup * 0.7, 0.55, 0.1, k)
-					_os(Corps.AVANT_D, -0.45 - coup * 0.55, 0.0, 0.0, k)
-					_os(Corps.AVANT_G, -0.75 - coup * 0.3, 0.0, 0.0, k)
-					j = 0.28
-				"pic":        # de haut en bas, penché
-					var f := fposmod(c * 0.9, 1.0)
-					var coup := smoothstep(0.0, 0.6, f) - smoothstep(0.66, 0.76, f)
-					_os(Corps.TORSE, 0.62 - coup * 0.5, 0.0, 0.0, k)
-					_os(Corps.TETE, -0.12, 0.0, 0.0, k)
-					_os(Corps.BRAS_D, -0.75 - coup * 1.75, 0.0, 0.12, k)
-					_os(Corps.BRAS_G, -0.75 - coup * 1.7, 0.0, -0.3, k)
-					_os(Corps.AVANT_D, -0.25 - coup * 0.65, 0.0, 0.0, k)
-					_os(Corps.AVANT_G, -0.35 - coup * 0.65, 0.0, 0.0, k)
-					j = 0.4
-				"cueillir":   # accroupi devant le buisson, les mains vont et viennent
-					var f := sin(c * 3.4)
-					_os(Corps.TORSE, 0.42 + f * 0.04, f * 0.1, 0.0, k)
-					_os(Corps.TETE, 0.05, f * 0.12, 0.0, k)
-					_os(Corps.BRAS_D, -1.0 - f * 0.35, 0.0, -0.05, k)
-					_os(Corps.BRAS_G, -1.0 + f * 0.35, 0.0, 0.05, k)
-					_os(Corps.AVANT_D, -0.75 + f * 0.4, 0.0, 0.0, k)
-					_os(Corps.AVANT_G, -0.75 - f * 0.4, 0.0, 0.0, k)
-					j = 0.75
-				"lance":      # bras armé, puis jet
-					var f := fposmod(c * 0.8, 1.0)
-					var coup := smoothstep(0.0, 0.5, f) - smoothstep(0.55, 0.68, f)
-					_os(Corps.TORSE, 0.12 - coup * 0.22, 0.35 - coup * 0.95, 0.0, k)
-					_os(Corps.TETE, 0.0, -0.2 + coup * 0.75, 0.0, k)
-					_os(Corps.BRAS_D, -1.55 - coup * 0.5, 0.0, -0.35, k)
-					_os(Corps.BRAS_G, -1.1, 0.0, 0.2, k)
-					_os(Corps.AVANT_D, -0.25 - coup * 1.35, 0.0, 0.0, k)
-					_os(Corps.AVANT_G, -0.3, 0.0, 0.0, k)
-					j = 0.25
-				"arc":        # de profil, l'arc tendu devant, la main droite tire la corde
-					var f := fposmod(c * 0.8, 1.0)
-					var tire := smoothstep(0.0, 0.5, f) - smoothstep(0.6, 0.64, f)
-					_os(Corps.TORSE, 0.02, -0.75, 0.0, k)
-					_os(Corps.TETE, 0.0, 0.7, 0.0, k)
-					_os(Corps.BRAS_G, -1.5, 0.75, 0.0, k)
-					_os(Corps.AVANT_G, -0.05, 0.0, 0.0, k)
-					_os(Corps.BRAS_D, -1.45 + tire * 0.15, 0.55 - tire * 1.1, 0.0, k)
-					_os(Corps.AVANT_D, -0.7 - tire * 1.5, 0.0, 0.0, k)
-					j = 0.12
-				"estoc":      # derrière le bouclier, la lance pique droit devant
-					var f := fposmod(c, 1.0)
-					var pique := smoothstep(0.86, 1.0, f) + 1.0 - smoothstep(0.0, 0.35, f)
-					_os(Corps.TORSE, 0.12 + pique * 0.14, -0.55 + pique * 0.85, 0.0, k)
-					_os(Corps.TETE, 0.0, 0.45 - pique * 0.7, 0.0, k)
-					_os(Corps.BRAS_D, 0.35 - pique * 1.55, 0.0, -0.12, k)
-					_os(Corps.AVANT_D, -1.75 + pique * 1.35, 0.0, 0.0, k)
-					_os(Corps.BRAS_G, -0.55, 0.0, 0.3, k)
-					_os(Corps.AVANT_G, -1.15, 0.0, -0.75, k)
-					j = 0.3 + pique * 0.12
-				"frappe":     # l'arme levée derrière l'épaule s'abat
-					var f := fposmod(c, 1.0)
-					var leve := smoothstep(0.1, 0.6, f) * (1.0 - smoothstep(0.84, 1.0, f))
-					_os(Corps.TORSE, 0.3 - leve * 0.34, 0.35 - leve * 0.7, 0.0, k)
-					_os(Corps.TETE, 0.0, -0.25 + leve * 0.55, 0.0, k)
-					_os(Corps.BRAS_D, -1.0 - leve * 1.7, 0.0, -0.15 - leve * 0.2, k)
-					_os(Corps.AVANT_D, -0.2 - leve * 1.2, 0.0, 0.0, k)
-					_os(Corps.BRAS_G, -0.7 + leve * 0.2, 0.0, 0.25, k)
-					_os(Corps.AVANT_G, -1.1, 0.0, 0.0, k)
-					j = 0.32
-				"fronde":     # elle tourne au-dessus de la tête, puis le bras se détend
-					var f := fposmod(c, 1.0)
-					var jet := smoothstep(0.9, 1.0, f) + 1.0 - smoothstep(0.0, 0.25, f)
-					_os(Corps.TORSE, 0.02 + jet * 0.28, -0.4 + jet * 0.7, 0.0, k)
-					_os(Corps.TETE, 0.0, 0.35 - jet * 0.55, 0.0, k)
-					_os(Corps.BRAS_D, -2.55 + jet * 1.35, 0.0, -0.3, k)
-					_os(Corps.AVANT_D, -0.35 + jet * 0.2, 0.0, 0.0, k)
-					_os(Corps.BRAS_G, -1.2 + jet * 0.7, 0.0, 0.3, k)
-					_os(Corps.AVANT_G, -0.35, 0.0, 0.0, k)
-					_outil.rotation = Vector3(0.0, -f * TAU * 4.0, 0.0)
-					j = 0.22
-				"pousser":    # arc-bouté, les deux mains sur la barre ; t : part du temps entre deux coups
-					var f := fposmod(t, 1.0)
-					var elan_ := smoothstep(0.8, 1.0, f) + 1.0 - smoothstep(0.0, 0.3, f)
-					_os(Corps.TORSE, 0.42 + elan_ * 0.12, 0.0, 0.0, k)
-					_os(Corps.TETE, -0.25, 0.0, 0.0, k)
-					_os(Corps.BRAS_D, -1.5 - elan_ * 0.2, 0.0, 0.0, k)
-					_os(Corps.BRAS_G, -1.5 - elan_ * 0.2, 0.0, 0.0, k)
-					_os(Corps.AVANT_D, -0.75 + elan_ * 0.6, 0.0, 0.0, k)
-					_os(Corps.AVANT_G, -0.75 + elan_ * 0.6, 0.0, 0.0, k)
-					j = 0.42
-				"pecher":     # lance pointée vers l'eau, coup bref
-					var f := fposmod(c * 0.42, 1.0)
-					var coup := smoothstep(0.7, 0.78, f) - smoothstep(0.84, 1.0, f)
-					_os(Corps.TORSE, 0.38 + coup * 0.3, 0.25, 0.0, k)
-					_os(Corps.TETE, 0.2, -0.2, 0.0, k)
-					_os(Corps.BRAS_D, -1.1 - coup * 0.35, 0.0, -0.1, k)
-					_os(Corps.BRAS_G, -1.0 - coup * 0.35, 0.35, 0.0, k)
-					_os(Corps.AVANT_D, -0.95 + coup * 0.75, 0.0, 0.0, k)
-					_os(Corps.AVANT_G, -0.6 + coup * 0.4, 0.0, 0.0, k)
-					j = 0.45
-				_:            # debout : respiration, regard
-					var f := sin(c * 1.3)
-					_os(Corps.TORSE, 0.02 + f * 0.012, sin(c * 0.31) * 0.08, 0.0, k)
-					_os(Corps.TETE, 0.02, sin(c * 0.47) * 0.35, 0.0, k)
-					if _porte != "":
-						_bras_charges(k)
-					else:
-						_os(Corps.BRAS_G, 0.04 + f * 0.02, 0.0, 0.1, k)
-						_os(Corps.BRAS_D, 0.04 - f * 0.02, 0.0, -0.1, k)
-						_os(Corps.AVANT_G, -0.18 if _tenu != "brancards" else -1.25, 0.0, 0.0, k)
-						_os(Corps.AVANT_D, -0.18 if _tenu == "" else -1.25, 0.0, 0.0, k)
-			_os(Corps.BASSIN, 0.0, 0.0, 0.0, k)
-			_os(Corps.CUISSE_G, -j * 1.1, 0.0, 0.06, k)
-			_os(Corps.CUISSE_D, -j * 0.75, 0.0, -0.06, k)
-			_os(Corps.JAMBE_G, j * 1.55, 0.0, 0.0, k)
-			_os(Corps.JAMBE_D, j * 1.45, 0.0, 0.0, k)
-			haut = -0.41 * (1.0 - cos(j * 1.1)) - 0.41 * (1.0 - cos(j * 0.45))
-		var b := sk.get_bone_pose_position(Corps.BASSIN)
-		sk.set_bone_pose_position(Corps.BASSIN, Vector3(0, lerpf(b.y, 0.93 + haut, k), 0))
-		# La lance se tient couchée vers l'avant ; les outils prolongent l'avant-bras.
+		match geste:
+			"marche": _aller(vitesse, dt)
+			"", "parler": _attendre(c, "attente" if geste == "" else "parler")
+			"cueillir":   # un genou à terre, les mains à l'ouvrage
+				_changer("genoux")
+				_jouer("genoux", fposmod(c, Corps.geste("genoux").length))
+			"frappe":
+				_changer("epee")
+				var a: Animation = Corps.geste("epee")
+				_jouer("epee", fposmod(c * a.length + float(a.get_meta("coup")), a.length))
+			_:
+				_changer("~" + geste)
+				_ouvrer(geste, c, t)
+		_poser_les_os(dt)
+		_orienter_l_outil(geste)
+
+	## Marche ou course, au pas de ce qu'elle avance : ses pieds ne glissent pas.
+	func _aller(vitesse: float, dt: float) -> void:
+		var nom := "pousser" if _tenu == "barre" else ("course" if vitesse > (MARCHE if _geste == "course" else COURT) else "marche")
+		_changer(nom)
+		var a: Animation = Corps.geste(nom)
+		_foulee = fposmod(_foulee + vitesse * dt / (float(a.get_meta("foulee")) * sk.scale.y), 1.0)
+		_jouer(nom, _foulee * a.length)
+		if _porte != "":
+			_os(Corps.TORSE, 0.02)
+			_bras_charges()
+		elif _tenu == "brancards":    # elle tire la charrette, la barre devant elle
+			_os(Corps.TORSE, 0.24)
+			_os(Corps.BRAS_G, -0.3, 0.0, 0.1)
+			_os(Corps.BRAS_D, -0.3, 0.0, -0.1)
+			_os(Corps.AVANT_G, -1.05)
+			_os(Corps.AVANT_D, -1.05)
+		elif _tenu in HAMPES:
+			_os(Corps.BRAS_D, 0.05, 0.0, -0.12)
+			_os(Corps.AVANT_D, -1.2)
+			_os(Corps.MAIN_D, 0.0)
+
+	func _attendre(c: float, nom: String) -> void:
+		_changer(nom)
+		_jouer(nom, fposmod(c, Corps.geste(nom).length))
+		if _porte != "":
+			_bras_charges()
+		elif _tenu == "brancards":
+			_os(Corps.AVANT_G, -1.25)
+			_os(Corps.AVANT_D, -1.25)
+		elif _tenu != "":
+			_os(Corps.BRAS_D, 0.04, 0.0, -0.1)
+			_os(Corps.AVANT_D, -1.25)
+			_os(Corps.MAIN_D, 0.0)
+
+	## Les gestes calculés.
+	func _ouvrer(geste: String, c: float, t: float) -> void:
+		var j := 0.0      # flexion des genoux
+		for o in _but.size():
+			_but[o] = Quaternion.IDENTITY
+		match geste:
+			"hache":      # grands coups de côté
+				var f := fposmod(c * 0.95, 1.0)
+				var coup := smoothstep(0.0, 0.55, f) - smoothstep(0.62, 0.74, f)
+				_os(Corps.TORSE, 0.2 - coup * 0.12, -0.55 + coup * 1.25, 0.0)
+				_os(Corps.TETE, 0.05, 0.25 - coup * 0.6, 0.0)
+				_os(Corps.BRAS_D, -1.05 - coup * 0.5, 0.0, 0.3)
+				_os(Corps.AVANT_D, -0.45 - coup * 0.55, 0.0, 0.0)
+				_os(Corps.BRAS_G, -1.05 - coup * 0.5, 0.0, -0.5)
+				_os(Corps.AVANT_G, -0.5 - coup * 0.35, 0.0, 0.0)
+				j = 0.28
+			"pic":        # de haut en bas, penché
+				var f := fposmod(c * 0.9, 1.0)
+				var coup := smoothstep(0.0, 0.6, f) - smoothstep(0.66, 0.76, f)
+				_os(Corps.TORSE, 0.62 - coup * 0.5, 0.0, 0.0)
+				_os(Corps.TETE, -0.12, 0.0, 0.0)
+				_os(Corps.BRAS_D, -0.75 - coup * 1.75, 0.0, 0.12)
+				_os(Corps.BRAS_G, -0.75 - coup * 1.7, 0.0, -0.3)
+				_os(Corps.AVANT_D, -0.25 - coup * 0.65, 0.0, 0.0)
+				_os(Corps.AVANT_G, -0.35 - coup * 0.65, 0.0, 0.0)
+				j = 0.4
+			"lance":      # bras armé, puis jet
+				var f := fposmod(c * 0.8, 1.0)
+				var coup := smoothstep(0.0, 0.5, f) - smoothstep(0.55, 0.68, f)
+				_os(Corps.TORSE, 0.12 - coup * 0.22, 0.35 - coup * 0.95, 0.0)
+				_os(Corps.TETE, 0.0, -0.2 + coup * 0.75, 0.0)
+				_os(Corps.BRAS_D, -1.55 - coup * 0.5, 0.0, -0.35)
+				_os(Corps.BRAS_G, -1.1, 0.0, 0.2)
+				_os(Corps.AVANT_D, -0.25 - coup * 1.35, 0.0, 0.0)
+				_os(Corps.AVANT_G, -0.3, 0.0, 0.0)
+				j = 0.25
+			"arc":        # de profil, l'arc tendu devant, la main droite tire la corde
+				var f := fposmod(c * 0.8, 1.0)
+				var tire := smoothstep(0.0, 0.5, f) - smoothstep(0.6, 0.64, f)
+				_os(Corps.TORSE, 0.02, -0.75, 0.0)
+				_os(Corps.TETE, 0.0, 0.7, 0.0)
+				_os(Corps.BRAS_G, -1.5, 0.75, 0.0)
+				_os(Corps.AVANT_G, -0.05, 0.0, 0.0)
+				_os(Corps.BRAS_D, -1.45 + tire * 0.15, 0.55 - tire * 1.1, 0.0)
+				_os(Corps.AVANT_D, -0.7 - tire * 1.5, 0.0, 0.0)
+				j = 0.12
+			"estoc":      # derrière le bouclier, la lance pique droit devant
+				var f := fposmod(c, 1.0)
+				var pique := smoothstep(0.86, 1.0, f) + 1.0 - smoothstep(0.0, 0.35, f)
+				_os(Corps.TORSE, 0.12 + pique * 0.14, -0.55 + pique * 0.85, 0.0)
+				_os(Corps.TETE, 0.0, 0.45 - pique * 0.7, 0.0)
+				_os(Corps.BRAS_D, 0.35 - pique * 1.55, 0.0, -0.12)
+				_os(Corps.AVANT_D, -1.75 + pique * 1.35, 0.0, 0.0)
+				_os(Corps.BRAS_G, -0.55, 0.0, 0.3)
+				_os(Corps.AVANT_G, -1.15, 0.0, -0.75)
+				j = 0.3 + pique * 0.12
+			"fronde":     # elle tourne au-dessus de la tête, puis le bras se détend
+				var f := fposmod(c, 1.0)
+				var jet := smoothstep(0.9, 1.0, f) + 1.0 - smoothstep(0.0, 0.25, f)
+				_os(Corps.TORSE, 0.02 + jet * 0.28, -0.4 + jet * 0.7, 0.0)
+				_os(Corps.TETE, 0.0, 0.35 - jet * 0.55, 0.0)
+				_os(Corps.BRAS_D, -2.55 + jet * 1.35, 0.0, -0.3)
+				_os(Corps.AVANT_D, -0.35 + jet * 0.2, 0.0, 0.0)
+				_os(Corps.BRAS_G, -1.2 + jet * 0.7, 0.0, 0.3)
+				_os(Corps.AVANT_G, -0.35, 0.0, 0.0)
+				_outil.rotation = Vector3(0.0, -f * TAU * 4.0, 0.0)
+				j = 0.22
+			"pousser":    # arc-bouté, les deux mains sur la barre ; t : part du temps entre deux coups
+				var f := fposmod(t, 1.0)
+				var elan_ := smoothstep(0.8, 1.0, f) + 1.0 - smoothstep(0.0, 0.3, f)
+				_os(Corps.TORSE, 0.42 + elan_ * 0.12, 0.0, 0.0)
+				_os(Corps.TETE, -0.25, 0.0, 0.0)
+				_os(Corps.BRAS_D, -1.5 - elan_ * 0.2, 0.0, 0.0)
+				_os(Corps.BRAS_G, -1.5 - elan_ * 0.2, 0.0, 0.0)
+				_os(Corps.AVANT_D, -0.75 + elan_ * 0.6, 0.0, 0.0)
+				_os(Corps.AVANT_G, -0.75 + elan_ * 0.6, 0.0, 0.0)
+				j = 0.42
+			"pecher":     # lance pointée vers l'eau, coup bref
+				var f := fposmod(c * 0.42, 1.0)
+				var coup := smoothstep(0.7, 0.78, f) - smoothstep(0.84, 1.0, f)
+				_os(Corps.TORSE, 0.38 + coup * 0.3, 0.25, 0.0)
+				_os(Corps.TETE, 0.2, -0.2, 0.0)
+				_os(Corps.BRAS_D, -1.1 - coup * 0.35, 0.0, -0.1)
+				_os(Corps.BRAS_G, -1.0 - coup * 0.35, 0.35, 0.0)
+				_os(Corps.AVANT_D, -0.95 + coup * 0.75, 0.0, 0.0)
+				_os(Corps.AVANT_G, -0.6 + coup * 0.4, 0.0, 0.0)
+				j = 0.45
+		var bas := 0.03 + 0.41 * (2.0 - cos(j * 1.1) - cos(j * 0.45))
+		_camper(Corps.CUISSE_G, 0.19 + j * 0.12, bas)
+		_camper(Corps.CUISSE_D, -0.15 - j * 0.12, bas)
+		_hanches_but = Vector3(0.0, 0.93 - bas, 0.0)
+
+	## Un pied posé à plat, à z m devant le bassin, quand celui-ci descend de bas : la cuisse et la jambe suivent.
+	func _camper(cuisse: int, z: float, bas: float) -> void:
+		var h := HAUTE + BASSE - bas
+		var d := minf(sqrt(h * h + z * z), HAUTE + BASSE - 0.001)
+		var genou := PI - acos((HAUTE * HAUTE + BASSE * BASSE - d * d) / (2.0 * HAUTE * BASSE))
+		_os(cuisse, -atan2(z, h) - acos((HAUTE * HAUTE + d * d - BASSE * BASSE) / (2.0 * HAUTE * d)))
+		_os(cuisse + 1, genou)
+		_but[Corps.PIED_G if cuisse == Corps.CUISSE_G else Corps.PIED_D] = (_but[cuisse] * _but[cuisse + 1]).inverse()
+
+	## La lance se tient couchée vers l'avant ; les outils prolongent l'avant-bras.
+	func _orienter_l_outil(geste: String) -> void:
 		if _tenu == "fronde":
 			if geste != "fronde":
 				_outil.rotation = Vector3(PI * 0.5 - 0.1, 0.0, 0.0)   # elle pend
 			return
-		_outil.rotation = Vector3(0.0 if _tenu == "lance" else 0.35, 0.0, 0.0)
+		_outil.rotation = Vector3(0.0 if _tenu == "lance" or geste == "frappe" else 0.35, 0.0, 0.0)
 		if _tenu == "arc":
 			_outil.rotation.x = PI * 0.5 if geste == "arc" else 0.2
 		elif _tenu == "lance":
@@ -841,11 +891,13 @@ class Figure extends Node3D:
 		elif _tenu == "pique":   # dressée au repos, couchée au combat
 			_outil.rotation.x = 1.35 if geste == "estoc" else -0.33
 
-	func _bras_charges(k: float) -> void:
-		_os(Corps.BRAS_G, -0.45, 0.0, 0.0, k)
-		_os(Corps.BRAS_D, -0.45, 0.0, 0.0, k)
-		_os(Corps.AVANT_G, -1.15, 0.0, -0.32, k)
-		_os(Corps.AVANT_D, -1.15, 0.0, 0.32, k)
+	func _bras_charges() -> void:
+		_os(Corps.BRAS_G, -0.45)
+		_os(Corps.BRAS_D, -0.45)
+		_os(Corps.AVANT_G, -1.15, 0.0, -0.32)
+		_os(Corps.AVANT_D, -1.15, 0.0, 0.32)
+		_os(Corps.MAIN_G, 0.0)
+		_os(Corps.MAIN_D, 0.0)
 
 
 ## Un cerf ou une chèvre : marche, court, broute, tombe.

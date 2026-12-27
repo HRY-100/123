@@ -1087,8 +1087,8 @@ func _personne(p, dt: float) -> void:
 			match p.ordre.type:
 				"installer" when p.bat() <= 0:   # en chemin avec ses matériaux
 					sac = "bois" if p.ordre.has("prix") else ""
-				"courses", "tenir":
-					geste = "cueillir" if la and fposmod(p.temps, 7.0) < 3.0 else geste
+				"courses", "tenir":   # penchée sur les paniers, puis elle parle
+					geste = ("cueillir" if fposmod(p.temps, 7.0) < 3.0 else "parler") if la else geste
 				"chez":   # il revient du marché
 					sac = "grain" if p.ordre.get("sac", false) else ""
 				"batir", "installer":
@@ -1248,7 +1248,7 @@ func _caravanes(dt: float) -> void:
 		v.marchand.visible = la
 		v.marchand.position = Vector3(c.pos.x, camp.hauteur(c.pos), c.pos.y)
 		v.marchand.rotation.y = c.cap
-		v.marchand.poser("marche" if c.vitesse > 0.4 else "", _t, c.vitesse, dt)
+		v.marchand.poser("marche" if c.vitesse > 0.4 else "parler", _t, c.vitesse, dt)
 		var devant: Vector2 = c.pos
 		var cap: float = c.cap
 		for x in v.chars:

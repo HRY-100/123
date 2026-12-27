@@ -837,3 +837,27 @@ Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`.
 
 **Pas encore là** : Poudre et artillerie, Arbalète, Protections défensives, l'arsenal et le château fort ; la zone commerciale, ses commandes et ses
 foires ; le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
+
+## 25. Les personnes et leurs mouvements (demandé par le propriétaire le 27 décembre 2026, à valider)
+
+Le propriétaire a demandé que les mouvements des personnes viennent de la **Universal Animation Library** de Quaternius. Sa version libre est
+sous licence CC0 : elle peut servir, être modifiée et diffusée sans condition. Les Crédits du jeu la citent.
+
+![Les mouvements transposés sur les habitants](ages/personnes_gestes.jpg)
+
+- **Pris dans la bibliothèque** : attente, marche, course, conversation, travail à genoux, poussée, coup d'épée, chute. La visée, le tir, le
+  rechargement et la position assise y sont aussi, pour l'arbalétrier et le chevalier.
+- **Restent les nôtres**, faute de modèle dans la version libre : hache, pioche, houe, lance, arc, fronde, pique, pêche. Leurs appuis sont refaits :
+  un pied devant, un pied derrière, à plat.
+- La bibliothèque n'offre qu'un mannequin sans visage ni habits. Ce sont donc ses mouvements que l'on reprend, sur nos habitants habillés selon l'âge.
+- Les personnes ont maintenant des mains et des pieds articulés. Les outils sont dans la main, les robes longues suivent les jambes.
+- Le pied posé ne glisse plus : le pas suit la vitesse. Au-dessus de 2,4 m/s, elles trottent ; elles marchent de nouveau sous 2 m/s [PI].
+- Leur course va à 5 m/s, nos gens à 3 : le trot du jeu est à mi-chemin de leur marche et de leur course [PI].
+- Au marché, les clients se penchent sur les paniers puis parlent ; le marchand de la caravane parle pendant qu'on charge [PI].
+- Une personne coûte 6 millionièmes de seconde par image au lieu de 4.
+- Fichiers : `modeles/gens/` (mouvements, licence, origine), `outils/animations/transposer.gd` (pour les refaire), `bench/ages/corps.gd`,
+  `bench/ages/dessin.gd`. Essai : `outils/tests/test_gestes.gd`.
+
+![Au marché de l'Âge IV](ages/personnes_marche.jpg)
+
+**Pas encore là** : les gestes de ferme, de coupe et de combat de la deuxième bibliothèque du même auteur, que cette machine ne peut pas télécharger.
