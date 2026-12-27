@@ -6,6 +6,7 @@ extends "res://outils/tests/test_age3.gd"
 ## donnees|effets|marche|voisins|ponts|villages|menus|vue|sauver
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_cite_*.json.
 
+const Age4 := preload("res://bench/ages/age4.gd")
 const Cite := preload("res://bench/ages/cite.gd")
 const Routes := preload("res://bench/ages/routes.gd")
 const JOUR := 120.0
@@ -134,8 +135,8 @@ func _donnees() -> void:
 	check("une unité : 150 nourriture et 100 pierre", trois.contains("**Unité de coût :** 150 nourriture + 100 pierre.") and Age3.prix_evo("3A4") == {"nourriture": 150, "pierre": 100} and Age3.prix_evo("3A1") == {"nourriture": 300, "pierre": 200}, str(Age3.prix_evo("3A1")))
 	check("les évolutions d'avant gardent leur prix", Age2.prix_evo("A1") == Age.prix_evo("A1") and Age2.prix_evo("2C1") == {"nourriture": 100, "bois": 75})
 	var menu: Array = Age3.MENU[0][1] + Age3.MENU[1][1] + Age3.MENU[2][1]
-	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte"] + Age3.LOGIS.keys())) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
-	check("l'Âge II ne connaît rien de l'Âge III", Age2.EVOS_II.keys().all(func(x): return not x.begins_with("3")) and Age2.EVOS_II.size() == 33 and not Age2.BATS_II.has("marche") and Age2.EVOLUTIONS.size() == 49, "%d %d" % [Age2.EVOS_II.size(), Age2.EVOLUTIONS.size()])
+	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte", "halle"] + Age3.LOGIS.keys() + Age4.MENU[0][1])) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
+	check("l'Âge II ne connaît rien de l'Âge III", Age2.EVOS_II.keys().all(func(x): return not x.begins_with("3")) and Age2.EVOS_II.size() == 33 and not Age2.BATS_II.has("marche") and Age2.EVOLUTIONS.size() == 49 + Age4.EVOS.size(), "%d %d" % [Age2.EVOS_II.size(), Age2.EVOLUTIONS.size()])
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
 	var trois_c: Array = Age2.COMMANDES.values().filter(func(x): return x.demande.begins_with("3"))
 	check("chaque icône existe", Age3.EVOS.values().all(func(e): return icones.has(e[5])) and Age3.BATS.values().all(func(b): return icones.has(b.icone)) and trois_c.all(func(x): return icones.has(x.icone)) and icones.has(Age3.FORMES.palissade.icone),

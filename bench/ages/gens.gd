@@ -9,6 +9,7 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const Zones := preload("res://bench/ages/zones.gd")
+const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
@@ -87,12 +88,96 @@ var sur := Callable()                  # (événement, données) : affichage et 
 var _numero := 1                       # de la prochaine personne ; celui d'un mort ne resservira pas
 
 
+## Le camp dressé, ils sont en arc devant la tente, autour du feu ; sinon ils arrivent.
 func creer() -> void:
 	for k in NOMS.size():
 		var p := _nouvelle()
-		var a := PI * 0.5 + (k - 3.5) * 0.42      # en arc devant la tente, autour du feu
+		var a := PI * 0.5 + (k - 3.5) * 0.42
 		p.pos = monde.site + Monde.FEU + Vector2(cos(a), sin(a)) * 3.4
 		p.cap = atan2(-cos(a), -sin(a))
+	if not village.monte():
+		_arriver()
+
+
+## Le premier matin : le premier tire la charrette, les autres marchent avec lui jusqu'à l'endroit du camp.
+func _arriver() -> void:
+	var z := monde.zone(monde.site)
+	var d_ou := monde.site
+	var mieux := INF
+	for k in 16:   # le côté d'où le chemin est le plus droit
+		var q := monde.point_libre(monde.site + Vector2.from_angle(PI * 0.5 + TAU * k / 16.0) * Age.ARRIVEE, z)
+		if q == Vector2.INF or q.distance_to(monde.site) < Age.ARRIVEE * 0.6:
+			continue
+		var l := Monde.longueur(q, monde.chemin(q, monde.site))
+		if l < mieux - 1.0:
+			mieux = l
+			d_ou = q
+	var u := (monde.site - d_ou).normalized() if d_ou != monde.site else Vector2.UP
+	for k in gens.size():
+		@warning_ignore("integer_division")
+		var q := d_ou + u.orthogonal() * (0.0 if k == 0 else (2.0 if k % 2 == 1 else -2.0)) - u * (2.2 * ((k - 1) / 2) - 1.0 if k > 0 else 0.0)
+		q = monde.point_libre(q, z)
+		gens[k].pos = q if q != Vector2.INF else d_ou
+		gens[k].cap = atan2(u.x, u.y)
+	village.charrette.merge({"par": gens[0].n, "pos": gens[0].pos - u * Age.BRANCARDS, "cap": gens[0].cap}, true)
+	if d_ou != monde.site:
+		aller(gens, monde.site)
+		for p in gens:   # tous au pas de la charrette
+			p.ordre["allure"] = Age.TIRER
+
+
+# --- La charrette du premier jour ------------------------------------------------------------
+
+func tire(p: Personne) -> bool:
+	return p.n > 0 and int(village.charrette.get("par", 0)) == p.n
+
+
+## La charrette suit qui la tire ; posée, elle reste où elle est.
+func _trainer() -> void:
+	if int(village.charrette.get("par", 0)) == 0:
+		return
+	var p := personne(village.charrette.par)
+	if p == null:
+		village.charrette.par = 0
+		return
+	var d: Vector2 = p.pos - village.charrette.pos
+	if d.length() > Age.BRANCARDS:
+		village.charrette.pos = p.pos - d.normalized() * Age.BRANCARDS
+	if d.length() > 0.2:
+		village.charrette.cap = atan2(d.x, d.y)
+
+
+## Une seule de ces personnes va prendre les brancards, la plus proche ; les autres l'accompagnent.
+func tirer(qui: Array, ajouter := false) -> void:
+	var c: Dictionary = village.charrette
+	if qui.is_empty() or c.is_empty():
+		return
+	var mieux: Personne = _la_plus_proche(qui, c.pos)
+	ordonner(mieux, {"type": "tirer", "pos": c.pos}, ajouter)
+	aller(qui.filter(func(p): return p != mieux), c.pos, ajouter)
+
+
+## Quelqu'un amène la charrette à ce chantier, ou va la chercher.
+func vient(b: Dictionary) -> bool:
+	return gens.any(func(p): return p.ordre.get("type", "") == "tirer" or (tire(p) and p.bat() == b.n))
+
+
+static func _la_plus_proche(qui: Array, q: Vector2) -> Personne:
+	return qui.reduce(func(a, b): return b if b.pos.distance_squared_to(q) < a.pos.distance_squared_to(q) else a)
+
+
+## La grande tente se bâtit avec ce qui est sur la charrette : qui la tire y va, sinon le plus proche de ceux
+## qui bâtissent va la chercher d'abord.
+func _amener(qui: Array, b: Dictionary, ajouter: bool) -> void:
+	if qui.is_empty() or village.charrette_a(b):
+		return
+	var p := personne(village.charrette.par) if int(village.charrette.par) > 0 else null
+	if p == null:
+		p = _la_plus_proche(qui, village.charrette.pos)
+		ordonner(p, {"type": "tirer", "pos": village.charrette.pos}, ajouter)
+		ordonner(p, ordre_au("batir", b), true)
+	elif not p in qui:
+		ordonner(p, ordre_au("batir", b))
 
 
 func _nouvelle() -> Personne:
@@ -318,6 +403,8 @@ func _depart(p: Personne, ajouter: bool) -> Vector2:
 func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 	if not b.fini:
 		_au_batiment("batir", qui, b, ajouter)
+		if b.n == 0:
+			_amener(qui, b, ajouter)
 	elif not village.en_service(b) or b.get("chez", 0) > 0:   # rien à y faire : on va seulement devant
 		if not village.en_service(b):
 			_dire("inactif", {"b": b})
@@ -443,6 +530,8 @@ func reprendre(p: Personne, o: Dictionary) -> void:
 func _commencer(p: Personne, o: Dictionary) -> void:
 	if o.type != "mener" and not is_same(o, p.ordre):
 		_lacher(p)
+	if tire(p) and not o.type in ["aller", "tirer", "batir"]:   # un autre travail : elle pose les brancards
+		village.charrette.par = 0
 	p.ordre = o
 	p.place = Vector2.INF
 	p.temps = 0.0
@@ -458,6 +547,12 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 				_suivant(p)
 				return
 			p.etat = "marche"
+		"tirer":
+			var c: Dictionary = village.charrette
+			if c.is_empty() or int(c.par) > 0 or not _marcher_vers(p, monde.autour(c.pos, 1.6, p.pos)):
+				_suivant(p)
+				return
+			p.etat = "vers"
 		"recolter":
 			if not monde.gisements.has(o.g):
 				_chercher(p)
@@ -781,13 +876,14 @@ func avancer(dt: float) -> void:
 						_suivant(p)
 					else:
 						_commencer(p, p.ordre)
-		if p.etat == "travail" and p.ordre.type in ["batir", "installer"] and p.bat() > 0:
+		if p.etat == "travail" and p.ordre.type in ["batir", "installer"] and p.bat() >= 0:
 			chantiers[p.bat()] = int(chantiers.get(p.bat(), 0)) + 1
 		p.vitesse = avant.distance_to(p.pos) / dt if dt > 0.0 else 0.0
 	for n in chantiers:
 		if village.batiments.has(n):
 			village.batir(village.batiments[n], chantiers[n], dt)
 	_ecarter(dt)
+	_trainer()
 	for l in lances.duplicate():
 		l.t += dt
 		if l.t >= VOL_S:
@@ -802,6 +898,10 @@ func _marcher(p: Personne, dt: float) -> bool:
 	var reste := VITESSE * village.allure(p.pos) * dt
 	if p.arme != "":
 		reste *= float(p.ordre.get("allure", combat.allure(p)))
+	elif tire(p):
+		reste *= Age.TIRER
+	else:
+		reste *= float(p.ordre.get("allure", 1.0))
 	while p.pas < p.chemin.size():
 		var d := p.chemin[p.pas] - p.pos
 		var l := d.length()
@@ -827,6 +927,13 @@ func _au_travail(p: Personne) -> void:
 		_au_chariot(p, village.batiments.get(p.bat(), {}))
 		_suivant(p)
 		return
+	if p.ordre.type == "tirer":
+		if int(village.charrette.get("par", 1)) == 0 and p.pos.distance_to(village.charrette.pos) < 4.0:
+			village.charrette.par = p.n
+		_suivant(p)
+		return
+	if tire(p):   # au chantier : la charrette y reste
+		village.charrette.par = 0
 	if p.ordre.type != "recolter":
 		p.etat = "travail"
 		p.temps = 0.0
@@ -1229,6 +1336,10 @@ func a_la_tache() -> Dictionary:
 
 ## Ce que fait une personne, en clair.
 func activite(p: Personne) -> String:
+	if p.ordre.get("type", "") == "tirer":
+		return "Va prendre la charrette"
+	if tire(p) and p.etat in ["marche", "vers", "repos"]:
+		return "Tire la charrette" if p.etat != "repos" else "Tient la charrette"
 	match p.etat:
 		"repos": return "Sans ouvrage" if p.arme == "" else "Monte la garde"
 		"marche": return "En marche" if not p.ordre.get("garde", false) else "Reprend son poste"

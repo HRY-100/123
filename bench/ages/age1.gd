@@ -37,7 +37,7 @@ const TOUT := ["arbre", "baies", "pierre", "poisson", "viande", "grain", "lait"]
 ## du terrain (m) ; barre : rayon où l'on ne passe pas (0 : on marche dessus) ; haut : pour la souris.
 ## depots : ce que l'on y rapporte ; loge : personnes logées.
 const BATS := {
-	"tente": {"nom": "Grande tente communautaire", "court": "Grande tente", "demande": [], "sert": "Loge 8 personnes, reçoit les récoltes", "bois": 0, "pierre": 0, "temps": 1.0, "demi": 9.0, "barre": 4.5, "haut": 6.0, "depots": TOUT, "loge": 8, "icone": "tente", "modele": "GRANDE_TENTE"},
+	"tente": {"nom": "Grande tente communautaire", "court": "Grande tente", "demande": [], "sert": "Loge 8 personnes, reçoit les récoltes", "bois": 120, "pierre": 20, "temps": 60.0, "demi": 9.0, "barre": 4.5, "haut": 6.0, "depots": TOUT, "loge": 8, "icone": "tente", "modele": "GRANDE_TENTE"},
 	"garde_manger": {"nom": "Garde-manger communautaire", "court": "Garde-manger", "demande": ["A2", "A3"], "sert": "Point de dépôt de nourriture à placer près des proies et des buissons", "bois": 100, "pierre": 20, "temps": 45.0, "demi": 5.0, "barre": 3.6, "haut": 3.2, "depots": ["baies", "poisson", "viande", "grain", "lait"], "loge": 0, "icone": "viande", "modele": "GARDE_MANGER"},
 	"reserve": {"nom": "Réserve de matériaux", "court": "Réserve", "demande": ["A3", "A4"], "sert": "Point de dépôt de bois et de pierre", "bois": 100, "pierre": 0, "temps": 45.0, "demi": 5.0, "barre": 3.4, "haut": 2.4, "depots": ["arbre", "pierre"], "loge": 0, "icone": "bois", "modele": "RESERVE"},
 	"atelier": {"nom": "Atelier de fabrication", "court": "Atelier", "demande": ["A1", "A3"], "sert": "Recherches d'outils et d'armes", "bois": 120, "pierre": 60, "temps": 60.0, "demi": 5.0, "barre": 3.6, "haut": 2.4, "depots": [], "loge": 0, "icone": "hache", "modele": "ATELIER"},
@@ -55,6 +55,14 @@ const BATS := {
 const MENU := ["abri", "hutte", "garde_manger", "reserve", "atelier", "camp_peche", "enclos", "ferme", "prairie", "parcelles", "grenier", "piege"]
 
 # --- Réglages proposés [PI] -----------------------------------------------------------------
+const CHARRETTE := {"bois": 120, "pierre": 20}   # ce qu'elle apporte au premier jour : juste de quoi dresser la grande tente
+## Selon la difficulté de la partie (facile, normale, difficile).
+const VIVRES := [{"nourriture": 100, "bois": 100}, {}, {}]   # ce que la charrette porte en plus de la grande tente
+const PILLARDS := [0.7, 1.0, 1.4]      # nombre de pillards d'un raid : × …
+const TIRER := 0.7                     # allure de qui tire la charrette, et de ceux qui l'accompagnent en arrivant
+const BRANCARDS := 2.3                 # de qui la tire au milieu de la caisse (m)
+const DECHARGER := 12.0                # la grande tente ne se dresse que si la charrette est à moins de… (m)
+const ARRIVEE := 21.0                  # d'où ils viennent, le premier matin (m)
 const PERSONNE := {"nourriture": 50}   # une personne nomade rejoint le camp
 const PERSONNE_S := 25.0
 const POPULATION_MAX := 60             # à l'Âge I

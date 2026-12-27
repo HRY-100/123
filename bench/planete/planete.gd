@@ -166,7 +166,8 @@ func _souffler() -> void:
 
 
 func _init() -> void:
-	Kit.prendre(Kit.AGE_VILLE)
+	if not bool(Lien.demande.get("fond", false)):   # ouverte derrière un camp : l'écran garde ses couleurs (_scene)
+		Kit.prendre(Kit.AGE_VILLE)
 
 
 func _ready() -> void:
@@ -187,7 +188,8 @@ func _ready() -> void:
 		elif args[i] == "--niveau":
 			niv = int(args[i + 1])
 	Preferences.appliquer(Preferences.charger(), get_tree().root)
-	Musique.jouer_age(get_tree().root, Kit.AGE_VILLE)
+	if not _tranches:
+		Musique.jouer_age(get_tree().root, Kit.AGE_VILLE)
 	get_tree().root.size_changed.connect(_fenetre_changee)
 	var cfg := ConfigFile.new()
 	if cfg.load(REGLAGES) == OK:
@@ -229,7 +231,15 @@ func _fenetre_changee() -> void:
 	Preferences.Echelle.reappliquer(get_tree().root)
 
 
+## La planète a les couleurs de la ville, même quand elle s'ouvre derrière un camp de l'Âge I.
 func _scene() -> void:
+	var ecran := Kit.age
+	Kit.prendre(Kit.AGE_VILLE)
+	_monter_scene()
+	Kit.prendre(ecran)
+
+
+func _monter_scene() -> void:
 	var cad := Cadence.new()   # 30 images par seconde quand rien ne bouge (optimisation v1.0)
 	cad.au_repos = _peut_ralentir
 	add_child(cad)
@@ -1941,34 +1951,75 @@ func choisir(ad: Vector3i) -> void:
 	_p_nom.visible = _p_ville.is_empty()
 	if _p_ville.is_empty():
 		_p_nom.text = nom_propose(ad)
+	var ages := Parties.par_les_ages()   # partie commencée à l'Âge I : on fonde un camp, et l'argent n'existe pas encore
+	_p_nom.placeholder_text = "Nom du camp" if ages else "Nom de la ville"
+	_b_fonder.text = "Installer le camp ici" if ages else "Fonder une ville ici"
 	_b_fonder.visible = _p_ville.is_empty()
+	_b_entrer.text = "Entrer : %s" % Parties.LIEUX[clampi(int(_p_ville.get("age", 1)), 1, 4)] if _p_ville.get("camp", false) else "Entrer dans la ville"
 	_b_entrer.visible = not _p_ville.is_empty()
-	_b_relier.visible = not _p_ville.is_empty() and _nb_villes > 1
+	_b_relier.visible = not _p_ville.is_empty() and _nb_villes > 1 and not ages
 	_b_route.visible = false
 	if not _p_ville.is_empty():
 		_p_texte.text = texte_ville(_p_ville, int(Time.get_unix_time_from_system())) + texte_liens(fiche, Echanges.cle_v(ad))
 		_proposer_terra(ad)
 		return
 	resume = gen.resume_carre(ad.x, ad.y, ad.z)
+	_dire_carre(ad)
+	_proposer_terra(ad)
+
+
+## Ce que vaut ce carré vide, et s'il y a la place d'y installer un camp.
+func _dire_carre(ad: Vector3i) -> void:
+	var ages := Parties.par_les_ages()
 	var txt := "Carré face %d, x %d, y %d\n" % [ad.x, ad.y, ad.z]
 	txt += "%s · altitude %d m\n" % [str(resume.biome).capitalize(), int(resume.altitude)]
 	txt += "Constructible %d %% · eau %d %% · relief %d %%" % [roundi(resume.terre), roundi(resume.eau), roundi(resume.relief)]
-	if resume.terre < 30.0:
+	_b_fonder.disabled = ages and plat_d_un_tenant(resume.types, _taille) < PLACE_CAMP
+	if _b_fonder.disabled:
+		txt += "\nPas assez de terrain plat pour un camp : choisissez un autre carré%s." % (" ou une carte plus grande" if plat_d_un_tenant(resume.types, 128) >= PLACE_CAMP else "")
+	elif resume.terre < 30.0:
 		txt += "\nPeu de place pour bâtir : choisissez plutôt un autre carré."
-	txt += "\nTaille de la ville :"
+	if ages and resume.eau < 0.5:
+		txt += "\nPas d'eau : pas de poisson."
+	txt += "\nTaille de la carte :" if ages else "\nTaille de la ville :"
 	_p_texte.text = txt
-	_proposer_terra(ad)
+
+
+## Le plus grand terrain plat d'un seul tenant au milieu d'un carré, sur une carte de taille cases : nombre
+## de points de planete_gen.resume_carre (48 m de l'un à l'autre).
+static func plat_d_un_tenant(types: PackedByteArray, taille: int) -> int:
+	@warning_ignore("integer_division")
+	var o := (128 - taille) / 8
+	var vus := {}
+	var mieux := 0
+	for y in range(o, 32 - o):
+		for x in range(o, 32 - o):
+			var file := [Vector2i(x, y)]
+			var n := 0
+			while not file.is_empty():
+				var q: Vector2i = file.pop_back()
+				if vus.has(q) or mini(q.x, q.y) < o or maxi(q.x, q.y) >= 32 - o or types[q.y * 32 + q.x] != Gen.TERRE:
+					continue
+				vus[q] = true
+				n += 1
+				file.append_array([q + Vector2i.RIGHT, q + Vector2i.LEFT, q + Vector2i.UP, q + Vector2i.DOWN])
+			mieux = maxi(mieux, n)
+	return mieux
 
 
 func _choisir_taille(n: int) -> void:
 	_taille = n
 	for i in _p_tailles.size():
 		(_p_tailles[i] as Button).button_pressed = [64, 96, 128][i] == n
+	if _choix.x >= 0 and _p_ville.is_empty() and resume.has("types"):
+		_dire_carre(_choix)
 
 
 ## Résumé d'une ville hors de vue (étape 5) : ce qu'elle était en la quittant, et le temps
 ## de jeu qu'elle rattrapera en y entrant (un jour par minute d'absence, 30 au plus).
 static func texte_ville(v: Dictionary, maintenant: int) -> String:
+	if bool(v.get("camp", false)):   # rien n'y bouge pendant l'absence du joueur
+		return dire_camp(v)
 	var minutes := maxi(0, (maintenant - int(v.get("saved_unix", maintenant))) / 60)
 	var jours := mini(minutes, 30)
 	var txt := "%s\n" % str(v.get("nom", "Ville"))
@@ -1978,6 +2029,14 @@ static func texte_ville(v: Dictionary, maintenant: int) -> String:
 	else:
 		txt += "Quittée il y a %s : elle aura vécu %d jour%s de plus." % [_duree(minutes), jours, "s" if jours > 1 else ""]
 	return txt
+
+
+const PLACE_CAMP := 24      # points plats d'un seul tenant au moins pour installer un camp : 55 000 m² [PI]
+
+
+## Un camp, un village… hors de vue : tel qu'on l'a laissé.
+static func dire_camp(v: Dictionary) -> String:
+	return "%s, %s.\nLe temps s'y est arrêté à votre départ." % [str(v.get("nom", "")), Parties.dire_camp(v)]
 
 
 static func _duree(minutes: int) -> String:
@@ -2110,7 +2169,7 @@ func _marquer_terra() -> void:
 
 ## Boutons et texte de la terraformation pour le carré choisi.
 func _proposer_terra(ad: Vector3i) -> void:
-	var inh: bool = not gen.habitable()
+	var inh: bool = not gen.habitable() and not Parties.par_les_ages()
 	_b_zone.visible = inh
 	_b_planete.visible = inh
 	if not inh:
@@ -2153,7 +2212,7 @@ func _marquer_villes() -> void:
 		if arr.size() < MAX_VILLES:
 			arr.append(Vector3(int(v.face), int(v.x), int(v.y)))
 			var cv: Vector3 = gen.centre_carre(int(v.face), int(v.x), int(v.y)).normalized()
-			lum.append(Vector4(cv.x, cv.y, cv.z, force_lumiere(int(v.get("pop", 0)))))
+			lum.append(Vector4(cv.x, cv.y, cv.z, 0.0 if v.get("camp", false) else force_lumiere(int(v.get("pop", 0)))))   # un feu de camp ne se voit pas de l'espace
 	lum.resize(MAX_VILLES)
 	_mat.set_shader_parameter("villes_lum", lum)
 	var n := arr.size()
@@ -2537,6 +2596,8 @@ func meme_planete(dem: Dictionary) -> bool:
 ## La partie est rendue : la caméra reste où le joueur l'a mise ; la planète reprend sa forme
 ## à mesure qu'il s'éloigne (_maj_raccord).
 func quitter_ville(c: Vector3i) -> void:
+	Kit.prendre(Kit.AGE_VILLE)
+	Musique.jouer_age(get_tree().root, Kit.AGE_VILLE)
 	fiche = Registre.lire(gen.graine, gen.niveau)   # la ville a pu être enregistrée depuis l'ouverture
 	fiche["systeme"] = [sys.graine, int(sys.corps[sys.maison].niveau)]
 	fiche["genre"] = gen.genre
@@ -2573,7 +2634,7 @@ func _guetter_ville() -> void:
 	if descente:
 		return
 	if _choix.x >= 0 and _tr.is_empty():
-		Descente.precharger()
+		Descente.precharger(Descente.scene({"camp": Parties.par_les_ages()}))
 	if _recul_but > Descente.seuil(gen.rayon):
 		_guet = AUCUN
 		return
@@ -2600,7 +2661,7 @@ func entrer() -> void:
 
 func _entrer_dans(c: Vector3i, v: Dictionary, choisie: bool) -> void:
 	_descendre({"action": "entrer", "graine": gen.graine, "niveau": gen.niveau, "face": c.x, "x": c.y, "y": c.z,
-		"taille": int(v.get("taille", 128)), "systeme": fiche.systeme, "genre": gen.genre}, str(v.get("nom", "la ville")), choisie)
+		"taille": int(v.get("taille", 128)), "systeme": fiche.systeme, "genre": gen.genre, "camp": bool(v.get("camp", false))}, str(v.get("nom", "la ville")), choisie)
 
 
 ## Tab : vue sur la ville suivante.
@@ -2626,12 +2687,13 @@ func nom_propose(c: Vector3i) -> String:
 	return a + (b.capitalize() if a.ends_with("-") else b)
 
 
-## Ouvre une nouvelle partie CITÉ sur le carré choisi (étape 4).
+## Ouvre une ville sur le carré choisi (étape 4), ou le camp de l'Âge I d'une partie qui commence par lui.
 func fonder() -> void:
-	if _choix.x < 0 or not _p_ville.is_empty():
+	if _choix.x < 0 or not _p_ville.is_empty() or _b_fonder.disabled:
 		return
+	var ages := Parties.par_les_ages()
 	_descendre({"action": "fonder", "graine": gen.graine, "niveau": gen.niveau, "face": _choix.x, "x": _choix.y, "y": _choix.z,
-		"taille": _taille, "nom": _p_nom.text.strip_edges() if _p_nom.text.strip_edges() != "" else nom_propose(_choix), "systeme": fiche.systeme, "genre": gen.genre, "sol": gen.version, "endroit": true}, "Votre nouvelle ville", true)
+		"taille": _taille, "nom": _p_nom.text.strip_edges() if _p_nom.text.strip_edges() != "" else nom_propose(_choix), "systeme": fiche.systeme, "genre": gen.genre, "sol": gen.version, "endroit": true, "camp": ages}, "Votre camp" if ages else "Votre nouvelle ville", true)
 
 
 ## Place la caméra (tests et captures) : direction visée et recul en mètres.

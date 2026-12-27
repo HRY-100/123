@@ -5,7 +5,6 @@ extends "res://outils/tests/test_zones.gd"
 ## texte|conditions|recolte|commerce|raid|defense|passer|rues|ecran|garder|accueil
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_age4_*.json.
 
-const Age4 := preload("res://bench/ages/age4.gd")
 const Corps := preload("res://bench/ages/corps.gd")
 const OBLIGE4 := ["Savoirs de la cité", "Ouvrages", "Rempart", "Habitants"]
 const CHOIX4 := ["Villages", "Lois", "Cultes", "Caravane"]
@@ -547,7 +546,7 @@ func _passer() -> void:
 	check("les évolutions connues le restent, aucune n'est donnée", v.acquis.keys() == savait)
 	check("un nouveau nom pour le centre ; les autres gardent le leur", v.infos(t).nom == "Bâtiment administratif" and [v.infos(forge).nom, v.forme("grenier").nom, v.forme("marche").nom, v.forme("palissade").nom] == ["Forge", "Grenier", "Marché", "Rempart"])
 	check("logements, habitants, travail, routes, réserve, part et territoire ne changent pas", [v.logements(), v.habitants(), v.cadence("arbre"), v.routes.mailles.size(), v.degats(), v.plafond(), z.part, v.territoire(), v.population_max()] == avant, str(avant))
-	check("on bâtit les mêmes bâtiments", v.types() == types)
+	check("on bâtit les mêmes bâtiments, plus les cinq de la ville", types.all(func(x): return x in v.types()) and v.types().size() == types.size() + 5 and Age4.MENU[0][1].all(func(x): return x in v.types() and not x in types), str(v.types()))
 	check("chacun a un descendant, au même endroit, dans la même maison, avec le même travail", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4]))
 	check("des prénoms du Moyen Âge, tous différents", g.all(func(p): return Age4.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g))
 	check("même charge, même arme", g[7].charge == 7 and g[6].arme == "defenseur")
@@ -824,7 +823,7 @@ func _ecran() -> void:
 	var une_fois := {}
 	for n in cartes:
 		une_fois[n] = true
-	check("l'arbre : l'Âge IV d'abord, puis les autres, chacun une fois", cartes.size() == une_fois.size() and cartes[0] == "Bâtiment administratif" and Age3.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and "Âge IV · Bâtiments" in textes(c.hud.arbre), "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 4)])
+	check("l'arbre : l'Âge IV d'abord, puis les autres, chacun une fois", cartes.size() == une_fois.size() and cartes[0] == "Artisanat urbain" and Age4.EVOS.values().all(func(e): return une_fois.has(e[0])) and une_fois.has("Bâtiment administratif") and Age3.EVOS.values().all(func(e): return une_fois.has(e[0])) and Age2.EVOS.values().all(func(e): return une_fois.has(e[0])) and "Âge IV · Bâtiments" in textes(c.hud.arbre), "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 4)])
 	await touche(KEY_ESCAPE)
 	for f in ["aide", "pause"]:
 		c.hud.get(f).ouvrir()
@@ -853,7 +852,7 @@ func _garder() -> void:
 	choisir4()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format 11", int(ecrit.version) == 11 and Fichier.VERSION == 11 and Fichier.AGES == 4)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.AGES == 4)
 	# En pleine crise.
 	for quoi in ["recolte", "commerce"]:
 		lancer_avec(quoi)
@@ -971,3 +970,4 @@ func _accueil() -> void:
 		b.grab_focus()
 		await images(4)
 	check("on passe d'un choix à l'autre sans faute", a.decor != null)
+	check("un vitrail pour chaque choix, et un pas de côté à l'Âge III", a.decor.VITRAUX.size() == m.combien() and load("res://bench/accueil/ages/decor_03.gd").PAS.size() == m.combien(), str(m.combien()))

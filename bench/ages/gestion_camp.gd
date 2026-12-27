@@ -344,8 +344,13 @@ func reserves() -> Array:
 	var o := []
 	for k in RES:
 		o.append([PlanCamp.CALQUES[k].ic, Kit.nombre(camp.gens.stock[RES[k]]), PlanCamp.CALQUES[k].nom, choisir.bind(k)])
+	# Dès trois sortes d'objets, ils tiennent en un seul bouton : l'en-tête n'a pas la place de tous.
+	var faits := OBJETS.keys().filter(func(k): return k != "or" and camp.gens.stock[k] > 0)
+	if faits.size() > 2:
+		o.append([OBJETS[faits[0]][0], Kit.nombre(faits.reduce(func(n, k): return n + camp.gens.stock[k], 0)),
+			"Objets d'artisans\n" + "\n".join(faits.map(func(k): return "%s : %s" % [OBJETS[k][1], Kit.nombre(camp.gens.stock[k])])), _voir_atelier.bind(faits[0])])
 	for k in OBJETS:
-		if camp.gens.stock[k] > 0:
+		if camp.gens.stock[k] > 0 and (faits.size() < 3 or k == "or"):
 			o.append([OBJETS[k][0], Kit.nombre(camp.gens.stock[k]), "Pièces" if k == "or" and camp.village.monnaie else OBJETS[k][1], _voir_atelier.bind(k)])
 	o.append(["groupe", "%d / %d" % [camp.village.a_loger(), camp.village.logements()], "Personnes, et places pour dormir", choisir.bind("logement")])
 	if ch.valeur("zones") > 0:
@@ -728,7 +733,7 @@ func _passage() -> Array:
 		for x in v.crise.preparatifs():
 			l.append({"k": l.size(), "nom": Age4.CRISES[x[0]].nom, "ic": Age4.CRISES[x[0]].icone, "note": x[1], "val": "prêt" if x[2] else "à prévoir"})
 	var dit: String = v.demande() + "."
-	var tente: Dictionary = v.batiments[0]
+	var tente: Dictionary = v.batiments.get(0, {})
 	var boutons := []
 	if v.en_recherche(Age2.PASSAGE):
 		dit = "Passage en cours : %d %%.%s" % [int(v.avance(Age2.PASSAGE) * 100.0), "" if v.pret_a_passer() else " Il attend que toutes les conditions soient de nouveau remplies."]

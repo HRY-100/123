@@ -577,10 +577,13 @@ static func type_case(h: float, base: float, dedans: bool) -> Array:
 func resume_carre(f: int, x: int, y: int) -> Dictionary:
 	var base := base_carre(f, x, y)
 	var nb := [0, 0, 0]
+	var types := PackedByteArray()   # 32 rangées de 32 points, une case sur quatre
 	for j in 32:
 		for i in 32:
 			var dc := dir_case(f, x, y, i * 4 + 2, j * 4 + 2, CASES_CARRE)
-			nb[type_case(altitude(dc), base + regional(dc), true)[0]] += 1
+			var t: int = type_case(altitude(dc), base + regional(dc), true)[0]
+			types.append(t)
+			nb[t] += 1
 	var d := centre_carre(f, x, y)
 	return {"eau": nb[EAU] / 10.24, "relief": nb[RELIEF] / 10.24, "terre": nb[TERRE] / 10.24,
-		"biome": biome(d), "altitude": maxf(altitude(d), 0.0), "base": base}
+		"biome": biome(d), "altitude": maxf(altitude(d), 0.0), "base": base, "types": types}

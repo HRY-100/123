@@ -12,6 +12,7 @@ const Gen := preload("res://bench/planete/planete_gen.gd")
 const Migrations := preload("res://bench/save_migrations.gd")
 const AVANT := "user://planetes/"
 const DIFFICULTES := [["Facile", 100000.0], ["Normale", 50000.0], ["Difficile", 25000.0]]   # argent de départ de chaque ville
+const LIEUX := ["", "le camp de l'Âge I", "le village de l'Âge II", "la cité de l'Âge III", "la ville de l'Âge IV"]
 const EMPLACEMENTS := 3
 const AUTO_A := 101
 const AUTO_B := 102
@@ -21,8 +22,9 @@ static var base_auto := "user://ville_auto"   # sauvegarde automatique d'une vil
 static var courante := {}                  # fiche de la partie ouverte ; vide : aucune
 
 
-## Nouvelle partie. systeme : « solaire » ou « aleatoire » (graine : celle du système).
-static func creer(systeme: String, difficulte: int, graine: int) -> Dictionary:
+## Nouvelle partie. systeme : « solaire » ou « aleatoire » (graine : celle du système). ages : elle commence
+## par un camp de l'Âge I (Age Of Serenity) ; sinon, par une ville.
+static func creer(systeme: String, difficulte: int, graine: int, ages := false) -> Dictionary:
 	var id := "%d" % int(Time.get_unix_time_from_system())
 	while DirAccess.dir_exists_absolute(dossier + id):
 		id += "b"
@@ -30,6 +32,8 @@ static func creer(systeme: String, difficulte: int, graine: int) -> Dictionary:
 	var g := Gen.SOL if solaire else graine
 	courante = {"id": id, "systeme": systeme, "graine": g, "niveau": 8 if solaire else int(Gen.new(g, -1).niveau),
 		"difficulte": clampi(difficulte, 0, DIFFICULTES.size() - 1), "cree": int(Time.get_unix_time_from_system()), "lieu": {"type": "ensemble"}}
+	if ages:
+		courante["ages"] = true
 	Registre.racine = dossier + id + "/"
 	noter(courante.lieu)
 	return courante
@@ -78,6 +82,11 @@ static func suivre(pl: Dictionary) -> void:
 ## Argent de départ des villes de la partie en cours (−1 : aucune partie).
 static func argent_depart() -> float:
 	return -1.0 if courante.is_empty() else float(DIFFICULTES[int(courante.get("difficulte", 1))][1])
+
+
+## La partie en cours commence par un camp de l'Âge I ?
+static func par_les_ages() -> bool:
+	return bool(courante.get("ages", false))
 
 
 ## Note le dernier endroit joué : {"type": "ensemble" | "planete" | "ville", graine, niveau, face, x, y}.
@@ -188,6 +197,12 @@ static func _lieu_ville(v: Dictionary) -> Dictionary:
 	return {"type": "ville", "graine": int(v.graine), "niveau": int(v.niveau), "face": int(v.face), "x": int(v.x), "y": int(v.y)}
 
 
+## « le camp de l'Âge I, jour 3, 8 personnes » : v a son âge, son jour et sa population.
+static func dire_camp(v: Dictionary) -> String:
+	var n := int(v.get("pop", 0))
+	return "%s, jour %d, %d personne%s" % [LIEUX[clampi(int(v.get("age", 1)), 1, LIEUX.size() - 1)], int(v.get("jour", 1)), n, "s" if n > 1 else ""]
+
+
 ## Nom d'une partie à l'écran.
 static func nom(p: Dictionary) -> String:
 	return "Système solaire" if str(p.systeme) == "solaire" else "Système %d" % int(p.graine)
@@ -226,6 +241,9 @@ static func reprise(p: Dictionary) -> Array:
 			dem.action = "entrer"
 			dem["taille"] = int(r.get("taille", 128))
 			dem["nom"] = str(r.get("nom", ""))
+			if bool(r.get("camp", false)):
+				dem["camp"] = true
+				return [dem, "res://bench/ages/camp.tscn"]
 			return [dem, "res://bench/game_scene.tscn"]
 		return [dem, "res://bench/planete/planete.tscn"]
 	return [{"action": "ensemble", "graine": sys[0], "niveau": sys[1]}, "res://bench/planete/planete.tscn"]
@@ -304,6 +322,9 @@ static func derniere() -> Dictionary:
 			t = int(p.maj)
 			var d: Dictionary = p.derniere
 			best = {"partie": p, "texte": "%s · %s" % [nom(p), str(d.get("nom", "aucune ville"))]}
+			if bool(p.get("ages", false)):
+				best["age"] = int(d.get("age", 1))
+				best.texte = "%s · %s" % [nom(p), "%s, %s" % [str(d.get("nom", "")), dire_camp(d)] if not d.is_empty() else "le camp reste à installer"]
 	for s in sauvegardes():
 		if int(s.maj) > t:
 			t = int(s.maj)

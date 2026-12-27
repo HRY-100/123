@@ -88,12 +88,21 @@ func _ages(m) -> void:
 	check("sans partie, l'accueil est à l'Âge I", Kit.age == 1 or not Parties.derniere().is_empty(), "âge %d" % Kit.age)
 	Camp.ecrire({"graine": 1, "temps": 0.0, "gens": [1, 2, 3], "stock": {}, "ressources": [], "animaux": [], "jour": 4})
 	m.rafraichir()
-	check("camp récent : Âge I, « Continuer » le nomme", Menu.age_en_cours() == 1 and not m.boutons["Continuer"].disabled and "le camp, jour 4, 3 personnes" in m._info.text, m._info.text)
+	check("camp récent : Âge I, « Continuer » le nomme", Menu.age_en_cours() == 1 and not m.boutons["Continuer"].disabled and "le camp de l'Âge I, jour 4, 3 personnes" in m._info.text, m._info.text)
 	await create_timer(1.2).timeout   # les dates sont à la seconde
 	Parties.creer("solaire", 1, 0)
 	Parties.fermer()
 	m.rafraichir()
 	check("ville plus récente que le camp : Âge IX", Menu.age_en_cours() == Kit.AGE_VILLE and "Système solaire" in m._info.text, m._info.text)
+	m.charger.ouvrir()
+	await process_frame
+	check("« Charger » montre aussi le camp commencé avant les planètes", "Camp hors planète" in _texte(m.charger.corps) and "3 personnes" in _texte(m.charger.corps), _texte(m.charger.corps).left(200))
+	m.charger.fermer()
+	await create_timer(1.2).timeout
+	Parties.creer("solaire", 1, 0, true)
+	Parties.fermer()
+	m.rafraichir()
+	check("partie commencée à l'Âge I : l'accueil y est, le camp reste à installer", Menu.age_en_cours() == 1 and "le camp reste à installer" in m._info.text, m._info.text)
 	Parties._effacer(DOSSIER)
 	_oublier_camp()
 	m.rafraichir()
@@ -104,7 +113,7 @@ func _parties() -> void:
 	check("le jeu démarre sur l'écran d'accueil", ProjectSettings.get_setting("application/run/main_scene") == "res://bench/accueil/accueil.tscn")
 	change_scene_to_file("res://bench/accueil/accueil.tscn")
 	var m = await _menu()
-	check("les sept boutons, dans l'ordre", m.boutons.keys() == ["Continuer", "Âge I : le camp", "Nouvelle partie", "Charger une partie", "Paramètres", "Crédits", "Quitter"], str(m.boutons.keys()))
+	check("les six boutons, dans l'ordre", m.boutons.keys() == ["Continuer", "Nouvelle partie", "Charger une partie", "Paramètres", "Crédits", "Quitter"], str(m.boutons.keys()))
 	check("« Continuer » est grisé sans partie, la ligne du bas est vide", m.boutons["Continuer"].disabled == Menu.reprise().is_empty() and (m._info.text == "") == Menu.reprise().is_empty())
 	await _ages(m)
 
@@ -139,6 +148,7 @@ func _parties() -> void:
 	n._choix[1].pressed.emit()
 	n._suivant.pressed.emit()
 	await process_frame
+	check("étape 2 : elle dit ce que porte la charrette, sans argent", not "€" in _texte(n) and "grande tente" in _texte(n))
 	check("étape 2 : trois difficultés, « Normale » d'avance", n.etape == 1 and n._choix.size() == 3 and n.difficulte == 1 and n.systeme == "aleatoire")
 	var ambiances := []
 	for i in 3:
@@ -157,6 +167,7 @@ func _parties() -> void:
 	check("la partie s'ouvre sur la vue d'ensemble", p._vise >= 0 and not Parties.courante.is_empty(), "corps visé %d" % p._vise)
 	check("la partie garde ses choix", Parties.courante.systeme == "aleatoire" and int(Parties.courante.difficulte) == 2
 		and p.sys.graine == int(Parties.courante.graine) and Registre.racine.begins_with(DOSSIER), str(Parties.courante))
+	check("elle commence par le camp de l'Âge I", Parties.par_les_ages() and "camp" in Parties.dire_camp({"age": 1}))
 	check("une partie enregistrée, sans ville", Parties.liste().filter(func(e): return not e.get("avant", false)).size() == 1)
 
 	# Une ville : argent selon la difficulté, retour à l'accueil, puis « Continuer ».

@@ -8,6 +8,8 @@ const PHRASES := ["Clic gauche : choisir une personne. Glisser : en choisir plus
 	"Maj + clic droit : donner plusieurs ordres à la suite.",
 	"Ctrl + chiffre : former un groupe. Le chiffre seul le rappelle."]
 
+var muette := false        # le camp se prépare derrière la planète : rien à l'écran
+var _target := 0.0         # avancement, lu par planete/descente.gd
 var _fond: ColorRect
 var _etape: Label
 var _barre: ProgressBar
@@ -15,6 +17,8 @@ var _barre: ProgressBar
 
 func _ready() -> void:
 	layer = 127
+	if muette:
+		return
 	_fond = ColorRect.new()
 	_fond.color = Kit.FOND.darkened(0.5)
 	_fond.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -42,12 +46,18 @@ func _ready() -> void:
 
 
 func step(t: String, p: float) -> void:
+	_target = maxf(_target, p)
+	if muette:
+		return
 	_etape.text = t
 	_barre.value = maxf(_barre.value, p * 100.0)
 
 
 func finish() -> void:
 	step("Prêt", 1.0)
+	if muette:
+		queue_free()
+		return
 	var tw := create_tween()
 	tw.tween_property(_fond, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(queue_free)

@@ -169,7 +169,7 @@ func _menu() -> void:
 	await image("02_menu_choix")
 	await attendre(0.9)
 	var c: Color = m.boutons["Crédits"].get_theme_color("font_color")
-	check("menu : le bouton visé s'éclaire et s'avance, les autres non ; le décor est prévenu", vus == [5] and m.boutons["Crédits"].offset_transform_position.x > 3.0 and c == Kit.TEXTE
+	check("menu : le bouton visé s'éclaire et s'avance, les autres non ; le décor est prévenu", vus == [m.boutons.keys().find("Crédits")] and vus == [4] and m.boutons["Crédits"].offset_transform_position.x > 3.0 and c == Kit.TEXTE
 		and m.boutons.values().filter(func(b): return b.offset_transform_position.x > 0.5).size() == 1, str(vus))
 	await touche(KEY_UP)
 	check("menu au clavier : flèche haut", root.gui_get_focus_owner() == m.boutons["Paramètres"] and m._vise == m.boutons["Paramètres"], str(root.gui_get_focus_owner()))

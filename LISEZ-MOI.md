@@ -1,7 +1,7 @@
 # Age Of Serenity
 
 Version stratégie en temps réel de CITÉ. Première nouveauté : la catégorie « Défense » (touche B), sept bâtiments
-militaires posés comme des services ; le zonage ne change pas. Deuxième : « Âge I : le camp », sur l'écran d'accueil, huit personnes
+militaires posés comme des services ; le zonage ne change pas. Deuxième : l'Âge I, le camp, huit personnes
 dirigées comme dans Age of Empires, dix-neuf évolutions et douze bâtiments. Troisième, à valider :
 musiques, accueil, écran de jeu et Gestion aux couleurs de l'âge en cours. Quatrième, à valider : le passage à l'Âge II ; le camp devient un
 village du Néolithique. Cinquième, à valider : l'Âge II entier, quatorze évolutions et douze bâtiments, bateaux, chariots et palissade.
@@ -11,8 +11,11 @@ Huitième, validée le 26 décembre 2026 : le passage à l'Âge III ; le village
 évolutions, le marché, le bâtiment civique, le temple, l'aqueduc, les villages, le rempart, les routes pavées, les ponts, les caravanes et les alliances.
 Dixième, validée le 27 décembre 2026 : l'armée de l'Âge III ; camp militaire, infanterie légère et lourde, machine de siège, formations, et le repaire des pillards à abattre.
 Onzième, validée le 27 décembre 2026 : les zones agricole et résidentielle (touche V) ; vos travailleurs s'y installent, bâtissent leur maison et vivent de leur métier.
-Douzième, à valider : le passage à l'Âge IV ; une crise à traverser, puis la ville se refait rue par rue aux couleurs du Moyen Âge.
-Les évolutions et les bâtiments de l'Âge IV, puis les Âges V à XII, ne sont pas encore là.
+Douzième, validée le 27 décembre 2026 : le passage à l'Âge IV ; une crise à traverser, puis la ville se refait rue par rue aux couleurs du Moyen Âge.
+Treizième, à valider : « Nouvelle partie » mène au choix d'un endroit sur une planète, comme dans CITÉ, puis à l'Âge I : huit personnes et une charrette qui porte de quoi
+bâtir la grande tente. Quatorzième, à valider : la ville de l'Âge IV, neuf évolutions, l'atelier, l'imprimerie, l'université, le domaine, le chantier naval et ses navires, la
+Grande Halle, le moulin et les maisons à étages.
+L'armée et la zone commerciale de l'Âge IV, puis les Âges V à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

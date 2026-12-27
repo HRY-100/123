@@ -20,7 +20,10 @@ const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Trac
 	["Clic droit sur une maison vide", "S'y installer"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ses parcelles libres et ses habitants"],
 	["Une famille a faim", "Il faut un marché, et assez de fermes : chacune nourrit sa famille et 4 autres habitants"],
 	["Zones, puis Coup de main", "10 habitants installés se dirigent de nouveau pendant 2 jours"], ["Clic sur le grenier ou le centre administratif", "Lancer la Grande moisson ou l'Appel aux familles"]]]
+const DEBUT := ["Le premier jour", [["Personnes choisies, Bâtir, puis la grande tente", "La poser où l'on veut ; la charrette y va seule, et porte de quoi la bâtir"],
+	["Clic droit sur la charrette", "La tirer, ou y rapporter ce que l'on porte"]]]
 const TOUCHES := [
+	DEBUT,
 	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes celles du même métier à l'écran"],
 		["Maj + clic", "Ajouter ou retirer une personne"], ["Clic sur le sol, ou Échap", "Ne plus rien choisir"]]],
 	["Donner un ordre", [["Clic droit sur le sol", "Aller là, en groupe"], ["Clic droit sur un arbre, un buisson, une pierre, des poissons", "Récolter, rapporter, recommencer"],
@@ -33,7 +36,7 @@ const TOUCHES := [
 	ZONES,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
-	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
+	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner ; sur une planète, s'éloigner toujours plus y remonte"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
 	["Temps", [["P", "Arrêter ou reprendre ; les ordres restent possibles"], ["F1, F2, F3", "Vitesse ×1, ×2, ×4"], ["F10", "Menu"]]],
 ]
 
@@ -72,7 +75,7 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
-			if s in [ARMEE, ZONES] and Kit.age < 3:
+			if s in [ARMEE, ZONES] and Kit.age < 3 or s == DEBUT and Kit.age > 1:
 				continue
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:
@@ -115,29 +118,4 @@ class NouvelAge extends Fenetre:
 			v.add_child(Kit.texte(21, c[2], Kit.DOUX, true))
 			r.add_child(v)
 			corps.add_child(r)
-		ouvrir()
-
-
-## Écran d'accueil : un camp est déjà enregistré.
-class Ouverture extends Fenetre:
-	signal choisi(reprendre: bool)
-	var _texte: Label
-
-	func _init() -> void:
-		super(860.0)
-		titrer("Âge I : le camp")
-		_texte = Kit.texte(23, "", Kit.DOUX, true)
-		corps.add_child(_texte)
-		for e in [["Nouveau camp", false], ["Reprendre", true]]:
-			var b := Kit.bouton(e[0], func():
-				fermer()
-				choisi.emit(e[1]), 0.0, 76.0)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if e[1]:
-				Kit.principal(b)
-			pied.add_child(b)
-
-	func proposer(d: Dictionary) -> void:
-		var age := Fichier.age(d)
-		_texte.text = "%s, au jour %d. Un nouveau camp %s remplacera." % [["", "Un camp est enregistré", "Un village de l'Âge II est enregistré", "Une cité de l'Âge III est enregistrée", "Une ville de l'Âge IV est enregistrée"][age], int(d.get("jour", 1)), "la" if age >= 3 else "le"]
 		ouvrir()

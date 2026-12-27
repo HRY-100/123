@@ -371,7 +371,7 @@ func _planete() -> void:
 func _ouvrir_camp() -> Node:
 	root.size = Vector2i(1920, 1080)
 	load("res://bench/ages/sauvegarde.gd").chemin = "user://test_interface_camp.json"
-	load("res://bench/planete/planete_lien.gd").demande = {"action": "nouveau", "graine": 4242}
+	load("res://bench/planete/planete_lien.gd").demande = {"action": "nouveau", "graine": 4242, "dresse": true}
 	change_scene_to_file("res://bench/ages/camp.tscn")
 	for k in 3:
 		await process_frame
@@ -462,7 +462,7 @@ func _camp() -> void:
 		for k in 400:
 			var q: Vector2 = c.village.caler(c.monde.site + Vector2.from_angle(k * 0.7) * (14.0 + k * 0.2))
 			if c.village.refus(type, q) == "":
-				c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0}
+				c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
 				b = c.village.fonder(type, q)
 				c.village.routes.desservir(b)
 				c.village.batir(b, 1, 9999.0)
@@ -510,7 +510,7 @@ func _zones() -> void:
 		z.tracer("agricole", s + u * 55.0 - Vector2.ONE * 40.0, s + u * 55.0 + Vector2.ONE * 40.0)
 		if z.libres("agricole").size() > 3:
 			break
-	c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0}
+	c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
 	var p = c.gens.gens[0]
 	z.installer([p], "agricole", s)
 	for k in 600:

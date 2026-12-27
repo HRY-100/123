@@ -155,7 +155,7 @@ func rassembler() -> void:
 func _tout() -> void:
 	Fichier.chemin = "user://essai_camp.json"
 	Preferences.chemin = "user://essai_camp.cfg"
-	await ouvrir({"action": "nouveau", "graine": 4242})
+	await ouvrir({"action": "nouveau", "graine": 4242, "dresse": true})
 	await _depart()
 	await _choisir()
 	await _ordonner()
@@ -507,10 +507,16 @@ func _accueil() -> void:
 	var m = M.new()
 	root.add_child(m)
 	await images(4)
-	m.boutons["Âge I : le camp"].pressed.emit()
-	await images(4)
-	check("accueil : le camp enregistré est proposé", m.ouverture.visible and m.fenetre_ouverte() and "au jour" in m.ouverture._texte.text, m.ouverture._texte.text)
-	m.ouverture.fermer()
+	check("accueil : « Continuer » propose le camp enregistré", not m.boutons["Continuer"].disabled and "le camp de l'Âge I, jour" in m._info.text, m._info.text)
+	m.boutons["Continuer"].pressed.emit()
+	var debut := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - debut < 40000 and not (current_scene and current_scene.scene_file_path == SCENE and current_scene._booted):
+		await process_frame
+	c = current_scene
+	var parti: bool = c != null and c.scene_file_path == SCENE
+	check("accueil : il rouvre", parti and c.gens.gens.size() >= 8)
+	if parti:
+		c._parti = true   # ne pas enregistrer en sortant
 	for f in ["{ pas du json", JSON.stringify({"version": 99, "graine": 1})]:
 		var w := FileAccess.open(Fichier.chemin, FileAccess.WRITE)
 		w.store_string(f)
@@ -518,13 +524,3 @@ func _accueil() -> void:
 		check("fichier abîmé ou trop récent : ignoré, une copie est gardée", Fichier.lire().is_empty() and FileAccess.get_file_as_string(Fichier.chemin + ".illisible") == f)
 	for f in [Fichier.chemin, Fichier.chemin + ".illisible"]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
-	# Sans camp enregistré, le bouton ouvre aussitôt un nouveau camp.
-	m.boutons["Âge I : le camp"].pressed.emit()
-	var debut := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - debut < 40000 and not (current_scene and current_scene.scene_file_path == SCENE and current_scene._booted):
-		await process_frame
-	c = current_scene
-	var parti: bool = c != null and c.scene_file_path == SCENE
-	check("accueil : sans camp enregistré, il s'ouvre aussitôt", parti and c.gens.gens.size() == 8 and c.jour() == 1)
-	if parti:
-		c._parti = true   # ne pas enregistrer en sortant

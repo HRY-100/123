@@ -9,7 +9,7 @@ M, N, T, C, S, K, E, G, H = "Matières", "Nourriture", "Transport", "Constructio
 
 AGES = [
  dict(n="I", nom="Préhistoire", base="Grande tente communautaire", unite="50 nourriture + 50 bois", jours=3, pop="tous logés",
-  depart="8 personnes, 4 hommes et 4 femmes, une grande tente. Elles chassent, cueillent, ramassent du bois et de la pierre.",
+  depart="8 personnes, 4 hommes et 4 femmes. L'une tire une charrette qui porte de quoi bâtir la grande tente communautaire. Le joueur choisit l'endroit, elles la bâtissent, puis chassent, cueillent, ramassent du bois et de la pierre.",
   bats=[
    ("Grande tente communautaire", [], "Loge 8 personnes, reçoit les récoltes", "-"),
    ("Garde-manger communautaire", ["A2", "A3"], "Point de dépôt de nourriture à placer près des proies et des buissons", "-"),

@@ -83,6 +83,8 @@ const FERTILE := Color(0.62, 0.86, 0.3)
 const PARCELLE := [10, 15, -4.05, 0.9, 4.1, 0.12]
 const CHAMP := [14, 17, -4.225, 0.65, 4.2, 0.2]
 const CHARIOT := "age_02/AGE02_CHARIOT"
+const ESSIEU := 0.44              # la charrette du premier jour : hauteur de l'essieu, rayon des roues
+const REPOS := 0.34               # et sa pente quand ses brancards sont posés par terre (radians)
 const ROUE := "age_02/AGE02_ROUE"
 const CHARGEMENT := "age_02/AGE02_CHARGEMENT"
 const BATEAU := "age_02/AGE02_BATEAU"
@@ -129,13 +131,15 @@ var _bateaux := {}                   # personne → son bateau
 var _pillards := {}                  # pillard → Figure
 var _tombes: Array = []              # corps à terre, qui disparaissent peu à peu
 var _ranges := {}                    # bâtiment → chariots et bateaux qui attendent là
-var _feu: OmniLight3D
+var _feu: OmniLight3D            # allumé quand la grande tente est debout
+var _charrette := {}             # celle du premier jour : noeud, corps, roues, charge, pos, tour
 var _repere: MeshInstance3D          # là où l'ordre a été donné
 var _repere_t := 1.0
 var _repere_r := 1.0
 var _cible: MeshInstance3D           # ce que la souris vise, ou la chose choisie
 
 
+## Derrière la planète, chaque étape laisse passer des images (camp._souffler).
 func preparer(c) -> void:
 	camp = c
 	name = "Dessin"
@@ -148,12 +152,16 @@ func preparer(c) -> void:
 	zones = Zones.new()
 	add_child(zones)
 	zones.preparer(c)
-	_camp()
-	_ressources()
-	_lire_modeles()
+	await camp._souffler()
+	if camp.village.monte():
+		_camp()
+	await camp._souffler()
+	await _ressources()
+	await _lire_modeles()
 	for b in camp.village.batiments.values():
 		_edifier(b)
-	_nouveaux()
+		await camp._souffler()
+	await _nouveaux()
 	for f in camp.monde.fertiles:
 		var z := _anneau(f.r - 0.35, 0.35, Color(FERTILE, 0.55))
 		z.position = Vector3(f.pos.x, camp.hauteur(f.pos) + 0.09, f.pos.y)
@@ -178,6 +186,7 @@ func _lire_modeles() -> void:
 	for info in l:
 		if not info.has("modele"):
 			continue
+		await camp._souffler()
 		if info.has("clos"):
 			_maille(info.clos)
 		for nom in [info.modele] + ([info.modele + "_B"] if info.get("varie", false) else []):
@@ -193,6 +202,7 @@ func _nouveaux() -> void:
 			var f := Corps.Figure.new(p.femme, p.n, camp.village.age, false, habit(p))
 			add_child(f)
 			_figures[p.n] = f
+			await camp._souffler()
 			if not _anneaux.has(p.n):
 				_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
 	for x in camp.combat.pillards:
@@ -348,6 +358,8 @@ static func etape(b: Dictionary) -> int:
 
 func _edifier(b: Dictionary) -> void:
 	var info: Dictionary = camp.village.infos(b)
+	if b.n == 0 and b.fini and _feu == null:
+		_camp()
 	var rue: int = camp.village.rues.etape(b)   # sa rue est en travaux
 	if not _batis.has(b.n):
 		var n := Node3D.new()
@@ -618,8 +630,7 @@ func tondre(c: Vector2, demi: float) -> void:
 ## À l'ouverture : sous tout ce qui est déjà bâti et sur toutes les routes.
 func tout_tondre() -> void:
 	for b in camp.village.batiments.values():
-		if b.n > 0:
-			tondre(b.pos, camp.village.infos(b).demi)
+		tondre(b.pos, camp.village.infos(b).demi)
 	for c in camp.village.routes.mailles:
 		tondre(camp.monde.centre(c), Monde.PAS * 1.5)
 	if _repaire_la():
@@ -639,7 +650,7 @@ func _tondre_carre(ici: Vector2i) -> void:
 	var sous := []
 	for e in camp.village.batiments.values():
 		var d: Vector2 = (e.pos - coin - Vector2.ONE * PRE * 0.5).abs()
-		if e.n > 0 and maxf(d.x, d.y) < PRE * 0.5 + 9.0:
+		if maxf(d.x, d.y) < PRE * 0.5 + 9.0:
 			var plein: bool = e.type in ["parcelles", "prairie", "palissade"]   # tout le carré du terrain, pas le rond
 			sous.append([e.pos, float(Age2.BATIMENTS[e.type].demi) * (0.95 if plein else 0.9), plein])
 	if _repaire_la():
@@ -690,9 +701,10 @@ func _ressources() -> void:
 			"poisson":
 				_objets[g.n] = _banc(g)
 	for cle in bacs:
+		await camp._souffler()
 		var b: Array = bacs[cle]
 		var pres: MultiMeshInstance3D = camp._make_mmi(_arbre0, null, b[1], b[2], 0.0, 130.0, true, "Arbres")
-		var loin: MultiMeshInstance3D = camp._make_mmi(_arbre1, null, b[1], b[2], 130.0, 1100.0, false, "ArbresLoin")
+		var loin: MultiMeshInstance3D = camp._make_mmi(_arbre1, null, b[1], b[2], 130.0, 3400.0, false, "ArbresLoin")   # jusqu'à la planète
 		add_child(pres)
 		add_child(loin)
 		for i in b[0].size():
@@ -838,7 +850,7 @@ func reperer(p: Vector2, rayon := 0.75, agir := false) -> void:
 
 ## Rayon au sol de ce que l'on vise.
 static func rayon(genre: String) -> float:
-	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "batiment": 5.0, "pillard": 0.6, "repaire": 1.5}.get(genre, 1.0)
+	return {"arbre": 1.0, "baies": 1.8, "pierre": 1.9, "poisson": 2.0, "viande": 1.3, "cerf": 1.1, "tente": 5.3, "charrette": 1.7, "batiment": 5.0, "pillard": 0.6, "repaire": 1.5}.get(genre, 1.0)
 
 
 func evenement(quoi: String, d: Dictionary) -> void:
@@ -963,6 +975,7 @@ func montrer(dt: float) -> void:
 		_personne(p, dt)
 		_naviguer(p)
 		_atteler(p, dt)
+	_rouler()
 	for x in camp.combat.pillards:
 		_pillard(x, dt)
 	_caravanes(dt)
@@ -1010,7 +1023,8 @@ func montrer(dt: float) -> void:
 			_nager(g, _objets[n])
 	_voler()
 	_corder()
-	_feu.light_energy = lerpf(0.9, 3.4, camp._night) * (1.0 + 0.12 * sin(_t * 11.0) + 0.1 * sin(_t * 17.3))
+	if _feu:
+		_feu.light_energy = lerpf(0.9, 3.4, camp._night) * (1.0 + 0.12 * sin(_t * 11.0) + 0.1 * sin(_t * 17.3))
 	_montrer_choix()
 
 
@@ -1106,6 +1120,8 @@ func _personne(p, dt: float) -> void:
 					outil = ""
 	if p.bateau > 0 and geste == "marche":   # elle pagaie, assise sur ses talons
 		geste = "cueillir"
+	if camp.gens.tire(p):
+		outil = "brancards"
 	f.tenir(outil)
 	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and not p.chariot and p.bateau == 0 and p.etat in ["retour", "marche", "repos"] else sac)
 	if dt > 0.0:
@@ -1156,6 +1172,42 @@ func _chariot(attele: bool) -> Dictionary:
 		n.add_child(a)
 		o["chevre"] = a
 	return o
+
+
+## La charrette du premier jour : ses roues tournent, ses brancards se posent quand personne ne la tire.
+func _rouler() -> void:
+	var c: Dictionary = camp.village.charrette
+	if c.is_empty():
+		if not _charrette.is_empty():
+			_charrette.noeud.queue_free()
+			_charrette = {}
+		return
+	if _charrette.is_empty():
+		var n := Node3D.new()
+		add_child(n)
+		_charrette = {"noeud": n, "pos": c.pos, "tour": 0.0, "roues": [], "leve": 0.0}
+		for e in [["CHARRETTE", 0.0], ["CHARRETTE_CHARGE", 0.0], ["CHARRETTE_ROUE", -0.68], ["CHARRETTE_ROUE", 0.68]]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = _maille(e[0])
+			mi.position = Vector3(e[1], 0.0 if e[1] == 0.0 else ESSIEU, 0.0)
+			n.add_child(mi)
+			if e[1] != 0.0:
+				_charrette.roues.append(mi)
+	var o: Dictionary = _charrette
+	var u := Vector2(sin(c.cap), cos(c.cap))
+	o.tour += (c.pos - o.pos).dot(u) / ESSIEU
+	o.pos = c.pos
+	o.leve = lerpf(o.leve, 1.0 if c.par > 0 else 0.0, 0.2)
+	var pente: float = atan(camp.hauteur(c.pos + u) - camp.hauteur(c.pos))
+	o.noeud.position = Vector3(c.pos.x, camp.hauteur(c.pos), c.pos.y)
+	o.noeud.rotation = Vector3(-pente, c.cap, 0.0)
+	for k in 2:   # le châssis bascule autour de l'essieu
+		var x: Node3D = o.noeud.get_child(k)
+		var t := Basis(Vector3.RIGHT, REPOS * (1.0 - o.leve))
+		x.transform = Transform3D(t, Vector3(0.0, ESSIEU, 0.0) - t * Vector3(0.0, ESSIEU, 0.0))
+	o.noeud.get_child(1).visible = c.pleine
+	for r in o.roues:
+		r.rotation.x = o.tour
 
 
 func _atteler(p, dt: float) -> void:

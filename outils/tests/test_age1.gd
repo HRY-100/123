@@ -27,7 +27,7 @@ func _tout() -> void:
 
 
 func _nouveau() -> void:
-	await ouvrir({"action": "nouveau", "graine": 4242})
+	await ouvrir({"action": "nouveau", "graine": 4242, "dresse": true})
 	c._fx.reduce = true   # les options sont tout de suite à leur place
 	_noter()
 

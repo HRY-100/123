@@ -233,3 +233,8 @@ static func _batir(g: Node, cs: PackedByteArray) -> void:
 		for dz in int(b.d):
 			for dx in int(b.w):
 				poser.call(int(b.x) + dx, int(b.z) + dz, TOIT)
+	if g.has_method("marques_de_haut"):   # camp : ses arbres, ses chemins et ses bâtiments ne remplissent pas leur case
+		for m in g.marques_de_haut():
+			if m[0] >= 0 and m[1] >= 0 and m[0] < n and m[1] < n:
+				var k: int = ((m[1] + o) * COTE + m[0] + o) * 4
+				poser.call(m[0], m[1], Color8(cs[k], cs[k + 1], cs[k + 2]).lerp(m[2], m[3]))

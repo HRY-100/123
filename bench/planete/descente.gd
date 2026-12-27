@@ -15,6 +15,7 @@ const Echelle := preload("res://bench/ui/echelle.gd")
 const Terra := preload("res://bench/planete/planete_terra.gd")
 const IMAGES_PLANETE := "res://textures/planete/"   # inutiles à la ville
 const JEU := "res://bench/game_scene.tscn"
+const CAMP := "res://bench/ages/camp.tscn"   # partie commencée à l'Âge I
 
 enum {LECTURE, PREPARATION, PRETE, ENTREE, FONDU, RENONCE}
 
@@ -87,7 +88,7 @@ func _ready() -> void:
 	_reprise = _ville_en_memoire()
 	if _reprise:
 		return   # rien à lire
-	precharger()   # la liste, si elle n'a pas été faite au choix du carré
+	precharger(scene(demande))   # la liste, si elle n'a pas été faite au choix du carré
 	_a_lire = _avance_lire
 	_en_cours = _avance_cours
 
@@ -96,14 +97,23 @@ func _ready() -> void:
 static var _avance_lire: Array = []
 static var _avance_cours: Array = []
 static var _avance_nb := 0
+static var _avance_scenes: Array = []
+
+
+## La scène que demande ce carré : la ville, ou le camp d'une partie commencée à l'Âge I.
+static func scene(dem: Dictionary) -> String:
+	return CAMP if bool(dem.get("camp", false)) else JEU
 
 
 ## Un pas de lecture d'avance (planete.gd, à chaque image tant qu'un carré est choisi).
-static func precharger() -> void:
+static func precharger(quoi: String) -> void:
 	if _avance_nb == 0:
-		_avance_lire.append(JEU)
 		_lister("res://textures", _avance_lire)
 		_avance_nb = _avance_lire.size()
+	if not quoi in _avance_scenes:
+		_avance_scenes.append(quoi)
+		_avance_lire.push_front(quoi)
+		_avance_nb += 1
 	_lire_un_pas(_avance_lire, _avance_cours)
 
 
@@ -191,7 +201,7 @@ func _suivre() -> void:
 	var b: Button = planete._b_renoncer
 	b.visible = choisie or attend
 	if b.visible:
-		b.text = "%s est prête : zoomez pour y entrer  ·  Renoncer" % nom if etat == PRETE \
+		b.text = "%s est prêt%s : zoomez pour y entrer  ·  Renoncer" % [nom, "" if demande.get("camp", false) else "e"] if etat == PRETE \
 			else "%s se prépare : %d %%  ·  Renoncer" % [nom, int(avancement() * 100.0)]
 
 
@@ -249,7 +259,8 @@ func _preparer() -> void:
 		planete.lacher_ville()   # une seule ville en mémoire
 		demande["fond"] = true
 		Lien.demande = demande
-		jeu = ((_garde[JEU] if _garde.has(JEU) else load(JEU)) as PackedScene).instantiate()
+		var s := scene(demande)
+		jeu = ((_garde[s] if _garde.has(s) else load(s)) as PackedScene).instantiate()
 	jeu.prete.connect(_sur_prete)
 	jeu.montrable.connect(_sur_montrable)
 	jeu.descente = self

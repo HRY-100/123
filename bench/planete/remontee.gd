@@ -48,7 +48,7 @@ func _ready() -> void:
 	_ecran.modulate.a = 0.0
 	_ecran.visible = false
 	_b_rester = Button.new()
-	_b_rester.text = "La planète s'ouvre…  Rester en ville"
+	_b_rester.text = "La planète s'ouvre…  " + jeu.RESTER
 	_b_rester.add_theme_font_size_override("font_size", 22)
 	_b_rester.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_b_rester.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -124,7 +124,7 @@ func _process(dt: float) -> void:
 
 ## Le joueur est redescendu, ou cette ville n'est plus celle à l'écran.
 func _inutile() -> bool:
-	return jeu._goal_dist < fin * jeu.ANTICIPE * OUBLI or not is_same(jeu._planete, _adresse) or jeu._ui._menu.visible or jeu._flan.active
+	return jeu._goal_dist < fin * jeu.ANTICIPE * OUBLI or not is_same(jeu._planete, _adresse) or jeu.ailleurs()
 
 
 ## Le sol détaillé de la planète est prêt (ou il a eu assez de temps) ?

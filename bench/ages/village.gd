@@ -44,6 +44,7 @@ var age := 1
 var acquis := {}                       # évolutions connues : code → true
 var batiments := {}                    # n° → {n, type, pos, tour, fait, fini, file, …} ; 0 : la grande tente
 var sur := Callable()                  # (événement, données) : affichage et interface
+var charrette := {}                    # Âge I : {pos, cap, par : n° de qui la tire ou 0, pleine} ; vide si le camp n'en a pas
 var laine := 0.0                       # tissus que l'on peut encore tisser
 var moulin := false                    # un moulin en service : relevé à chaque pas
 var echanges := {"poterie": 0, "tissu": 0}   # lots donnés aux nomades de passage
@@ -54,10 +55,27 @@ var _quais := {}                       # camp de pêche, chantier naval → où 
 var _porte: Dictionary = Age2.BATS.palissade.merged(Age2.PORTE, true)
 
 
-func creer() -> void:
-	batiments[0] = _neuf(0, "tente", monde.site, 0.0)
-	batiments[0].fait = 1.0
-	batiments[0].fini = true
+## Au premier jour, rien n'est bâti : les matériaux de la grande tente sont sur une charrette. dressee : le camp
+## est déjà monté (essais). vivres : ce qu'elle porte en plus, rangé une fois la tente debout.
+func creer(dressee := false, vivres := {}) -> void:
+	if dressee:
+		batiments[0] = _neuf(0, "tente", monde.site, 0.0)
+		batiments[0].fait = 1.0
+		batiments[0].fini = true
+		monde.barrer_camp()
+		return
+	_payer(Age.CHARRETTE, 1)
+	charrette = {"pos": monde.site, "cap": 0.0, "par": 0, "pleine": true, "vivres": vivres}
+
+
+## La grande tente est debout. Avant elle, on ne cherche ni ne bâtit rien d'autre, et la charrette sert de dépôt.
+func monte() -> bool:
+	return batiments.has(0) and batiments[0].fini
+
+
+## La charrette est assez près de ce chantier pour qu'on y prenne les matériaux.
+func charrette_a(b: Dictionary) -> bool:
+	return charrette.is_empty() or charrette.pos.distance_to(centre(b)) < Age.DECHARGER
 
 
 func _neuf(n: int, type: String, pos: Vector2, tour: float) -> Dictionary:
@@ -264,6 +282,8 @@ func repecher() -> void:
 
 ## Paie et trace ces mailles. Rend ce qui manque pour les payer ; vide si la route est faite.
 func tracer(l: Array) -> String:
+	if not monte():
+		return "Demande : " + nom("tente")
 	var prix: Dictionary = routes.prix(l)
 	var m := manque_pour(prix)
 	if m == "":
@@ -277,6 +297,8 @@ func tracer(l: Array) -> String:
 ## reçoit une ; quand un bout de route isolé suffisait encore (5), il est prolongé jusqu'à la grande tente.
 func ouvrir_routes(format := 0) -> void:
 	var l := []
+	if not monte():
+		return
 	if routes.mailles.is_empty():
 		var devant := monde.site + Vector2(0.5, float(infos(batiments[0]).demi) + 0.5)
 		routes.poser(routes.trace(devant, devant + Vector2(0.0, (Routes.DEPART - 1) * Monde.PAS)))
@@ -302,6 +324,8 @@ func _rempli(x: String) -> bool:
 
 ## Demandes qui manquent pour ce bâtiment ou cette évolution ; le lieu d'une évolution en fait partie.
 func manque(x: String) -> Array:
+	if not monte():
+		return ["tente"] if x != "tente" else []
 	var f: Dictionary = Age2.FORMES.get(x, {})
 	if Age2.EVOLUTIONS.has(x):
 		var e: Array = Age2.EVOLUTIONS[x]
@@ -317,6 +341,8 @@ func manque(x: String) -> Array:
 
 ## « Demande : Outils de construction, Contenants » ; vide si rien ne manque.
 func verrou(x: String) -> String:
+	if x == "tente" and batiments.has(0) and not batiments[0].fini:
+		return "Elle est déjà en chantier"
 	var l := manque(x)
 	return "Demande : " + ", ".join(l.map(func(d): return nom(d) + ("" if Age2.EVOLUTIONS.has(d) or finis(d).is_empty() else " (à relier par une route)"))) if not l.is_empty() else ""
 
@@ -474,10 +500,10 @@ func _ferme_pour(p: Vector2) -> Dictionary:
 func fonder(type: String, p: Vector2, plus := {}, pour = null) -> Dictionary:
 	p = caler(p)
 	var prix := prix_bat(type)
-	if verrou(type) != "" or manque_pour(prix) != "" or refus(type, p, pour) != "":
+	if verrou(type) != "" or manque_pour(prix) != "" or refus(type, p, pour) != "" or (type == "tente" and batiments.has(0)):
 		return {}
 	_payer(prix)
-	var b := _neuf(_suivant, type, p, orienter(type, p))
+	var b := _neuf(_suivant if type != "tente" else 0, type, p, orienter(type, p))
 	b.paye = prix
 	b.merge(plus, true)
 	if age >= 4 and Age4.REFAITS.has(type):   # neuf : déjà dans les matières de l'âge
@@ -497,9 +523,17 @@ func semer(b: Dictionary, p: Vector2) -> Dictionary:
 func _planter(b: Dictionary) -> Dictionary:
 	b.route = _touchee(b)
 	batiments[b.n] = b
-	_suivant += 1
+	_suivant += int(b.n > 0)
 	var p: Vector2 = b.pos
-	if infos(b).barre > 0.0:
+	if b.n == 0:   # le milieu du camp est là où on le pose
+		monde.site = p
+		monde.barrer_camp()
+		for o in [[p + Monde.TENTE, Monde.TENTE_R], [p + Monde.FEU, Monde.FEU_R]]:
+			gens.degager(o[0], o[1])
+			monde.ecarter_betes(o[0], o[1])
+			if charrette.get("par", 0) == 0 and not charrette.is_empty() and charrette.pos.distance_to(o[0]) < o[1] + 1.0:
+				charrette.pos = monde.autour(o[0], o[1] + 2.0, charrette.pos)
+	elif infos(b).barre > 0.0:
 		monde.bloquer(p, infos(b).barre, 1)
 		gens.degager(p, infos(b).barre)
 		monde.ecarter_betes(p, infos(b).barre)
@@ -543,6 +577,10 @@ func palisser(a: Vector2, b: Vector2) -> Array:
 func batir(b: Dictionary, nb: int, dt: float) -> void:
 	if b.fini or nb <= 0:
 		return
+	if b.n == 0 and not charrette_a(b):
+		if not gens.vient(b):
+			_dire("sans_materiaux", {"b": b})
+		return
 	b.fait = minf(1.0, b.fait + dt * (nb + 2) / 3.0 / float(infos(b).temps))
 	if b.fait >= 1.0:
 		b.fini = true
@@ -552,6 +590,11 @@ func batir(b: Dictionary, nb: int, dt: float) -> void:
 					q.ferme = b.n
 		if b.type == "marche":
 			_elever_la_halle()
+		if b.n == 0:
+			charrette.pleine = false
+			for r in charrette.get("vivres", {}):
+				garder(r, int(charrette.vivres[r]))
+			ouvrir_routes()
 		_dire("bati", {"b": b})
 
 
@@ -575,7 +618,7 @@ func occupes_au(b: Dictionary) -> int:
 func retirer(b: Dictionary) -> void:
 	if b.get("chez", 0) > 0 and batiments.has(b.chez):   # une ferme et son champ ne vont pas l'un sans l'autre
 		b = batiments[b.chez]
-	if b.n == 0 or not batiments.has(b.n):
+	if not batiments.has(b.n) or (b.n == 0 and b.fini):
 		return
 	for i in range(b.file.size() - 1, -1, -1):
 		annuler(b, i)
@@ -583,7 +626,9 @@ func retirer(b: Dictionary) -> void:
 		_payer(b.paye, 1)
 	batiments.erase(b.n)
 	zones.perimer()
-	if infos(b).barre > 0.0:
+	if b.n == 0:
+		monde.barrer_camp(-1)
+	elif infos(b).barre > 0.0:
 		monde.bloquer(b.pos, infos(b).barre, -1)
 	for a in monde.animaux:   # ses bêtes : un autre enclos, sinon elles repartent
 		if a.lieu == b.n:
@@ -850,8 +895,10 @@ func par_eleveur() -> int:
 
 # --- Se placer, rapporter --------------------------------------------------------------------
 
-## Où rapporter ce genre de charge depuis p : [bâtiment, point]. La grande tente reçoit tout.
+## Où rapporter ce genre de charge depuis p : [bâtiment, point]. La grande tente reçoit tout ; avant elle, c'est la charrette.
 func depot(p: Vector2, genre: String, voulu := -1) -> Array:
+	if not monte():
+		return [{}, monde.autour(charrette.pos, 1.8, p)]
 	var mieux: Dictionary = batiments[0]
 	var dmin := INF
 	for b in batiments.values():
@@ -1378,6 +1425,7 @@ func _passer() -> void:
 		if not actifs("ferme").is_empty():
 			acquis["2A2"] = true
 	age += 1
+	charrette = {}
 	_former()
 	gens.generations()
 	if age == 3:
@@ -1398,7 +1446,8 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire()}
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(),
+		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 
 ## Relit les bâtiments ; pose leurs obstacles. À appeler après monde.poser_grille et avant les chemins.
@@ -1407,6 +1456,10 @@ func lire(d: Dictionary) -> void:
 	laine = float(d.get("laine", 0.0))
 	for o in echanges:   # absents avant la version 7
 		echanges[o] = int((d.get("echanges", {}) as Dictionary).get(o, 0))
+	charrette = (d.get("charrette", {}) as Dictionary).duplicate()   # absente avant la version 13
+	if not charrette.is_empty():
+		charrette.pos = Vector2(charrette.pos[0], charrette.pos[1])
+		charrette.par = int(charrette.par)
 	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	routes.lire_ponts(d.get("ponts", []))
 	for c in d.acquis:

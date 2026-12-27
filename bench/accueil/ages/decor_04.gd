@@ -7,7 +7,7 @@ extends Control
 
 const Paysage := preload("res://bench/accueil/ages/paysage.gd")
 const IMAGES := "res://bench/accueil/ages/images/vitrail_%d_%s.png"
-const VITRAUX := [0, 4, 1, 2, 3, 4, 5]   # un par bouton : château, épée, moulin, livre, enclume, épée, faucon
+const VITRAUX := [0, 1, 2, 3, 4, 5]   # un par bouton : château, moulin, livre, enclume, épée, faucon
 const POUSSIERE := 200
 const GERBES := 4                    # comme dans eclats_04.gdshader
 const PAR := 72

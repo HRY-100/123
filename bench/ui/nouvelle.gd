@@ -12,9 +12,10 @@ const Gen := preload("res://bench/planete/planete_gen.gd")
 const SYSTEMES := [
 	["solaire", "Système solaire", "Le Soleil, ses planètes et leurs lunes, à leur place du jour. Commencez sur Terre, puis partez pour la Lune ou Mars."],
 	["aleatoire", "Système aléatoire", "Une étoile et des mondes inconnus, différents à chaque partie."]]
-const NIVEAUX := ["Une aube calme. De quoi bâtir sans compter et se tromper sans gravité.",
-	"Un jour comme les autres. Chaque dépense se réfléchit, chaque quartier se mérite.",
-	"L'orage gronde. Peu d'argent, aucune marge : la première erreur peut coûter la ville."]
+const NIVEAUX := ["Une aube calme. La charrette est pleine, et les pillards viendront peu nombreux.",
+	"Un jour comme les autres. La charrette porte la grande tente ; le reste se récolte.",
+	"L'orage gronde. La charrette ne porte que la grande tente, et les pillards viendront en nombre."]
+const DEPARTS := [["Tente et réserves", "100 nourriture et 100 bois en plus"], ["Tente seule", "de quoi la bâtir, rien d'autre"], ["Tente seule", "et des raids plus forts"]]
 
 signal lancee(systeme: String, difficulte: int, graine: int)
 
@@ -34,7 +35,7 @@ var _rotation: Tween
 var _rang: BoxContainer
 var _phrase: Label
 var _suivant: Button
-var _sommes: Array = []      # libellés d'argent, de la couleur de la difficulté
+var _sommes: Array = []      # ce que porte la charrette, de la couleur de la difficulté
 var _choix: Array = []       # boutons des cartes de l'étape
 
 
@@ -196,11 +197,11 @@ func _montrer(e: int, sens: int) -> void:
 			var t := Kit.texte(30, Parties.DIFFICULTES[i][0])
 			t.add_theme_font_override("font", Kit.police("fort"))
 			v.add_child(t)
-			var somme := Kit.texte(25, "%s €" % Kit.nombre(int(Parties.DIFFICULTES[i][1])), Ambiance.ACCENTS[difficulte])
+			var somme := Kit.texte(25, DEPARTS[i][0], Ambiance.ACCENTS[difficulte])
 			somme.add_theme_font_override("font", Kit.police("fort"))
 			_sommes.append(somme)
 			v.add_child(somme)
-			v.add_child(Kit.texte(19, "pour chaque ville fondée", Kit.DOUX, true))
+			v.add_child(Kit.texte(19, DEPARTS[i][1], Kit.DOUX, true))
 			_carte(v, groupe, choisir_difficulte.bind(i), i == difficulte)
 		_phrase = Kit.texte(23, "", Kit.TEXTE, true)
 		_page.add_child(_phrase)

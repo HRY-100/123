@@ -44,6 +44,8 @@ func touche(b: Dictionary, l := reliees) -> bool:
 ## Parmi ces mailles, celles qui mènent à la grande tente, de proche en proche (coins compris).
 func reseau(l := mailles) -> Dictionary:
 	var vues := {}
+	if not village.monte():
+		return vues
 	var bord := terrain(village.batiments[0], 1).filter(func(c): return l.has(c))
 	for c in bord:
 		vues[c] = true
@@ -226,6 +228,8 @@ func desservir(b: Dictionary) -> void:
 ## Mailles de route sous le trait de a à b. La grande tente garde toujours la sienne : le camp a un dépôt.
 func sous(a: Vector2, b: Vector2) -> Array:
 	var l := mailles.keys().filter(func(c): return Geometry2D.get_closest_point_to_segment(monde.centre(c), a, b).distance_to(monde.centre(c)) < EFFACE)
+	if l.is_empty():
+		return l
 	var garde := terrain(village.batiments[0], 1).filter(func(c): return mailles.has(c))
 	return l.filter(func(c): return not c in garde) if garde.all(func(c): return c in l) else l
 

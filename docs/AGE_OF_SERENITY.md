@@ -72,8 +72,8 @@ Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont d�
 
 ## 8. Âge I, première étape : le camp (24 décembre 2026, envoyé sur GitHub, à valider)
 
-Écran d'accueil › « Âge I : le camp ». Quatre hommes, quatre femmes, une grande tente, une carte sauvage avec une rivière ; ni champ,
-ni bétail, ni maison. Chaque personne se dirige comme dans Age of Empires.
+Quatre hommes, quatre femmes, une carte sauvage avec une rivière ; ni champ, ni bétail, ni maison. Depuis le 27 décembre, on y arrive par
+« Nouvelle partie » et le choix d'un endroit sur une planète, et la grande tente est à bâtir : voir § 23. Chaque personne se dirige comme dans Age of Empires.
 
 Les images de cette partie et de la suivante datent d'avant le Cadran (voir § 12).
 
@@ -106,7 +106,7 @@ minute quand la ressource est à 30 m ; nourriture (viande, poisson, baies), én
 - Chaque départ a du bois, des baies, de la pierre et un troupeau à moins de 50 m, du poisson à une soixantaine de mètres (vérifié sur
   quinze cartes).
 - Une personne cachée par un arbre reste visible en ocre ; un arbre collé à la caméra s'efface.
-- Un seul camp enregistré (`camp.json`), à part des villes ; enregistrement chaque jour du jeu et en quittant.
+- Enregistrement chaque jour du jeu et en quittant. Depuis le 27 décembre, un fichier par camp, avec sa planète (§ 23).
 - Fichiers : `bench/ages/` (monde, gens, commandes, dessin, corps, hud, fenetres, camp, sauvegarde, attente), modèles
   `modeles/age_01/` faits par `outils/blender/ages/camp_jeu.py`. Essai : `outils/tests/test_camp.gd`.
 
@@ -670,7 +670,7 @@ Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aq
 **Pas encore là** : les zones suivantes, à partir de l'Âge IV. La transformation rue par rue est dans la partie 22. Les personnes que vous dirigez ne mangent toujours pas.
 Une partie jouée jusqu'à 600 habitants n'a pas été essayée du début à la fin. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 22. Le passage à l'Âge IV (27 décembre 2026, demandé par le propriétaire ; choix [PI] à valider)
+## 22. Le passage à l'Âge IV (validé par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
 Les conditions, la recherche et la transformation rue par rue sont celles que le propriétaire a validées (`docs/ARBRE_DES_AGES.md`). Ce qui suit
 marqué [PI] n'y était pas chiffré.
@@ -729,6 +729,111 @@ savoirs. Une crise commence aussitôt, tirée au sort. L'infobulle, l'arbre et l
   `outils/blender/ages/age04_ville.py`. Accueil : `bench/accueil/ages/decor_04.gd` et ses ombrages. Essai : `outils/tests/test_age4.gd`, en onze parties
   (texte, conditions, recolte, commerce, raid, defense, passer, rues, ecran, garder, accueil).
 
-**Pas encore là** : les douze évolutions et les onze autres bâtiments de l'Âge IV, la zone commerciale, le passage à l'Âge V. Le jeu ne va donc pas plus
-loin que cette ville pour l'instant. Une partie jouée à la main jusqu'à 1 000 habitants n'a pas été essayée du début à la fin : la cité d'essai a été bâtie
+**La suite** est dans la partie 24. Une partie jouée à la main jusqu'à 1 000 habitants n'a pas été essayée du début à la fin : la cité d'essai a été bâtie
 par un programme, avec des réserves toujours pleines.
+
+## 23. Le début de partie : un endroit choisi sur une planète, puis le camp (27 décembre 2026, demandé par le propriétaire ; choix [PI] à valider)
+
+Demande du propriétaire, le 27 décembre 2026 : choisir son emplacement dans le système solaire et sur la planète de son choix, exactement comme dans CITÉ,
+puis arriver à l'Âge I avec huit personnes, dont une tire une charrette avec de quoi bâtir la grande tente communautaire. Avant cette correction,
+« Nouvelle partie » ouvrait encore la ville de CITÉ.
+
+![Le choix du carré](ages/depart_carre.jpg)
+![L'arrivée](ages/depart_arrivee.jpg)
+![La charrette](ages/depart_charrette.jpg)
+![La grande tente en chantier](ages/depart_chantier.jpg)
+![Le camp vu de haut, en repartant vers la planète](ages/depart_haut.jpg)
+
+| Étape | Ce qui se passe |
+|---|---|
+| Nouvelle partie | le système, puis la difficulté, comme dans CITÉ |
+| Le système et la planète | la même vue que dans CITÉ : planètes, lunes, zoom jusqu'au carré |
+| Un carré | le panneau dit ce qu'il vaut, son eau, la taille de la carte et le nom du camp. « Installer le camp ici » |
+| L'arrivée | on zoome ; le camp s'ouvre derrière la planète, sans écran de chargement |
+| Le premier matin | huit personnes entrent à pied, l'une tire la charrette, jusqu'à l'endroit choisi pour elles |
+| La grande tente | « Bâtir » ne propose qu'elle. Elle se pose où l'on veut ; la charrette y va seule ; les huit la montent |
+| Ensuite | la partie de l'Âge I commence : récoltes, évolutions, bâtiments, routes |
+| Repartir | s'éloigner toujours plus, ou Pause › Retour à la planète. Le camp s'enregistre |
+| Revenir | zoomer sur le camp, ou « Continuer » à l'accueil |
+
+| Choix [PI] | |
+|---|---|
+| La charrette porte | 120 bois et 20 pierre, juste le prix de la grande tente |
+| Facile | 100 nourriture et 100 bois de plus, des raids de 30 % plus petits |
+| Difficile | rien de plus, des raids de 40 % plus gros |
+| Avant la grande tente | aucun autre bâtiment, aucune recherche, aucune route ; on peut déjà récolter, et la charrette sert de dépôt |
+| La tirer | à 70 % de l'allure d'une personne ; un clic droit choisit qui la tire |
+| Un carré trop accidenté | refusé, et le panneau le dit : il faut 55 000 m² de terrain plat d'un seul tenant |
+| Pendant l'absence du joueur | le temps s'arrête au camp |
+| Sans eau sur la carte | pas de poisson |
+| Une lune, une planète sans air | les mêmes arbres, bêtes et ressources qu'ailleurs : sinon la partie serait impossible |
+| Plus grande carte | plus de baies, de pierre et de terres fertiles, dans la même proportion |
+
+- Le bouton « Âge I : le camp » n'est plus à l'accueil. Un camp commencé avant se retrouve par « Continuer » ou « Charger une partie », sous le nom
+  « Camp hors planète ».
+- La carte du camp a trois tailles, comme dans CITÉ : 768 m, 1,15 km ou 1,54 km de côté.
+- Terraformer un carré et relier deux villes ne sont pas proposés dans une partie qui commence à l'Âge I.
+- Un camp enregistré par planète et par carré, dans le dossier de la partie. Sauvegarde au format 13. Les parties d'avant se rouvrent.
+
+| Mesures (machine de travail, sans carte graphique) | 768 m | 1,15 km | 1,54 km |
+|---|---|---|---|
+| Ouverture, cachée derrière la planète | 4,9 s | 5,6 s | 7,1 s |
+| Un pas de temps | 0,07 ms | 0,07 ms | 0,07 ms |
+| Huit personnes envoyées à l'autre bout, au pire | 19 ms | 40 ms | 97 ms |
+| Mémoire | 251 Mo | 304 Mo | 384 Mo |
+
+- Fichiers : `bench/planete/` (planete, planete_lien, descente, remontee, raccord), `bench/parties.gd`, `bench/ui/nouvelle.gd`, `bench/ui/charger.gd`,
+  `bench/ages/camp.gd`, `village.gd`, `gens.gd`, `monde.gd`, `sauvegarde.gd`. Modèles : `outils/blender/ages/age01_depart.py`. Essais :
+  `outils/tests/test_depart.gd` (arrivee, tente, loin, souris, garder) et `outils/tests/test_planete_camp.gd` (textes, parcours, retour, mondes).
+
+**Pas encore là** : plusieurs camps d'une même planète ne s'échangent rien. La fluidité du passage n'a pas été mesurée sur le PC du propriétaire.
+
+## 24. La ville de l'Âge IV (27 décembre 2026, demandée par le propriétaire ; choix [PI] à valider)
+
+Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`. L'armée de l'Âge IV et la zone commerciale viendront ensuite.
+
+![La ville](ages/ville4_large.jpg)
+![La Grande Halle et ce qu'elle vend](ages/ville4_halle.jpg)
+![Le moulin](ages/ville4_moulin.jpg)
+![Un navire marchand](ages/ville4_navire.jpg)
+![Les maisons à étages](ages/ville4_etages.jpg)
+![L'université](ages/ville4_universite.jpg)
+![L'arbre des évolutions](ages/ville4_arbre.jpg)
+
+| Évolution | Où | Demande | Prix | Ce qu'elle change |
+|---|---|---|---|---|
+| Artisanat urbain | bâtiment administratif | rien | 300 bois, 200 pièces | l'atelier |
+| Réseaux marchands | marché | rien | 300 bois, 200 pièces | ce marché devient la Grande Halle ; chaque vente, chaque caravane et chaque navire rapportent moitié plus |
+| Métallurgie | forge | rien | 300 bois, 200 pièces | la pierre et le fer rentrent moitié plus vite |
+| Techniques de construction | bâtiment administratif | rien | 300 bois, 200 pièces | un étage de plus : deux fois plus d'habitants par maison ; l'université et le chantier naval |
+| Charrue lourde | domaine | rien | 300 bois, 200 pièces | récolte + 25 %, et les terres pauvres valent les fertiles |
+| Moulins | domaine | rien | 300 bois, 200 pièces | le grenier devient moulin ; le grain nourrit un quart de plus |
+| Imprimerie | université | Métallurgie | 300 bois, 200 pièces | l'atelier d'imprimerie ; recherches plus courtes d'un quart |
+| Navigation maritime et fluviale | chantier naval | rien | 300 bois, 200 pièces | le navire marchand |
+| Collier d'épaule | domaine | Animaux de trait | 150 bois, 100 pièces | un chariot porte 10 charges au lieu de 5 |
+
+| Bâtiment | Prix [PI] | Ce qu'il fait |
+|---|---|---|
+| Domaine seigneurial | 200 bois, 250 pierre | recherches des champs ; les paysans y portent aussi leur récolte |
+| Atelier | 180 bois, 80 pierre | deux artisans font des biens : 5 bois et 5 pierre pour un, vendus 3 fois plus cher que les matières |
+| Atelier d'imprimerie | 220 bois, 120 pierre | deux imprimeurs font des livres : 10 bois pour un, vendus 5 fois plus cher [PI] |
+| Université | 150 bois, 400 pierre | recherches du savoir |
+| Chantier naval | 300 bois, 100 pierre | au bord d'une eau assez profonde ; deux navires au plus [PI] |
+| Grande Halle | ne se bâtit pas | un marché le devient ; une seule par ville ; démolie, un autre marché prend sa suite |
+| Moulin | ne se bâtit pas | le grenier le devient, au même endroit, avec sa réserve |
+
+- Biens et livres se vendent au marché par dix, et ne s'y achètent pas. Le prix baisse à chaque lot et revient en cinq jours.
+- Acheter puis revendre ne rapporte jamais, même avec les Réseaux marchands : le gain ne va pas à ce que l'on a acheté.
+- Un navire coûte 400 bois et 150 pièces [PI]. Il descend la rivière jusqu'au bord de la carte, reste absent aussi longtemps qu'une caravane, et rapporte
+  5 fois ce qu'elle rapporte : 200, 450 ou 950 pièces selon la cité. Il couche son mât sous les ponts.
+- Les fermes n'ont pas d'étage [PI]. Les maisons déjà refaites prennent leur étage tout de suite ; celles que les travaux n'ont pas touchées restent comme
+  elles sont.
+- Le menu « Bâtir » a une page de plus, « Ville ». L'arbre commence par l'Âge IV. Gestion compte 58 évolutions et réunit les objets d'artisans en un bouton
+  dès qu'il y en a trois sortes.
+- Sauvegarde au format 12, puis 13 avec le début de partie.
+- Fichiers : `bench/ages/age4.gd` (nombres), `cite.gd`, `village.gd`, `gens.gd`, `monde.gd` (règles), `ordres.gd`, `dessin.gd`, `arbre.gd`, `hud.gd`,
+  `gestion_camp.gd` (écran). Modèles : `outils/blender/ages/age04_batir.py`. Essai : `outils/tests/test_ville4.gd`, en huit parties (donnees, effets, etages,
+  ateliers, halle, navires, menus, sauver).
+
+**Pas encore là** : Poudre et artillerie, Arbalète, Protections défensives, l'arsenal et le château fort ; la zone commerciale, ses commandes et ses
+foires ; le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.

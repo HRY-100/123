@@ -1,5 +1,5 @@
-# Modèles du camp jouable. Âge I : grande tente communautaire, ressources, bâtiments à construire,
-# cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py), ceux que l'on ajoute, le
+# Modèles du camp jouable. Âge I : grande tente communautaire, charrette du premier jour (age01_depart.py), ressources,
+# bâtiments à construire, cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py), ceux que l'on ajoute, le
 # bateau et le chariot (age02_village.py). Âge III (--age 3) : les trois qui changent au passage (age03_cite.py), ceux
 # que l'on ajoute, le rempart, sa porte et les ponts (age03_batir.py), l'armée et le repaire (age03_armee.py), les fermes et
 # les maisons des zones (age03_zones.py). Âge IV (--age 4) : le bâtiment administratif, les fermes et les maisons
@@ -49,6 +49,7 @@ import commun      # noqa: E402
 import textures    # noqa: E402
 import matieres    # noqa: E402,F401
 import age01       # noqa: E402
+import age01_depart as depart  # noqa: E402
 import age02       # noqa: E402
 import age02_village as village  # noqa: E402
 import age03_cite as cite  # noqa: E402
@@ -86,6 +87,16 @@ def grande_tente(m, d, r):
             p.panier(m, x, y, 0.32, 0.36, c)
         for (x, y, q) in ((6.6, 3.9, 0.6), (5.9, 4.8, 0.4), (-6.5, 4.0, 0.7), (-7.2, 2.6, 0.35)):
             p.rocher(m, r, (x, y, q * 0.45), q)
+
+
+def grande_tente_os(m, d, r):
+    """La même en chantier : sans ses peaux, on voit ses treize perches jusqu'au sol."""
+    grande_tente(m, d, r)
+    for i in range(13):
+        a = 360.0 * (i + 0.5) / 13
+        (x0, y0), (x1, y1) = p.pol(0.0, 2.6, 4.2, a), p.pol(0.0, 2.6, 4.3 * 0.12, a)
+        m.barre((x0, y0, 0.0), (x1, y1, 6.6 * 0.86), 0.07, "bois_brut", 6, 0.045)
+    m.cylindre((0.0, 2.6, 6.6 * 0.86), 0.56, 0.16, "corde", 10)
 
 
 def buisson(m, d, r, baies=True):
@@ -356,7 +367,8 @@ def epi(m, d, r):
 
 CHARPENTE = {"bois_brut", "bois_taille", "terre_battue", "roche", "os", "corde", "herbe"}
 SIMPLES = [("GRANDE_TENTE", grande_tente), ("BUISSON_BAIES", buisson), ("BUISSON_VIDE", buisson_vide), ("PIERRE", pierre),
-           ("SOUCHE", souche), ("PIEGE", piege), ("CHANTIER", chantier), ("POUSSE", pousse), ("EPI", epi)]
+           ("SOUCHE", souche), ("PIEGE", piege), ("CHANTIER", chantier), ("POUSSE", pousse), ("EPI", epi),
+           ("CHARRETTE", depart.charrette), ("CHARRETTE_CHARGE", depart.charge), ("CHARRETTE_ROUE", depart.roue)]
 BATIMENTS = [("ABRI", abri), ("HUTTE", hutte), ("GARDE_MANGER", age01.sechage), ("RESERVE", reserve), ("ATELIER", age01.atelier_lithique),
              ("ENCLOS", enclos), ("FERME", ferme), ("PARCELLES", parcelles), ("PRAIRIE", prairie), ("GRENIER", grenier), ("CAMP_PECHE", age01.camp_peche)]
 
@@ -391,6 +403,8 @@ if AGE == 4:
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
+if AGE == 1:                        # la grande tente se bâtit, comme les autres
+    MODELES.append(("GRANDE_TENTE_OS", grande_tente_os, True))
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER
     _v = sys.argv[sys.argv.index("--seulement") + 1].split(",")
     MODELES = [e for e in MODELES if e[0] in _v]

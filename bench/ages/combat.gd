@@ -69,6 +69,7 @@ var pillards: Array[Pillard] = []
 var tirs: Array[Dictionary] = []         # en l'air : {de, t, duree, objet, degats, par} et ce qu'il vise : n, un pillard ; p, une personne ; m, un mur du repaire
 var repaire := Repaire.new()
 var raids := 0                           # raids passés
+var force := 1.0                         # nombre de pillards : × …, selon la difficulté de la partie
 var dans := PREMIER * Age.JOUR           # secondes avant le prochain
 var bilan := {}                          # raid en cours : {nb, tues, partis, morts, perdu}
 var _suivant := 1
@@ -139,7 +140,7 @@ func attaquer(grand := 0) -> bool:
 	var z := monde.morceau(devant)
 	var murs := _murs().keys()
 	@warning_ignore("integer_division")
-	var nb := grand if grand > 0 else clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, village.a_loger() / PAR_PILLARD)))
+	var nb := grand if grand > 0 else roundi(clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, village.a_loger() / PAR_PILLARD))) * force)
 	if repaire.debout():
 		var q := repaire.devant()
 		if monde.zone(q) == z or (not murs.is_empty() and not monde.percer(monde.maille(q), devant, murs).is_empty()):

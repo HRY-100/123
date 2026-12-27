@@ -175,7 +175,7 @@ func _haut() -> void:
 	var v := Kit.pile(0)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	g.add_child(v)
-	_camp_titre = Kit.titre(25, _maj(camp.village.le_lieu()))
+	_camp_titre = Kit.titre(25, camp.nom if camp.nom != "" else _maj(camp.village.le_lieu()))   # le nom choisi sur la planète
 	_camp_age = Kit.texte(23, "Âge %s · %s" % [Kit.ROMAINS[Kit.age], Kit.NOMS[Kit.age]], Kit.DISCRET)
 	v.add_child(_camp_titre)
 	v.add_child(_camp_age)
@@ -364,7 +364,10 @@ func dire(t: String, duree := 0.0) -> void:
 
 
 func accueillir() -> void:
-	dire("Quatre hommes, quatre femmes et une grande tente.\nChoisissez-les au clic gauche ou au rectangle, puis clic droit sur un arbre, un buisson, une pierre, un cerf ou l'eau.\nLes premières recherches se lancent dans la grande tente (H). Un bâtiment ne sert que si une route le touche (C).", 16.0)
+	if camp.village.monte():
+		return
+	var plus: Dictionary = camp.village.charrette.get("vivres", {})
+	dire("Huit personnes arrivent. L'une d'elles tire une charrette : elle porte de quoi bâtir la grande tente%s.\nChoisissez-les au rectangle, prenez Bâtir (B), puis Grande tente, et posez-la où vous voulez.\nClic droit : marcher, ou récolter un arbre, un buisson, une pierre, un cerf, du poisson." % (", et %s" % Ordres.prix_texte(plus) if not plus.is_empty() else ""), 16.0)
 
 
 ## Le même message ne revient pas sans arrêt.
@@ -445,6 +448,13 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_montre = REFAIRE
 		"bati" when Age3.LOGIS.has(d.b.type) or d.b.get("chez", 0) > 0:   # « installe » le dira
 			_montre = REFAIRE
+		"bati" when d.b.n == 0:
+			dire("La grande tente est debout. Elle reçoit les récoltes et on y cherche les premières techniques (H).\nUn bâtiment ne sert que si une route le touche : tracez-les depuis celle de la grande tente (C).", 12.0)
+			if camp.commandes.objet.get("genre", "") == "batiment" and camp.commandes.objet.n == 0:
+				camp.commandes.objet = {"genre": "tente", "n": 0}
+			_montre = REFAIRE
+		"sans_materiaux":
+			_dire_une_fois("Les matériaux de la grande tente sont sur la charrette.\nChoisissez une personne, clic droit sur la charrette, puis clic droit sur le chantier.")
 		"bati":
 			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car %s (C)" % camp.village.defaut(d.b)])
 			_montre = REFAIRE
@@ -549,7 +559,7 @@ func _fenetres() -> void:
 	aide = Fenetres.Aide.new()
 	nouvel_age = Fenetres.NouvelAge.new()
 	pause = Fenetres.Pause.new([["Reprendre", func(): pause.fermer()], ["Enregistrer", _enregistrer], ["Paramètres", func(): reglages.ouvrir()],
-		[Fenetres.dire_age("Arbre de l'Âge I"), ouvrir_arbre], ["Commandes", func(): aide.ouvrir()], ["Retour à l'accueil", func(): camp.quitter_vers_accueil()]])
+		[Fenetres.dire_age("Arbre de l'Âge I"), ouvrir_arbre], ["Commandes", func(): aide.ouvrir()]] + ([["Retour à la planète", func(): pause.fermer(); camp.retour_planete()]] if camp._ville_de_planete() else []) + [["Retour à l'accueil", func(): camp.quitter_vers_accueil()]])
 	arbre = Arbre.new()
 	arbre.camp = camp
 	for f in [pause, reglages, aide, arbre, nouvel_age]:
@@ -582,12 +592,15 @@ func _peindre_carte() -> void:
 	var n := 128
 	var im := Image.create_empty(n, n, false, Image.FORMAT_RGB8)
 	var pas: float = camp.monde.cote / n
+	var plaine := Color(0.36, 0.4, 0.22)
+	if camp._sol_nu:   # désert, neige, autre monde : le sol tel qu'il est
+		plaine = Color(camp._sol_couleur).lerp(Color.BLACK, 0.25)
 	for y in n:
 		for x in n:
 			var p: Vector2 = Vector2(x + 0.5, y + 0.5) * pas - Vector2.ONE * camp.monde.cote * 0.5
 			var h: float = camp.hauteur(p)
 			hauteurs.append(h)
-			im.set_pixel(x, y, Color(0.16, 0.34, 0.45) if h < -0.6 else Color(0.36, 0.4, 0.22).lerp(Color(0.55, 0.51, 0.42), clampf(h / 26.0, 0.0, 1.0)))
+			im.set_pixel(x, y, Color(0.16, 0.34, 0.45) if h < -0.6 else plaine.lerp(Color(0.55, 0.51, 0.42), clampf(h / 26.0, 0.0, 1.0)))
 	for g in camp.monde.gisements.values():
 		if g.genre == "arbre":
 			var c := Vector2i((g.pos / camp.monde.cote + Vector2.ONE * 0.5) * n)
@@ -628,8 +641,11 @@ func _dessiner_carte() -> void:
 		if b.n > 0:
 			var c := _vers_carte(b.pos)
 			_carte.draw_rect(Rect2(c - Vector2(2.5, 2.5), Vector2(5, 5)), Color(OCRE, 0.5) if not b.fini else (OCRE if camp.village.en_service(b) else Kit.MAUVAIS))
-	var t := _vers_carte(camp.monde.site)
-	_carte.draw_rect(Rect2(t - Vector2(4, 4), Vector2(8, 8)), OCRE)
+	if camp.village.batiments.has(0):
+		var t := _vers_carte(camp.monde.site)
+		_carte.draw_rect(Rect2(t - Vector2(4, 4), Vector2(8, 8)), OCRE if camp.village.monte() else Color(OCRE, 0.5))
+	else:   # pas encore de camp : la charrette
+		_carte.draw_rect(Rect2(_vers_carte(camp.village.charrette.pos) - Vector2(3, 3), Vector2(6, 6)), OCRE)
 	for p in camp.gens.gens:
 		_carte.draw_circle(_vers_carte(p.pos), 2.6, Kit.IVOIRE if p in camp.commandes.choix else OCRE)
 	for c in camp.village.cite.caravanes:
@@ -886,6 +902,13 @@ func _chose(o: Dictionary) -> void:
 			titre = camp.village.infos(b).nom
 			ic = camp.village.infos(b).icone
 			detail = func() -> String: return _etat_batiment(b) if camp.village.batiments.has(b.n) else ""
+		"charrette":
+			titre = "Charrette"
+			ic = "chariot"
+			detail = func() -> String:
+				var c: Dictionary = camp.village.charrette
+				var qui = camp.gens.personne(c.get("par", 0))
+				return ("Porte la grande tente : %s" % Ordres.prix_texte(Age.CHARRETTE) + (", et %s" % Ordres.prix_texte(c.vivres) if not c.get("vivres", {}).is_empty() else "") if c.get("pleine", false) else "Vide") + ("\n%s la tire" % qui.nom if qui else "\nClic droit avec une personne : elle la tire")
 		"zone":
 			titre = Age3.ZONES[o.type].nom
 			ic = Age3.ZONES[o.type].icone
@@ -1009,6 +1032,8 @@ func _etat_batiment(b: Dictionary) -> String:
 	var v = camp.village
 	if not b.fini:
 		var n: int = v.occupes_au(b)
+		if b.n == 0 and not v.charrette_a(b):
+			return "En chantier : %d %%\nAttend la charrette et ses matériaux" % int(b.fait * 100.0)
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
 	if not v.en_service(b):
 		return "Inactif : %s.\nTracez-en une %s jusqu'à lui (C)." % [v.defaut(b), v.de_la_maison()]

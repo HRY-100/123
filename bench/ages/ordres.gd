@@ -17,6 +17,7 @@ const Routes := preload("res://bench/ages/routes.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
 const TOURNER := -1                  # page de la case qui change de page : toutes
 const PARTOUT := -2                  # une case de toutes les pages
+const DEPART := -3                   # la grande tente : seule case tant qu'elle n'est pas debout
 enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR, FORMER, ZONER}
 ## Nom, icône, explication. Les deux derniers viennent avec l'Âge III.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
@@ -77,6 +78,8 @@ func monter() -> void:
 			_case(BATIR, func(): return camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type), "", k)
 	if pages.size() > 1:
 		_tourner(BATIR, pages.map(func(x): return x[0]))
+	if camp.village.age == 1:
+		_case(BATIR, func(): return camp.village.forme("tente").court, func(): camp.commandes.preparer("tente"), _etat_bat.bind("tente"), _aide_bat.bind("tente"), func(): return camp.village.prix_bat("tente"), "", DEPART)
 	_batir = _toutes
 	_toutes = []
 	for g in [["route", "Tracer\nune route", "Appuyer, glisser, relâcher : la route contourne les arbres, l'eau et les bâtiments.\n%s Un bâtiment ne sert que si elle le relie %s.", "road"],
@@ -128,6 +131,9 @@ func _outil(i: int) -> void:
 		ROUTE:
 			camp.commandes.tracer_des_routes(not camp.commandes.pose in Commandes.VOIRIE)
 		RECHERCHER:
+			if not camp.village.monte():
+				hud.dire(Commandes.DABORD)
+				return
 			if not camp.commandes.objet.get("genre", "") in ["batiment", "tente"]:
 				camp.commandes.choisir([])
 				camp.commandes.objet = {"genre": "tente", "n": 0}
@@ -198,11 +204,12 @@ func suivre() -> void:
 
 ## Ne montre que la page en cours.
 func _feuilleter() -> void:
-	var feuille := "%s %d" % [_montre, _page]
+	var seule: bool = _montre == "gens" and not camp.village.monte()   # le premier jour, on ne bâtit que la grande tente
+	var feuille := "%s %d %s" % [_montre, _page, seule]
 	if feuille == _feuille:
 		return
 	_feuille = feuille
-	cases = _toutes.filter(func(c): return c.page in [_page, TOURNER, PARTOUT])
+	cases = _toutes.filter(func(c): return c.page == DEPART if seule else c.page in [_page, TOURNER, PARTOUT])
 	for c in _toutes:
 		c.bouton.visible = c in cases
 	if not cases.is_empty():

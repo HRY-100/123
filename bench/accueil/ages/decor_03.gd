@@ -6,7 +6,7 @@ extends Control
 
 const Paysage := preload("res://bench/accueil/ages/paysage.gd")
 const MOSAIQUES := [0, 1, 4, 2, 3, 4, 5]   # une par bouton : galère, olivier, casque, amphores, lyre, casque, dauphin
-const PAS := [-0.55, -0.36, -0.18, 0.0, 0.18, 0.36, 0.55]   # pas de côté des yeux pour chaque bouton
+const PAS := [-0.55, -0.33, -0.11, 0.11, 0.33, 0.55]   # pas de côté des yeux pour chaque bouton
 const GRAINS := 274                  # poussière et feuilles
 const H := 900.0
 

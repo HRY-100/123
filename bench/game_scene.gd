@@ -279,6 +279,7 @@ func reprendre() -> void:
 
 # --- Entre la ville et la planète : le joueur zoome, la caméra ne part jamais seule ---------
 # Descente : planete/descente.gd ; remontée : planete/remontee.gd ; aspect : planete/raccord.gd.
+const RESTER := "Rester en ville"
 const ANTICIPE := 0.7           # part de cette hauteur où la planète commence à s'ouvrir, au zoom arrière [PI]
 const PLAFOND_ATTENTE := 1.6    # × cette hauteur : jusqu'où monter tant que la planète s'ouvre [PI]
 const PLAFOND_FONDU := 3.0      # × cette hauteur : la caméra de la ville ne va pas plus haut
@@ -344,6 +345,11 @@ func rester() -> void:
 	_set_speed(_depart.vitesse)
 	_depart = {}
 	_ui_layer.visible = true
+
+
+## Le joueur est au menu, ou marche dans les rues : il ne dézoome pas vers la planète.
+func ailleurs() -> bool:
+	return _ui._menu.visible or _flan.active
 
 
 ## La ville telle qu'elle est maintenant, vue de haut, calculée par tranches.
@@ -572,37 +578,7 @@ func _new_game(map_type: int, city_name: String = "Ma ville", money: float = 500
 
 ## Adresse de carré lue dans une sauvegarde : complète et dans les bornes, sinon {}.
 func _planete_valide(v) -> Dictionary:
-	if typeof(v) != TYPE_DICTIONARY:
-		return {}
-	for k in ["graine", "niveau", "face", "x", "y"]:
-		if not (v as Dictionary).has(k):
-			return {}
-	var niv := int(v.niveau)
-	if niv < PlaneteGen.NIVEAU_MIN or niv > PlaneteGen.NIVEAU_MAX:
-		return {}
-	var n := 1 << niv
-	if int(v.face) < 0 or int(v.face) > 5 or int(v.x) < 0 or int(v.x) >= n or int(v.y) < 0 or int(v.y) >= n:
-		return {}
-	var out := {"graine": int(v.graine), "niveau": niv, "face": int(v.face), "x": int(v.x), "y": int(v.y)}
-	# Version du sol du système solaire ; absente (villes d'avant) : ancien sol, le terrain ne bouge pas.
-	if PlaneteGen.SOLAIRES.has(out.graine):
-		out["sol"] = clampi(int(v.get("sol", 1)), 1, PlaneteGen.VERSION)
-	# Carte à l'endroit sur la planète ; absent (villes d'avant) : image miroir, gardée telle quelle.
-	if bool(v.get("endroit", false)):
-		out["endroit"] = true
-	# Système planétaire : genre du corps et système (graine et niveau de la planète maison).
-	# Absents des sauvegardes d'avant : la planète est alors la maison de son propre système.
-	var ge := str(v.get("genre", ""))
-	out["genre"] = ge if ge in PlaneteGen.GENRES and ge != "tellurique" else ""
-	var sg = v.get("systeme", [])
-	if typeof(sg) == TYPE_ARRAY and sg.size() == 2 and int(sg[1]) >= PlaneteGen.NIVEAU_MIN and int(sg[1]) <= PlaneteGen.NIVEAU_MAX:
-		out["systeme"] = [int(sg[0]), int(sg[1])]
-	else:
-		out["systeme"] = [int(v.graine), niv]
-	var pa := str(v.get("partie", ""))   # partie de l'écran d'accueil (parties.gd) ; absente des villes d'avant
-	if pa != "" and pa.is_valid_filename():
-		out["partie"] = pa
-	return out
+	return PlaneteLien.adresse(v)
 
 
 func _clear_city() -> void:

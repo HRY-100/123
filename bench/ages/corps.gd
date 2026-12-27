@@ -609,7 +609,7 @@ class Figure extends Node3D:
 	func tenir(outil: String) -> void:
 		if outil != _tenu:
 			_tenu = outil
-			_outil.mesh = Corps._objet(outil) if not outil in ["", "barre"] else null   # la barre d'une machine est dessinée avec elle
+			_outil.mesh = Corps._objet(outil) if not outil in ["", "barre", "brancards"] else null   # dessinés avec la machine ou la charrette
 			_main.bone_name = "avant_g" if outil == "arc" else "avant_d"   # l'arc se tient à gauche
 
 	## Bouclier au bras gauche et armure, selon l'arme ; rien pour les autres.
@@ -695,6 +695,12 @@ class Figure extends Node3D:
 				_os(Corps.BRAS_D, -1.5, 0.0, 0.0, k)
 				_os(Corps.AVANT_G, -0.45, 0.0, 0.0, k)
 				_os(Corps.AVANT_D, -0.45, 0.0, 0.0, k)
+			elif _tenu == "brancards":    # il tire la charrette, la barre devant lui
+				_os(Corps.TORSE, 0.24, -w * 0.05, 0.0, k)
+				_os(Corps.BRAS_G, -0.3, 0.0, 0.1, k)
+				_os(Corps.BRAS_D, -0.3, 0.0, -0.1, k)
+				_os(Corps.AVANT_G, -1.05, 0.0, 0.0, k)
+				_os(Corps.AVANT_D, -1.05, 0.0, 0.0, k)
 			else:
 				_os(Corps.BRAS_G, w * 0.6, 0.0, 0.08, k)
 				_os(Corps.BRAS_D, -w * (0.6 if _tenu == "" else 0.3), 0.0, -0.08, k)
@@ -812,7 +818,7 @@ class Figure extends Node3D:
 					else:
 						_os(Corps.BRAS_G, 0.04 + f * 0.02, 0.0, 0.1, k)
 						_os(Corps.BRAS_D, 0.04 - f * 0.02, 0.0, -0.1, k)
-						_os(Corps.AVANT_G, -0.18, 0.0, 0.0, k)
+						_os(Corps.AVANT_G, -0.18 if _tenu != "brancards" else -1.25, 0.0, 0.0, k)
 						_os(Corps.AVANT_D, -0.18 if _tenu == "" else -1.25, 0.0, 0.0, k)
 			_os(Corps.BASSIN, 0.0, 0.0, 0.0, k)
 			_os(Corps.CUISSE_G, -j * 1.1, 0.0, 0.06, k)

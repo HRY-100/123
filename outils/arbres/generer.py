@@ -230,7 +230,7 @@ def tableau_monuments(table):
 E = len(EVO); B = len(BAT); T = len(VIENT); tj = sum(a["jours"] for a in AGES)
 o = [f"""# Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept. Programmés : l'Âge I (le camp, ses 19 évolutions et ses 12 bâtiments) ; l'Âge II (le passage, ses 14 évolutions, ses 12 bâtiments, ses raids ; le défenseur, le frondeur et l'archer s'y forment) ; l'Âge III (le passage, ses 16 évolutions, ses 10 bâtiments, son armée, ses zones agricole et résidentielle) ; le passage à l'Âge IV et la ville refaite rue par rue ; `docs/AGE_OF_SERENITY.md`, parties 8, 9 et 14 à 22.** {E} évolutions, {B} bâtiments, dont {T} sont la nouvelle forme d'un bâtiment plus ancien.
+**Statut : concept. Programmés : l'Âge I (le camp, ses 19 évolutions et ses 12 bâtiments) ; l'Âge II (le passage, ses 14 évolutions, ses 12 bâtiments, ses raids ; le défenseur, le frondeur et l'archer s'y forment) ; l'Âge III (le passage, ses 16 évolutions, ses 10 bâtiments, son armée, ses zones agricole et résidentielle) ; l'Âge IV (le passage, la ville refaite rue par rue, 9 de ses 12 évolutions, ses bâtiments civils) ; `docs/AGE_OF_SERENITY.md`, parties 8, 9 et 14 à 24.** {E} évolutions, {B} bâtiments, dont {T} sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.

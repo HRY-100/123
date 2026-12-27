@@ -23,6 +23,7 @@ const TENTE := Vector2(0.0, -2.6)      # centre de la tente, depuis le milieu du
 const TENTE_R := 4.5
 const DEPOT_R := 5.5                   # cercle où l'on dépose
 const FEU := Vector2(0.0, 4.3)
+const FEU_R := 1.7
 const VIE_CERF := 3                    # coups de lance [PI]
 const VIANDE_CHEVRE := 60              # [PI] ; un cerf : GENRES.viande.reste
 const POCHE := 60                      # mailles : moins que cela, un morceau fermé est une poche
@@ -408,6 +409,15 @@ func vue_libre(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+## Longueur de ce chemin, en partant de p ; INF s'il n'y en a pas.
+static func longueur(p: Vector2, chemin: PackedVector2Array) -> float:
+	var l := 0.0
+	for q in chemin:
+		l += p.distance_to(q)
+		p = q
+	return l if not chemin.is_empty() else INF
+
+
 ## Point où l'on peut se tenir près de p.
 func point_libre(p: Vector2, meme := 0) -> Vector2:
 	var m := cote * 0.5 - PAS * 2.0
@@ -776,34 +786,77 @@ func avancer_animaux(dt: float) -> void:
 
 ## Meilleur emplacement du camp : terrain plat, l'eau à une cinquantaine de mètres, près du centre.
 ## types : terrain des cases (côté R, marge M) ; eau et plat : valeurs de ce terrain.
-static func choisir_site(types: PackedByteArray, R: int, M: int, n: int, eau: int, plat: int) -> Vector2i:
+static func choisir_site(types: PackedByteArray, R: int, M: int, n: int, eau: int, plat: int, au_large := false) -> Vector2i:
 	var rives := PackedVector2Array()
 	for z in n:
 		for x in n:
-			if types[(z + M) * R + x + M] == eau:
+			var i := (z + M) * R + x + M
+			if types[i] == eau and (types[i + 1] != eau or types[i - 1] != eau or types[i + R] != eau or types[i - R] != eau):
 				rives.append(Vector2(x, z))
 	var mieux := Vector2i(n >> 1, n >> 1)
 	var note := -INF
 	var c := Vector2.ONE * (n * 0.5 - 0.5)
-	for z in range(12, n - 12):
-		for x in range(12, n - 12):
-			var bon := true
-			for dz in range(-3, 4):
-				for dx in range(-3, 4):
-					bon = bon and types[(z + dz + M) * R + x + dx + M] == plat
+	var serre := _plats_isoles(types, R, M, n, plat) if au_large else {}
+	for bord in [3, 2, 1, 0]:   # cases plates tout autour ; moins s'il n'y a pas mieux
+		for z in range(12, n - 12):
+			for x in range(12, n - 12):
+				var bon := not serre.has(z * n + x)
+				for dz in range(-bord, bord + 1):
+					for dx in range(-bord, bord + 1):
+						bon = bon and types[(z + dz + M) * R + x + dx + M] == plat
+					if not bon:
+						break
 				if not bon:
-					break
-			if not bon:
-				continue
-			var p := Vector2(x, z)
-			var d := INF
-			for r in rives:
-				d = minf(d, r.distance_squared_to(p))
-			var s := -absf(sqrt(d) - 5.5) * 3.0 - p.distance_to(c) * 0.35 if d < INF else -p.distance_to(c)
-			if s > note:
-				note = s
-				mieux = Vector2i(x, z)
+					continue
+				var p := Vector2(x, z)
+				var d := INF
+				for r in rives:
+					d = minf(d, r.distance_squared_to(p))
+				var s := -absf(sqrt(d) - 5.5) * 3.0 - p.distance_to(c) * 0.35 if d < INF else -p.distance_to(c)
+				if s > note:
+					note = s
+					mieux = Vector2i(x, z)
+		if note > -INF:
+			break
 	return mieux
+
+
+## Cases plates des petites îles et des terrasses : moins de la moitié du plus grand terrain d'un seul tenant.
+static func _plats_isoles(types: PackedByteArray, R: int, M: int, n: int, plat: int) -> Dictionary:
+	var vus := PackedByteArray()
+	vus.resize(n * n)
+	var terrains := []
+	var grand := 0
+	for k in n * n:
+		var file := PackedInt32Array([k])
+		var t := PackedInt32Array()
+		while not file.is_empty():
+			var i := file[-1]
+			file.remove_at(file.size() - 1)
+			var x := i % n
+			@warning_ignore("integer_division")
+			var z := i / n
+			if vus[i] or types[(z + M) * R + x + M] != plat:
+				continue
+			vus[i] = 1
+			t.append(i)
+			if x > 0:
+				file.append(i - 1)
+			if x < n - 1:
+				file.append(i + 1)
+			if z > 0:
+				file.append(i - n)
+			if z < n - 1:
+				file.append(i + n)
+		if not t.is_empty():
+			terrains.append(t)
+			grand = maxi(grand, t.size())
+	var out := {}
+	for t in terrains:
+		if t.size() * 2 < grand:
+			for i in t:
+				out[i] = true
+	return out
 
 
 ## Arbres, buissons, pierre : rend [genre, position] sans rien poser. foret(x, z) : de 0 à 1.
@@ -860,8 +913,8 @@ func repartir(foret: Callable, bon: Callable) -> Array:
 					out.append(["arbre", q])
 			z += 5.2
 		x += 5.2
-	# Plus loin : d'autres baies et d'autres pierres.
-	for k in 16:
+	# Plus loin : d'autres baies et d'autres pierres, autant par hectare sur une grande carte.
+	for k in roundi(16.0 * _surface()):
 		var c := Vector2(alea.randf_range(-m, m), alea.randf_range(-m, m)) * 0.94
 		if c.distance_to(site) < 95.0 or not bon.call(c):
 			continue
@@ -932,6 +985,11 @@ func _troupeaux(espece: String, distances: Array, z: int) -> void:
 			break
 
 
+## Surface de la carte, celle de 768 m valant 1.
+func _surface() -> float:
+	return pow(cote / 768.0, 2.0)
+
+
 ## Terres fertiles : une près du camp, où l'on peut poser le plus de parcelles, les autres au loin.
 func semer_fertiles() -> void:
 	var z := zone(site + Vector2(0.0, 9.0))
@@ -952,8 +1010,8 @@ func semer_fertiles() -> void:
 			mieux = c
 	if mieux != Vector2.INF:
 		fertiles.append({"pos": mieux, "r": FERTILE_R})
-	for _e in 200:
-		if fertiles.size() >= 12:
+	for _e in roundi(200.0 * _surface()):
+		if fertiles.size() >= roundi(12.0 * _surface()):
 			break
 		var c := Vector2(alea.randf_range(-1.0, 1.0), alea.randf_range(-1.0, 1.0)) * (cote * 0.5 - 30.0)
 		var ok := libre(maille(c)) and c.distance_to(site) > 70.0
@@ -980,9 +1038,9 @@ func vers_l_eau(p: Vector2, r: float) -> Vector2:
 
 
 ## Obstacles du camp lui-même.
-func barrer_camp() -> void:
-	bloquer(site + TENTE, TENTE_R, 1)
-	bloquer(site + FEU, 1.7, 1)
+func barrer_camp(sens := 1) -> void:
+	bloquer(site + TENTE, TENTE_R, sens)
+	bloquer(site + FEU, FEU_R, sens)
 
 
 ## Où déposer à la grande tente, en venant de p.

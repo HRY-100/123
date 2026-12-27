@@ -13,7 +13,6 @@ const Credits := preload("res://bench/ui/credits.gd")
 const Confirmation := preload("res://bench/ui/confirmation.gd")
 const Parties := preload("res://bench/parties.gd")
 const Camp := preload("res://bench/ages/sauvegarde.gd")
-const Ouverture := preload("res://bench/ages/fenetres.gd").Ouverture
 const Lien := preload("res://bench/planete/planete_lien.gd")
 const Fx := preload("res://bench/ui_fx.gd")
 const Orbite := preload("res://bench/ui/orbite.gd")
@@ -38,7 +37,6 @@ var charger: Charger
 var reglages: Reglages
 var credits: Credits
 var confirmation: Confirmation
-var ouverture: Ouverture             # Âge I : reprendre le camp enregistré, ou recommencer
 var boutons := {}                    # nom → Button
 var peint := false                   # le décor grave lui-même le titre et les boutons
 var capitales := Kit.age == 3        # Antiquité : mots en capitales espacées, au milieu d'un mur
@@ -97,7 +95,7 @@ func _ready() -> void:
 	_liste = Kit.pile(0)
 	for c in [_titre, _devise, _liste, _info]:
 		_colonne.add_child(c)
-	for b in [["Continuer", continuer], ["Âge I : le camp", ouvrir_camp], ["Nouvelle partie", func(): nouvelle.ouvrir()], ["Charger une partie", func(): charger.ouvrir()],
+	for b in [["Continuer", continuer], ["Nouvelle partie", func(): nouvelle.ouvrir()], ["Charger une partie", func(): charger.ouvrir()],
 			["Paramètres", func(): reglages.ouvrir()], ["Crédits", func(): credits.ouvrir()], ["Quitter", quitter]]:
 		_liste.add_child(_bouton(b[0], b[1]))
 	_liste.sort_children.connect(func(): pose.emit())
@@ -113,16 +111,15 @@ func _ready() -> void:
 	reglages = Reglages.new(func(k, d): return Preferences.lire(cfg, k, d), _regler)
 	credits = Credits.new()
 	confirmation = Confirmation.new()
-	ouverture = Ouverture.new()
-	for f in [nouvelle, charger, reglages, credits, confirmation, ouverture]:
+	for f in [nouvelle, charger, reglages, credits, confirmation]:
 		f.fx = fx
 		add_child(f)
 		f.visibility_changed.connect(_fenetre_changee)
 	charger.confirmation = confirmation
 	charger.fermee.connect(rafraichir)
-	nouvelle.lancee.connect(func(s: String, d: int, g_: int): partir(func(): return Parties.reprise(Parties.creer(s, d, g_))))
+	nouvelle.lancee.connect(func(s: String, d: int, g_: int): partir(func(): return Parties.reprise(Parties.creer(s, d, g_, true))))
 	charger.partie_choisie.connect(reprendre)
-	ouverture.choisi.connect(_partir_au_camp)
+	charger.camp_choisi.connect(_partir_au_camp)
 	charger.ville_choisie.connect(_charger_ville)
 	_noir = ColorRect.new()
 	_noir.color = Color(0, 0, 0, 0)
@@ -293,7 +290,7 @@ func _ecrire(c: CanvasItem, f: Font, corps: int, t: String, r: Rect2, col: Color
 
 
 func _fenetres() -> Array:
-	return [nouvelle, charger, reglages, credits, confirmation, ouverture].filter(func(f): return f != null)
+	return [nouvelle, charger, reglages, credits, confirmation].filter(func(f): return f != null)
 
 
 func fenetre_ouverte() -> bool:
@@ -349,8 +346,7 @@ static func reprise() -> Dictionary:
 	if FileAccess.file_exists(Camp.chemin) and int(FileAccess.get_modified_time(Camp.chemin)) >= t:
 		var c := Camp.lire()
 		if not c.is_empty():
-			var age := Camp.age(c)
-			return {"camp": true, "age": age, "texte": "%s, jour %d, %d personnes" % [["", "le camp", "le village de l'Âge II", "la cité de l'Âge III", "la ville de l'Âge IV"][age], int(c.get("jour", 1)), (c.gens as Array).size()]}
+			return {"camp": true, "age": Camp.age(c), "texte": Parties.dire_camp({"age": Camp.age(c), "jour": c.get("jour", 1), "pop": (c.gens as Array).size()})}
 	return d
 
 
@@ -376,7 +372,7 @@ func rafraichir() -> void:
 
 func continuer() -> void:
 	if _derniere.has("camp"):
-		_partir_au_camp(true)
+		_partir_au_camp()
 	elif _derniere.has("partie"):
 		reprendre(_derniere.partie)
 	elif _derniere.has("sauvegarde"):
@@ -395,17 +391,9 @@ func _charger_ville(slot: int) -> void:
 	partir(func(): return [{"action": "charger", "slot": slot}, JEU])
 
 
-## Âge I : le camp a sa propre sauvegarde. Sans camp enregistré, il commence aussitôt.
-func ouvrir_camp() -> void:
-	var d := Camp.lire()
-	if d.is_empty():
-		_partir_au_camp(false)
-	else:
-		ouverture.proposer(d)
-
-
-func _partir_au_camp(suite: bool) -> void:
-	partir(func(): return [{"action": "reprendre"} if suite else {"action": "nouveau", "graine": randi() % 1000000}, CAMP])
+## Le camp commencé avant les planètes a son propre fichier.
+func _partir_au_camp() -> void:
+	partir(func(): return [{"action": "reprendre"}, CAMP])
 
 
 ## « Départ » : les étoiles s'étirent jusqu'au noir, puis la scène suivante. preparer() →

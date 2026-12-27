@@ -15,6 +15,7 @@ const Hud := preload("res://bench/ages/hud.gd")
 const Gestion := preload("res://bench/ages/gestion_camp.gd")
 const Attente := preload("res://bench/ages/attente.gd")
 const Passage := preload("res://bench/ages/passage.gd")
+const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Fichier := preload("res://bench/ages/sauvegarde.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
@@ -22,6 +23,9 @@ const Musique := preload("res://bench/ui/musique.gd")
 const PlaneteLien := preload("res://bench/planete/planete_lien.gd")
 const Icones := preload("res://bench/ui_fx.gd")
 const Mesures := preload("res://bench/diagnostics.gd")
+const Parties := preload("res://bench/parties.gd")
+const PlaneteRegistre := preload("res://bench/planete/planete_registre.gd")
+const Remontee := preload("res://bench/planete/remontee.gd")
 const ACCUEIL := "res://bench/accueil/accueil.tscn"
 
 const PRES := 14.0
@@ -48,7 +52,9 @@ var dist_but := 46.0
 var lacet := 0.0
 var lacet_but := 0.0
 var _vitrine := false            # lu par diagnostics.gd
+var nom := ""                    # donné sur la planète
 var _repris := {}                # partie enregistrée que l'on rouvre
+var _dresse := false             # essais : la grande tente est déjà là
 var _semis := []                 # ressources au départ : [genre, position]
 var _collines := []              # arbres des collines de la carte : [position, échelle]
 var _jour_vu := 0
@@ -69,7 +75,8 @@ class Options extends RefCounted:
 
 
 func _init() -> void:
-	Charte.prendre(1)
+	if not bool(PlaneteLien.demande.get("fond", false)):   # derrière la planète, l'écran est encore à elle
+		Charte.prendre(1)
 
 
 func _ready() -> void:
@@ -80,19 +87,42 @@ func _ready() -> void:
 	PlaneteLien.demande = {}
 	cfg = Preferences.charger()
 	Preferences.appliquer(cfg, get_tree().root)
-	if demande.get("action", "") == "reprendre":
-		_repris = Fichier.lire()
-	Charte.prendre(Fichier.age(_repris))
-	Musique.jouer_age(get_tree().root, Charte.age)
+	_fond = bool(demande.get("fond", false))
+	_planete = PlaneteLien.adresse(demande)
+	var perdu := false
+	if demande.get("action", "") in ["reprendre", "entrer"]:
+		_repris = Fichier.lire(fichier())
+		perdu = _repris.is_empty() and FileAccess.file_exists(fichier())
+	if not _planete.is_empty():
+		if _repris.has("planete"):   # la version du sol est celle du jour où il a été fondé
+			_planete = PlaneteLien.adresse(_repris.planete)
+		if Parties.id_courant() != "":
+			_planete["partie"] = Parties.id_courant()
+	nom = str(_repris.get("nom", demande.get("nom", "")))
+	_dresse = bool(demande.get("dresse", false))
+	var age := Fichier.age(_repris)
+	if _fond:
+		process_mode = Node.PROCESS_MODE_DISABLED   # rien ne tourne tant que tout n'est pas créé
+	else:
+		Charte.prendre(age)
+		Musique.jouer_age(get_tree().root, age)
 	get_tree().root.size_changed.connect(_fenetre_changee)
 	_loading = Attente.new()
+	_loading.muette = _fond
 	add_child(_loading)
 	_loading.step("Préparation…", 0.02)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	N = 64
-	_map_type = 1   # une rivière : il faut des poissons
-	_map_seed = int(_repris.get("graine", demande.get("graine", randi() % 1000000)))
+	N = int(_repris.get("taille", demande.get("taille", 64)))
+	if not N in MAP_SIZES:
+		N = 64
+	if _ville_de_planete():
+		_map_type = MAP_PLANETE
+		# Décor semé depuis l'adresse du carré, comme en ville : même carré, même graine.
+		_map_seed = absi(hash([_planete.graine, _planete.niveau, _planete.face, _planete.x, _planete.y])) % 100000
+	else:
+		_map_type = 1   # une rivière : il faut des poissons
+		_map_seed = int(_repris.get("graine", demande.get("graine", randi() % 1000000)))
 	monde.N = N
 	monde.cote = N * CELL
 	monde.sol = _sol_naturel
@@ -102,10 +132,14 @@ func _ready() -> void:
 	day_cycle_s = DAY_LENGTH
 	start_time_of_day = 0.07   # le matin
 	_rng.seed = random_seed
+	_slice_us = Time.get_ticks_usec()
 	_ensure_singletons()
 	_build_environment()
+	await _souffler()
 	_build_materials()
+	await _souffler()
 	_build_ground()
+	await _souffler()
 	_relief = preload("res://bench/relief.gd").new()
 	_relief.name = "Relief"
 	_relief.game = self
@@ -114,32 +148,43 @@ func _ready() -> void:
 	_cam = Camera3D.new()   # avant le terrain : il règle ses niveaux de détail sur elle
 	_cam.fov = CHAMP
 	_cam.near = 0.4
-	_cam.far = 6000.0
+	_cam.far = 8000.0
 	add_child(_cam)
 	_cam.look_at_from_position(Vector3(0.0, 120.0, 90.0), Vector3.ZERO)
 	_cam.make_current()
 	await _generate_terrain()
 	if not is_inside_tree():
 		return
-	_loading.step("Installation %s…" % ["", "du camp", "du village", "de la cité", "de la ville"][Charte.age], 0.96)
+	_loading.step("Installation %s…" % ["", "du camp", "du village", "de la cité", "de la ville"][age], 0.96)
 	await _peupler()
+	if not is_inside_tree():
+		return
 	_setup_render()
+	await _souffler()
 	_probe.visible = false
 	_fx = Icones.new()
 	add_child(_fx)
 	_fx.setup(self)
 	_fx.reduce = not bool(Preferences.lire(cfg, "animations", true))
+	await _souffler()
 	dessin = Dessin.new()
 	add_child(dessin)
-	dessin.preparer(self)
-	if terrain_grass:
+	await dessin.preparer(self)
+	if terrain_grass and not _sol_nu:
 		for bande in await Fils.tous(self, Fils.bandes(int(monde.cote / Dessin.PRE), _calcul_prairie)):
 			dessin.semer(bande)
+			await _souffler()
 		dessin.tout_tondre()
+	combat.force = Age1.PILLARDS[_difficulte()]
 	gens.sur = _evenement
 	village.sur = _evenement
 	combat.sur = _evenement
+	await _souffler()
+	var ecran := Charte.age   # derrière la planète, ses couleurs reviennent aussitôt
+	Charte.prendre(age)
 	_monter_interface()
+	Charte.prendre(ecran)
+	await _souffler()
 	_diag = Mesures.new()
 	add_child(_diag)
 	_ui = Options.new()
@@ -147,8 +192,7 @@ func _ready() -> void:
 	_diag.setup(self)
 	regler()
 	if _repris.is_empty():
-		centrer(monde.site + Vector2(0.0, 4.0), true)
-		hud.accueillir()
+		_voir_l_arrivee()
 	else:
 		var c: Array = _repris.get("vue", [monde.site.x, monde.site.y, 46.0])
 		dist_but = clampf(float(c[2]), PRES, LOIN)
@@ -160,10 +204,33 @@ func _ready() -> void:
 	_camera(0.0)
 	dessin.montrer(0.0)
 	_booted = true
-	_loading.finish()
-	_loading = null
-	if _repris.is_empty() and _auto():
+	if _ville_de_planete() and not _repris.is_empty():
+		_entete = _entete_actuel()
+	process_mode = Node.PROCESS_MODE_INHERIT
+	await attendre_vue()   # derrière la planète : jusqu'à ce que le joueur arrive au-dessus
+	if not is_inside_tree():
+		return
+	Charte.prendre(village.age)
+	if _repris.is_empty():
+		hud.accueillir()
+	if perdu:
+		hud.dire("Ce camp n'a pas pu être relu : un nouveau commence. L'ancien fichier est gardé à côté.")
+	if _repris.is_empty() and (_ville_de_planete() or _auto()):   # la planète montre ce qui y est fondé
 		enregistrer()
+	_arrivee()
+
+
+## Le premier matin : l'image montre ceux qui arrivent et l'endroit où ils vont.
+func _voir_l_arrivee() -> void:
+	var c := monde.site
+	if not village.monte():
+		c = Vector2.ZERO
+		for p in gens.gens:
+			c += p.pos / gens.gens.size()
+		c = c.lerp(monde.site, 0.5)
+		dist_but = 52.0
+		dist = dist_but
+	centrer(c + Vector2(0.0, 4.0), true)
 
 
 func _monter_interface() -> void:
@@ -215,7 +282,7 @@ func _calcul_vegetation(foret: FastNoiseLite) -> Dictionary:
 	for cle in bacs.keys():
 		if bacs[cle][0].is_empty():
 			bacs.erase(cle)
-	var c := Monde.choisir_site(_rtype, _rsize, MARGIN_CELLS, N, T_WATER, T_LAND)
+	var c := Monde.choisir_site(_rtype, _rsize, MARGIN_CELLS, N, T_WATER, T_LAND, _ville_de_planete())
 	var demi := (N - 1) * 0.5
 	monde.site = Vector2(c.x - demi, c.y - demi) * CELL
 	if _repris.is_empty():
@@ -254,7 +321,7 @@ func _calcul_prairie(a: int, b: int) -> Array:
 				var d := Vector2(hasard.randf(), hasard.randf()) * Dessin.PRE
 				var q := coin + d
 				var gras := zones.get_noise_2d(q.x, q.y)
-				if hasard.randf() > 0.55 + gras or q.distance_to(monde.site) < 9.0:
+				if hasard.randf() > 0.55 + gras:
 					continue
 				var h := _sol_naturel(q.x, q.y)
 				if h < -0.25 or h > 30.0:
@@ -278,7 +345,6 @@ func _calcul_prairie(a: int, b: int) -> Array:
 func _peupler() -> void:
 	var n := int(monde.cote / Monde.PAS)
 	monde.poser_grille(await Fils.tous(self, Fils.bandes(n, monde.calcul_terre)))
-	monde.barrer_camp()
 	gens.monde = monde
 	gens.village = village
 	gens.combat = combat
@@ -302,10 +368,14 @@ func _peupler() -> void:
 		monde.barrer(g)
 	if _repris.has("village"):
 		_numeroter([], _repris.village.batiments)
+		for e in _repris.village.batiments:
+			if int(e.n) == 0:   # la grande tente est là où on l'a posée
+				monde.site = Vector2(e.pos[0], e.pos[1])
+				monde.barrer_camp()
 		village.lire(_repris.village)
 		combat.repaire.lire((_repris.get("combat", {}) as Dictionary).get("repaire", {}))
 	else:
-		village.creer()
+		village.creer(_dresse or not _repris.is_empty(), Age1.VIVRES[_difficulte()])   # les parties d'avant la version 2 ont leur tente
 	monde.calculer_zones()
 	village.ouvrir_routes(int(_repris.get("version", 0)))
 	if _repris.is_empty():
@@ -344,6 +414,11 @@ func _peupler() -> void:
 		monde.semer_fertiles()
 
 
+## 0 facile, 1 normale, 2 difficile : celle de la partie ouverte à l'écran d'accueil ; normale hors planète.
+func _difficulte() -> int:
+	return clampi(int(Parties.courante.get("difficulte", 1)), 0, 2) if _ville_de_planete() else 1
+
+
 ## Les ressources sont renumérotées à la lecture : les ordres et les ralliements enregistrés suivent.
 func _numeroter(liste: Array, batis: Array) -> Array:
 	var nouveau := {}
@@ -377,7 +452,8 @@ func _process(delta: float) -> void:
 	var t := 0.0 if arrete() else dt * vitesse
 	_time += t
 	avancer(t)
-	_camera(dt)
+	if not _vue_tenue:
+		_camera(dt)
 	_update_day_night()
 	dessin.montrer(t)
 	commandes.suivre(dt)
@@ -401,7 +477,7 @@ func avancer(t: float) -> void:
 
 
 func arrete() -> bool:
-	return pause or passage != null or (hud.fenetre_ouverte() and not gestion.ouverte())   # Gestion a ses propres boutons de temps
+	return pause or passage != null or not _depart.is_empty() or (hud.fenetre_ouverte() and not gestion.ouverte())   # Gestion a ses propres boutons de temps
 
 
 func jour() -> int:
@@ -490,8 +566,8 @@ func glisser(d: Vector2, dt: float) -> void:
 
 func approcher(crans: float, souris := Vector2.INF) -> void:
 	var ancre := sol_vise(souris) if souris != Vector2.INF else Vector2.INF
-	dist_but = clampf(dist_but * pow(0.87, crans), PRES, LOIN)
-	if ancre == Vector2.INF:
+	_zoomer(pow(0.87, crans))
+	if ancre == Vector2.INF or dist_but > LOIN:
 		return
 	# Le point sous la souris reste sous la souris, une fois la vue arrivée.
 	var dir := _cam.global_basis.inverse() * _cam.project_ray_normal(souris)
@@ -504,9 +580,43 @@ func approcher(crans: float, souris := Vector2.INF) -> void:
 		vise_but = _dans_la_carte(vise_but + (ancre - Vector2(q.x, q.z)).limit_length(dist_but * 2.0))
 
 
-## De près la vue est rasante, de loin elle plonge.
-static func inclinaison(d: float) -> float:
-	return deg_to_rad(lerpf(33.0, 57.0, smoothstep(0.0, 1.0, inverse_lerp(log(PRES), log(LOIN), log(d)))))
+## Hors planète, la vue s'arrête à LOIN. Sur une planète, le même geste mène à elle, comme dans une ville
+## (game_scene.gd, _zoomer) : elle s'ouvre en silence dès que la caméra est assez haut, puis prend la suite.
+func _zoomer(f: float) -> void:
+	if _fond or not _ville_de_planete():
+		dist_but = clampf(dist_but * f, PRES, LOIN)
+		return
+	var haut := haut_relais()
+	var but := dist_but * f
+	if remontee != null and remontee.en_fondu():
+		dist_but = clampf(but, PRES, haut * ELAN_FONDU)
+	elif f <= 1.0 or but < haut * ANTICIPE or is_instance_valid(descente):
+		dist_but = clampf(but, PRES, maxf(haut, dist_but))
+	else:
+		if remontee == null:
+			remontee = Remontee.ouvrir(self, _demande_planete(), false)
+		else:
+			remontee.annule = false
+		if but <= haut or remontee.passer():
+			dist_but = but
+		else:
+			dist_but = clampf(dist_but * sqrt(f), minf(but, haut), maxf(haut * PLAFOND_ATTENTE, dist_but))
+			if Time.get_ticks_msec() - _prevenu_ms > 6000:
+				_prevenu_ms = Time.get_ticks_msec()
+				hud.dire("La planète arrive : continuez à dézoomer.")
+	_goal_dist = dist_but
+
+
+## De près la vue est rasante, de loin elle plonge. Au-delà de LOIN, sur une planète, elle rejoint
+## peu à peu celle d'une ville, la même que celle de la planète à la hauteur du passage (raccord.gd).
+func inclinaison(d: float) -> float:
+	var e := deg_to_rad(lerpf(33.0, 57.0, smoothstep(0.0, 1.0, inverse_lerp(log(PRES), log(LOIN), log(d)))))
+	return lerpf(e, Raccord.inclinaison(d, _pgen.rayon), _part_haute(d)) if d > LOIN and _pgen else e
+
+
+## 0 : la vue du camp ; 1 : celle d'une ville de planète.
+static func _part_haute(d: float) -> float:
+	return smoothstep(log(LOIN), log(VUE_VILLE), log(d))
 
 
 func _camera(dt: float) -> void:
@@ -514,15 +624,27 @@ func _camera(dt: float) -> void:
 	vise = vise.lerp(vise_but, k)
 	dist = lerpf(dist, dist_but, k)
 	lacet = lerp_angle(lacet, lacet_but, k)
-	_cam.global_transform = _place_camera(vise, dist, lacet)
+	var sol := maxf(hauteur(vise), 0.0)
+	_cam_sol = lerpf(_cam_sol, sol, k) if dist > LOIN else sol
+	_poser_la_vue()
 
 
-func _place_camera(but: Vector2, d: float, tour: float) -> Transform3D:
+func _poser_la_vue() -> void:
+	_cam.fov = CHAMP if dist <= LOIN else lerpf(CHAMP, Raccord.champ(dist), _part_haute(dist))
+	_cam.global_transform = _place_camera(vise, dist, lacet, _cam_sol)
+	# Ce que la planète lit pour prendre la suite (planete.gd, remontee.gd), et la brume selon la hauteur.
+	_target = Vector3(vise.x, 0.0, vise.y)
+	_dist_cam = dist
+	_goal_dist = dist_but
+	_yaw = lacet
+
+
+func _place_camera(but: Vector2, d: float, tour: float, sol := INF) -> Transform3D:
 	var e := inclinaison(d)
-	var c := Vector3(but.x, maxf(hauteur(but), 0.0), but.y)
+	var c := Vector3(but.x, maxf(hauteur(but), 0.0) if sol == INF else sol, but.y)
 	var p := c + Vector3(sin(tour) * cos(e), sin(e), cos(tour) * cos(e)) * d
 	p.y = maxf(p.y, _ground_h(p.x, p.z) + 3.0)
-	return Transform3D(Basis.IDENTITY, p).looking_at(c + Vector3.UP * 0.8, Vector3.UP)
+	return Transform3D(Basis.IDENTITY, p).looking_at(c + Vector3.UP * 0.8 * (1.0 - _part_haute(d)), Vector3.UP)
 
 
 ## Du sol, ou du pont qui passe là.
@@ -536,7 +658,7 @@ func sol_vise(ecran: Vector2) -> Vector2:
 	var dir := _cam.project_ray_normal(ecran)
 	if dir.y > -0.01:
 		return Vector2.INF
-	var t := maxf(0.0, (45.0 - de.y) / dir.y)   # rien ne dépasse 45 m sur la carte d'une rivière
+	var t := maxf(0.0, (60.0 - de.y) / dir.y)   # rien ne dépasse 60 m sur la carte
 	var fin := -(de.y + 1.0) / dir.y
 	while t < fin:
 		var p := de + dir * t
@@ -558,6 +680,8 @@ func regler() -> void:
 
 
 func _fenetre_changee() -> void:
+	if not is_inside_tree():
+		return   # gardé en mémoire : la planète s'en charge
 	Preferences.Echelle.reappliquer(get_tree().root)
 
 
@@ -576,6 +700,8 @@ func etat() -> Dictionary:
 		betes.append([snappedf(a.pos.x, 0.01), snappedf(a.pos.y, 0.01), a.male, a.troupeau, a.vie, snappedf(a.cap, 0.01),
 			a.espece, a.lieu, a.mene, a.piege, snappedf(a.dom, 0.1), snappedf(a.age, 0.1)])
 	var d := gens.ecrire()
+	if _ville_de_planete():
+		d.merge({"planete": _planete, "nom": nom, "taille": N})
 	d.merge({"graine": _map_seed, "temps": _time, "jour": jour(), "ressources": res, "animaux": betes,
 		"village": village.ecrire(), "combat": combat.ecrire(), "fertiles": monde.fertiles.map(func(f): return [snappedf(f.pos.x, 0.01), snappedf(f.pos.y, 0.01), f.r]),
 		"vue": [vise_but.x, vise_but.y, dist_but], "groupes": commandes.groupes_a_ecrire(), "gestion": gestion.ch.garder()})
@@ -583,8 +709,210 @@ func etat() -> Dictionary:
 
 
 func enregistrer() -> bool:
-	return Fichier.ecrire(etat())
+	if not _ville_de_planete():
+		return Fichier.ecrire(etat())
+	var pl := _planete
+	DirAccess.make_dir_recursive_absolute(PlaneteRegistre.dossier(pl.graine, pl.niveau))
+	if not Fichier.ecrire(etat(), fichier()):
+		return false
+	_entete = _entete_actuel()
+	# Ce que la planète et l'écran d'accueil montrent de lui.
+	var ok := PlaneteRegistre.noter_ville(pl.graine, pl.niveau, pl.face, pl.x, pl.y, {"camp": true, "nom": nom, "age": village.age,
+		"jour": jour(), "pop": gens.nombre() if village.monte() else gens.gens.size(), "taille": N, "saved_unix": int(Time.get_unix_time_from_system())}, {}, {},
+		{"systeme": pl.systeme, "genre": pl.genre})
+	if ok:
+		Parties.noter({"type": "ville", "graine": pl.graine, "niveau": pl.niveau, "face": pl.face, "x": pl.x, "y": pl.y})
+	return ok
 
+
+## Le fichier de ce camp : dans le dossier de sa planète, ou celui du camp hors planète.
+func fichier() -> String:
+	return Fichier.chemin if _planete.is_empty() else PlaneteRegistre.chemin_ville(_planete.graine, _planete.niveau, _planete.face, _planete.x, _planete.y)
+
+
+# --- Entre le camp et la planète --------------------------------------------------------------
+# Les mêmes portes qu'une ville (game_scene.gd) : descente.gd et remontee.gd passent par elles. Le joueur
+# zoome, la caméra ne part jamais seule. Le temps du camp s'arrête quand on le quitte.
+
+const RESTER := "Rester ici"
+const ANTICIPE := 0.7            # part de la hauteur du passage où la planète commence à s'ouvrir [PI]
+const PLAFOND_ATTENTE := 1.6     # × cette hauteur : jusqu'où monter tant qu'elle s'ouvre [PI]
+const ELAN_FONDU := 8.0          # × cette hauteur : zoom demandé pendant le passage, elle le finit
+const VUE_VILLE := 720.0         # m : à partir d'ici, la caméra est celle d'une ville
+
+var vue_de_haut := {}            # le camp réduit à deux images, pour le raccord avec la planète
+var planete_gardee: Node3D       # elle reste en mémoire pendant la visite
+var remontee: Node               # planète en train de s'ouvrir, ou prête, derrière le camp ; ou null
+var descente: Node               # planète en train de s'effacer (arrivée), libérée ensuite
+var _depart := {}                # non vide : on quitte le camp
+var _vue_tenue := false          # la caméra attend, au même endroit que celle de la planète
+var _cam_sol := 0.0              # hauteur du sol au point regardé
+var _prevenu_ms := -100000
+var _entete := PackedByteArray() # début du fichier que l'état en mémoire prolonge
+
+
+func _ville_de_planete() -> bool:
+	return not _planete.is_empty()
+
+
+func haut_relais() -> float:
+	return Raccord.relais(N)
+
+
+func ailleurs() -> bool:
+	return passage != null
+
+
+func _set_minimized(_on: bool) -> void:
+	pass
+
+
+## Tout est prêt derrière la planète : attend que la caméra arrive. Rien n'est encore écrit, on peut renoncer.
+func attendre_vue() -> void:
+	if not _fond:
+		return
+	_ui_layer.visible = false
+	vue_de_haut = await Raccord.carte(self)
+	_update_day_night()   # la planète prend cette lumière
+	process_mode = Node.PROCESS_MODE_DISABLED
+	_feu = FeuVert.new()
+	prete.emit()
+	await _feu.donne
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+
+func donner_feu() -> void:
+	_feu.donne.emit()
+
+
+## Le camp entre à l'écran, avec ses couleurs et sa musique.
+func _arrivee() -> void:
+	if _loading:
+		_loading.finish()
+		_loading = null
+	if not _fond:
+		return
+	_fond = false
+	_ui_layer.visible = true
+	Charte.prendre(village.age)
+	Musique.jouer_age(get_tree().root, village.age)
+	montrable.emit()
+
+
+func tenir_vue(recul: float, cap: float, pos := Vector2.ZERO, sol := 0.0) -> void:
+	vise = pos
+	vise_but = pos
+	dist = recul
+	dist_but = recul
+	lacet = cap
+	lacet_but = cap
+	_cam_sol = sol
+	_vue_tenue = true
+	_poser_la_vue()
+
+
+func lacher_vue(elan := 1.0) -> void:
+	_vue_tenue = false
+	vise_but = _dans_la_carte(vise_but)
+	if elan != 1.0:
+		dist_but = clampf(dist_but * elan, PRES, haut_relais())
+	_goal_dist = dist_but
+
+
+## Le camp est enregistré, le temps s'arrête, l'interface s'efface. Faux : on reste.
+func partir() -> bool:
+	if not _depart.is_empty():
+		return true
+	if not enregistrer():
+		hud.dire("L'enregistrement n'a pas pu se faire : retour à la planète annulé.")
+		return false
+	_depart = {"depuis": Time.get_ticks_msec()}
+	_ui_layer.visible = false
+	return true
+
+
+func rester() -> void:
+	_depart = {}
+	_ui_layer.visible = true
+
+
+func reduire_vue() -> void:
+	_en_tranches = true
+	var v: Dictionary = await Raccord.carte(self)
+	vue_de_haut = v
+	_en_tranches = false
+
+
+## Pause → « Retour à la planète » : enregistre, puis un fondu une fois qu'elle est ouverte.
+func retour_planete() -> void:
+	if not _ville_de_planete() or not _depart.is_empty() or not partir():
+		return
+	if remontee != null:
+		remontee.en_direct()
+	else:
+		remontee = Remontee.ouvrir(self, _demande_planete(), true)
+
+
+## Arbres, routes et bâtiments vus de haut (raccord.gd) : [colonne, rangée, couleur, part de la case].
+func marques_de_haut() -> Array:
+	var cases := {}   # case → [arbres, mailles de route]
+	var demi := (N - 1) * 0.5
+	var compter := func(p: Vector2, quoi: int) -> void:
+		var c := Vector2i(roundi(p.x / CELL + demi), roundi(p.y / CELL + demi))
+		var n: Array = cases.get_or_add(c, [0, 0])
+		n[quoi] += 1
+	for g in monde.gisements.values():
+		if g.genre == "arbre":
+			compter.call(g.pos, 0)
+	for m in village.routes.mailles:
+		compter.call(monde.centre(m), 1)
+	var l := []
+	for c: Vector2i in cases:
+		if cases[c][0] > 0:
+			l.append([c.x, c.y, Raccord.ARBRES, minf(cases[c][0] * 0.2, 0.75)])
+		if cases[c][1] > 0:
+			l.append([c.x, c.y, Color(0.42, 0.34, 0.24), minf(cases[c][1] / 18.0, 0.7)])
+	for b in village.batiments.values():
+		l.append([roundi(b.pos.x / CELL + demi), roundi(b.pos.y / CELL + demi), Color(0.44, 0.36, 0.26), 0.6])
+	return l
+
+
+func _demande_planete() -> Dictionary:
+	var d := _planete.duplicate()
+	d["action"] = "planete"
+	return d
+
+
+func _entete_actuel() -> PackedByteArray:
+	return PlaneteRegistre.entete_ville(_planete.graine, _planete.niveau, _planete.face, _planete.x, _planete.y)
+
+
+## Quitté, le camp peut rester en mémoire hors de la scène : la planète en est responsable.
+func gardable() -> bool:
+	return _booted and _pgen != null and not _entete.is_empty()
+
+
+func meme_ville(dem: Dictionary, terraformee: bool) -> bool:
+	return ["graine", "niveau", "face", "x", "y"].all(func(k): return int(_planete.get(k, -1)) == int(dem.get(k, -2))) \
+		and gardable() and terraformee == _terraformee and _entete == _entete_actuel()
+
+
+## Gardé en mémoire, de retour derrière la planète : prêt à être montré.
+func reprendre() -> void:
+	_fond = true
+	_depart = {}
+	remontee = null
+	_slice_us = Time.get_ticks_usec()
+	process_mode = Node.PROCESS_MODE_INHERIT
+	set_process(true)
+	cfg = Preferences.charger()   # changés depuis la planète, peut-être
+	regler()
+	await attendre_vue()
+	if is_inside_tree():
+		_arrivee()
+
+
+# --- Départ ------------------------------------------------------------------------------------
 
 func quitter_vers_accueil() -> void:
 	if _parti:
@@ -597,9 +925,9 @@ func quitter_vers_accueil() -> void:
 
 
 func _notification(quoi: int) -> void:
-	if quoi == NOTIFICATION_WM_CLOSE_REQUEST and _booted and not _parti and _auto():
+	if quoi == NOTIFICATION_WM_CLOSE_REQUEST and _booted and not _fond and not _parti and _auto():
 		enregistrer()
-
-
-func _exit_tree() -> void:
-	Fils.finir(self)
+	elif quoi == NOTIFICATION_PREDELETE:
+		Fils.finir(self)   # calculs encore en cours
+		if is_instance_valid(planete_gardee):
+			planete_gardee.free()

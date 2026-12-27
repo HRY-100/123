@@ -6,10 +6,12 @@ extends "res://bench/ui/fenetre.gd"
 const Parties := preload("res://bench/parties.gd")
 const Apercu := preload("res://bench/ui/apercu_systeme.gd")
 const Satellite := preload("res://bench/ui/satellite.gd")
+const Camp := preload("res://bench/ages/sauvegarde.gd")
 const CARTES := ["Plaine", "Rivière", "Littoral", "Collines", "Lacs", "Montagnes"]
 
 signal partie_choisie(p: Dictionary)
 signal ville_choisie(slot: int)
+signal camp_choisi                  # celui commencé avant les planètes
 signal enregistrer_ici(slot: int)   # 0 : la partie en cours, sur sa planète
 
 var confirmation                 # confirmation.gd
@@ -49,11 +51,16 @@ func _remplir() -> void:
 		return
 	var parties := Parties.liste()
 	var villes := Parties.sauvegardes()
-	if parties.is_empty() and villes.is_empty():
+	var camp := Camp.lire()
+	if parties.is_empty() and villes.is_empty() and camp.is_empty():
 		corps.add_child(Kit.texte(26, "Aucune partie enregistrée pour l'instant.", Kit.DOUX, true))
 		corps.add_child(Kit.texte(21, "Lancez une nouvelle partie : elle apparaîtra ici.", Kit.DISCRET, true))
 	for p in parties:
 		corps.add_child(_partie(p))
+	if not camp.is_empty():
+		var d := Parties.dire_camp({"age": Camp.age(camp), "jour": camp.get("jour", 1), "pop": (camp.gens as Array).size()})
+		corps.add_child(_ligne(null, "Camp hors planète", d.left(1).to_upper() + d.substr(1), "Enregistré le %s" % Kit.date_unix(int(FileAccess.get_modified_time(Camp.chemin))),
+			"Charger", camp_choisi.emit, Callable(), corps.get_child_count() == 0))
 	if not villes.is_empty():
 		corps.add_child(Kit.texte(22, "Villes hors planète", Kit.DISCRET))
 	for v in villes:
@@ -77,11 +84,14 @@ func _partie(p: Dictionary) -> Control:
 	var a := Apercu.new(int(p.graine))
 	a.anime = false
 	var n: int = p.villes.size()
+	var ages := bool(p.get("ages", false))
 	var quoi := "aucune ville" if n == 0 else ("%d ville%s · %s habitants" % [n, "s" if n > 1 else "", Kit.nombre(int(p.pop))])
+	if ages:   # commencée à l'Âge I
+		quoi = "le camp reste à installer" if n == 0 else ("%d lieux · %s personnes" % [n, Kit.nombre(int(p.pop))] if n > 1 else Parties.dire_camp(p.derniere))
 	var d := "partie d'avant" if bool(p.get("avant", false)) else "difficulté %s" % str(Parties.DIFFICULTES[int(p.difficulte)][0]).to_lower()
 	var detail := "Enregistrée le %s" % Kit.date_unix(int(p.maj)) if int(p.maj) > 0 else ""
 	if not (p.derniere as Dictionary).is_empty():
-		detail = "Dernière ville : %s · %s" % [p.derniere.get("nom", "?"), detail.to_lower()]
+		detail = "%s : %s · %s" % ["Dernier lieu" if ages else "Dernière ville", p.derniere.get("nom", "?"), detail.to_lower()]
 	return _ligne(a, Parties.nom(p), "%s · %s" % [d.left(1).to_upper() + d.substr(1), quoi], detail, "Charger", partie_choisie.emit.bind(p),
 		Callable() if bool(p.get("avant", false)) else _supprimer_partie.bind(p), corps.get_child_count() == 0)
 

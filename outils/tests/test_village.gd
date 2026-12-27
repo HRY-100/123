@@ -617,7 +617,8 @@ func _menus() -> void:
 	await touche(KEY_ESCAPE)
 	# Gestion.
 	c.gens.stock.poterie = 12
-	c.gens.stock.tissu = 0
+	for r in ["tissu", "bien", "livre"]:
+		c.gens.stock[r] = 0
 	c.gestion.ouvrir("evolutions")
 	await images(4)
 	var dit := func() -> String: return "\n".join(c.gestion.find_children("*", "Label", true, false).map(func(l): return l.text) + c.gestion.find_children("*", "Button", true, false).map(func(b): return b.text))

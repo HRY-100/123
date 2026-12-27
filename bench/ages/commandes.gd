@@ -21,6 +21,7 @@ const DOUBLE_MS := 350
 const BORD := 10.0               # px du bord de l'image où la vue glisse
 const GLISSE := 0.95             # part de l'image par seconde [PI]
 
+const DABORD := "Bâtissez d'abord la grande tente (B)."
 var camp
 var choix: Array = []            # personnes choisies
 var objet := {}                  # chose choisie : {genre, n} (arbre, tente, cerf…)
@@ -140,12 +141,18 @@ func sous(e: Vector2, ennemi := false) -> Dictionary:
 				mieux = {"genre": "repaire", "n": m.n}
 		if not mieux.is_empty():
 			return mieux
+		var char_: Dictionary = camp.village.charrette
+		if not char_.is_empty() and sol.distance_to(char_.pos) < 1.7:
+			return {"genre": "charrette", "n": 0}
 		for b in camp.village.batiments.values():
-			if b.n > 0 and _touche_batiment(b, sol, de, dir):
+			if (b.n > 0 or not b.fini) and _touche_batiment(b, sol, de, dir):
 				return {"genre": "batiment", "n": b.n}
+		if not camp.village.monte():
+			return {}
 		var c: Vector2 = camp.monde.site + Monde.TENTE
-		var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(c.x, 0.0, c.y), Vector3(c.x, 6.0, c.y))
-		if pts[0].distance_to(pts[1]) < lerpf(4.4, 0.6, clampf(pts[1].y / 6.6, 0.0, 1.0)):
+		var y: float = camp.hauteur(c)
+		var pts := Geometry3D.get_closest_points_between_segments(de, de + dir * 600.0, Vector3(c.x, y, c.y), Vector3(c.x, y + 6.0, c.y))
+		if pts[0].distance_to(pts[1]) < lerpf(4.4, 0.6, clampf((pts[1].y - y) / 6.6, 0.0, 1.0)):
 			return {"genre": "tente", "n": 0}
 	return mieux
 
@@ -181,6 +188,7 @@ func place_objet(o: Dictionary) -> Vector2:
 		"repaire": return camp.combat.repaire.pieces[o.n].pos if camp.combat.repaire.pieces.has(o.n) else Vector2.INF
 		"batiment": return camp.village.batiments[o.n].pos if camp.village.batiments.has(o.n) else Vector2.INF
 		"tente": return camp.monde.site + Monde.TENTE
+		"charrette": return camp.village.charrette.get("pos", Vector2.INF)
 		"cerf": return camp.monde.animal(o.n).pos
 		"pillard":
 			var x = camp.combat.pillard(o.n)
@@ -206,12 +214,16 @@ func intention() -> String:
 		return _dire_installer(_zone_ici)
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
-	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente", "repaire"]:   # un combattant ne travaille pas
+	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente", "charrette", "repaire"]:   # un combattant ne travaille pas
 		return "Aller là"
 	match survol.genre:
 		"pillard": return _dire_attaque(camp.combat.pillard(survol.n))
 		"repaire": return _dire_assaut(camp.combat.repaire.pieces.get(survol.n, {}))
 		"tente": return ("Rapporter " if choix.any(func(p): return p.charge > 0) else "Aller ") + camp.village.a_la_maison()
+		"charrette":
+			if not camp.village.monte() and choix.any(func(p): return p.charge > 0):
+				return "Rapporter à la charrette"
+			return "Tirer la charrette" if camp.village.charrette.par == 0 else "Accompagner la charrette"
 		"cerf":
 			if camp.monde.animal(survol.n).espece == "cerf":
 				return "Chasser le cerf"
@@ -564,7 +576,7 @@ func _dans_le_piege(b: Dictionary) -> int:
 ## Grande tente ou camp militaire choisi : d'où viennent des personnes. Vide si c'est autre chose.
 func _d_ou_l_on_vient() -> Dictionary:
 	if objet.get("genre", "") == "tente":
-		return camp.village.batiments[0]
+		return camp.village.batiments[0] if camp.village.monte() else {}
 	var b: Dictionary = camp.village.batiments.get(objet.n, {}) if objet.get("genre", "") == "batiment" else {}
 	return b if not b.is_empty() and b.type == "camp_militaire" and b.fini else {}
 
@@ -643,7 +655,17 @@ func aller(p: Vector2, maj: bool) -> void:
 ## Ordre sur une chose : attaquer, récolter, chasser, capturer, bâtir, cultiver, rapporter. Tente n° −1 : au
 ## dépôt le plus proche. chasse : la bête, même si l'on pourrait la capturer.
 func agir(s: Dictionary, maj := false, chasse := false) -> void:
+	if s.genre == "tente" and not camp.village.monte():
+		s = {"genre": "charrette", "n": 0}
 	match s.genre:
+		"charrette":
+			var charges := choix.filter(func(p): return p.charge > 0 and not camp.village.monte())
+			camp.gens.deposer(charges, maj)
+			var vides := choix.filter(func(p): return not p in charges and not camp.gens.tire(p))
+			if camp.village.charrette.par == 0:
+				camp.gens.tirer(vides, maj)
+			else:
+				camp.gens.aller(vides, camp.village.charrette.pos, maj)
 		"tente":
 			var charges := choix.filter(func(p): return p.charge > 0)
 			var vides := choix.filter(func(p): return p.charge == 0)
@@ -699,8 +721,8 @@ func oisif(toutes := false) -> void:
 
 func tente() -> void:
 	choix.clear()
-	objet = {"genre": "tente", "n": 0}
-	camp.centrer(camp.monde.site)
+	objet = {"genre": "tente" if camp.village.monte() else "batiment", "n": 0} if camp.village.batiments.has(0) else {}
+	camp.centrer(camp.monde.site if not objet.is_empty() else camp.village.charrette.pos)
 
 
 ## Prend ou repose l'outil Zones.
@@ -710,6 +732,9 @@ func zoner() -> void:
 
 ## Prend ou repose l'outil Route, ou l'un des gestes de l'outil Zones.
 func tracer_des_routes(oui := true, geste := "route") -> void:
+	if oui and not camp.village.monte():
+		camp.hud.dire(DABORD)
+		return
 	pose = geste if oui else ""
 	_trace = Vector2.INF
 	_troncon_vu = ""
@@ -718,7 +743,7 @@ func tracer_des_routes(oui := true, geste := "route") -> void:
 
 func centrer_choix() -> void:
 	if choix.is_empty():
-		camp.centrer(place_objet(objet) if not objet.is_empty() else camp.monde.site)
+		camp.centrer(place_objet(objet) if not objet.is_empty() else (camp.monde.site if camp.village.batiments.has(0) else camp.village.charrette.pos))
 		return
 	var c := Vector2.ZERO
 	for p in choix:
