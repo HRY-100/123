@@ -909,9 +909,16 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"repaire":
 			for g in d.otes:
 				_oter(g)
+			armee.refaire()   # s'il y en a eu un autre
 			tondre(camp.combat.repaire.pos, Repaire.EMPRISE)
 		"repaire_breche":
 			armee.ouvrir(d.m.n)
+		"repaire_refait":
+			armee.refaire()
+		"canon":
+			armee.tirer(d.p)
+		"boulet":
+			armee.eclater(d.pos)
 		"repaire_detruit":
 			armee.ecrouler()
 		"pillard_tombe":
@@ -1043,6 +1050,7 @@ func _pillard(x, dt: float) -> void:
 	for r in x.butin:
 		charge = {"nourriture": "grain", "bois": "bois", "pierre": "pierre"}[r]
 	f.porter(charge)
+	f.equiper("pillard" if x.armure else "")
 	f.tenir("arc" if x.garde and x.etat == "garde" and x.fait != "frappe" else ("massue" if charge == "" and x.fait != "prend" else ""))
 	if dt > 0.0:
 		var geste: String = {"frappe": "frappe", "prend": "cueillir", "tire": "arc"}.get(x.fait, "marche" if x.vitesse > 0.4 else "")
@@ -1070,15 +1078,15 @@ func _personne(p, dt: float) -> void:
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
 	if p.arme != "" and p.bateau == 0:
-		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre"}[p.arme]
-	f.equiper(p.arme)
-	if p.arme == "machine":
+		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre", "arbaletrier": "arbalete", "chevalier": "joute", "bombarde": "boutefeu" if p.etat == "combat" and p.vitesse <= 0.4 else "barre"}[p.arme]
+	f.equiper(p.arme, camp.village.sait("4E2"))
+	if Combat.siege(p):
 		f.position = armee.pousser(p, p.etat == "combat" and p.vitesse <= 0.4)
 	match p.etat:
 		"combat":
 			outil = outil if outil != "" else "hache"
 			if p.vitesse <= 0.4:
-				geste = {"lance": "estoc", "pique": "estoc", "hache": "frappe", "epee": "frappe", "barre": "pousser"}.get(outil, outil)
+				geste = {"lance": "estoc", "pique": "estoc", "hache": "frappe", "epee": "frappe", "barre": "pousser", "joute": "charge", "boutefeu": "canon"}.get(outil, outil)
 				t = p.temps / float(camp.combat.arme(p).coup_s) - f._phase
 				if geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
 					t = (p.temps / float(camp.combat.arme(p).coup_s) + 0.6) / 0.8 - f._phase
@@ -1357,14 +1365,14 @@ func _ranger(b: Dictionary) -> void:
 
 
 func _voler() -> void:
-	var en_l_air := []                   # [d'où, vers où, part du vol, objet, hauteur de la courbe]
+	var en_l_air := []                   # [d'où, vers où, part du vol, objet, hauteur de la courbe, hauteur du départ]
 	for l in camp.gens.lances:
-		en_l_air.append([l.de, camp.monde.animal(l.animal).pos, l.t / Gens.VOL_S, "fleche" if camp.village.sait("F2") else "lance", 0.7])
+		en_l_air.append([l.de, camp.monde.animal(l.animal).pos, l.t / Gens.VOL_S, "fleche" if camp.village.sait("F2") else "lance", 0.7, 1.6])
 	for l in camp.combat.tirs:
 		var but: Vector2 = camp.combat.but_du_tir(l)
 		if but != Vector2.INF:
 			var x = camp.combat.pillard(l.n) if l.has("n") else null
-			en_l_air.append([l.de, but, l.t / l.duree, l.objet, 3.2 if l.has("p") or l.has("m") or (x and x.garde) else 0.7])   # par-dessus l'enceinte
+			en_l_air.append([l.de, but, l.t / l.duree, l.objet, 1.0 if l.has("haut") or l.objet == "boulet" else (3.2 if l.has("p") or l.has("m") or (x and x.garde) else 0.7), l.get("haut", 1.6)])   # par-dessus l'enceinte
 	while _lances.size() < en_l_air.size():
 		var m := MeshInstance3D.new()
 		add_child(m)
@@ -1378,7 +1386,7 @@ func _voler() -> void:
 		var x := clampf(l[2], 0.0, 1.0)
 		var q := func(u: float) -> Vector3:
 			var s: Vector2 = (l[0] as Vector2).lerp(l[1], u)
-			return Vector3(s.x, camp.hauteur(s) + lerpf(1.6, 0.9, u) + sin(u * PI) * float(l[4]), s.y)
+			return Vector3(s.x, camp.hauteur(s) + lerpf(float(l[5]), 0.9 if l[3] != "boulet" else 1.9, u) + sin(u * PI) * float(l[4]), s.y)
 		var ici: Vector3 = q.call(x)
 		_lances[k].position = ici
 		var apres: Vector3 = q.call(x + 0.05)
@@ -1450,9 +1458,9 @@ func _montrer_choix() -> void:
 		var choisi: bool = p in cmd.choix
 		a.visible = choisi or cmd.survol.get("personne") == p
 		a.transparency = 0.0 if choisi else 0.55
-		var machine: bool = p.arme == "machine"
+		var machine: bool = Combat.siege(p)
 		a.position = Vector3(p.pos.x, camp.hauteur(p.pos) + 0.07, p.pos.y) if machine else _figures[p.n].position + Vector3(0, 0.07, 0)
-		a.scale = Vector3.ONE * (4.2 if machine else 1.0)
+		a.scale = Vector3.ONE * (4.2 if machine else (2.4 if p.arme == "chevalier" else 1.0))
 	var o: Dictionary = cmd.objet if not cmd.objet.is_empty() else (cmd.survol if cmd.survol.has("genre") else {})
 	var q: Vector2 = cmd.place_objet(o) if not o.is_empty() else Vector2.INF
 	if o.get("genre", "") == "zone":   # c'est la zone qui s'éclaire
@@ -1489,7 +1497,7 @@ func portraits(qui: Array) -> Dictionary:
 		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		var f := Corps.Figure.new(p.femme, p.n, camp.village.age, false, habit(p))
 		v.add_child(f)
-		f.equiper(p.arme)
+		f.equiper(p.arme if p.arme != "chevalier" else "", camp.village.sait("4E2"))   # le chevalier, à visage découvert et à pied
 		f.poser("", 0.0, 0.0, 1.0)
 		f.sk.set_bone_pose_rotation(Corps.TETE, Quaternion.IDENTITY)
 		var cam := Camera3D.new()

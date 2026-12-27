@@ -1,12 +1,13 @@
 extends RefCounted
 ## Le repaire fortifié des pillards, dès l'Âge III, loin sur la carte : une enceinte carrée, une porte vers la
 ## cité, la maison du chef et ses gardes. Les raids en partent. On ouvre une brèche, puis on abat la maison du
-## chef : l'enceinte tombe, les pillards s'enfuient, et plus aucun raid ne vient. Sans affichage ; les nombres
-## sont dans age3.gd.
+## chef : l'enceinte tombe, les pillards s'enfuient, et plus aucun raid ne vient. À l'Âge IV, ils le rebâtissent en
+## pierre, que seule une bombarde entame bien. Sans affichage ; les nombres sont dans age3.gd et age4.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 
 const RANG := 5                         # l'enceinte passe à tant de mailles du milieu : 11 longueurs de côté
 const MAISON_R := 4.0                   # rayon de la maison du chef (m)
@@ -24,6 +25,7 @@ var pos := Vector2.ZERO
 var sens := Vector2i.DOWN               # côté de la porte
 var pieces := {}                        # n° → {n, type : mur, porte ou maison, pos, tour, vie}
 var detruit := false
+var pierre := false                     # rebâti en pierre, à l'Âge IV
 var _releve := 0.0
 var _veille := 0.0
 var _alerte := false                    # des combattants sont assez près pour les gardes
@@ -54,8 +56,8 @@ func devant() -> Vector2:
 # --- Le bâtir -----------------------------------------------------------------------------------------
 
 ## Choisit un endroit loin de la cité, d'où l'on peut y venir à pied, et y dresse le repaire. Faux si la carte
-## n'en a pas : les raids viennent alors de n'importe où, comme à l'Âge II.
-func installer() -> bool:
+## n'en a pas : les raids viennent alors de n'importe où, comme à l'Âge II. ici : l'endroit voulu, s'il convient.
+func installer(ici := Vector2.INF) -> bool:
 	if detruit or debout():
 		return false
 	var monde: Monde = combat.monde
@@ -63,7 +65,10 @@ func installer() -> bool:
 	var m := monde.cote * 0.5 - EMPRISE - 8.0
 	var mieux := INF
 	var bons := 0
-	for _essai in 600:
+	if ici != Vector2.INF:
+		mieux = _note(ici, z)
+		pos = ici
+	for _essai in 600 if mieux == INF else 0:
 		var q := monde.site + Vector2.from_angle(monde.alea.randf() * TAU) * monde.alea.randf_range(Age3.REPAIRE_LOIN[0], Age3.REPAIRE_LOIN[1])
 		if absf(q.x) > m or absf(q.y) > m:
 			continue
@@ -79,15 +84,49 @@ func installer() -> bool:
 		return false
 	sens = _vers_la_cite(pos)
 	_degager()
+	pieces[1] = {"n": 1, "type": "maison", "pos": pos, "tour": atan2(sens.x, sens.y), "vie": Age3.REPAIRE_MAISON}
+	monde.bloquer(pos, _barre(pieces[1]), 1)
+	_dresser()
+	return true
+
+
+## Les longueurs de l'enceinte qui manquent, puis les gardes.
+func _dresser() -> void:
 	var n := 1
-	pieces[n] = {"n": n, "type": "maison", "pos": pos, "tour": atan2(sens.x, sens.y), "vie": Age3.REPAIRE_MAISON}
 	for c in _enceinte():
 		n += 1
-		pieces[n] = {"n": n, "type": "porte" if c == sens * RANG else "mur", "pos": pos + Vector2(c) * Monde.PAS, "tour": _tour(c), "vie": Age3.REPAIRE_MUR}
-	_barrer()
-	monde.calculer_zones()
+		if not pieces.has(n):
+			pieces[n] = {"n": n, "type": "porte" if c == sens * RANG else "mur", "pos": pos + Vector2(c) * Monde.PAS, "tour": _tour(c)}
+			combat.monde.bloquer(pieces[n].pos, _barre(pieces[n]), 1)
+		pieces[n]["vie"] = Age3.REPAIRE_MUR
+	combat.monde.calculer_zones()
 	for k in Age3.GARDES:
 		_poster(k)
+
+
+## L'Âge IV : ils ont tout rebâti en pierre, au même endroit s'il est resté libre, même si la cité avait détruit leur
+## repaire. Faux si la carte n'a plus de place.
+func fortifier() -> bool:
+	var avant := detruit
+	pierre = true
+	if debout():
+		for x in gardes():
+			combat.pillards.erase(x)
+		var q: Vector2 = combat.monde.point_libre(devant() + Vector2(sens) * 6.0, combat.monde.zone(devant()))
+		for p in combat.gens.gens:   # personne ne reste enfermé dedans
+			if p.bateau == 0 and maxf(absf(p.pos.x - pos.x), absf(p.pos.y - pos.y)) < EMPRISE:
+				p.pos = q
+				combat.gens.arreter([p])
+		pieces[1].vie = Age3.REPAIRE_MAISON
+		_dresser()
+		combat._dire("repaire_refait")
+	else:
+		detruit = false
+		if not installer(pos if avant else Vector2.INF):
+			detruit = avant
+			pierre = false
+			return false
+	combat.dans = maxf(combat.dans, Age4.REPIT_J * Age.JOUR)
 	return true
 
 
@@ -172,6 +211,8 @@ func _poster(k: int) -> void:
 	x.poste = pos + Vector2.from_angle(TAU * (k + 0.5) / Age3.GARDES) * 6.9
 	x.pos = x.poste
 	x.cap = atan2(x.pos.x - pos.x, x.pos.y - pos.y)
+	if pierre:
+		x.armer()
 	combat.pillards.append(x)
 
 
@@ -183,7 +224,7 @@ func avancer(dt: float) -> void:
 	_veille -= dt
 	if _veille <= 0.0:
 		_veille = 0.5
-		var r: float = Age3.GARDE_PORTEE + EMPRISE
+		var r: float = (Age4.VEILLE if pierre else Age3.GARDE_PORTEE) + EMPRISE
 		_menace = Vector2.INF
 		for p in combat.gens.gens:
 			if p.arme != "" and p.pos.distance_to(pos) < r:
@@ -254,20 +295,24 @@ func _cible(x):
 
 ## Ce que ce combattant peut frapper sans passer par une brèche : lui aussi est dehors, ou dedans.
 func atteint(p, q: Vector2) -> bool:
-	return combat.portee(p) > 0.0 or combat.monde.zone(p.pos) == combat.monde.zone(q)
+	return (combat.portee(p) > 0.0 and not combat.siege(p)) or combat.monde.zone(p.pos) == combat.monde.zone(q)
 
 
 ## Où se mettre pour frapper cela, de son côté du mur : une machine bien en face, les autres devant le
 ## mur ou à côté d'elle.
+static func _belier(p) -> bool:
+	return p.arme == "machine"
+
+
 func _approche(p, m: Dictionary) -> Vector2:
 	if m.type == "maison":
 		var u: Vector2 = (p.pos - m.pos).normalized().rotated((p.n % 5 - 2) * 0.3)
-		return combat.monde.autour(m.pos, MAISON_R + (BELIER - 1.0 if p.arme == "machine" else 1.6), m.pos + u * 20.0)
+		return combat.monde.autour(m.pos, MAISON_R + (BELIER - 1.0 if _belier(p) else 1.6), m.pos + u * 20.0)
 	var machines := []
 	var autres := []
 	for q in combat.gens.gens:
 		if q == p or (q.ordre.get("type") == "assaillir" and int(q.ordre.m) == m.n):
-			(machines if q.arme == "machine" else autres).append(q)
+			(machines if _belier(q) else autres).append(q)
 	var d: Vector2 = m.pos - pos
 	var n := Vector2(signf(d.x), 0.0) if absf(d.x) > absf(d.y) else Vector2(0.0, signf(d.y))
 	if n.dot(p.pos - m.pos) < 0.0:   # il est à l'intérieur
@@ -290,7 +335,7 @@ func mur_pres(q: Vector2) -> Dictionary:
 	return mieux
 
 
-## Partage un groupe entre la longueur visée et ses voisines : chaque machine a la sienne. Rend [personne, n°].
+## Partage un groupe entre la longueur visée et ses voisines : chaque bélier a la sienne, toutes les bombardes la même. Rend [personne, n°].
 func partager(qui: Array, n: int) -> Array:
 	var vise: Dictionary = pieces.get(n, {})
 	if vise.is_empty():
@@ -305,12 +350,14 @@ func partager(qui: Array, n: int) -> Array:
 	var k := 0
 	var libres := pres.duplicate()
 	for p in qui:
-		if p.arme == "machine":
+		if combat.siege(p) and not _belier(p):
+			l.append([p, vise.n])
+		elif _belier(p):
 			var m: Dictionary = libres[0] if not libres.is_empty() else vise
 			l.append([p, m.n])
 			libres = libres.filter(func(x): return x.pos.distance_to(m.pos) > 3.0)   # une machine prend deux longueurs
 	for p in qui:
-		if p.arme != "machine":
+		if not combat.siege(p):
 			@warning_ignore("integer_division")
 			l.append([p, pres[mini(k / PAR_MUR, pres.size() - 1)].n])
 			k += 1
@@ -324,14 +371,14 @@ func assaut(p, dt: float) -> void:
 		suite(p)
 		return
 	var loin: float = combat.portee(p)
-	if loin > 0.0:
+	if loin > 0.0 and not combat.siege(p):
 		var x = _garde_pres(p, maxf(POURSUIVRE, loin))
 		if x != null:   # un tireur vise d'abord ceux qui tirent
 			gens_attaque(p, x)
 			return
 	p.ordre.pos = m.pos
 	var a: Dictionary = combat.arme(p)
-	var pres := maxf(loin, BELIER - 0.6 if p.arme == "machine" else ATTEINDRE)
+	var pres := maxf(loin, BELIER - 0.6 if _belier(p) else ATTEINDRE)
 	if p.pos.distance_to(m.pos) - rayon(m) <= pres and (loin > 0.0 or m.type == "maison" or p.pas >= p.chemin.size()):   # à sa place
 		p.chemin.clear()
 		combat.gens._regarder(p, m.pos, dt)
@@ -340,7 +387,9 @@ func assaut(p, dt: float) -> void:
 			p.temps -= float(a.coup_s)
 			var n: float = float(a.degats) * combat.village.degats() * float(a.get("mur", 1.0)) * combat.elan(p)
 			if loin > 0.0:
-				combat.tirs.append({"de": p.pos, "m": m.n, "t": 0.0, "duree": maxf(0.2, p.pos.distance_to(m.pos) / combat.TIR_VITE), "objet": a.jet, "degats": n * Age3.MUR_JET, "par": p.n})
+				combat.tirs.append({"de": p.pos, "m": m.n, "t": 0.0, "duree": maxf(0.2, p.pos.distance_to(m.pos) / combat.TIR_VITE), "objet": a.jet, "degats": n * (1.0 if combat.siege(p) else Age3.MUR_JET), "par": p.n, "perce": a.get("perce", false)})
+				if combat.siege(p):
+					combat._dire("canon", {"p": p})
 			else:
 				frapper(m, n)
 		return
@@ -369,12 +418,12 @@ func _garde_pres(p, r: float):
 
 
 ## Ce mur est tombé, ou ce garde : les autres gardes que l'on peut atteindre, puis la maison du chef, sinon un
-## autre mur. La machine ne va qu'aux murs.
+## autre mur. Un engin de siège ne va qu'aux murs.
 func suite(p) -> void:
 	if not p.file.is_empty() or not debout():
 		combat.gens._suivant(p)
 		return
-	var x = _garde_pres(p, maxf(POURSUIVRE, combat.portee(p))) if p.arme != "machine" else null
+	var x = _garde_pres(p, maxf(POURSUIVRE, combat.portee(p))) if not combat.siege(p) else null
 	if x != null:
 		gens_attaque(p, x)
 		return
@@ -386,8 +435,9 @@ func suite(p) -> void:
 		combat.gens._commencer(p, {"type": "assaillir", "m": m.n, "pos": m.pos})
 
 
-func frapper(m: Dictionary, n: float) -> void:
-	m.vie -= n
+## perce : la pierre n'arrête pas ce coup.
+func frapper(m: Dictionary, n: float, perce := false) -> void:
+	m.vie -= n * (Age4.PIERRE if pierre and not perce else 1.0)
 	combat._dire("coup", {"pos": m.pos})
 	if m.vie > 0.0 or not pieces.has(m.n):
 		return
@@ -415,13 +465,14 @@ func _tomber() -> void:
 # --- Sauvegarde ------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"detruit": detruit, "pos": [pos.x, pos.y], "sens": [sens.x, sens.y], "releve": _releve,
+	return {"detruit": detruit, "pierre": pierre, "pos": [pos.x, pos.y], "sens": [sens.x, sens.y], "releve": _releve,
 		"pieces": pieces.values().map(func(m): return [m.n, m.type, m.pos.x, m.pos.y, m.tour, m.vie])}
 
 
 ## Absent d'une partie d'avant la version 9. Pose les obstacles : avant monde.calculer_zones.
 func lire(d: Dictionary) -> void:
 	detruit = bool(d.get("detruit", false))
+	pierre = bool(d.get("pierre", false))   # absent avant la version 14
 	var p: Array = d.get("pos", [0.0, 0.0])
 	pos = Vector2(p[0], p[1])
 	var s: Array = d.get("sens", [0, 1])

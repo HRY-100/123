@@ -1,0 +1,80 @@
+extends RefCounted
+## Le château fort de l'Âge IV tient une région : ses arbalétriers tirent sur les pillards qui y entrent. Il abrite
+## aussi des habitants, et ceux qui s'y abritent tirent avec eux. Sans affichage ; les nombres sont dans age4.gd.
+
+const Age4 := preload("res://bench/ages/age4.gd")
+const TRAVAUX := ["recolter", "cultiver", "elever", "fabriquer", "batir", "chasser"]   # ce qu'on reprend en sortant
+
+var village                              # village.gd
+
+
+## Personnes qui sont dedans.
+func abrites(b: Dictionary) -> Array:
+	return village.gens.gens.filter(func(p): return p.dedans() and p.bat() == b.n and p.ordre.type == "abriter")
+
+
+## Celles qui y sont ou qui y vont.
+func attendus(b: Dictionary) -> Array:
+	return village.gens.gens.filter(func(p): return p.ordre.get("type", "") == "abriter" and p.bat() == b.n)
+
+
+func places(b: Dictionary) -> int:
+	return maxi(0, Age4.ABRI - attendus(b).size())
+
+
+## Combien tirent à chaque volée.
+func tireurs(b: Dictionary) -> int:
+	@warning_ignore("integer_division")
+	return Age4.TIREURS + abrites(b).size() / Age4.PAR_TIREUR
+
+
+## Les pillards entrés dans la région, le plus proche d'abord.
+func cibles(b: Dictionary) -> Array:
+	var l: Array = village.gens.combat.pillards.filter(func(x): return x.pos.distance_to(b.pos) <= Age4.REGION)
+	l.sort_custom(func(x, y): return x.pos.distance_squared_to(b.pos) < y.pos.distance_squared_to(b.pos))
+	return l
+
+
+func avancer(b: Dictionary, dt: float) -> void:
+	b["tir"] = minf(float(b.get("tir", 0.0)) + dt, Age4.VOLEE_S)
+	if b.tir < Age4.VOLEE_S or village.gens.combat.pillards.is_empty():
+		return
+	var l := cibles(b)
+	if l.is_empty():
+		return
+	b.tir = 0.0
+	var combat = village.gens.combat
+	for k in tireurs(b):
+		var x = l[k % l.size()]
+		combat.tirs.append({"de": b.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(b.pos) / combat.TIR_VITE), "objet": "carreau", "haut": Age4.CRENEAUX,
+			"degats": Age4.VOLEE * village.degats() * (Age4.CARREAU if x.armure else 1.0), "par": 0})
+
+
+## Qui viendrait si l'on sonnait : ceux qui entendent et n'ont pas d'arme, le plus proche d'abord. Qui est chez lui y reste.
+func entendent(b: Dictionary) -> Array:
+	var gens = village.gens
+	var l: Array = gens.gens.filter(func(p): return p.arme == "" and p.bateau == 0 and not p.dedans() and not p.ordre.get("type", "") in ["abriter", "installer"] and p.pos.distance_to(b.pos) <= Age4.CLOCHE)
+	l.sort_custom(func(p, q): return p.pos.distance_squared_to(b.pos) < q.pos.distance_squared_to(b.pos))
+	return l.slice(0, places(b))
+
+
+## Tous ceux-là courent s'abriter ; ils ressortent d'eux-mêmes à la fin du raid.
+func sonner(b: Dictionary) -> int:
+	var l := entendent(b)
+	village.gens.abriter(l, b, false, true)
+	return l.size()
+
+
+## Tout le monde sort de ce château et reprend son travail. Rend combien.
+func sortir(b: Dictionary) -> int:
+	var l := attendus(b)
+	for p in l:
+		village.gens.quitter_l_abri(p)
+	return l.size()
+
+
+## Le raid est fini : ceux que la cloche avait appelés sortent.
+func fin_d_alerte() -> void:
+	for p in village.gens.gens.duplicate():
+		if p.ordre.get("type", "") == "abriter" and p.ordre.get("alarme", false):
+			village.gens.quitter_l_abri(p)

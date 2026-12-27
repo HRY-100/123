@@ -546,7 +546,7 @@ func _passer() -> void:
 	check("les évolutions connues le restent, aucune n'est donnée", v.acquis.keys() == savait)
 	check("un nouveau nom pour le centre ; les autres gardent le leur", v.infos(t).nom == "Bâtiment administratif" and [v.infos(forge).nom, v.forme("grenier").nom, v.forme("marche").nom, v.forme("palissade").nom] == ["Forge", "Grenier", "Marché", "Rempart"])
 	check("logements, habitants, travail, routes, réserve, part et territoire ne changent pas", [v.logements(), v.habitants(), v.cadence("arbre"), v.routes.mailles.size(), v.degats(), v.plafond(), z.part, v.territoire(), v.population_max()] == avant, str(avant))
-	check("on bâtit les mêmes bâtiments, plus les cinq de la ville", types.all(func(x): return x in v.types()) and v.types().size() == types.size() + 5 and Age4.MENU[0][1].all(func(x): return x in v.types() and not x in types), str(v.types()))
+	check("on bâtit les mêmes bâtiments, plus les cinq de la ville et les deux de l'armée", types.all(func(x): return x in v.types()) and v.types().size() == types.size() + 7 and Age4.MENU[0][1].all(func(x): return x in v.types() and not x in types), str(v.types()))
 	check("chacun a un descendant, au même endroit, dans la même maison, avec le même travail", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4]))
 	check("des prénoms du Moyen Âge, tous différents", g.all(func(p): return Age4.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g))
 	check("même charge, même arme", g[7].charge == 7 and g[6].arme == "defenseur")

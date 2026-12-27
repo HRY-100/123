@@ -1,12 +1,9 @@
 extends "res://outils/tests/test_age4.gd"
-## La ville de l'Âge IV après le passage : 9 évolutions, 5 bâtiments neufs, la Grande Halle et le moulin, les biens
+## La ville de l'Âge IV après le passage : ses évolutions, 5 bâtiments neufs (l'armée : test_armee4.gd), la Grande Halle et le moulin, les biens
 ## d'artisans, les livres, les navires marchands, les maisons à étages. En huit parties, à lancer en même temps :
 ## godot --headless --path . -s res://outils/tests/test_ville4.gd --
 ## donnees|effets|etages|ateliers|halle|navires|menus|sauver
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_ville4_*.json.
-
-const VENIR := ["C2", "E1", "E2"]                       # l'armée de l'Âge IV
-const VENIR_BATS := ["Arsenal", "Château fort"]
 
 
 func _tout() -> void:
@@ -73,7 +70,7 @@ func _donnees() -> void:
 		elif l.begins_with("| ") and e.size() == 4 and e[0] != "Bâtiment":
 			bats[e[0]] = e
 	check("12 évolutions et 12 bâtiments dans le document", evos.size() == 12 and bats.size() == 12, "%d, %d" % [evos.size(), bats.size()])
-	check("toutes y sont, sauf celles de l'armée", evos.keys().filter(func(x): return not x in VENIR).all(func(x): return Age4.EVOS.has("4" + x)) and Age4.EVOS.size() == 9)
+	check("toutes y sont, et pas une de plus", evos.keys().all(func(x): return Age4.EVOS.has("4" + x)) and Age4.EVOS.size() == 12)
 	var nom_ := func(type: String) -> String: return Age4.FORMES.get(type, {}).get("nom", Age4.BATS.get(type, {}).get("nom", Age3.FORMES.get(type, {}).get("nom", Age2.BATIMENTS[type].nom)))
 	var faux := []
 	for code in Age4.EVOS:
@@ -91,7 +88,7 @@ func _donnees() -> void:
 		if d[2] != ("rien" if demande == "" else demande) or d[3] != b.sert or (d[1] == "neuf") != Age4.BATS.has(type):
 			faux.append([type, d, demande])
 	check("chaque bâtiment : nom, demande, usage, neuf ou non", faux.is_empty(), str(faux))
-	check("ce qui manque : l'arsenal et le château fort", bats.keys().filter(func(n): return not (Age4.FORMES.values() + Age4.BATS.values()).any(func(b): return b.nom == n) and not n in ["Marché", "Forge"]) == VENIR_BATS)
+	check("aucun bâtiment ne manque", bats.keys().filter(func(n): return not (Age4.FORMES.values() + Age4.BATS.values()).any(func(b): return b.nom == n) and not n in ["Marché", "Forge"]).is_empty())
 	check("une unité : 150 bois et 100 pièces", quatre.contains("**Unité de coût :** 150 bois + 100 pièces.") and Age4.prix_evo("4D1") == {"bois": 150, "or": 100} and Age4.prix_evo("4A1") == {"bois": 300, "or": 200}, str(Age4.prix_evo("4A1")))
 	check("les évolutions d'avant gardent leur prix", Age2.prix_evo("A1") == Age.prix_evo("A1") and Age3.prix_evo("3A4") == {"nourriture": 150, "pierre": 100})
 	check("un prix et un temps pour chaque bâtiment", Age4.BATS.values().all(func(b): return b.bois > 0 and b.pierre > 0 and b.temps > 0.0 and b.demi >= b.barre))
@@ -408,14 +405,14 @@ func _menus() -> void:
 	await images(4)
 	var cartes: Array = c.hud.arbre.find_children("*", "PanelContainer", true, false).filter(func(p): return p.has_meta("nom"))
 	var noms_ := cartes.map(func(p): return p.get_meta("nom"))
-	check("l'arbre commence par les neuf évolutions de l'Âge IV", noms_.slice(0, 9).all(func(n): return Age4.EVOS.values().any(func(e): return e[0] == n)), str(noms_.slice(0, 9)))
+	check("l'arbre commence par les douze évolutions de l'Âge IV", noms_.slice(0, 12).all(func(n): return Age4.EVOS.values().any(func(e): return e[0] == n)), str(noms_.slice(0, 12)))
 	check("la Grande Halle y est acquise", cartes.filter(func(p): return p.get_meta("nom") == "Grande Halle")[0].get_meta("etat") == "acquis")
 	await touche(KEY_ESCAPE)
 	# Gestion.
 	c.gestion.ouvrir("evolutions")
 	await images(4)
 	var volet := str(c.gestion.detail())
-	check("Gestion : les évolutions des quatre âges, sur 58", ["acquises sur 58", "Âge IV, par branche", "Âge III, par branche", "Âge I, par branche"].all(func(m): return m in volet), volet.left(300))
+	check("Gestion : les évolutions des quatre âges, sur 61", ["acquises sur 61", "Âge IV, par branche", "Âge III, par branche", "Âge I, par branche"].all(func(m): return m in volet), volet.left(300))
 	var res: Array = c.gestion.reserves().map(func(r): return r[2])
 	check("poteries, tissus, biens et livres tiennent en un seul bouton", res.any(func(x): return x.begins_with("Objets d'artisans") and "Livres" in x), str(res))
 	c.gestion.fermer()

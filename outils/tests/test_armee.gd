@@ -67,11 +67,11 @@ func debout_(l: Array) -> int:
 
 
 ## Une prairie sans rien dessus, sur 44 m de long et 24 de large.
-func plaine() -> Vector2:
+func plaine() -> Vector2:   # hors de portée d'un château
 	for pas in range(20, 130, 4):
 		for i in 32:
 			var a: Vector2 = c.monde.centre(c.monde.maille(c.monde.site + Vector2.from_angle(TAU * i / 32.0) * pas))
-			if range(-6, 16).all(func(x): return range(-6, 7).all(func(y): return c.monde.libre(c.monde.maille(a + Vector2(x, y) * 2.0)))):
+			if v.finis("chateau").all(func(b): return b.pos.distance_to(a) > 60.0) and range(-6, 16).all(func(x): return range(-6, 7).all(func(y): return c.monde.libre(c.monde.maille(a + Vector2(x, y) * 2.0)))):
 				return a
 	return Vector2.INF
 
@@ -94,7 +94,7 @@ func ferme() -> bool:
 func _nombres() -> void:
 	var trois := FileAccess.get_file_as_string(ARBRE).get_slice("## Âge III :", 1).get_slice("\n## ", 0)
 	check("le document nomme le camp militaire et ses deux évolutions", trois.contains("| Camp militaire | neuf | rien |") and trois.contains("| E1 | Infanterie organisée") and trois.contains("| E2 | Machines de siège"))
-	check("trois soldats de plus que les trois combattants du village", Age2.COMBATTANTS.keys() == ["defenseur", "frondeur", "archer"] + SOLDATS, str(Age2.COMBATTANTS.keys()))
+	check("trois soldats de plus que les trois combattants du village", Age2.COMBATTANTS.keys().slice(0, 6) == ["defenseur", "frondeur", "archer"] + SOLDATS, str(Age2.COMBATTANTS.keys()))
 	check("le camp militaire les forme, une fois l'évolution acquise", SOLDATS.all(func(s): return Age2.COMMANDES[s].lieu == "camp_militaire") and SOLDATS.map(func(s): return Age2.COMMANDES[s].demande) == ["3E1", "3E1", "3E2"])
 	check("chacun son prix et son temps", SOLDATS.map(func(s): return Age2.COMMANDES[s].prix) == [{"nourriture": 60, "bois": 30}, {"nourriture": 80, "pierre": 60}, {"nourriture": 50, "bois": 200, "pierre": 50}] and SOLDATS.map(func(s): return Age2.COMMANDES[s].temps) == [20.0, 30.0, 60.0])
 	var leger: Dictionary = Age3.SOLDATS.leger

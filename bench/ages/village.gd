@@ -4,7 +4,7 @@ extends RefCounted
 ## Dès l'Âge I, un bâtiment qu'aucune route ne relie à la grande tente est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, le commerce, l'impôt et les voisins de l'Âge III
 ## dans cite.gd, les zones et leurs habitants dans zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville
-## refaite rue par rue dans rues.gd, les textes et les nombres dans age1.gd à age4.gd.
+## refaite rue par rue dans rues.gd, le château fort dans chateau.gd, les textes et les nombres dans age1.gd à age4.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -16,6 +16,7 @@ const Cite := preload("res://bench/ages/cite.gd")
 const Zones := preload("res://bench/ages/zones.gd")
 const Crise := preload("res://bench/ages/crise.gd")
 const Rues := preload("res://bench/ages/rues.gd")
+const Chateau := preload("res://bench/ages/chateau.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
 const QUAI_R := 18.0                   # du bâtiment à l'eau assez profonde (m)
@@ -33,12 +34,14 @@ var monde: Monde:
 		zones.village = self
 		crise.village = self
 		rues.village = self
+		chateaux.village = self
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
 var zones := Zones.new()
 var crise := Crise.new()
 var rues := Rues.new()
+var chateaux := Chateau.new()
 static var monnaie := false            # l'or se compte en pièces : la Monnaie est connue
 var age := 1
 var acquis := {}                       # évolutions connues : code → true
@@ -863,6 +866,8 @@ func cadence(genre: String) -> float:
 ## Points de vie d'une personne en bonne santé ; p : celle-ci, qui peut être un combattant.
 func vie_max(p = null) -> int:
 	var vie: float = Age2.COMBATTANTS[p.arme].vie if p != null and p.arme != "" else gens.VIE
+	if sait("4E2") and p != null and p.arme != "" and not p.arme in Age4.SIEGE:
+		vie *= Age4.PROTECTION
 	return roundi(vie * (Age2.VIE if sait("2C2") else 1.0))
 
 
@@ -965,6 +970,7 @@ func avancer(dt: float) -> void:
 			"ferme": _elever(b, dt)
 			"enclos": _apprivoiser(b, dt)
 			"piege": _guetter(b)
+			"chateau": chateaux.avancer(b, dt)
 	if age >= 3:
 		cite.avancer(dt)
 		zones.avancer(dt)
@@ -1105,6 +1111,9 @@ func _apprendre(code: String) -> void:
 	match code:
 		"2C2":
 			for p in gens.gens:
+				p.vie = vie_max(p)
+		"4E2":
+			for p in gens.combattants():
 				p.vie = vie_max(p)
 		"2D2": monde.peupler_large(Age2.AU_LARGE, Age2.LARGE_RESTE)
 		"3D1": monde.paver(routes.mailles, Age3.PAVE)
@@ -1430,6 +1439,8 @@ func _passer() -> void:
 	gens.generations()
 	if age == 3:
 		gens.combat.repaire.installer()
+	if age == 4:
+		gens.combat.repaire.fortifier()
 	if age >= 4:
 		rues.commencer()
 	_dire("passage", {})

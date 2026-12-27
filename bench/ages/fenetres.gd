@@ -11,10 +11,11 @@ const CHARIOT := ["Clic droit sur la menuiserie", "Prendre un chariot, ou le ren
 const BATEAU := ["Clic droit sur des poissons, loin de la rive", "Y aller en bateau, s'il en reste un au camp de pêche"]
 const PILLARD := ["Clic droit sur un pillard", "L'attaquer"]
 const GARDE := ["Combattants : clic droit sur le sol", "Aller garder cet endroit ; ils attaquent d'eux-mêmes les pillards qui approchent"]
-const RAMENER := ["Clic droit, le camp militaire choisi", "Là où iront les soldats formés"]
+const RAMENER := ["Clic droit, le bâtiment qui forme les soldats choisi", "Là où ils iront"]
+const CHATEAU := ["Clic droit sur le château fort", "S'y abriter ; clic gauche pour sonner l'alarme ou faire sortir tout le monde"]
 const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Ranger les combattants choisis (B, puis une lettre) ; elle compte à partir de 5, serrés"],
 	["Clic droit sur le repaire des pillards", "L'assaillir : ouvrir une brèche, puis abattre la maison du chef. Les raids cessent alors"],
-	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort"], RAMENER]]
+	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort. Contre la pierre, il faut une bombarde"], RAMENER, CHATEAU]]
 const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; les parcelles se rangent au bord"],
 	["Travailleurs choisis, clic droit dans une zone", "S'y installer : chacun bâtit sa maison, puis vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
 	["Clic droit sur une maison vide", "S'y installer"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ses parcelles libres et ses habitants"],

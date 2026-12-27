@@ -1,6 +1,6 @@
 extends Node3D
 ## Les machines de siège et le repaire des pillards. Un bélier roule devant celui qui le pousse et balance sa
-## poutre à chaque coup. L'enceinte du repaire penche sous les coups, tombe là où la brèche s'ouvre, et tout
+## poutre à chaque coup ; une bombarde recule et fume quand elle tire. L'enceinte du repaire penche sous les coups, tombe là où la brèche s'ouvre, et tout
 ## s'écroule avec la maison du chef. Lit gens.gd et repaire.gd ; n'y change rien.
 
 const Monde := preload("res://bench/ages/monde.gd")
@@ -11,6 +11,16 @@ const RAYON_ROUE := 0.55             # rayon du modèle
 const ROUES := 0.42                  # celles du bélier (m)
 const DERRIERE := 2.0                # celui qui le pousse (m)
 const POUTRE := Vector3(0.0, 1.4, 0.3)
+const BOMBARDE := "age_04/AGE04_BOMBARDE"
+const FORT := "age_04/AGE04_FORT_"   # le repaire, rebâti en pierre
+const ROUES_B := 0.62                # celles de la bombarde, et leur essieu
+const ESSIEU_B := 0.25
+const DERRIERE_B := 2.7
+const TUBE := Vector3(0.0, 1.1, 0.2)
+const RECUL := 0.45                  # m
+const BOUCHE := 2.4                  # bout du tube, devant le milieu (m)
+const FUMEE := [Color(0.82, 0.8, 0.76, 0.0), Color(0.8, 0.78, 0.74, 0.65), Color(0.72, 0.71, 0.69, 0.35), Color(0.7, 0.7, 0.7, 0.0)]
+const POUSSIERE := [Color(0.55, 0.48, 0.38, 0.0), Color(0.55, 0.48, 0.38, 0.5), Color(0.6, 0.55, 0.47, 0.25), Color(0.65, 0.62, 0.56, 0.0)]
 const DEMI := 11.0                   # demi-côté de la terre battue du repaire (m)
 const TERRE := "res://modeles/age_03/tex_terre_battue%s.jpg"
 const RUINES_S := 14.0               # ce qui est tombé s'enfonce après… (s) [PI]
@@ -35,6 +45,9 @@ func lire_modeles() -> void:
 	for m in ["BELIER", "BELIER_POUTRE", "REPAIRE_MUR", "REPAIRE_PORTE", "REPAIRE_TOUR", "REPAIRE_MAISON", "REPAIRE_TENTE", "REPAIRE_FEU"]:
 		dessin._maille(MODELE + m)
 	dessin._maille(ROUE)
+	if camp.village.age >= 4:
+		for m in [BOMBARDE, BOMBARDE + "_TUBE", FORT + "MUR", FORT + "PORTE", FORT + "TOUR", FORT + "DONJON"]:
+			dessin._maille(m)
 	pret = true
 
 
@@ -49,9 +62,11 @@ func _piece(modele: String, ou: Node3D, p := Vector3.ZERO, tour := 0.0) -> MeshI
 
 # --- Machines de siège ---------------------------------------------------------------------------------
 
-func _machine() -> Dictionary:
+func _machine(arme: String) -> Dictionary:
 	var n := Node3D.new()
 	add_child(n)
+	if arme == "bombarde":
+		return _canon(n)
 	_piece(MODELE + "BELIER", n)
 	var o := {"noeud": n, "poutre": _piece(MODELE + "BELIER_POUTRE", n, POUTRE), "roues": [], "pos": Vector2.INF, "tour": 0.0}
 	for x in [-0.9, 0.9]:
@@ -62,19 +77,69 @@ func _machine() -> Dictionary:
 	return o
 
 
+## Une bombarde : l'affût, le tube, ses deux roues.
+func _canon(n: Node3D) -> Dictionary:
+	_piece(BOMBARDE, n)
+	var o := {"noeud": n, "tube": _piece(BOMBARDE + "_TUBE", n, TUBE), "roues": [], "pos": Vector2.INF, "tour": 0.0, "recul": 0.0}
+	for x in [-0.78, 0.78]:
+		var r := _piece(ROUE, n, Vector3(x, ROUES_B, ESSIEU_B))
+		r.scale = Vector3(1.3, ROUES_B / RAYON_ROUE, ROUES_B / RAYON_ROUE)
+		o.roues.append(r)
+	return o
+
+
+## Elle tire : le tube recule dans la fumée.
+func tirer(p) -> void:
+	if not _machines.has(p.n):
+		return
+	_machines[p.n].recul = 1.0
+	var u := Vector2(sin(p.cap), cos(p.cap))
+	var q: Vector2 = p.pos + u * BOUCHE
+	var ici := Vector3(q.x, camp.hauteur(q) + 1.35, q.y)
+	_souffler(ici, 0.5, 36, 2.6, 1.6, FUMEE)
+	var l := OmniLight3D.new()   # l'éclair
+	l.light_color = Color(1.0, 0.7, 0.35)
+	l.light_energy = 7.0
+	l.omni_range = 11.0
+	l.position = ici
+	add_child(l)
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, 0.18)
+	tw.tween_callback(l.queue_free)
+
+
+## Un nuage qui s'ouvre d'un coup, puis se perd.
+func _souffler(ou: Vector3, rayon: float, nb: int, duree: float, taille: float, teintes: Array) -> void:
+	var g: GPUParticles3D = dessin._particules(nb, duree, 1.6, taille, teintes, false)
+	g.preprocess = 0.0
+	g.one_shot = true
+	g.explosiveness = 0.85
+	(g.process_material as ParticleProcessMaterial).emission_sphere_radius = rayon
+	g.position = ou
+	g.visibility_aabb = AABB(Vector3(-14, -2, -14), Vector3(28, 22, 28))
+	add_child(g)
+	g.finished.connect(g.queue_free)
+
+
 ## Place la machine de cette personne et rend l'endroit d'où elle la pousse.
 func pousser(p, frappe: bool) -> Vector3:
 	if not _machines.has(p.n):
-		_machines[p.n] = _machine()
+		_machines[p.n] = _machine(p.arme)
 	var o: Dictionary = _machines[p.n]
 	var u := Vector2(sin(p.cap), cos(p.cap))
 	if o.pos != Vector2.INF:
-		o.tour += (p.pos - o.pos).dot(u) / ROUES
+		o.tour += (p.pos - o.pos).dot(u) / (ROUES_B if o.has("tube") else ROUES)
 	o.pos = p.pos
 	o.noeud.position = Vector3(p.pos.x, camp.hauteur(p.pos), p.pos.y)
 	o.noeud.rotation = Vector3(-atan((camp.hauteur(p.pos + u) - camp.hauteur(p.pos - u)) * 0.5), p.cap, 0.0)
 	for r in o.roues:
 		r.rotation.x = o.tour
+	if o.has("tube"):
+		o.recul = maxf(0.0, o.recul - get_process_delta_time() * 0.9)
+		var x: float = o.recul   # vif en arrière, lent à revenir
+		o.tube.position = TUBE + Vector3(0.0, 0.0, -RECUL * minf((1.0 - x) * 9.0, 1.0) * smoothstep(0.0, 0.75, x))
+		var d: Vector2 = p.pos - u * DERRIERE_B + Vector2(-u.y, u.x) * (0.95 if frappe else 0.0)   # il se met de côté pour tirer
+		return Vector3(d.x, camp.hauteur(d), d.y)
 	var z := balancer(p.temps / float(camp.combat.arme(p).coup_s)) if frappe else 0.0
 	o.poutre.position = POUTRE + Vector3(0.0, z * z * 0.12, z)
 	var q: Vector2 = p.pos - u * DERRIERE
@@ -130,11 +195,11 @@ func _monter(r) -> void:
 	for m in r.pieces.values():
 		var c := Vector2i(((m.pos - r.pos) / Monde.PAS).round())
 		var coin: bool = absi(c.x) == Repaire.RANG and absi(c.y) == Repaire.RANG
-		var modele: String = {"maison": "REPAIRE_MAISON", "porte": "REPAIRE_PORTE"}.get(m.type, "REPAIRE_TOUR" if coin else "REPAIRE_MUR")
+		var modele: String = {"maison": "DONJON" if r.pierre else "MAISON", "porte": "PORTE"}.get(m.type, "TOUR" if coin else "MUR")
 		var tour: float = m.tour
 		if m.type != "maison" and not coin:   # le côté des pointes vers l'extérieur
 			tour = atan2(float(signi(c.x)) if absi(c.x) == Repaire.RANG else 0.0, float(signi(c.y)) if absi(c.y) == Repaire.RANG else 0.0)
-		_pieces[m.n] = _piece(MODELE + modele, self, _au_sol(m.pos), tour)
+		_pieces[m.n] = _piece((FORT if r.pierre else MODELE + "REPAIRE_") + modele, self, _au_sol(m.pos), tour)
 		_pieces[m.n].rotation_order = EULER_ORDER_YXZ
 	_decor = Node3D.new()
 	add_child(_decor)
@@ -155,13 +220,35 @@ func _au_sol(q: Vector2) -> Vector3:
 	return Vector3(q.x, camp.hauteur(q), q.y)
 
 
-## La longueur bascule vers l'intérieur et reste un moment à terre.
+## Il a été rebâti, au même endroit ou ailleurs : on le redessine en entier.
+func refaire() -> void:
+	for n in _pieces:
+		_pieces[n].queue_free()
+	_pieces.clear()
+	for x in [_decor, _sol]:
+		if x:
+			x.queue_free()
+	_decor = null
+	_sol = null
+
+
+## Un boulet frappe la pierre.
+func eclater(ou: Vector2) -> void:
+	_souffler(Vector3(ou.x, camp.hauteur(ou) + 1.8, ou.y), 0.6, 18, 1.6, 1.3, POUSSIERE)
+
+
+## La longueur bascule vers l'intérieur et reste un moment à terre ; un mur de pierre s'effondre sur place.
 func ouvrir(n: int) -> void:
 	if not _pieces.has(n):
 		return
 	var m: Node3D = _pieces[n]
 	_pieces.erase(n)
 	var tw := m.create_tween()
+	if camp.combat.repaire.pierre:
+		_souffler(m.position + Vector3.UP, 1.2, 40, 3.2, 2.6, POUSSIERE)
+		tw.tween_property(m, "scale:y", 0.13, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_enfoncer(m, tw)
+		return
 	tw.tween_property(m, "rotation:x", -PI * 0.47, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_enfoncer(m, tw)
 
@@ -178,15 +265,7 @@ func ecrouler() -> void:
 	var tw := chef.create_tween()
 	tw.tween_property(chef, "scale:y", 0.12, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_enfoncer(chef, tw)
-	var poudre: GPUParticles3D = dessin._particules(70, 4.0, 2.2, 5.0, [Color(0.55, 0.48, 0.38, 0.0), Color(0.55, 0.48, 0.38, 0.5), Color(0.6, 0.55, 0.47, 0.25), Color(0.65, 0.62, 0.56, 0.0)], false)
-	poudre.preprocess = 0.0
-	poudre.one_shot = true
-	poudre.explosiveness = 0.7
-	(poudre.process_material as ParticleProcessMaterial).emission_sphere_radius = 4.0
-	poudre.position = chef.position
-	poudre.visibility_aabb = AABB(Vector3(-14, -2, -14), Vector3(28, 22, 28))
-	add_child(poudre)
-	poudre.finished.connect(poudre.queue_free)
+	_souffler(chef.position, 4.0, 70, 4.0, 5.0, POUSSIERE)
 	_enfoncer(_decor, _decor.create_tween())
 	_decor = null
 

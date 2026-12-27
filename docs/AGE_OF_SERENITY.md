@@ -790,7 +790,8 @@ puis arriver à l'Âge I avec huit personnes, dont une tire une charrette avec d
 
 ## 24. La ville de l'Âge IV (validée par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
-Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`. L'armée de l'Âge IV et la zone commerciale viendront ensuite.
+Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`. Les trois autres sont celles de l'armée, partie 26. La zone commerciale
+viendra ensuite.
 
 ![La ville](ages/ville4_large.jpg)
 ![La Grande Halle et ce qu'elle vend](ages/ville4_halle.jpg)
@@ -835,8 +836,7 @@ Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`.
   `gestion_camp.gd` (écran). Modèles : `outils/blender/ages/age04_batir.py`. Essai : `outils/tests/test_ville4.gd`, en huit parties (donnees, effets, etages,
   ateliers, halle, navires, menus, sauver).
 
-**Pas encore là** : Poudre et artillerie, Arbalète, Protections défensives, l'arsenal et le château fort ; la zone commerciale, ses commandes et ses
-foires ; le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
+**Pas encore là** : la zone commerciale, ses commandes et ses foires ; le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
 
 ## 25. Les personnes et leurs mouvements (demandé par le propriétaire le 27 décembre 2026, à valider)
 
@@ -861,3 +861,70 @@ sous licence CC0 : elle peut servir, être modifiée et diffusée sans condition
 ![Au marché de l'Âge IV](ages/personnes_marche.jpg)
 
 **Pas encore là** : les gestes de ferme, de coupe et de combat de la deuxième bibliothèque du même auteur, que cette machine ne peut pas télécharger.
+
+## 26. L'armée de l'Âge IV (27 décembre 2026, à valider)
+
+Les trois dernières évolutions, l'arsenal et le château fort de `docs/ARBRE_DES_AGES.md`. Ce qui est marqué [PI] n'y était pas chiffré.
+
+![Le château fort](ages/armee4_chateau.jpg)
+![L'armée](ages/armee4_soldats.jpg)
+![L'assaut du fort de pierre](ages/armee4_assaut.jpg)
+![On court s'abriter](ages/armee4_abri.jpg)
+![Un pillard sur trois est en armure](ages/armee4_pillards.jpg)
+![Les tenues de près](ages/armee4_tenues.jpg)
+
+| Évolution | Où | Demande | Prix | Ce qu'elle change |
+|---|---|---|---|---|
+| Arbalète | château fort | rien | 300 bois, 200 pièces | ouvre l'arbalétrier, dont les carreaux percent les armures |
+| Protections défensives | forge | Métallurgie | 300 bois, 200 pièces | qui porte une arme gagne + 50 % de points de vie et des mailles ; ouvre le chevalier |
+| Poudre et artillerie | arsenal | rien | 600 bois, 400 pièces | ouvre la bombarde, que la pierre n'arrête pas |
+
+| Bâtiment [PI] | Demande | Prix | Rôle |
+|---|---|---|---|
+| Arsenal | Métallurgie | 250 bois, 250 pierre | on y forme les bombardes ; trois armuriers |
+| Château fort | Métallurgie, Techniques de construction | 300 bois, 800 pierre | tient une région, abrite ses habitants ; on y forme arbalétriers et chevaliers |
+
+Avec Outils de construction, chacun coûte un quart de moins. Il leur faut une route, comme aux autres.
+
+| Soldat [PI] | Prix | Temps | Points de vie | Coup | Marche | Rôle |
+|---|---|---|---|---|---|---|
+| Arbalétrier | 70 nourriture, 40 pièces | 30 s | 35 | 6 toutes les 2,2 s, à 26 m ; 12 sur une armure | normale | abattre les pillards en armure et les gardes du fort |
+| Chevalier | 120 nourriture, 75 pièces | 45 s | 110 | 12 toutes les 1,5 s | + 90 % | arriver le premier, tenir longtemps |
+| Bombarde | 200 bois, 100 pierre, 150 pièces | 90 s | 120 | 200 toutes les 5 s contre un mur, à 40 m | − 50 % | percer les murs de pierre ; elle ne frappe que les murs |
+
+La portée est donnée avec les évolutions d'armes de l'Âge I. Les points de vie et les dégâts augmentent avec les évolutions, comme ceux des autres.
+
+| Château fort [PI] | |
+|---|---|
+| Tirer | une volée toutes les 2 s sur les pillards à moins de 45 m : deux tireurs, et un de plus par tranche de cinq personnes à l'abri |
+| Abriter | 50 personnes sans arme. Clic droit sur le château, ou le bouton « Sonner l'alarme », qui appelle ceux qui sont à moins de 90 m |
+| Ressortir | le bouton « Faire sortir » ; après une alarme, chacun ressort seul à la fin du raid. Dans les deux cas, il reprend son travail |
+
+| Les pillards à l'Âge IV [PI] | |
+|---|---|
+| Leur fort | ils rebâtissent le repaire en pierre, au même endroit, au moment du passage, même si la cité avait détruit l'ancien. Un raid ne vient pas avant quatre jours |
+| La pierre | elle ne laisse passer qu'un quart des coups, sauf ceux d'une bombarde |
+| Les gardes | douze, tous en armure. Ils voient venir à 47 m, plus loin que la bombarde ne tire |
+| Les raids | un pillard sur trois porte une armure, qui double ses points de vie |
+| Le détruire | comme à l'Âge III : une brèche, puis le donjon du chef. Il n'y a alors plus jamais de raid |
+
+Assauts simulés, deux tirages chacun, avec les trois évolutions de l'armée : ce sont des ordres de grandeur, pas une partie jouée.
+
+| Armée | Résultat |
+|---|---|
+| 20 fantassins lourds | perdu, ou gagné en 350 s avec 15 morts |
+| 20 fantassins lourds et 2 machines de siège | gagné en 155 à 160 s, 8 morts |
+| 12 fantassins lourds et 2 bombardes | gagné en 51 s, 1 mort |
+| 12 chevaliers et 2 bombardes | gagné en 50 s, aucun ou 1 mort |
+| 20 arbalétriers et 2 bombardes | gagné en 52 s, 3 ou 4 morts |
+| 10 fantassins lourds, 5 chevaliers, 5 arbalétriers, 3 bombardes | gagné en 38 à 43 s, aucun mort |
+
+- Sur un mur du fort, le pointeur dit « très long sans bombarde » quand le groupe n'en a pas.
+- La fenêtre du passage à l'Âge IV annonce le fort, et l'aide a deux lignes de plus.
+- Corrigé en route : à la porte du château, ceux qui étaient déjà dedans repoussaient ceux qui arrivaient.
+- Sauvegarde au format 14. Les parties d'avant se rouvrent ; à l'Âge IV, un message y annonce le fort de pierre.
+- Fichiers : `bench/ages/age4.gd` (données), `chateau.gd` (château fort), `repaire.gd` (fort de pierre), `combat.gd` (armures), `gens.gd` (abri),
+  `corps.gd` (tenues, mailles, cheval), `dessin_armee.gd` (bombarde, fort). Modèles : `outils/blender/ages/age04_armee.py`. Essai :
+  `outils/tests/test_armee4.gd`, en huit parties (donnees, former, armure, fort, bombarde, chateau, ecran, sauver).
+
+**Pas encore là** : la zone commerciale, qui vient ensuite. La fluidité n'a pas été mesurée sur le PC du propriétaire.

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Combats du village, dès l'Âge II : les raids, les pillards, les coups et ce que l'on jette ; à l'Âge III, les
 ## formations. Le repaire d'où viennent alors les raids est dans repaire.gd. Les pillards viennent pour les
-## réserves : chacun emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les combattent, et la
+## réserves : à l'Âge IV, un sur trois porte une armure. Chacun emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les combattent, et la
 ## palissade si elle leur barre la route. Sans affichage. Nombres validés le 26 décembre 2026.
 
 const Monde := preload("res://bench/ages/monde.gd")
@@ -59,6 +59,14 @@ class Pillard extends RefCounted:
 	var but := -1                       # dépôt qu'il vise
 	var butin := {}
 	var sortie := Vector2.ZERO
+	var armure := false                 # Âge IV : deux fois plus dur à abattre
+
+	func plein() -> float:
+		return VIE * (Age4.ARMURE if armure else 1.0)
+
+	func armer() -> void:
+		armure = true
+		vie = plein()
 
 
 var monde: Monde
@@ -173,6 +181,8 @@ func _arriver(q: Vector2, nb: int, grand := false) -> void:
 			x.pos = q
 		x.sortie = q
 		x.cap = atan2(monde.site.x - q.x, monde.site.y - q.y)
+		if village.age >= 4 and k % Age4.EN_ARMURE == Age4.EN_ARMURE - 1:
+			x.armer()
 		pillards.append(x)
 	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}, "grand": grand}
 	_dire("raid", {"nb": nb, "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant(), "grand": grand})
@@ -197,6 +207,7 @@ func _finir() -> void:
 	for m in village.batiments.values():   # on relève ce qui tient encore
 		m.erase("pv")
 	village.cite.raccompagner()
+	village.chateaux.fin_d_alerte()
 	_dire("raid_fini", b)
 	if b.get("grand", false):
 		village.crise.raid_fini()
@@ -291,7 +302,7 @@ func _partir(x: Pillard) -> void:
 ## Il combat celui qui l'a touché, ou le combattant qui l'approche. Faux s'il n'a personne devant lui.
 func _se_battre(x: Pillard, dt: float) -> bool:
 	var p = gens.personne(x.cible)
-	if p == null or p.bateau > 0 or p.pos.distance_to(x.pos) > RENDRE + 2.0 or not monde.vue_libre(x.pos, p.pos):
+	if p == null or p.bateau > 0 or p.dedans() or p.pos.distance_to(x.pos) > RENDRE + 2.0 or not monde.vue_libre(x.pos, p.pos):
 		x.cible = 0
 		p = null
 		var dmin := PRES
@@ -437,6 +448,16 @@ func arme(p) -> Dictionary:
 	return Age2.COMBATTANTS.get(p.arme, Age2.SANS_ARME)
 
 
+## Un engin de siège ne frappe que les murs.
+static func siege(p) -> bool:
+	return p.arme in Age4.SIEGE
+
+
+## Ce que cette arme fait de plus à ce pillard.
+static func contre(a: Dictionary, x: Pillard) -> float:
+	return float(a.get("armure", 1.0)) if x.armure else 1.0
+
+
 ## Sa vitesse, par rapport à quelqu'un qui marche.
 func allure(p) -> float:
 	return float(arme(p).get("allure", 1.0))
@@ -482,7 +503,7 @@ func proche(c: Vector2, r: float) -> Pillard:
 
 ## Un combattant sans ordre défend l'endroit où il est. Il n'attaque pas de lui-même un garde derrière son mur.
 func guetter(p) -> void:
-	if p.arme in ["", "machine"] or pillards.is_empty():
+	if p.arme == "" or siege(p) or pillards.is_empty():
 		return
 	var poste: Vector2 = p.ordre.get("pos", p.pos) if p.etat == "marche" else p.pos
 	var x := proche(p.pos, maxf(VUE, portee(p)))
@@ -509,7 +530,7 @@ func combattre(p, dt: float) -> void:
 		p.temps += dt
 		if p.temps >= float(a.coup_s):
 			p.temps -= float(a.coup_s)
-			var n: float = float(a.degats) * village.degats() * elan(p)
+			var n: float = float(a.degats) * village.degats() * elan(p) * contre(a, x)
 			if loin > 0.0:
 				tirs.append({"de": p.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, d / TIR_VITE), "objet": a.jet, "degats": n, "par": p.n})
 			else:
@@ -572,7 +593,7 @@ func blesser(p, n: float, x: Pillard) -> void:
 		if en_cours():
 			bilan.morts += int(not p.renfort)
 		gens.mourir(p)
-	elif p.etat == "repos" and x != null and p.arme != "machine":
+	elif p.etat == "repos" and x != null and not siege(p):
 		if x.garde and not repaire.atteint(p, x.pos):   # il est derrière son mur
 			repaire.suite(p)
 		else:
@@ -589,7 +610,9 @@ func _voler(dt: float) -> void:
 					blesser(gens.personne(l.p), l.degats, pillard(l.par))
 			elif l.has("m"):
 				if repaire.pieces.has(l.m):
-					repaire.frapper(repaire.pieces[l.m], l.degats)
+					if l.objet == "boulet":
+						_dire("boulet", {"pos": repaire.pieces[l.m].pos})
+					repaire.frapper(repaire.pieces[l.m], l.degats, l.get("perce", false))
 			elif pillard(l.n):
 				var x := pillard(l.n)
 				var abri: bool = x.garde and monde.zone(l.de) != monde.zone(x.pos)   # son mur arrête une partie des traits
@@ -623,7 +646,7 @@ func activite(x: Pillard) -> String:
 func ecrire() -> Dictionary:
 	var l := []
 	for x in pillards:
-		l.append({"garde": x.garde, "poste": [x.poste.x, x.poste.y], "pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n})
+		l.append({"garde": x.garde, "poste": [x.poste.x, x.poste.y], "pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n, "armure": x.armure})
 	return {"raids": raids, "dans": dans, "bilan": bilan, "pillards": l, "repaire": repaire.ecrire()}
 
 
@@ -644,6 +667,7 @@ func lire(d: Dictionary) -> void:
 		x.but = int(e.but)
 		x.butin = _entiers(e.butin)
 		x.garde = bool(e.get("garde", false))
+		x.armure = bool(e.get("armure", false))   # absent avant la version 14
 		var q: Array = e.get("poste", [0.0, 0.0])
 		x.poste = Vector2(q[0], q[1])
 		pillards.append(x)

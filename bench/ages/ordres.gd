@@ -587,6 +587,6 @@ func _aide(b: Dictionary, quoi: String) -> String:
 		if Age2.COMBATTANTS.has(quoi):
 			sert += "\n%d points de vie · %s" % [camp.village.vie_max({"arme": quoi}), coups(Age2.COMBATTANTS[quoi], camp.village)]
 			if float(Age2.COMBATTANTS[quoi].get("mur", 1.0)) > 1.0:
-				sert += "\nAux murs : %d fois plus" % int(Age2.COMBATTANTS[quoi].mur)
+				sert += "\nAux murs : %d fois plus%s" % [int(Age2.COMBATTANTS[quoi].mur), " ; la pierre ne l'arrête pas" if Age2.COMBATTANTS[quoi].get("perce", false) else ""]
 		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
 	return t + ("\n" + raison if raison != "" else "")

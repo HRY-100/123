@@ -122,7 +122,7 @@ const SOLDATS := {
 		"sert": "Épée et petit bouclier : la plus rapide à pied, pour poursuivre et contourner"},
 	"lourd": {"nom": "Infanterie lourde", "court": "Infanterie\nlourde", "vie": 90, "degats": 9.0, "coup_s": 1.5, "portee": 0.0, "jet": "", "demande": "3E1", "prix": {"nourriture": 80, "pierre": 60}, "temps": 30.0, "allure": 0.85, "mur": 1.0, "rang": 0, "icone": "hoplite",
 		"sert": "Casque, cuirasse, grand bouclier : lente, elle tient le premier rang"},
-	"machine": {"nom": "Machine de siège", "court": "Machine\nde siège", "vie": 150, "degats": 12.0, "coup_s": 2.4, "portee": 0.0, "jet": "", "demande": "3E2", "prix": {"nourriture": 50, "bois": 200, "pierre": 50}, "temps": 60.0, "allure": 0.6, "mur": 5.0, "rang": 9, "icone": "belier",
+	"machine": {"nom": "Machine de siège", "court": "Machine\nde siège", "vie": 150, "degats": 12.0, "coup_s": 2.4, "portee": 0.0, "jet": "", "demande": "3E2", "prix": {"nourriture": 50, "bois": 200, "pierre": 50}, "temps": 60.0, "allure": 0.6, "mur": 5.0, "rang": 9, "siege": true, "icone": "belier",
 		"sert": "Un bélier sur roues, poussé par une personne. Il ne frappe que les murs"},
 }
 const MUR_JET := 0.25                  # une flèche ou une pierre contre un mur

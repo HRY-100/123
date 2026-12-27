@@ -74,8 +74,8 @@ class Personne extends RefCounted:
 	func obeit() -> bool:               # elle se dirige
 		return habitant == 0 or prete > 0.0
 
-	func dedans() -> bool:              # chez elle, porte fermée
-		return etat == "travail" and ordre.get("type", "") == "chez"
+	func dedans() -> bool:              # chez elle ou au château, porte fermée
+		return etat == "travail" and ordre.get("type", "") in ["chez", "abriter"]
 
 
 var monde: Monde
@@ -449,18 +449,41 @@ func assaillir(qui: Array, n: int, ajouter := false) -> void:
 
 
 ## Une personne sans arme peut se battre aussi ; ensuite, elle reprend son travail. Une machine de siège ne
-## frappe que les murs ; derrière le sien, un garde ne s'atteint que de loin.
+## frappe que les murs, une bombarde aussi ; derrière le sien, un garde ne s'atteint que de loin.
 func attaquer(qui: Array, x: Combat.Pillard, ajouter := false) -> void:
 	if x.garde:
-		var dehors := qui.filter(func(p): return p.arme == "machine" or not combat.repaire.atteint(p, x.pos))
+		var dehors := qui.filter(func(p): return combat.siege(p) or not combat.repaire.atteint(p, x.pos))
 		assaillir(dehors, combat.repaire.mur_pres(x.pos).get("n", 0), ajouter)
 		qui = qui.filter(func(p): return not p in dehors)
-	for p: Personne in qui.filter(func(q): return q.arme != "machine"):
+	for p: Personne in qui.filter(func(q): return not combat.siege(q)):
 		var o := {"type": "attaquer", "r": x.n, "pos": x.pos}
 		var avant: Dictionary = p.ordre if p.ordre.get("type", "") != "attaquer" else p.ordre.get("reprendre", {})
 		if p.arme == "" and not ajouter and not avant.is_empty() and avant.type != "mener":
 			o["reprendre"] = avant.duplicate()
 		ordonner(p, o, ajouter)
+
+
+## Elles entrent au château ; en sortant, elles reprendront ce qu'elles faisaient. alarme : la cloche les appelle, elles ressortiront
+## seules à la fin du raid.
+func abriter(qui: Array, b: Dictionary, ajouter := false, alarme := false) -> void:
+	for p: Personne in qui:
+		var o := {"type": "abriter", "b": b.n, "pos": b.pos}
+		if alarme:
+			o["alarme"] = true
+		var avant: Dictionary = p.ordre.get("reprendre", p.ordre)
+		if p.obeit() and not ajouter and avant.get("type", "") in Village.Chateau.TRAVAUX:
+			o["reprendre"] = avant.duplicate()
+		ordonner(p, o, ajouter)
+
+
+## Elle sort de l'abri, ou renonce à y aller.
+func quitter_l_abri(p: Personne) -> void:
+	var o: Dictionary = p.ordre
+	if p.file.is_empty() and o.has("reprendre"):
+		p.ordre = {}
+		reprendre(p, o.reprendre)
+	else:
+		_suivant(p)
 
 
 func recolter(qui: Array, g: Dictionary, ajouter := false) -> void:
@@ -567,7 +590,7 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 			p.refaire = 0.0
 		"deposer":
 			_rentrer(p)
-		"batir", "cultiver", "elever", "fabriquer", "chariot":
+		"batir", "cultiver", "elever", "fabriquer", "chariot", "abriter":
 			var b: Dictionary = village.batiments.get(o.b, {})
 			if b.is_empty() or (o.type == "batir") == b.fini or (b.fini and not village.en_service(b)):
 				if not b.is_empty() and b.fini and o.type != "batir":
@@ -613,14 +636,16 @@ func occupes(n: int, type: String) -> int:
 
 
 func _places_max(type: String) -> int:
-	return {"cultiver": village.par_parcelle(), "elever": 4, "fabriquer": Age2.PAR_ATELIER}.get(type, 999)
+	return {"cultiver": village.par_parcelle(), "elever": 4, "fabriquer": Age2.PAR_ATELIER, "abriter": Age4.ABRI}.get(type, 999)
 
 
 func _approcher_batiment(p: Personne, b: Dictionary) -> void:
 	var type: String = p.ordre.type
 	var autres := _attaches(b, type, p)
 	var q := Vector2.INF
-	if autres.size() < _places_max(type):
+	if autres.size() < _places_max(type) and type == "abriter":
+		q = monde.point_libre(village.zones.porte(b), monde.zone(p.pos))
+	elif autres.size() < _places_max(type):
 		q = village.place(b, p.pos, autres.map(func(o): return o.place).filter(func(o): return o != Vector2.INF), monde.zone(p.pos), type == "cultiver")
 	if q == Vector2.INF:   # complet : le même travail, à côté
 		if p.obeit():
@@ -853,8 +878,8 @@ func avancer(dt: float) -> void:
 					combat.guetter(p)
 			"combat":
 				combat.combattre(p, dt)
-			"vers":
-				if _marcher(p, dt):
+			"vers":   # au château, on entre à plusieurs de front
+				if _marcher(p, dt) or (p.ordre.get("type", "") == "abriter" and p.pos.distance_to(p.place) < 2.2):
 					_au_travail(p)
 			"travail":
 				_travailler(p, dt)
@@ -971,6 +996,10 @@ func _changer_de_charge(p: Personne) -> void:
 
 
 func _travailler(p: Personne, dt: float) -> void:
+	if p.ordre.type == "abriter":
+		if not village.batiments.has(p.bat()) or not village.en_service(village.batiments[p.bat()]):
+			quitter_l_abri(p)
+		return
 	if not p.obeit() and village.zones.pause(p, dt):
 		return
 	if p.ordre.type in Zones.GESTES:
@@ -1278,6 +1307,8 @@ func but_de(n: int) -> int:
 func _ecarter(dt: float) -> void:
 	var cases := {}   # case de 1 m → ceux qui s'y tiennent : on ne compare que des voisins
 	for b in gens:
+		if b.dedans():
+			continue
 		var ici := Vector2i(b.pos.floor())
 		var voisins: Array[Personne] = []
 		for y in range(ici.y - 1, ici.y + 2):
@@ -1302,13 +1333,13 @@ func _ecarter(dt: float) -> void:
 				var q: Vector2 = p.pos + d * float(e[1]) * minf(0.9 * dt, 0.62 - l)
 				if monde.libre(monde.maille(q)):
 					p.pos = q
-	for a in gens:   # une machine prend plus de place
-		if a.arme != "machine":
+	for a in gens:   # un engin de siège prend plus de place
+		if not combat.siege(a):
 			continue
 		for b in gens:
 			var d := b.pos - a.pos
-			var loin := MACHINE_R * (2.0 if b.arme == "machine" else 1.0)
-			if b == a or b.etat == "travail" or d.length() >= loin or (b.arme == "machine" and b.etat == "combat" and b.chemin.is_empty()):
+			var loin := MACHINE_R * (2.0 if combat.siege(b) else 1.0)
+			if b == a or b.etat == "travail" or d.length() >= loin or (combat.siege(b) and b.etat == "combat" and b.chemin.is_empty()):
 				continue
 			var q: Vector2 = b.pos + (d.normalized() if d.length() > 0.01 else Vector2.from_angle(b.n * 2.1)) * minf(1.2 * dt, loin - d.length())
 			if monde.libre(monde.maille(q)):
@@ -1354,6 +1385,8 @@ func activite(p: Personne) -> String:
 		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre " + ("à la " if village.age >= 3 else "au ") + village.lieu()
 	if p.ordre.type in Zones.GESTES:
 		return village.zones.activite(p)
+	if p.ordre.type == "abriter":
+		return "À l'abri du château" if p.etat == "travail" else "Court s'abriter au château"
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:

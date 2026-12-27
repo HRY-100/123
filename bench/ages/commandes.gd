@@ -10,12 +10,14 @@ const Age := preload("res://bench/ages/age1.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const Kit := preload("res://bench/ui/kit.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
 const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_effacer": ""}   # ni pour une zone
 const VIE := Color(0.45, 0.85, 0.35)       # sur le paysage, les mêmes à tous les âges
 const ENNEMI := Color(0.97, 0.27, 0.2)
+const CASERNES := ["camp_militaire", "chateau", "arsenal"]   # là où se forment des soldats
 const SEUIL := 7.0               # px : au-delà, le clic devient un rectangle
 const DOUBLE_MS := 350
 const BORD := 10.0               # px du bord de l'image où la vue glisse
@@ -78,7 +80,7 @@ func _boite(p: Vector2, haut := 1.8, large := 0.45, marge := 5.0) -> Rect2:
 
 ## Une machine de siège se vise tout entière, et pas seulement celui qui la pousse.
 func _boite_de(p) -> Rect2:
-	return _boite(p.pos, 2.3, 1.3) if p is Gens.Personne and p.arme == "machine" else _boite(p.pos)
+	return _boite(p.pos, 2.3, 1.3) if p is Gens.Personne and camp.combat.siege(p) else (_boite(p.pos, 2.9, 1.0) if p is Gens.Personne and p.arme == "chevalier" else _boite(p.pos))
 
 
 func personne_sous(e: Vector2) -> Gens.Personne:
@@ -242,6 +244,9 @@ func intention() -> String:
 				return "Aller là (ce champ est à une famille)"
 			if Gens.METIERS.has(b.type):
 				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser", "echoppe": "Fabriquer des biens", "imprimerie": "Imprimer des livres"}[b.type]
+			if b.type == "chateau":
+				var n: int = camp.village.chateaux.places(b)
+				return "S'abriter au château : %s" % ("il est plein" if n == 0 else ("1 place" if n == 1 else "%d places" % n))
 			if b.type == "menuiserie" and (b.chariots > 0 or choix.any(func(p): return p.chariot)):
 				if choix.all(func(p): return p.chariot):
 					return "Rendre le chariot"
@@ -273,7 +278,7 @@ func _dire_attaque(x) -> String:
 		return "Attaquer le pillard sans arme"
 	if x == null or not x.garde:
 		return "Attaquer le pillard"
-	return "Attaquer le garde" if armes.any(func(p): return p.arme != "machine" and camp.combat.repaire.atteint(p, x.pos)) else "Ouvrir une brèche pour l'atteindre"
+	return "Attaquer le garde" if armes.any(func(p): return not camp.combat.siege(p) and camp.combat.repaire.atteint(p, x.pos)) else "Ouvrir une brèche pour l'atteindre"
 
 
 func _dire_assaut(m: Dictionary) -> String:
@@ -283,7 +288,8 @@ func _dire_assaut(m: Dictionary) -> String:
 	if armes.is_empty():
 		return "Il faut des combattants pour attaquer le repaire"
 	if m.type != "maison":
-		return "Abattre la porte" if m.type == "porte" else "Abattre ce mur"
+		var quoi := "Abattre la porte" if m.type == "porte" else "Abattre ce mur"
+		return quoi + (" : très long sans bombarde" if camp.combat.repaire.pierre and not armes.any(func(p): return Age2.COMBATTANTS[p.arme].get("perce", false)) else "")
 	return "Abattre la maison du chef" if armes.any(func(p): return camp.combat.repaire.atteint(p, camp.combat.repaire._approche(p, m))) else "Ouvrir une brèche vers la maison du chef"
 
 
@@ -573,12 +579,12 @@ func _dans_le_piege(b: Dictionary) -> int:
 	return 0
 
 
-## Grande tente ou camp militaire choisi : d'où viennent des personnes. Vide si c'est autre chose.
+## Grande tente, ou bâtiment où se forment des soldats, choisi : d'où viennent des personnes. Vide si c'est autre chose.
 func _d_ou_l_on_vient() -> Dictionary:
 	if objet.get("genre", "") == "tente":
 		return camp.village.batiments[0] if camp.village.monte() else {}
 	var b: Dictionary = camp.village.batiments.get(objet.n, {}) if objet.get("genre", "") == "batiment" else {}
-	return b if not b.is_empty() and b.type == "camp_militaire" and b.fini else {}
+	return b if not b.is_empty() and b.type in CASERNES and b.fini else {}
 
 
 ## Clic droit alors : les personnes qui arrivent iront là, et s'y mettront au travail.
@@ -645,6 +651,18 @@ func installer(type: String, p: Vector2, maj := false) -> void:
 	camp.dessin.reperer(p, 2.0, true)
 
 
+## Les travailleurs choisis entrent au château, tant qu'il y a de la place ; les combattants, eux, vont devant.
+func abriter(b: Dictionary, maj := false) -> void:
+	var qui: Array = ouvriers()
+	var n: int = camp.village.chateaux.places(b) + qui.filter(func(p): return p.ordre.get("type", "") == "abriter" and p.bat() == b.n).size()
+	if qui.size() > n:
+		camp.hud.dire("Le château est plein." if n == 0 else "Le château n'a plus que %d place%s." % [n, "s" if n > 1 else ""])
+	camp.gens.abriter(qui.slice(0, n), b, maj)
+	var armes := choix.filter(func(p): return p.arme != "")
+	if not armes.is_empty():
+		camp.gens.employer(armes, b, maj)
+
+
 func aller(p: Vector2, maj: bool) -> void:
 	var m: float = camp.monde.cote * 0.5 - 4.0
 	p = p.clamp(-Vector2.ONE * m, Vector2.ONE * m)
@@ -692,6 +710,8 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 			var prise := _dans_le_piege(b) if b.type == "piege" else 0
 			if prise > 0 and _capturable(prise):
 				camp.gens.capturer(choix.slice(0, 1), camp.monde.animal(prise), maj)
+			elif b.type == "chateau" and camp.village.en_service(b) and b.fini and not ouvriers().is_empty():
+				abriter(b, maj)
 			else:
 				camp.gens.employer(choix, b, maj)
 		_:
@@ -1003,7 +1023,7 @@ func _draw() -> void:
 		if p in choix and not p.file.is_empty():
 			_file(p)
 	for x in camp.combat.pillards:   # toujours : le rouge les distingue des gens du village
-		_jauge(x, x.VIE, ENNEMI)
+		_jauge(x, x.plein(), ENNEMI)
 	for b in camp.village.batiments.values():
 		if b.has("pv"):
 			_barre(b, b.pv / camp.combat.mur_plein(b), VIE)
@@ -1023,7 +1043,7 @@ func _draw() -> void:
 			_barre(b, b.file[rangs[k]].t / camp.village.duree(b.file[rangs[k]].quoi), Kit.LIMBE, k)
 	for m in camp.combat.repaire.pieces.values():
 		if m.vie < Repaire.plein(m) or objet == {"genre": "repaire", "n": m.n}:
-			_barre_a(m.pos, 5.2 if m.type == "maison" else 3.2, m.vie / Repaire.plein(m), ENNEMI)
+			_barre_a(m.pos, (5.2 if m.type == "maison" else 3.2) * (1.6 if camp.combat.repaire.pierre else 1.0), m.vie / Repaire.plein(m), ENNEMI)
 	var source := _d_ou_l_on_vient()
 	if source.get("ralliement", {}).has("pos"):
 		_trait([camp.village.centre(source), source.ralliement.pos])
@@ -1042,7 +1062,7 @@ func _jauge(p, plein: float, col: Color) -> void:
 
 
 func _place_jauge(p) -> Rect2:
-	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + (2.9 if p is Gens.Personne and p.arme == "machine" else 2.05), p.pos.y)
+	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + ((2.9 if camp.combat.siege(p) else (3.3 if p.arme == "chevalier" else 2.05)) if p is Gens.Personne else 2.05), p.pos.y)
 	if camp._cam.is_position_behind(tete):
 		return Rect2()
 	var l := clampf(2300.0 / camp.dist, 26.0, 64.0)

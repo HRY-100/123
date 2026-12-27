@@ -215,6 +215,8 @@ func _ready() -> void:
 		hud.accueillir()
 	if perdu:
 		hud.dire("Ce camp n'a pas pu être relu : un nouveau commence. L'ancien fichier est gardé à côté.")
+	elif not _repris.is_empty() and village.age >= 4 and int(_repris.get("version", 0)) < 14 and combat.repaire.debout():
+		hud.evenement("repaire_refait", {})   # pendant qu'on n'y était pas
 	if _repris.is_empty() and (_ville_de_planete() or _auto()):   # la planète montre ce qui y est fondé
 		enregistrer()
 	_arrivee()
@@ -405,6 +407,8 @@ func _peupler() -> void:
 			combat.repaire.installer()
 		village.cite.lire((_repris.get("village", {}) as Dictionary).get("cite", {}))
 		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
+		if village.age >= 4 and int(_repris.get("version", 0)) < 14:   # partie d'avant l'armée de l'Âge IV
+			combat.repaire.fortifier()
 	if _repris.has("fertiles"):
 		for f in _repris.fertiles:
 			monde.fertiles.append({"pos": Vector2(f[0], f[1]), "r": float(f[2])})
