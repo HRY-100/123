@@ -229,7 +229,7 @@ func intention() -> String:
 			if b.get("chez", 0) > 0:
 				return "Aller là (ce champ est à une famille)"
 			if Gens.METIERS.has(b.type):
-				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser"}[b.type]
+				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser", "echoppe": "Fabriquer des biens", "imprimerie": "Imprimer des livres"}[b.type]
 			if b.type == "menuiserie" and (b.chariots > 0 or choix.any(func(p): return p.chariot)):
 				if choix.all(func(p): return p.chariot):
 					return "Rendre le chariot"

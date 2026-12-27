@@ -180,11 +180,16 @@ const POUVOIR_J := 15.0                # jours avant de recommencer
 const APPEL_J := 5.0
 const APPEL := 2.0
 ## Personnes employées, en plus de celles qui cultivent, élèvent et fabriquent : bâtiment → [combien, homme, femme].
-const POSTES := {
+## age4.gd y ajoute les siens.
+static var POSTES := {
 	"marche": [4, "Marchand", "Marchande"], "civique": [4, "Scribe", "Scribe"], "temple": [2, "Prêtre", "Prêtresse"], "metallurgie": [2, "Forgeron", "Forgeronne"],
 	"menuiserie": [2, "Charpentier", "Charpentière"], "stockage": [2, "Magasinier", "Magasinière"], "grenier": [2, "Grenetier", "Grenetière"],
 }
-const METIERS := {"parcelles": ["Paysan", "Paysanne"], "fermette": ["Paysan", "Paysanne"], "ferme": ["Éleveur", "Éleveuse"], "poterie": ["Potier", "Potière"], "tissage": ["Tisserand", "Tisserande"]}
+static var METIERS := {"parcelles": ["Paysan", "Paysanne"], "fermette": ["Paysan", "Paysanne"], "ferme": ["Éleveur", "Éleveuse"], "poterie": ["Potier", "Potière"], "tissage": ["Tisserand", "Tisserande"]}
+
+## Ce que l'on peut connaître et bâtir à l'Âge III.
+static var EVOS_III := Age2.EVOS_II.merged(EVOS)
+static var BATS_III := Age2.BATS_II.merged(BATS).merged(LOGIS)
 
 ## Prénoms des descendants : une racine, puis la fin d'une femme ou d'un homme.
 const RACINES := ["Ael", "Ant", "Aur", "Caec", "Cass", "Claud", "Corn", "Dec", "Dom", "Fab", "Flav", "Hort", "Jul", "Liv",

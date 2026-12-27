@@ -35,7 +35,7 @@ var _t := 0.0
 var _du := 0.0                         # part d'unité déjà due à la réserve
 var _familles := 0                     # habitants que l'on ne voit pas : la famille de chacun
 var _marches := []                     # marchés en service
-var _relais := []                      # et villages, où les paysans portent aussi leurs récoltes
+var _relais := []                      # avec les villages et les domaines, où les paysans portent aussi leurs récoltes
 
 
 # --- Ouvrir, tracer ----------------------------------------------------------------------------------
@@ -487,7 +487,7 @@ func metier(p) -> String:
 	return Age3.POSTES[type][1 + int(p.femme)] if Age3.POSTES.has(type) else "Sans métier"
 
 
-## Où ce paysan porte son grain : le marché ou le village le plus proche. Rien avant le marché : il le dépose comme les autres.
+## Où ce paysan porte son grain : le marché, le village ou le domaine le plus proche. Rien avant le marché : il le dépose comme les autres.
 func debouche(p) -> Array:
 	if p.porte != "grain" or _marches.is_empty() or maison(p).champ == 0:
 		return []
@@ -502,6 +502,7 @@ func livrer(p) -> int:
 
 ## Une récolte : votre part, la table du paysan, et le reste au marché, qu'il lui paie.
 func _partager(n: float, b: Dictionary, p) -> int:
+	n = village.moudre(n)
 	_du += n * part / 100.0
 	var a := int(_du)
 	_du -= a
@@ -637,10 +638,10 @@ func deloger(b: Dictionary) -> void:
 
 # --- Le temps passe -----------------------------------------------------------------------------------------
 
-## Les marchés en service, et les villages.
+## Les marchés en service, et là où les paysans portent aussi leur grain : les villages, les domaines.
 func relever() -> void:
 	_marches = village.actifs("marche")
-	_relais = _marches + village.actifs("bourg")
+	_relais = _marches + village.actifs("bourg") + village.actifs("domaine")
 
 
 func avancer(dt: float) -> void:
@@ -770,7 +771,7 @@ func lancer(quoi: String) -> bool:
 			b.merge({"phase": "preparer", "travail": 0.0, "grain": 0.0}, true)
 			d.champs += 1
 			var chez: Dictionary = _bat(int(b.get("chez", 0)))
-			d.garde += village.garder("nourriture", int(n)) if chez.is_empty() or _marches.is_empty() else _partager(n, chez, village.gens.personne(chez.habitant))
+			d.garde += village.garder("nourriture", int(village.moudre(n))) if chez.is_empty() or _marches.is_empty() else _partager(n, chez, village.gens.personne(chez.habitant))
 	village._dire("pouvoir", d)
 	return true
 

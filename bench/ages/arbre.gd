@@ -24,10 +24,10 @@ func _init() -> void:
 func montrer() -> void:
 	Kit.vider(corps)
 	var v = camp.village
-	var neufs: Array = Age4.FORMES.keys() if v.age > 3 else []
+	var neufs: Array = Age4.FORMES.keys().filter(func(x): return v.forme(x).modele == Age4.FORMES[x].modele) if v.age > 3 else []   # de même pour l'Âge IV
 	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
 	if v.age > 3:
-		_age(4, "Âge IV · ", [], [], neufs)
+		_age(4, "Âge IV · ", Age4.BRANCHES, Age4.EVOS.keys(), neufs + Age4.BATS.keys())
 	if v.age > 2:
 		_age(3, "Âge III · ", Age3.BRANCHES, Age3.EVOS.keys(), changes + Age3.BATS.keys())
 	changes += neufs
@@ -127,11 +127,14 @@ func _evolution(code: String) -> Control:
 
 func _batiment(type: String) -> Control:
 	var v = camp.village
-	var info: Dictionary = v.forme(type)
+	var info: Dictionary = v.neuf(type)
 	var n: int = v.actifs(type).size()
 	var inactifs: int = v.finis(type).size() - n
 	var etat := "acquis" if n > 0 else ("possible" if v.verrou(type) == "" else "verrou")
 	var bas: String = Ordres.prix_texte(v.prix_bat(type)) if etat == "possible" else v.verrou(type)
+	if type == "halle":   # elle ne se bâtit pas
+		etat = "acquis" if n > 0 else "verrou"
+		bas = "Votre marché la devient avec les Réseaux marchands"
 	if n > 0:
 		bas = "En service : %d" % n + (" · sans route : %d" % inactifs if inactifs > 0 else "")
 	elif inactifs > 0:

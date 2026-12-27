@@ -22,7 +22,8 @@ const BATIR := {"logement": ["abri", "hutte"], "nourriture": ["garde_manger", "c
 	"betes": ["enclos", "ferme"], "champs": ["parcelles", "grenier"]}
 const BATIR_II := {"logement": ["maison"], "nourriture": ["garde_manger", "camp_peche"], "bois": ["reserve", "stockage"], "pierre": ["reserve", "stockage"], "distance": ["stockage", "garde_manger", "reserve"],
 	"betes": ["enclos", "ferme"], "champs": ["parcelles", "point_eau", "grenier"], "zones": ["grenier", "marche"]}
-const OBJETS := {"poterie": ["poterie", "Poteries"], "tissu": ["tissu", "Tissus"], "or": ["or", "Or"]}   # n'apparaissent que s'il y en a
+const BATIR_IV := {"champs": ["parcelles", "point_eau", "domaine", "grenier"]}   # le reste comme avant
+const OBJETS := {"poterie": ["poterie", "Poteries"], "tissu": ["tissu", "Tissus"], "bien": ["bien", "Biens d'artisans"], "livre": ["livre", "Livres"], "or": ["or", "Or"]}   # n'apparaissent que s'il y en a
 const RES := PlanCamp.RES
 const REGARD := 1.0         # s entre deux mises à jour quand le temps passe
 
@@ -355,8 +356,8 @@ func reserves() -> Array:
 ## L'atelier d'où vient cet objet ; pour l'or, le marché, ou l'atelier qui fait les échanges.
 func _voir_atelier(objet: String) -> void:
 	var v = camp.village
-	for b in (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage"):
-		if objet in ["or", v.objet_de(b.type)]:
+	for b in (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie"):
+		if objet == v.objet_de(b.type) or objet == "or" and b.type in ["marche", "poterie", "tissage"]:
 			voir_objet(b.n)
 			return
 
@@ -513,7 +514,7 @@ func _actions() -> Array:
 		var ouvertes: Array = Age3.ZONES.keys().filter(func(t): return v.zones.attend(t) == "")
 		return ["Tracez une zone le long d'une route, puis envoyez-y des travailleurs d'un clic droit.",
 			ouvertes.map(func(t): return ["Tracer : " + str(Age3.ZONES[t].nom).to_lower(), "", Age3.ZONES[t].icone, _tracer.bind("zone_" + t)])]
-	var types: Array = (BATIR if v.age == 1 else BATIR_II)[calque]
+	var types: Array = BATIR_IV[calque] if v.age > 3 and BATIR_IV.has(calque) else (BATIR if v.age == 1 else BATIR_II)[calque]
 	for t in types:
 		if v.verrou(t) != "":
 			if dit == "" and boutons.is_empty():
@@ -669,7 +670,7 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I"][mini(v.age, 3) - 1]},
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I"][mini(v.age, 4) - 1]},
 		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():
@@ -680,7 +681,7 @@ func _evolutions() -> Array:
 		o.append_array([_titre("Recherche en cours"), {"t": "lignes", "genre": "barre", "h": 42, "forme": "c", "l": cours}])
 	var boutons := []
 	var dit := ""
-	var ages := [[3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 3 - v.age))
+	var ages := [[4, Age4.EVOS, Age4.BRANCHES], [3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 4 - v.age))
 	for code in ages.reduce(func(l, a): return l + a[1].keys(), []):
 		if v.sait(code) or v.en_recherche(code) or v.verrou(code) != "":
 			continue

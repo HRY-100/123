@@ -174,6 +174,7 @@ static func _vers_la_ville(village, gens: Array) -> Array:
 		o.append(["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d pierres par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE]])
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	o.append(["evolutions", "%d évolutions à chercher" % Age4.EVOS.size(), "L'Artisanat urbain ouvre l'atelier, les Réseaux marchands la Grande Halle, les Techniques de construction les maisons à étages, le chantier naval et l'université. Le Domaine seigneurial cherche tout ce qui touche aux champs."])
 	return o
 
 

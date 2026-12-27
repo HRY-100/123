@@ -485,13 +485,16 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			var note: String = camp.village.note(d.code)
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
 		"caravane":
-			dire("Une caravane est prête : elle va et vient seule entre le marché et %s." % _cite(d.c.vers))
+			dire(("Un navire est prêt : il va et vient seul entre le chantier naval et %s." if d.c.navire else "Une caravane est prête : elle va et vient seule entre le marché et %s.") % _cite(d.c.vers))
 			_montre = REFAIRE
 		"caravane_rentree":
 			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
 			_montre = REFAIRE
 		"caravane_partie":
-			_dire_une_fois("Plus de marché : les caravanes s'en vont.")
+			_dire_une_fois("Plus de chantier naval : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont.")
+		"halle":
+			dire("Le marché devient la Grande Halle, le monument du commerce.", 5.0)
+			_montre = REFAIRE
 		"alliance":
 			dire("Alliance avec %s : %d défenseurs viendront à chaque raid, et la taxe disparaît." % [_cite(d.vers), Age3.RENFORTS], 6.0)
 			_montre = REFAIRE
@@ -508,7 +511,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"echange":
 			dire("Échange fait : + %d %s." % [d.garde, camp.village.nom_res(d.res, d.garde)])
 		"attelage":
-			dire("%s mène un chariot : 5 charges à la fois." % d.p.nom if d.p.chariot else "%s a rendu son chariot." % d.p.nom)
+			dire("%s mène un chariot : %d charges à la fois." % [d.p.nom, camp.village.charges()] if d.p.chariot else "%s a rendu son chariot." % d.p.nom)
 		"sans_chariot":
 			dire("Il n'y a plus de chariot ici.")
 		"sans_bateau":
@@ -1014,12 +1017,12 @@ func _etat_batiment(b: Dictionary) -> String:
 	match b.type:
 		"fermette", "logis": return _etat_logis(b)
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
-		"poterie", "tissage":
+		"poterie", "tissage", "echoppe", "imprimerie":
 			var objet: String = v.objet_de(b.type)
 			var attend: String = v.manque_atelier(b)
 			var n: int = camp.gens.occupes(b.n, "fabriquer")
 			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, Age2.PAR_ATELIER,
-				"\n%d bois par poterie" % Age2.CUISSON if objet == "poterie" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
+				"\n%s par %s" % [Ordres.prix_texte(v.matieres(objet)), objet] if objet != "tissu" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
 				"\nAttend %s" % attend if attend != "" and n > 0 else ""]
 		"camp_militaire":
 			var l := []
@@ -1028,6 +1031,15 @@ func _etat_batiment(b: Dictionary) -> String:
 				if n > 0:
 					l.append("%s : %d" % [v.nom(a), n])
 			return ("  ·  ".join(l) if not l.is_empty() else v.infos(b).sert + (". Cherchez l'Infanterie organisée" if not v.sait("3E1") else "")) + "\nClic droit sur la carte : là où iront les soldats"
+		"chantier_naval":
+			if v.quai(b) == Vector2.INF:
+				return "L'eau est trop basse ici pour un navire"
+			var l: Array = v.cite.du_marche(b.n)
+			return "%s sur %d, dont %d en voyage\nIls vont et viennent par la rivière" % [_pluriel(l.size(), "navire"), Age4.NAVIRES, l.filter(func(c): return c.etat != "charge").size()] if v.sait("4C1") else v.infos(b).sert
+		"universite":
+			return v.infos(b).sert + ("\nRecherches plus courtes d'un quart, grâce aux livres" if v.sait("4B3") else "")
+		"grenier":
+			return v.infos(b).sert + ("\nLe grain moulu nourrit un quart de plus" if v.sait("4B2") else "")
 		"menuiserie":
 			var menes: int = camp.gens.gens.filter(func(p): return p.chariot).size()
 			return "%s ici, %d en route\nClic droit : en prendre un, ou le rendre" % [_pluriel(b.chariots, "chariot"), menes] if b.chariots + menes > 0 else v.infos(b).sert

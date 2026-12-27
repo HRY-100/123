@@ -1,6 +1,7 @@
 # Âge IV, Moyen Âge : le bâtiment administratif et ce qui se refait rue par rue. Deux fermes à toit de chaume (6 m sur
 # 6), deux maisons de quartier et la maison posée à la main (10 m sur 10). Soubassement de moellons, pans de bois et
-# chaux, étage en saillie sur la rue, pignon aigu, tuile ou chaume. Façade vers -Y, sur la route.
+# chaux, étage en saillie sur la rue, pignon aigu, tuile ou chaume. Façade vers -Y, sur la route. Les Techniques de
+# construction ajoutent un étage aux maisons (« _ETAGE »).
 
 import math
 
@@ -205,8 +206,8 @@ def fermette_b(m, d, r):
 
 # --- Les maisons de ville ------------------------------------------------------------------------------
 
-def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, moellons=True, toile="camp", d=True):
-    """Pignon sur la rue : rez-de-chaussée de moellons, étage en saillie à pans de bois, toit aigu de tuiles."""
+def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, moellons=True, toile="camp", d=True, etages=1):
+    """Pignon sur la rue : rez-de-chaussée de moellons, étages en saillie à pans de bois, toit aigu de tuiles."""
     if moellons:
         m.boite((x, y, h1 * 0.5), (W, D, h1), "moellons", 0.03)
         for s in (-1, 1):                                                         # chaînes d'angle
@@ -232,6 +233,17 @@ def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, m
         for k in (2, 3):
             p.fen(m, E[k], t, h1 + 0.8, 0.55, 0.9, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 1), piece=(k * 5 + int(t * 4)) % 16)
     z = h1 + h2
+    if etages > 1:                                                                # le second, en saillie sur le premier
+        _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.3)
+        y2, D2, h2 = y2 - 0.13, D2 + 0.26, 2.05
+        _pans(m, x, y2, W2, D2, z, h2, 0.95)
+        E = cotes(x, y2, W2, D2)
+        for (i, t) in enumerate(_baies(W2, 0.95)):
+            p.fen(m, E[0], t, z + 0.65, 0.62, 1.0, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 2), piece=(i * 3 + 7 + int(x * 5)) % 16)
+        for t in _baies(D2, 0.95, (1, _travees(D2, 0.95) - 2)):
+            for k in (2, 3):
+                p.fen(m, E[k], t, z + 0.7, 0.55, 0.9, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 1), piece=(k * 3 + int(t * 4)) % 16)
+        z += h2
     for s in (-1, 1):
         _pignon(m, x, y2 + s * D2 * 0.5, W2, z, ht, s)
     p.fen(m, E[0], 0.0, z + ht * 0.16, 0.5, 0.7, "bois_sombre", ep=0.16, bord=0.08, croix=(1, 1), piece=9)
@@ -239,13 +251,13 @@ def _maison(m, x, y, W, D, h1, h2, ht, saillie=0.35, porte=0.0, boutique=None, m
     _rives(m, x, y2, W2, D2, z, ht, 0.3)
 
 
-def logis(m, d, r):
+def logis(m, d, r, etages=1):
     """Deux maisons mitoyennes, le pignon sur la rue, une échoppe chacune ; derrière, la cour, le puits et le bois."""
     p.sol(m, r, 4.95, 4.95, "sol", irreg=0.03)
     _dallage(m, r, 4.6, 4.6, 1.2)
-    _maison(m, -1.75, -0.55, 3.35, 5.7, 2.6, 2.3, 3.0, 0.4, -0.95, 0.65)
-    _maison(m, 1.8, -0.75, 3.3, 5.3, 2.5, 2.1, 2.7, 0.35, 0.95, -0.65, False, "lin")
-    _cheminee(m, -0.05, 0.9, 2.4, 8.0)
+    _maison(m, -1.75, -0.55, 3.35, 5.7, 2.6, 2.3, 3.0, 0.4, -0.95, 0.65, etages=etages)
+    _maison(m, 1.8, -0.75, 3.3, 5.3, 2.5, 2.1, 2.7, 0.35, 0.95, -0.65, False, "lin", etages=etages)
+    _cheminee(m, -0.05, 0.9, 2.4, 5.9 + 2.1 * etages)
     # L'enseigne en potence, à la couleur du joueur.
     m.barre((-0.05, -3.6, 4.2), (-0.05, -4.45, 4.2), 0.035, "fer_forge", 5)
     p.banniere(m, -0.05, -4.05, 4.18, 0.55, 0.85, (1, 0))
@@ -263,19 +275,20 @@ def logis(m, d, r):
     _claie_basse(m, r, (4.3, 2.4), (4.3, 4.45), 0.9)
 
 
-def logis_b(m, d, r):
+def logis_b(m, d, r, etages=1):
     """Une grande maison d'angle, sa tourelle d'escalier et son jardin clos de murs."""
     p.sol(m, r, 4.95, 4.95, "sol", irreg=0.03)
     _dallage(m, r, 4.6, 4.6, 1.2)
-    _maison(m, -1.05, -0.6, 4.4, 5.9, 2.7, 2.35, 3.5, 0.45, 1.35, -0.75)
-    _cheminee(m, -2.35, 1.3, 4.6, 8.9)
+    _maison(m, -1.05, -0.6, 4.4, 5.9, 2.7, 2.35, 3.5, 0.45, 1.35, -0.75, etages=etages)
+    haut = 2.05 * (etages - 1)
+    _cheminee(m, -2.35, 1.3, 4.6 + haut, 8.9 + haut)
     # Tourelle d'escalier, au coin.
-    m.cylindre((1.75, 0.6, 2.95), 0.95, 5.9, "moellons", 14)
-    for (a, z) in ((60, 1.1), (100, 2.6), (60, 4.1)):
+    m.cylindre((1.75, 0.6, 2.95 + haut * 0.5), 0.95, 5.9 + haut, "moellons", 14)
+    for (a, z) in ((60, 1.1), (100, 2.6), (60, 4.1), (100, 5.6), (60, 7.1))[:2 + etages + (etages > 1)]:
         x, y = p.pol(1.75, 0.6, 0.95, a)
         m.boite((x, y, z), (0.22, 0.22, 0.6), "ombre", 0.02, math.radians(a))
-    m.revolution([(1.2, 0.0), (0.95, 0.25), (0.45, 1.5), (0.0, 2.6)], (1.75, 0.6, 5.85), "tuile_ocre", 14)
-    m.sphere((1.75, 0.6, 8.5), 0.1, "bronze", 8, 6)
+    m.revolution([(1.2, 0.0), (0.95, 0.25), (0.45, 1.5), (0.0, 2.6)], (1.75, 0.6, 5.85 + haut), "tuile_ocre", 14)
+    m.sphere((1.75, 0.6, 8.5 + haut), 0.1, "bronze", 8, 6)
     # Le jardin, derrière son mur bas.
     for (a, b, w, l) in ((3.0, -2.1, 2.6, 0.26), (4.25, 0.9, 0.26, 6.2), (1.9, 4.0, 4.9, 0.26)):
         m.boite((a, b, 0.55), (w, l, 1.1), "moellons", 0.03)
@@ -295,7 +308,7 @@ def logis_b(m, d, r):
     _tonneau(m, 0.95, 2.95)
 
 
-def maison(m, d, r):
+def maison(m, d, r, etages=1):
     """La maison que l'on bâtit soi-même : trois niveaux, toit à deux pans sur la rue, lucarnes, galerie sur la cour."""
     p.sol(m, r, 4.7, 4.6, "sol", irreg=0.05)
     _dallage(m, r, 4.2, 4.2, 1.2)
@@ -323,6 +336,18 @@ def maison(m, d, r):
         for t in _baies(D2, 0.95, (1, 3)):
             p.fen(m, E[k], t, 3.4, 0.6, 0.9, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 1), piece=k + 6)
     z, ht = 4.8, 3.3
+    if etages > 1:                                                                 # un étage de plus, en saillie
+        _corbeaux(m, x, y2 - D2 * 0.5, W2, z, 0.3, 7)
+        y2, D2 = y2 - 0.13, D2 + 0.26
+        _pans(m, x, y2, W2, D2, z, 2.1, 0.95)
+        E = cotes(x, y2, W2, D2)
+        for (i, t) in enumerate(_baies(W2, 0.95)):
+            for k in (0, 1):
+                p.fen(m, E[k], t, z + 0.7, 0.62, 0.95, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 2), piece=i * 4 + 2 + k)
+        for k in (2, 3):
+            for t in _baies(D2, 0.95, (1, 3)):
+                p.fen(m, E[k], t, z + 0.72, 0.6, 0.9, "bois_sombre", ep=0.12, bord=0.09, croix=(1, 1), piece=k + 9)
+        z += 2.1
     for s in (-1, 1):                                                              # pignons sur les côtés
         q = x + s * W2 * 0.5
         m.loft([[(q - s * e, yy, zz) for (yy, zz) in ((y2 - D2 * 0.5, z), (y2 + D2 * 0.5, z), (y2, z + ht))] for e in (0.0, 0.14)], "enduit_chaux")
@@ -331,13 +356,13 @@ def maison(m, d, r):
     p.toit(m, x, y2, W2, D2, z, ht, "tuile_ocre", 0.32, 0.17, "X")
     for s in (-1, 1):                                                              # lucarnes
         lx, ly = x + s * 1.55, y2 - D2 * 0.5 + 0.75
-        m.boite((lx, ly + 0.3, 5.75), (0.95, 1.7, 1.2), "enduit_chaux")
+        m.boite((lx, ly + 0.3, z + 0.95), (0.95, 1.7, 1.2), "enduit_chaux")
         L = cotes(lx, ly + 0.3, 0.95, 1.7)
-        p.fen(m, L[0], 0.0, 5.45, 0.5, 0.7, "bois_sombre", ep=0.12, bord=0.1, croix=(1, 1), piece=11)
-        _pignon(m, lx, ly - 0.55, 0.95, 6.35, 0.65, -1)
-        p.toit(m, lx, ly + 0.45, 0.95, 2.0, 6.35, 0.65, "tuile_ocre", 0.16, 0.12, "Y")
+        p.fen(m, L[0], 0.0, z + 0.65, 0.5, 0.7, "bois_sombre", ep=0.12, bord=0.1, croix=(1, 1), piece=11)
+        _pignon(m, lx, ly - 0.55, 0.95, z + 1.55, 0.65, -1)
+        p.toit(m, lx, ly + 0.45, 0.95, 2.0, z + 1.55, 0.65, "tuile_ocre", 0.16, 0.12, "Y")
     for s in (-1, 1):
-        _cheminee(m, x + s * 2.35, y2 + 0.75, 6.4, 8.95)
+        _cheminee(m, x + s * 2.35, y2 + 0.75, z + 1.6, z + 4.15)
     m.barre((1.05, -2.6, 4.4), (1.05, -3.75, 4.4), 0.035, "fer_forge", 5)
     p.banniere(m, 1.05, -3.3, 4.37, 0.6, 1.0, (1, 0))
     p.tas_bois(m, r, -2.0, 3.1, 1.7, True, 0)
@@ -346,6 +371,18 @@ def maison(m, d, r):
     m.boite((-1.5, -3.0, 0.4), (1.3, 0.34, 0.08), "bois_taille", 0.02)
     for s in (-1, 1):
         m.boite((-1.5 + s * 0.5, -3.0, 0.2), (0.1, 0.3, 0.34), "bois_taille", 0.01)
+
+
+def logis_etage(m, d, r):
+    logis(m, d, r, 2)
+
+
+def logis_b_etage(m, d, r):
+    logis_b(m, d, r, 2)
+
+
+def maison_etage(m, d, r):
+    maison(m, d, r, 2)
 
 
 # --- Le bâtiment administratif ------------------------------------------------------------------------------

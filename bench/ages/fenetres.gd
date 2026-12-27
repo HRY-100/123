@@ -49,6 +49,8 @@ static func dire_age(t: String) -> String:
 			m[1] = m[1].replace("centre", "bâtiment").replace("cité", "ville")
 	for m in maison + [["des parcelles ou une ferme", "un champ, un élevage, une poterie ou un tissage"], ["a grande tente", "a maison communautaire"], ["rbre de l'Âge I", "rbre des évolutions"], ["tout le camp", "tout le village"], ["une ferme", "un enclos d'élevage"], ["des parcelles", "un champ"]]:
 		t = t.replace(m[0], m[1])
+	if Kit.age > 3:
+		t = t.replace("une poterie ou un tissage", "un atelier ou une imprimerie")
 	return t
 
 

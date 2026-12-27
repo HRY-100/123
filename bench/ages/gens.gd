@@ -23,7 +23,9 @@ const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true],
 const RACINES := ["Ag", "Bel", "Dar", "En", "Gor", "Hal", "Ir", "Jen", "Kel", "Lun", "Mar", "Nor", "Or", "Pel", "Ran", "Sel", "Tor", "Ul", "Var", "Yen", "Zel", "Bran", "Ten", "Sor", "Mil", "Ket"]
 const MODES := ["recolter", "cultiver", "elever"]                 # travaux où l'on rapporte une charge
 const SOUCIS := ["impossible", "epuise", "complet", "plein", "inactif"]
-const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer"}   # ce que l'on fait à ce bâtiment
+const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer"}   # ce que l'on fait à ce bâtiment
+const OUVRAGES := {"poterie": ["Va à la poterie", "Façonne une poterie"], "tissage": ["Va tisser", "Tisse"],   # en y allant, puis en y travaillant
+	"echoppe": ["Va à l'atelier", "Travaille le bois et la pierre"], "imprimerie": ["Va à l'imprimerie", "Imprime un livre"]}
 
 
 class Personne extends RefCounted:
@@ -79,7 +81,7 @@ var monde: Monde
 var village: Village
 var combat: Combat
 var gens: Array[Personne] = []
-var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0}
+var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
 var lances: Array[Dictionary] = []     # en l'air : {de, animal, t}
 var sur := Callable()                  # (événement, données) : affichage et interface
 var _numero := 1                       # de la prochaine personne ; celui d'un mort ne resservira pas
@@ -727,7 +729,7 @@ func en_bateau(n: int) -> int:
 
 ## Ce que cette personne porte avant de rentrer, et ce qu'elle récolte par seconde.
 func capacite(p: Personne, genre: String) -> int:
-	return village.capacite(genre) * (int(Age2.PECHE) if p.bateau > 0 else (Age2.CHARGES if p.chariot else 1))
+	return village.capacite(genre) * (int(Age2.PECHE) if p.bateau > 0 else (village.charges() if p.chariot else 1))
 
 
 func cadence(p: Personne, genre: String) -> float:
@@ -974,10 +976,11 @@ func _vider(p: Personne) -> void:
 			_dire("depot", {"p": p, "res": Monde.RES_NOURRITURE, "combien": garde, "garde": garde})
 	elif p.charge > 0:
 		var res: String = Monde.GENRES[p.porte].res
-		var garde: int = village.garder(res, p.charge)
-		if garde < p.charge:   # la réserve est pleine
+		var n := roundi(village.moudre(p.charge)) if p.porte == "grain" else p.charge
+		var garde: int = village.garder(res, n)
+		if garde < n:   # la réserve est pleine
 			_dire("plein", {"p": p})
-		_dire("depot", {"p": p, "res": res, "combien": p.charge, "garde": garde})
+		_dire("depot", {"p": p, "res": res, "combien": n, "garde": garde})
 	p.charge = 0
 	if p.ordre.has("reprendre") and p.file.is_empty():
 		_commencer(p, p.ordre.reprendre)
@@ -1247,12 +1250,10 @@ func activite(p: Personne) -> String:
 			"elever": return "Soigne les bêtes" if p.etat == "travail" else "Va " + ("à la ferme" if village.forme("ferme").nom.begins_with("Ferme") else "à l'enclos")
 			"chariot": return "Ramène le chariot" if p.chariot else "Va prendre un chariot"
 			"fabriquer":
-				var poterie: bool = b.get("type", "") == "poterie"
+				var dit: Array = OUVRAGES.get(b.get("type", ""), OUVRAGES.tissage)
 				if p.etat != "travail":
-					return "Va à la poterie" if poterie else "Va tisser"
-				if p.temps >= 1.0 and not b.is_empty():
-					return "Attend " + village.manque_atelier(b)
-				return "Façonne une poterie" if poterie else "Tisse"
+					return dit[0]
+				return "Attend " + village.manque_atelier(b) if p.temps >= 1.0 and not b.is_empty() else dit[1]
 			"cultiver":
 				if p.etat != "travail" or b.is_empty():
 					return "Va au champ"

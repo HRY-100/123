@@ -17,9 +17,10 @@ const Zones := preload("res://bench/ages/zones.gd")
 const Crise := preload("res://bench/ages/crise.gd")
 const Rues := preload("res://bench/ages/rues.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
-const AU_BORD := ["camp_peche", "aqueduc"]     # à bâtir au bord de l'eau
+const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
+const QUAI_R := 18.0                   # du bâtiment à l'eau assez profonde (m)
 const SUIVANT := {1: "Âge II", 2: "Âge III", 3: "Âge IV"}   # où mène le passage ; rien au-delà
-const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS]   # celles de chaque âge
+const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS, Age4.EVOS]   # celles de chaque âge
 const VOIES := {1: 1, 2: Age3.SAVOIRS, 3: Age4.SAVOIRS}         # conditions au choix qu'il demande
 const ENTIERS := ["ferme", "bateaux", "chariots", "chez", "champ", "habitant"]   # d'un bâtiment, relus d'un fichier
 
@@ -44,11 +45,12 @@ var acquis := {}                       # évolutions connues : code → true
 var batiments := {}                    # n° → {n, type, pos, tour, fait, fini, file, …} ; 0 : la grande tente
 var sur := Callable()                  # (événement, données) : affichage et interface
 var laine := 0.0                       # tissus que l'on peut encore tisser
+var moulin := false                    # un moulin en service : relevé à chaque pas
 var echanges := {"poterie": 0, "tissu": 0}   # lots donnés aux nomades de passage
 var _suivant := 1
 var _formes := {}                      # type → bâtiment dans sa forme du moment, si elle a changé
 var _refaits := {}                     # les mêmes, une fois leur rue refaite
-var _quais := {}                       # camp de pêche → où ses bateaux accostent
+var _quais := {}                       # camp de pêche, chantier naval → où l'on accoste
 var _porte: Dictionary = Age2.BATS.palissade.merged(Age2.PORTE, true)
 
 
@@ -83,7 +85,14 @@ func refait(type: String) -> Dictionary:
 
 
 func infos(b: Dictionary) -> Dictionary:
+	if b.get("halle", false):
+		return forme("halle")
 	return _porte if b.get("porte", false) else (_refaits[b.type] if b.get("refait", false) else forme(b.type))
+
+
+## Ce type de bâtiment, tel qu'on le bâtit aujourd'hui : à l'Âge IV, déjà dans les matières de l'âge.
+func neuf(type: String) -> Dictionary:
+	return _refaits[type] if age >= 4 and Age4.REFAITS.has(type) else forme(type)
 
 
 ## Ce type de bâtiment, tel qu'il est avec ce que l'on sait.
@@ -101,9 +110,12 @@ func _former() -> void:
 		if sait(Age3.FORMES[type].get("demande2", "")) or not Age3.FORMES[type].has("demande2"):
 			_formes[type] = forme(type).merged(Age3.FORMES[type], true)
 	for type in Age4.FORMES if age >= 4 else {}:
-		_formes[type] = forme(type).merged(Age4.FORMES[type], true)
+		if not Age4.FORMES[type].has("demande2") or sait(Age4.FORMES[type].demande2):
+			_formes[type] = forme(type).merged(Age4.FORMES[type], true)
 	for type in Age4.REFAITS:
 		_refaits[type] = forme(type).merged(Age4.REFAITS[type], true)
+	for type in Age4.ETAGES if sait("4A4") else {}:
+		_refaits[type].merge(Age4.ETAGES[type], true)
 	var rempart: bool = _formes.has("palissade")
 	_porte = forme("palissade").merged(Age3.PORTE if rempart else Age2.PORTE, true)
 	monnaie = sait("3A4")
@@ -111,17 +123,17 @@ func _former() -> void:
 
 ## Évolutions que l'on peut connaître à l'âge en cours.
 func evos() -> Dictionary:
-	return [Age.EVOS, Age2.EVOS_II, Age2.EVOLUTIONS][mini(age, 3) - 1]
+	return [Age.EVOS, Age2.EVOS_II, Age3.EVOS_III, Age2.EVOLUTIONS][mini(age, 4) - 1]
 
 
 ## Ce qu'il faut encore dire d'une évolution ; vide s'il n'y a rien à ajouter.
 static func note(code: String) -> String:
-	return Age2.NOTES.get(code, Age3.NOTES.get(code, ""))
+	return Age2.NOTES.get(code, Age3.NOTES.get(code, Age4.NOTES.get(code, "")))
 
 
 ## Types de bâtiments de l'âge en cours, que l'on pose à la main ; le piège et la palissade en sont.
 func types() -> Array:
-	return ([Age.BATS, Age2.BATS_II, Age2.BATIMENTS][mini(age, 3) - 1] as Dictionary).keys().filter(func(t): return not Age3.LOGIS.has(t))
+	return ([Age.BATS, Age2.BATS_II, Age3.BATS_III, Age2.BATIMENTS][mini(age, 4) - 1] as Dictionary).keys().filter(func(t): return not Age3.LOGIS.has(t) and t != "halle")
 
 
 ## Longueur de mur où l'on passe, dans sa forme du moment.
@@ -175,8 +187,10 @@ func a_la_maison() -> String:
 	return "au" + maison().trim_prefix("le") if age >= 3 else "à " + maison()
 
 
-## Bâtiments terminés de ce type.
+## Bâtiments terminés de ce type ; la Grande Halle est un marché, qui l'est devenu.
 func finis(type: String) -> Array:
+	if type == "halle":
+		return finis("marche").filter(func(b): return b.get("halle", false))
 	return batiments.values().filter(func(b): return b.type == type and b.fini)
 
 
@@ -240,7 +254,7 @@ func _touchee(b: Dictionary) -> bool:
 
 ## Un pont a disparu : qui était dessus regagne la rive, qui allait y passer cherche un autre chemin.
 func repecher() -> void:
-	for x in gens.gens.filter(func(p): return p.bateau == 0) + gens.combat.pillards + cite.caravanes:
+	for x in gens.gens.filter(func(p): return p.bateau == 0) + gens.combat.pillards + cite.caravanes.filter(func(c): return not c.navire):
 		if not monde.terre_ferme(x.pos):
 			var q := monde.point_libre(x.pos)
 			x.pos = q if q != Vector2.INF else x.pos
@@ -332,6 +346,8 @@ func prix_de(quoi: String) -> Dictionary:
 		return [Age2.prix(), Age3.prix(), Age4.prix()][mini(age, 3) - 1]
 	if Age3.EVOS.has(quoi):
 		return Age3.prix_evo(quoi)
+	if Age4.EVOS.has(quoi):
+		return Age4.prix_evo(quoi)
 	return Age.PERSONNE if quoi == "personne" else Age2.prix_evo(quoi)
 
 
@@ -354,7 +370,7 @@ func duree(quoi: String) -> float:
 		return Age.PERSONNE_S
 	if Age2.COMMANDES.has(quoi):
 		return Age2.COMMANDES[quoi].temps
-	return ([Age2.JOURS, Age3.JOURS, Age4.JOURS][mini(age, 3) - 1] if quoi == Age2.PASSAGE else Age.TAILLES[Age2.EVOLUTIONS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0) * (Age3.ECRITURE if sait("3B1") else 1.0)
+	return ([Age2.JOURS, Age3.JOURS, Age4.JOURS][mini(age, 3) - 1] if quoi == Age2.PASSAGE else Age.TAILLES[Age2.EVOLUTIONS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0) * (Age3.ECRITURE if sait("3B1") else 1.0) * (Age4.PRESSE if sait("4B3") else 1.0)
 
 
 ## Ce qui manque en réserve pour payer : « Il manque 30 bois et 10 pierre. » ; vide si tout y est.
@@ -375,7 +391,7 @@ static func dire_prix(prix: Dictionary) -> String:
 static func nom_res(r: String, n := 1) -> String:
 	if r == "or" and monnaie:
 		return "pièce" + ("s" if n > 1 else "")
-	return r + ("s" if n > 1 and r in ["poterie", "tissu"] else "")
+	return r + ("s" if n > 1 and r in ["poterie", "tissu", "bien", "livre"] else "")
 
 
 func _payer(prix: Dictionary, sens := -1) -> void:
@@ -425,6 +441,8 @@ func refus(type: String, p: Vector2, pour = null) -> String:
 			return "À %d m au moins d'un autre village" % int(Age3.BOURG_LOIN)
 	if type in AU_BORD and monde.vers_l_eau(p, 13.0) == Vector2.ZERO:
 		return "À bâtir au bord de l'eau"
+	if type == "chantier_naval" and monde.eau_pres(p, QUAI_R) == Vector2.INF:
+		return "L'eau est trop basse ici pour un navire"
 	if type == "prairie" and _ferme_pour(p).is_empty():
 		return "À moins de %d m d'une ferme d'élevage sans prairie" % int(Age.PRAIRIE_LOIN)
 	return ""
@@ -532,7 +550,20 @@ func batir(b: Dictionary, nb: int, dt: float) -> void:
 			for q in batiments.values():
 				if q.type == "prairie" and q.ferme == 0 and prairie_de(b).is_empty() and q.pos.distance_to(b.pos) < Age.PRAIRIE_LOIN:
 					q.ferme = b.n
+		if b.type == "marche":
+			_elever_la_halle()
 		_dire("bati", {"b": b})
+
+
+## Avec les Réseaux marchands, un marché devient la Grande Halle : celui où on les a cherchés, sinon le plus
+## ancien. Il n'y en a qu'une ; quand elle est démolie, un autre marché prend sa suite.
+func _elever_la_halle(b := {}) -> void:
+	if not sait("4A2") or not finis("halle").is_empty():
+		return
+	var l := [b] if not b.is_empty() and b.type == "marche" else finis("marche")
+	if not l.is_empty():
+		l[0].halle = true
+		_dire("halle", {"b": l[0]})
 
 
 ## Personnes qui bâtissent en ce moment.
@@ -564,6 +595,7 @@ func retirer(b: Dictionary) -> void:
 			q.ferme = 0
 	match b.type:
 		"camp_peche": gens.sans_bateau(b.n)
+		"marche": _elever_la_halle()
 		"fermette", "logis":
 			zones.deloger(b)
 			if batiments.has(b.champ) and b.champ > 0:
@@ -621,6 +653,9 @@ func empeche(b: Dictionary, quoi: String) -> String:
 			return "Il faut une bête apprivoisée et adulte, dans un enclos"
 		if quoi.begins_with("caravane>") and cite.du_marche(b.n).size() + b.file.filter(func(e): return e.quoi.begins_with("caravane>")).size() >= Age3.CARAVANES:
 			return "%d caravanes au plus par marché" % Age3.CARAVANES
+		if quoi.begins_with("navire>"):
+			if cite.du_marche(b.n).size() + b.file.filter(func(e): return e.quoi.begins_with("navire>")).size() >= Age4.NAVIRES:
+				return "%d navires au plus par chantier naval" % Age4.NAVIRES
 		if quoi.begins_with("alliance>"):
 			if cite.allie == quoi.get_slice(">", 1):
 				return "Vous êtes déjà alliés"
@@ -754,6 +789,16 @@ func capacite(genre: String) -> int:
 	return int(c)
 
 
+## Ce qu'un chariot porte, en charges d'une personne.
+func charges() -> int:
+	return Age2.CHARGES * (Age4.COLLIER if sait("4D1") else 1)
+
+
+## Ce que nourrit ce grain : le moulin le moud sans prendre de bras.
+func moudre(grain: float) -> float:
+	return grain * (Age4.MOULIN if moulin else 1.0)
+
+
 ## Unités récoltées par seconde et par personne.
 func cadence(genre: String) -> float:
 	var c := 1.5 if sait("A1") else 1.0
@@ -763,6 +808,8 @@ func cadence(genre: String) -> float:
 		c *= 2.0
 	if genre in ["arbre", "pierre"]:
 		c *= (Age2.RECOLTE if sait("2C3") else 1.0) * (Age3.FER if sait("3A3") else 1.0)
+	if genre == "pierre" and sait("4A3"):
+		c *= Age4.FER
 	if genre == "grain" and sait("3D4"):
 		c *= Age3.ARAIRE
 	return c
@@ -860,6 +907,7 @@ func place(b: Dictionary, de: Vector2, pris: Array, z: int, dedans := false) -> 
 # --- Le temps passe ----------------------------------------------------------------------------
 
 func avancer(dt: float) -> void:
+	moulin = sait("4B2") and not actifs("grenier").is_empty()
 	for b in batiments.values():
 		if not en_service(b):
 			continue
@@ -886,9 +934,14 @@ func tondues() -> int:
 
 # --- Ateliers ------------------------------------------------------------------------------------
 
-## Ce que l'on fabrique ici : « poterie », « tissu », ou rien.
+## Ce que l'on fabrique ici : « poterie », « tissu », « bien », « livre », ou rien.
 static func objet_de(type: String) -> String:
-	return {"poterie": "poterie", "tissage": "tissu"}.get(type, "")
+	return {"poterie": "poterie", "tissage": "tissu", "echoppe": "bien", "imprimerie": "livre"}.get(type, "")
+
+
+## Ce que coûte un de ces objets, en matières ; un tissu se fait avec la laine.
+static func matieres(objet: String) -> Dictionary:
+	return Age4.BIENS[objet].matieres if Age4.BIENS.has(objet) else ({"bois": Age2.CUISSON} if objet == "poterie" else {})
 
 
 ## Ce qui manque pour en fabriquer un de plus ; vide si l'on peut.
@@ -896,19 +949,22 @@ func manque_atelier(b: Dictionary) -> String:
 	var objet := objet_de(b.type)
 	if gens.stock[objet] >= Age2.OBJETS_MAX:
 		return "de la place"
-	if objet == "poterie":
-		return "du bois" if gens.stock.bois < Age2.CUISSON else ""
-	return "de la laine" if laine < 1.0 else ""
+	if objet == "tissu":
+		return "de la laine" if laine < 1.0 else ""
+	var d := matieres(objet)
+	for r in d:
+		if gens.stock[r] < d[r]:
+			return {"bois": "du bois", "pierre": "de la pierre"}[r]
+	return ""
 
 
 func fabriquer(b: Dictionary) -> bool:
 	if manque_atelier(b) != "":
 		return false
 	var objet := objet_de(b.type)
-	if objet == "poterie":
-		gens.stock.bois -= Age2.CUISSON
-	else:
+	if objet == "tissu":
 		laine -= 1.0
+	_payer(matieres(objet))
 	gens.stock[objet] += 1
 	return true
 
@@ -980,6 +1036,8 @@ func _aboutir(b: Dictionary, quoi: String) -> void:
 				_dire("arrivee", {"p": gens.accueillir(b, quoi), "b": b, "nb": 1})
 			elif quoi.begins_with("caravane>"):
 				cite.atteler(b, quoi.get_slice(">", 1))
+			elif quoi.begins_with("navire>"):
+				cite.atteler(b, quoi.get_slice(">", 1), true)
 			elif quoi.begins_with("alliance>"):
 				cite.allier(quoi.get_slice(">", 1))
 			elif Age2.COMMANDES.has(quoi):
@@ -989,6 +1047,8 @@ func _aboutir(b: Dictionary, quoi: String) -> void:
 			else:
 				_apprendre(quoi)
 				_dire("acquis", {"code": quoi, "b": b})
+				if quoi == "4A2":
+					_elever_la_halle(b)
 
 
 ## Une évolution est connue : les bâtiments qu'elle transforme changent de forme tout de suite.
@@ -1012,10 +1072,10 @@ func _ports() -> Array:
 	return actifs("camp_peche").filter(func(c): return quai(c) != Vector2.INF)
 
 
-## Où ses bateaux accostent ; Vector2.INF si l'eau est trop basse devant ce camp.
+## Où ses bateaux ou ses navires accostent ; Vector2.INF si l'eau est trop basse devant ce camp de pêche.
 func quai(b: Dictionary) -> Vector2:
 	if not _quais.has(b.n):
-		_quais[b.n] = monde.eau_pres(b.pos, 18.0)
+		_quais[b.n] = monde.eau_pres(b.pos, QUAI_R)
 	return _quais[b.n]
 
 
@@ -1172,7 +1232,7 @@ func _elever(b: Dictionary, dt: float) -> void:
 # --- Parcelles ---------------------------------------------------------------------------------
 
 func recolte(b: Dictionary) -> float:
-	return Age.RECOLTE * (1.0 if b.fertile else Age.TERRE_PAUVRE) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0) * (Age2.CHAMP if sait("2A1") else 1.0) \
+	return Age.RECOLTE * (Age4.CHARRUE if sait("4B1") else (1.0 if b.fertile else Age.TERRE_PAUVRE)) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0) * (Age2.CHAMP if sait("2A1") else 1.0) \
 		* (Age2.ARROSAGE if arrose(b) else 1.0) * crise.moisson()
 
 

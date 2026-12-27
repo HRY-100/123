@@ -1,19 +1,22 @@
 extends RefCounted
 ## Ce que la cité de l'Âge III ajoute au village : le marché et ses prix, l'impôt, les caravanes et les cités
-## voisines, l'alliance et ses renforts, les villages qui vivent seuls, la ferveur autour des temples. Sans
-## affichage. Les textes et les nombres sont dans age3.gd ; un bâtiment qui n'est pas en service n'y compte pas.
+## voisines, l'alliance et ses renforts, les villages qui vivent seuls, la ferveur autour des temples ; et ce que
+## la ville de l'Âge IV vend de plus : biens d'artisans, livres, navires marchands. Sans affichage. Les textes et
+## les nombres sont dans age3.gd et age4.gd ; un bâtiment qui n'est pas en service n'y compte pas.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const RESSOURCES := ["nourriture", "bois", "pierre"]   # ce que le marché achète et vend
 const BORD := 9.0                      # m du bord de la carte où une caravane disparaît
 const RENFORT_LOIN := 70.0             # d'où arrivent les renforts (m)
 
 var village                            # village.gd
-var cours := {"nourriture": 1.0, "bois": 1.0, "pierre": 1.0}   # prix, par rapport au prix normal
+var cours := {"nourriture": 1.0, "bois": 1.0, "pierre": 1.0, "bien": 1.0, "livre": 1.0}   # prix, par rapport au prix normal
+var achetes := {}                      # ressource → lots achetés, que l'on revendrait sans gain
 var allie := ""                        # cité voisine, ou rien
-var caravanes: Array[Dictionary] = []  # {n, m : marché, vers, etat : charge, part, loin, revient, pos, cap, chemin, pas, t, vitesse}
+var caravanes: Array[Dictionary] = []  # {n, m : marché ou chantier naval, vers, navire, etat : charge, part, loin, revient, pos, cap, chemin, pas, t, vitesse}
 var _impot := 0.0                      # part de pièce déjà due
 var _retour := {}                      # ressource → ce que son cours regagne par seconde
 var _suivant := 1
@@ -28,10 +31,24 @@ func taxe() -> float:
 	return 0.0 if allie != "" else Age3.TAXE
 
 
-## Pièces reçues pour un lot vendu maintenant. Le prix bouge d'abord : revendre ce que l'on vient d'acheter ne
-## rapporte jamais.
+## Unités d'un lot, et ce qu'il vaut au prix normal.
+static func lot(res: String) -> int:
+	return Age4.LOT_BIENS if Age4.BIENS.has(res) else Age3.LOT
+
+
+static func valeur(res: String) -> float:
+	return Age4.valeur(res) if Age4.BIENS.has(res) else Age3.VALEUR
+
+
+## Pièces reçues pour un lot vendu maintenant. Le prix bouge d'abord, et le gain des Réseaux marchands ne va pas à
+## ce que l'on a acheté : le revendre ne rapporte jamais.
 func prix_vente(res: String) -> int:
-	return maxi(1, floori(Age3.VALEUR * maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE)) * (1.0 - taxe())))
+	return maxi(1, floori(valeur(res) * maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE)) * (1.0 - taxe()) * (reseaux() if not achetes.has(res) else 1.0)))
+
+
+## Ce que les Réseaux marchands ajoutent à chaque vente.
+func reseaux() -> float:
+	return Age4.RESEAUX if village.sait("4A2") else 1.0
 
 
 func prix_achat(res: String) -> int:
@@ -45,7 +62,7 @@ func refuse(b: Dictionary, res: String, achat: bool) -> String:
 	if village.crise.genre == "commerce":
 		return "Commerce coupé : les marchands ne passent plus"
 	if not achat:
-		return village.manque_pour({res: Age3.LOT})
+		return village.manque_pour({res: lot(res)})
 	if res == "nourriture" and village.gens.stock.nourriture + Age3.LOT > village.plafond():
 		return "La réserve de nourriture est pleine"
 	return village.manque_pour({"or": prix_achat(res)})
@@ -59,10 +76,15 @@ func echanger(b: Dictionary, res: String, achat: bool) -> bool:
 		stock["or"] -= prix_achat(res)
 		stock[res] += Age3.LOT
 		cours[res] = minf(Age3.COURS_MAX, cours[res] * (1.0 + Age3.BOUGE))
+		achetes[res] = int(achetes.get(res, 0)) + 1
 	else:
 		stock["or"] += prix_vente(res)
-		stock[res] -= Age3.LOT
+		stock[res] -= lot(res)
 		cours[res] = maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE))
+		if achetes.has(res):
+			achetes[res] -= 1
+			if achetes[res] <= 0:
+				achetes.erase(res)
 	_retour[res] = absf(cours[res] - 1.0) / (Age3.RETOUR_J * Age.JOUR)
 	return true
 
@@ -74,6 +96,8 @@ func avancer(dt: float) -> void:
 	for res in cours:
 		if cours[res] != 1.0:
 			cours[res] = move_toward(cours[res], 1.0, float(_retour.get(res, 0.0)) * dt)
+			if cours[res] == 1.0:
+				achetes.erase(res)
 	_domaines = 0
 	for b in village.actifs("bourg") if village.sait("3C2") else []:
 		b.habitants = minf(Age3.DOMAINE, b.habitants + Age3.DOMAINE * dt / (Age3.DOMAINE_J * Age.JOUR))
@@ -115,8 +139,8 @@ func du_marche(n: int) -> Array:
 	return caravanes.filter(func(c): return c.m == n)
 
 
-func atteler(b: Dictionary, vers: String) -> void:
-	var c := {"n": _suivant, "m": b.n, "vers": vers, "etat": "charge", "pos": _devant(b), "cap": 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
+func atteler(b: Dictionary, vers: String, navire := false) -> void:
+	var c := {"n": _suivant, "m": b.n, "vers": vers, "navire": navire, "etat": "charge", "pos": village.quai(b) if navire else _devant(b), "cap": b.tour if navire else 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
 	_suivant += 1
 	caravanes.append(c)
 	village._dire("caravane", {"c": c})
@@ -127,32 +151,41 @@ func _devant(b: Dictionary) -> Vector2:
 
 
 ## Ce que rapporte un voyage vers cette cité, taxe retirée ou non.
-func gain(vers: String) -> int:
-	var n: int = Age3.VOISINES[vers][3]
-	return roundi(n / (1.0 - Age3.TAXE)) if allie == vers else n
+func gain(vers: String, navire := false) -> int:
+	return roundi(Age3.VOISINES[vers][3] * reseaux() * (Age4.NAVIRE if navire else 1) / ((1.0 - Age3.TAXE) if allie == vers else 1.0))
 
 
 ## Par où l'on sort de la carte vers cette cité, depuis p.
-func sortie(vers: String, p: Vector2) -> Vector2:
-	return bord(Age3.VOISINES[vers][1], p)
+func sortie(vers: String, p: Vector2, navire := false) -> Vector2:
+	return bord(Age3.VOISINES[vers][1], p, navire)
 
 
-## Le bord de la carte où l'on peut aller depuis p, le plus près de cette direction.
-func bord(voulu: float, p: Vector2) -> Vector2:
+## Le bord de la carte où l'on peut aller depuis p, le plus près de cette direction. Un navire suit la rivière, du
+## côté où aucun pont ne la barre s'il y en a un.
+func bord(voulu: float, p: Vector2, navire := false) -> Vector2:
 	var monde: Monde = village.monde
 	var z: int = monde.zone(p)
 	var m: float = monde.cote * 0.5 - BORD
+	var sous_un_pont := Vector2.INF
 	for k in 72:
 		@warning_ignore("integer_division")
 		var u := Vector2.from_angle(voulu + (k + 1) / 2 * TAU / 72.0 * (1.0 if k % 2 == 0 else -1.0))
+		if navire:
+			var q: Vector2 = monde.eau_pres(u * m / maxf(absf(u.x), absf(u.y)), 8.0)
+			var l: PackedVector2Array = monde.chemin_eau(p, q) if q != Vector2.INF else PackedVector2Array()
+			if not l.is_empty() and not monde.sous_un_pont(p, l):
+				return q
+			if not l.is_empty() and sous_un_pont == Vector2.INF:
+				sous_un_pont = q
+			continue
 		var c: Vector2i = monde.maille_libre(u * m / maxf(absf(u.x), absf(u.y)), 2, z)
 		if c.x >= 0:
 			return monde.centre(c)
-	return Vector2.INF
+	return sous_un_pont
 
 
 func _partir(c: Dictionary, q: Vector2, etat: String) -> void:
-	c.chemin = village.monde.chemin(c.pos, q) if q != Vector2.INF else PackedVector2Array()
+	c.chemin = PackedVector2Array() if q == Vector2.INF else (village.monde.au_large(c.pos, village.monde.chemin_eau(c.pos, q)) if c.navire else village.monde.chemin(c.pos, q))
 	c.pas = 0
 	c.t = 0.0
 	if not c.chemin.is_empty():
@@ -164,8 +197,8 @@ func _mener(c: Dictionary, dt: float) -> void:
 	c.t += dt
 	match c.etat:
 		"charge":   # devant son marché ; sans route, elle attend
-			if not village.batiments.has(c.m):   # le marché a été démoli : un autre, ou plus rien
-				var autres: Array = village.actifs("marche")
+			if not village.batiments.has(c.m):   # le marché ou le chantier naval a été démoli : un autre, ou plus rien
+				var autres: Array = village.actifs("chantier_naval" if c.navire else "marche")
 				if autres.is_empty():
 					caravanes.erase(c)
 					village._dire("caravane_partie", {"c": c})
@@ -173,7 +206,7 @@ func _mener(c: Dictionary, dt: float) -> void:
 				c.m = autres[0].n
 			if c.t >= 4.0 and village.ouvert(c.m) and village.crise.joignable(c.vers):
 				c.t = 0.0
-				_partir(c, sortie(c.vers, c.pos), "part")
+				_partir(c, sortie(c.vers, c.pos, c.navire), "part")
 				if c.etat == "part":
 					village.crise.circule()
 		"part":
@@ -192,7 +225,7 @@ func _mener(c: Dictionary, dt: float) -> void:
 					c.t = 0.0
 					_reprendre(c)
 			elif _suivre(c, dt):
-				var n := gain(c.vers)
+				var n := gain(c.vers, c.navire)
 				village.gens.stock["or"] += n
 				c.etat = "charge"
 				c.t = 0.0
@@ -209,12 +242,18 @@ func rechercher_chemins() -> void:
 
 
 func _reprendre(c: Dictionary) -> void:
-	var chez: Vector2 = _devant(village.batiments[c.m]) if village.batiments.has(c.m) else village.monde.site + Vector2(0.0, 9.0)
-	_partir(c, sortie(c.vers, c.pos) if c.etat == "part" else chez, c.etat)
+	var chez := Vector2.INF
+	if village.batiments.has(c.m):
+		chez = village.quai(village.batiments[c.m]) if c.navire else _devant(village.batiments[c.m])
+	elif c.navire:   # plus de chantier naval : il s'arrête où il est
+		chez = c.pos
+	else:
+		chez = village.monde.site + Vector2(0.0, 9.0)
+	_partir(c, sortie(c.vers, c.pos, c.navire) if c.etat == "part" else chez, c.etat)
 
 
 func _suivre(c: Dictionary, dt: float) -> bool:
-	var reste: float = village.gens.VITESSE * village.allure(c.pos) * dt
+	var reste: float = village.gens.VITESSE * (Age4.NAVIRE_ALLURE if c.navire else village.allure(c.pos)) * dt
 	while c.pas < c.chemin.size():
 		var d: Vector2 = c.chemin[c.pas] - c.pos
 		var l := d.length()
@@ -274,8 +313,8 @@ func _congedier() -> void:
 # --- Sauvegarde ----------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"cours": cours.duplicate(), "retour": _retour.duplicate(), "allie": allie, "impot": _impot,
-		"caravanes": caravanes.map(func(c): return {"m": c.m, "vers": c.vers, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "cap": c.cap, "t": c.t})}
+	return {"cours": cours.duplicate(), "retour": _retour.duplicate(), "achetes": achetes.duplicate(), "allie": allie, "impot": _impot,
+		"caravanes": caravanes.map(func(c): return {"m": c.m, "vers": c.vers, "navire": c.navire, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "cap": c.cap, "t": c.t})}
 
 
 ## Absent d'une partie d'avant la version 8. À appeler une fois les chemins calculés.
@@ -284,12 +323,14 @@ func lire(d: Dictionary) -> void:
 		cours[res] = float((d.get("cours", {}) as Dictionary).get(res, 1.0))
 	for res in d.get("retour", {}):
 		_retour[res] = float(d.retour[res])
+	for res in d.get("achetes", {}):   # absents avant la version 12
+		achetes[res] = int(d.achetes[res])
 	allie = str(d.get("allie", ""))
 	_impot = float(d.get("impot", 0.0))
 	for e in d.get("caravanes", []):
 		if not Age3.VOISINES.has(e.vers):
 			continue
-		var c := {"n": _suivant, "m": int(e.m), "vers": str(e.vers), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": float(e.t), "vitesse": 0.0}
+		var c := {"n": _suivant, "m": int(e.m), "vers": str(e.vers), "navire": bool(e.get("navire", false)), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": float(e.t), "vitesse": 0.0}
 		_suivant += 1
 		caravanes.append(c)
 		if c.etat in ["part", "revient"]:

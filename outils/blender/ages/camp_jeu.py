@@ -2,7 +2,8 @@
 # cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py), ceux que l'on ajoute, le
 # bateau et le chariot (age02_village.py). Âge III (--age 3) : les trois qui changent au passage (age03_cite.py), ceux
 # que l'on ajoute, le rempart, sa porte et les ponts (age03_batir.py), l'armée et le repaire (age03_armee.py), les fermes et
-# les maisons des zones (age03_zones.py). Âge IV (--age 4) : le bâtiment administratif, les fermes et les maisons (age04_ville.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# les maisons des zones (age03_zones.py). Âge IV (--age 4) : le bâtiment administratif, les fermes et les maisons
+# (age04_ville.py), ceux que la ville ajoute, le moulin et le navire marchand (age04_batir.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2, 3 ou 4] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
@@ -55,6 +56,7 @@ import age03_batir as neuf  # noqa: E402
 import age03_armee as armee  # noqa: E402
 import age03_zones as zones  # noqa: E402
 import age04_ville as ville  # noqa: E402
+import age04_batir as bourg  # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -381,8 +383,11 @@ if AGE == 3:
                  ("LOGIS", zones.logis), ("LOGIS_B", zones.logis_b)]
     CHARPENTE = {"pierre_taille", "bois_taille", "sol", "terre_battue", "herbe"}
 if AGE == 4:
-    SIMPLES = [("BATIMENT_ADMINISTRATIF", ville.batiment_administratif)]
-    BATIMENTS = [("FERMETTE", ville.fermette), ("FERMETTE_B", ville.fermette_b), ("LOGIS", ville.logis), ("LOGIS_B", ville.logis_b), ("MAISON", ville.maison)]
+    SIMPLES = [("BATIMENT_ADMINISTRATIF", ville.batiment_administratif), ("AILES", bourg.ailes), ("NAVIRE", bourg.navire), ("VOILURE", bourg.voilure)]
+    BATIMENTS = [("FERMETTE", ville.fermette), ("FERMETTE_B", ville.fermette_b), ("LOGIS", ville.logis), ("LOGIS_B", ville.logis_b), ("MAISON", ville.maison),
+                 ("LOGIS_ETAGE", ville.logis_etage), ("LOGIS_ETAGE_B", ville.logis_b_etage), ("MAISON_ETAGE", ville.maison_etage), ("DOMAINE", bourg.domaine),
+                 ("ATELIER", bourg.atelier), ("GRANDE_HALLE", bourg.grande_halle), ("MOULIN", bourg.moulin), ("IMPRIMERIE", bourg.imprimerie),
+                 ("CHANTIER_NAVAL", bourg.chantier_naval), ("UNIVERSITE", bourg.universite)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre

@@ -484,6 +484,55 @@ func vue_sur_l_eau(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+## Le même trajet, un peu plus loin des rives : un navire est large.
+func au_large(a: Vector2, chemin: PackedVector2Array) -> PackedVector2Array:
+	var l := chemin.duplicate()
+	for i in l.size() - 1:
+		var somme := Vector2.ZERO
+		var n := 0
+		for z in range(-3, 4):
+			for x in range(-3, 4):
+				if navigable(maille(l[i]) + Vector2i(x, z)):
+					somme += centre(maille(l[i]) + Vector2i(x, z))
+					n += 1
+		if n == 0:
+			continue
+		var q := somme / n
+		if navigable(maille(q)) and vue_sur_l_eau(l[i - 1] if i > 0 else a, q) and vue_sur_l_eau(q, l[i + 1]):
+			l[i] = q
+	return l
+
+
+## Où un navire de cette longueur tient tout entier sur l'eau, au plus près du quai et à l'écart des autres : [lieu,
+## cap], ou rien.
+func mouillage(quai: Vector2, long: float, autres: Array) -> Array:
+	var mieux := []
+	var dmin := 14.0
+	for z in range(-7, 8):
+		for x in range(-7, 8):
+			var q := centre(maille(quai) + Vector2i(x, z))
+			if q.distance_to(quai) >= dmin or autres.any(func(o): return q.distance_to(o[0]) < 6.0):
+				continue
+			for k in 8:
+				var u := Vector2.from_angle(PI * k / 8.0)
+				if range(-2, 3).all(func(i): return [-1.8, 1.8].all(func(e): return navigable(maille(q + u * (long * 0.25 * i) + u.orthogonal() * e)))):
+					dmin = q.distance_to(quai)
+					mieux = [q, atan2(u.x, u.y)]
+					break
+	return mieux
+
+
+## Ce trajet, depuis a, passe sous un pont.
+func sous_un_pont(a: Vector2, chemin: PackedVector2Array) -> bool:
+	for b in chemin:
+		var pas := ceili(a.distance_to(b) / 0.7)
+		for k in range(1, pas + 1):
+			if ponts.has(maille(a.lerp(b, float(k) / pas))):
+				return true
+		a = b
+	return false
+
+
 ## Où arrêter un bateau pour pêcher à ce banc ; pris : ceux qui y sont déjà.
 func place_en_mer(g: Dictionary, de: Vector2, pris: Array) -> Vector2:
 	if pris.size() >= int(GENRES.poisson.monde):

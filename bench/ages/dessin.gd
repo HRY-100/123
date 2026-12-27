@@ -86,6 +86,12 @@ const CHARIOT := "age_02/AGE02_CHARIOT"
 const ROUE := "age_02/AGE02_ROUE"
 const CHARGEMENT := "age_02/AGE02_CHARGEMENT"
 const BATEAU := "age_02/AGE02_BATEAU"
+const NAVIRE := "age_04/AGE04_NAVIRE"
+const VOILURE := "age_04/AGE04_VOILURE"
+const PIED_DU_MAT := Vector3(0.0, 0.73, -0.35)   # sur le pont du navire
+const LONG_NAVIRE := 9.2
+const AILES := "age_04/AGE04_AILES"
+const MOYEU := Vector3(0.0, 6.55, 2.95)          # du moulin, où tournent ses ailes
 const PORTE_FERMEE := 14.0            # une porte de la palissade se ferme quand un pillard est à moins de… (m)
 const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les roues font 1 m
 
@@ -117,7 +123,8 @@ var _projet_voile: StandardMaterial3D
 var _lignes: Array = []              # palissade que l'on trace : longueurs qui conviennent, puis les autres ; portes de même
 var _a_tondre := {}                  # carrés d'herbe à refaire à la prochaine image
 var _attelages := {}                 # personne → {noeud, roues, charge, chevre, pos, cap}
-var _convois := {}                   # caravane → {marchand, chars}
+var _mouillages := {}                # chantier naval → où se tiennent ses navires : [lieu, cap]
+var _convois := {}                   # caravane → {marchand, chars} ; navire → {noeud, voile, couche}
 var _bateaux := {}                   # personne → son bateau
 var _pillards := {}                  # pillard → Figure
 var _tombes: Array = []              # corps à terre, qui disparaissent peu à peu
@@ -163,7 +170,11 @@ func _lire_modeles() -> void:
 		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + Age3.LOGIS.values()
 		armee.lire_modeles()
 	if camp.village.age >= 4:
-		l += Age4.FORMES.values() + Age4.REFAITS.keys().map(camp.village.refait)
+		l += Age4.BATS.values() + Age4.FORMES.values() + Age4.REFAITS.keys().map(camp.village.refait)
+		for t in Age4.ETAGES:
+			l.append(camp.village.refait(t).merged(Age4.ETAGES[t], true))
+		for nom in [NAVIRE, VOILURE, AILES]:
+			_maille(nom)
 	for info in l:
 		if not info.has("modele"):
 			continue
@@ -357,6 +368,7 @@ func _edifier(b: Dictionary) -> void:
 	for c in v.noeud.get_children():
 		c.queue_free()
 	v.erase("pousse")
+	v.erase("ailes")
 	var nom: String = info.modele + ("_B" if info.get("varie", false) and hash(Vector2i(b.pos)) % 2 == 1 else "")
 	var mi := MeshInstance3D.new()
 	if v.etape == 0 and b.type != "piege":
@@ -375,6 +387,11 @@ func _edifier(b: Dictionary) -> void:
 		v.noeud.add_child(v.epi)
 	elif b.type == "prairie" and v.etape == 2:
 		v.noeud.add_child(_herbe_haute())
+	elif b.type == "grenier" and v.etape == 2 and info.modele == Age4.FORMES.grenier.modele:
+		v.ailes = MeshInstance3D.new()
+		v.ailes.mesh = _maille(AILES)
+		v.ailes.position = MOYEU
+		v.noeud.add_child(v.ailes)
 
 
 ## Une longueur de palissade : plus longue en biais, enfoncée tant qu'elle n'est pas finie.
@@ -454,7 +471,7 @@ func projeter(type: String, p: Vector2, bon: bool, sans_route := false) -> void:
 		return
 	if type != _projet_type:
 		_projet_type = type
-		_projet.mesh = _maille(camp.village.forme(type).modele)
+		_projet.mesh = _maille(camp.village.neuf(type).modele)
 	_projet.position = Vector3(p.x, maxf(camp.hauteur(p), camp.WATER_Y) + 0.05, p.y)
 	_projet.rotation.y = camp.village.orienter(type, p)
 	_projet_voile.albedo_color = Color(REFUS if not bon else (AGIR if sans_route else ALLER), 0.45)
@@ -838,6 +855,9 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"bati":
 			_edifier(d.b)
+		"halle":
+			_batis[d.b.n].etape = -1
+			_edifier(d.b)
 		"rue_refaite":
 			for b in d.bats:
 				_batis[b.n].etape = -1
@@ -850,7 +870,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
 			for b in camp.village.batiments.values():
-				if (b.fini or b.type == "palissade") and d.code in [Age2.FORMES.get(b.type, {}).get("demande2", ""), Age3.FORMES.get(b.type, {}).get("demande2", "")]:
+				if (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES].any(func(f): return f.get(b.type, {}).get("demande2", "") == d.code) \
+						or d.code == "4A4" and b.get("refait", false) and Age4.ETAGES.has(b.type):
 					_batis[b.n].etape = -1
 					_edifier(b)
 			_projet_type = ""
@@ -967,6 +988,8 @@ func montrer(dt: float) -> void:
 			_edifier(b)
 		elif b.type == "parcelles":
 			_pousser(b)
+		elif b.type == "grenier" and _batis[b.n].has("ailes") and camp.village.en_service(b):
+			_batis[b.n].ailes.rotation.z += dt * 0.7
 	var pres: float = camp.dist * 2.2 + 60.0
 	for k in _cerfs.size():
 		var a: Dictionary = camp.monde.animaux[k]
@@ -1151,10 +1174,17 @@ func _atteler(p, dt: float) -> void:
 func _caravanes(dt: float) -> void:
 	for n in _convois.keys():
 		if not camp.village.cite.caravanes.any(func(c): return c.n == n):
+			if _convois[n].has("voile"):
+				_convois[n].noeud.queue_free()
+				_convois.erase(n)
+				continue
 			for x in [_convois[n].marchand, _convois[n].chars[0].noeud, _convois[n].chars[1].noeud]:
 				x.queue_free()
 			_convois.erase(n)
 	for c in camp.village.cite.caravanes:
+		if c.navire:
+			_voguer(c, dt)
+			continue
 		if not _convois.has(c.n):
 			var f := Corps.Figure.new(c.n % 2 == 0, c.n + 40, 3)
 			add_child(f)
@@ -1174,6 +1204,46 @@ func _caravanes(dt: float) -> void:
 			_tirer(x, devant, cap, 4.0 if x == v.chars[0] else 5.2, "sacs" if c.etat != "charge" else "", c.vitesse, dt)
 			cap = x.noeud.rotation.y
 			devant = x.pos
+
+
+## Un navire marchand : à quai ; en route, le mât couché sous les ponts.
+func _voguer(c: Dictionary, dt: float) -> void:
+	if not _convois.has(c.n):
+		var n := Node3D.new()
+		add_child(n)
+		var o := {"noeud": n, "voile": MeshInstance3D.new(), "couche": 0.0, "cap": c.cap}
+		var coque := MeshInstance3D.new()
+		coque.mesh = _maille(NAVIRE)
+		n.add_child(coque)
+		o.voile.mesh = _maille(VOILURE)
+		o.voile.position = PIED_DU_MAT
+		n.add_child(o.voile)
+		_convois[c.n] = o
+	var v: Dictionary = _convois[c.n]
+	v.noeud.visible = c.etat != "loin"
+	var pos: Vector2 = c.pos
+	var cap: float = c.cap
+	if c.etat == "charge" and camp.village.batiments.has(c.m):   # près du quai, chacun à sa place
+		var rang: int = camp.village.cite.du_marche(c.m).find(c)
+		if not _mouillages.has(c.m):
+			var l := []
+			for k in Age4.NAVIRES:
+				var m: Array = camp.monde.mouillage(camp.village.quai(camp.village.batiments[c.m]), LONG_NAVIRE, l)
+				if not m.is_empty():
+					l.append(m)
+			_mouillages[c.m] = l
+		if rang < _mouillages[c.m].size():
+			pos = _mouillages[c.m][rang][0]
+			cap = _mouillages[c.m][rang][1]
+	v.cap = lerp_angle(v.cap, cap, 1.0 - exp(-2.5 * dt))
+	var ou := Vector3(pos.x, camp.WATER_Y + sin(_t * 0.9 + c.n) * 0.05, pos.y)
+	v.noeud.position = ou if v.noeud.position.distance_to(ou) > 14.0 else v.noeud.position.lerp(ou, 1.0 - exp(-3.0 * dt))
+	v.noeud.rotation = Vector3(sin(_t * 0.7 + c.n) * 0.012, v.cap, sin(_t * 0.8 + c.n * 2.0) * 0.025)
+	var pont := false
+	for k in range(-2, 5) if c.etat != "charge" else []:
+		pont = pont or camp.monde.ponts.has(camp.monde.maille(c.pos + Vector2(sin(v.cap), cos(v.cap)) * 2.6 * k))
+	v.couche = move_toward(v.couche, 1.0 if pont else 0.0, dt * 0.9)
+	v.voile.rotation.x = -v.couche * 1.35
 
 
 ## Le chariot vient à cette distance derrière ce point et tourne avec retard, comme une remorque.
