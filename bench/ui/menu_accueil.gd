@@ -24,7 +24,7 @@ const CAMP := "res://bench/ages/camp.tscn"
 ## Mise en place par âge, en px à 1080 : [titre, bouton, pas des boutons, marge, haut du titre,
 ## haut de la liste en part de la hauteur (0 : la liste est posée sur la ligne du bas)].
 const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 2: [66, 32, 66, 104, 64, 0.29],
-	3: [58, 29, 66, 48, 56, 0.33], 9: [54, 40, 68, 56, 36, 0.0]}
+	3: [58, 29, 66, 48, 56, 0.33], 4: [66, 40, 104, 108, 40, 0.0], 9: [54, 40, 68, 56, 36, 0.0]}
 
 signal depart                        # une partie s'ouvre : l'accueil va disparaître
 signal vise_change(i: int)           # le bouton visé
@@ -148,7 +148,7 @@ func _bouton(nom: String, action: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_ALL
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, 10, Kit.RIEN, 6))
-	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 4 else "texte"))
+	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 5 else "texte"))
 	b.size_flags_horizontal = Control.SIZE_FILL if capitales else Control.SIZE_SHRINK_BEGIN
 	b.offset_transform_pivot_ratio = Vector2(0.0, 0.5)
 	b.mouse_entered.connect(_viser.bind(b))
@@ -264,7 +264,7 @@ func peindre(sur_pierre := true) -> void:
 	pose.emit()
 
 
-## Titre d'une couleur, boutons de l'autre ; chaque bouton est numéroté par des encoches.
+## Titre d'une couleur, boutons de l'autre ; aux Âges I et II, des encoches numérotent les boutons.
 func graver(c: CanvasItem, titre: Color, mots: Color) -> void:
 	_ecrire(c, _titre.get_theme_font("font"), _titre.get_theme_font_size("font_size"), _titre.text, Rect2(_titre.position, _titre.size), titre)
 	if capitales:   # le filet sous le nom de l'âge
@@ -281,7 +281,7 @@ func graver(c: CanvasItem, titre: Color, mots: Color) -> void:
 		r.position.x += marge
 		var corps := b.get_theme_font_size("font_size")
 		var x := r.position.x + _ecrire(c, b.get_theme_font("font"), corps, b.text, r, col) + corps * 0.62
-		for j in i + 1:
+		for j in i + 1 if Kit.age < 3 else 0:
 			c.draw_set_transform(Vector2(x + j * corps * 0.27, r.get_center().y + (1.0 if j % 2 else -1.0)), (j % 3 - 1) * 0.1, Vector2(0.2, 1.0))
 			c.draw_circle(Vector2.ZERO, corps * 0.28, col, true, -1.0, true)
 		c.draw_set_transform(Vector2.ZERO)
@@ -350,7 +350,7 @@ static func reprise() -> Dictionary:
 		var c := Camp.lire()
 		if not c.is_empty():
 			var age := Camp.age(c)
-			return {"camp": true, "age": age, "texte": "%s, jour %d, %d personnes" % [["", "le camp", "le village de l'Âge II", "la cité de l'Âge III"][age], int(c.get("jour", 1)), (c.gens as Array).size()]}
+			return {"camp": true, "age": age, "texte": "%s, jour %d, %d personnes" % [["", "le camp", "le village de l'Âge II", "la cité de l'Âge III", "la ville de l'Âge IV"][age], int(c.get("jour", 1)), (c.gens as Array).size()]}
 	return d
 
 

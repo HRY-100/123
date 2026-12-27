@@ -8,6 +8,7 @@ const Kit := preload("res://bench/ui/kit.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Cite := preload("res://bench/ages/cite.gd")
@@ -42,7 +43,7 @@ var _bati := false                   # l'orbite des constructions est demandée
 
 
 static func prix_texte(prix: Dictionary) -> String:
-	return ", ".join(prix.keys().map(func(r): return "%d %s" % [prix[r], Village.nom_res(r, prix[r])]))
+	return ", ".join(prix.keys().map(func(r): return "%s %s" % [Village.milliers(prix[r]), Village.nom_res(r, prix[r])]))
 
 
 ## Les nombres et leurs signes restent ensemble en fin de ligne.
@@ -70,7 +71,7 @@ func monter() -> void:
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
-	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU][camp.village.age - 1]
+	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU][mini(camp.village.age, 3) - 1]
 	for k in pages.size():
 		for type in pages[k][1]:
 			_case(BATIR, func(): return camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type), "", k)
@@ -228,10 +229,15 @@ func fermer() -> bool:
 	return avant
 
 
+## Dernier âge dont on cherche les évolutions.
+func _dernier() -> int:
+	return mini(camp.village.age, Village.EVOS.size())
+
+
 ## Ce que le bâtiment principal peut encore chercher des âges d'avant : [âge, évolutions], le plus récent d'abord.
 func _d_avant() -> Array:
 	var l := []
-	for n in range(camp.village.age - 1, 0, -1):
+	for n in range(_dernier() - 1, 0, -1):
 		var codes := _cherche_ici("tente", n).filter(func(c): return not camp.village.sait(c))
 		if not codes.is_empty():
 			l.append([n, codes])
@@ -269,14 +275,14 @@ func _refaire(cle: String) -> void:
 	var pages := []
 	if b.type == "tente" and camp.village.age > 1:
 		pages = ["Habitants,\ncombattants"]
-		for x in [[camp.village.age, _cherche_ici("tente", camp.village.age)]] + _d_avant():
+		for x in [[_dernier(), _cherche_ici("tente", _dernier())]] + _d_avant():
 			for code in x[1]:
 				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), pages.size())
 			pages.append("Recherches\nde l'Âge " + Kit.ROMAINS[x[0]])
 	else:
 		if b.type == "marche":
 			pages = ["Vendre,\nacheter", "Routes\net caravanes"]
-		for n in range(camp.village.age, 0, -1):
+		for n in range(_dernier(), 0, -1):
 			for code in _cherche_ici(b.type, n):
 				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), int(b.type == "marche"))
 	for code in Age2.COMMANDES if camp.village.age > 1 else {}:
@@ -437,11 +443,11 @@ func _peindre(c: Dictionary) -> void:
 		c.bas.add_child(_mot("Acquis" if etat == "acquis" else fait, taille, Kit.BON if etat == "acquis" else encre))
 		return
 	if gagne > 0:   # une vente : ce que l'on reçoit
-		c.bas.add_child(_mot("+ %d" % gagne, taille, encre if etat != "pauvre" else Kit.DISCRET))
+		c.bas.add_child(_mot("+ " + Village.milliers(gagne), taille, encre if etat != "pauvre" else Kit.DISCRET))
 		c.bas.add_child(hud._icone(SIGNES["or"], int(taille * 0.9), encre))
 	for r in prix:
 		var col := Kit.MAUVAIS if r in manque and etat != "choisi" else encre
-		c.bas.add_child(_mot(str(prix[r]), taille, col))
+		c.bas.add_child(_mot(Village.milliers(prix[r]), taille, col))
 		c.bas.add_child(hud._icone(SIGNES[r], int(taille * 0.9), col))
 
 
@@ -540,8 +546,14 @@ func _aide(b: Dictionary, quoi: String) -> String:
 	if quoi == "personne":
 		t = "Accueillir une personne\nUne personne nomade rejoint %s, s'il y a de quoi la nourrir et la loger.\n%s · %s" % [camp.village.le_lieu(), prix_texte(Age.PERSONNE), duree_texte(camp.village.duree(quoi))]
 	elif quoi == Age2.PASSAGE:
-		t = "Passer à l'Âge %s · %s\nDes générations passent : %s changent de forme et chacun laisse sa place\nà quelqu'un de sa famille. Rien n'est perdu, et l'on ne revient pas en arrière.\n%s · %s" % [Kit.ROMAINS[camp.village.age + 1], Kit.NOMS[camp.village.age + 1],
-			"vos bâtiments" if camp.village.age == 1 else "vos bâtiments principaux", prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
+		if not Village.SUIVANT.has(camp.village.age):   # le passage vient d'avoir lieu, l'écran n'est pas encore refait
+			return ""
+		t = "Passer à l'Âge %s · %s\nDes générations passent : %s et chacun laisse sa place\nà quelqu'un de sa famille. Rien n'est perdu, et l'on ne revient pas en arrière.\n%s · %s" % [Kit.ROMAINS[camp.village.age + 1], Kit.NOMS[camp.village.age + 1],
+			["vos bâtiments changent de forme", "vos bâtiments principaux changent de forme", "la ville se refait rue par rue"][camp.village.age - 1], prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
+		if camp.village.age == 3:
+			t += "\nUne crise commence aussitôt, tirée au sort. Prévoyez de quoi tenir :"
+			for x in camp.village.crise.preparatifs():
+				t += "\n%s %s : %s" % ["✓" if x[2] else "·", Age4.CRISES[x[0]].nom, x[1]]
 	else:
 		var sert: String = Age2.COMMANDES[quoi].sert if Age2.COMMANDES.has(quoi) else Age2.EVOLUTIONS[quoi][4]
 		if Village.note(quoi) != "":

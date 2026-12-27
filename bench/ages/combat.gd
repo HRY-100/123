@@ -8,6 +8,7 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 
 const PREMIER := 4.0          # jours entre l'entrée dans l'Âge II et le premier raid
@@ -110,7 +111,7 @@ func avancer(dt: float) -> void:
 		_former = 0.5
 		_serrer()
 	repaire.avancer(dt)
-	if not en_cours() and not repaire.detruit:
+	if not en_cours() and not repaire.detruit and not village.crise.en_cours():
 		dans -= dt
 		if dans <= 0.0:
 			attaquer()
@@ -132,17 +133,17 @@ func avancer(dt: float) -> void:
 
 
 ## Des pillards sortent de leur repaire ; sans lui, ils apparaissent au loin, tous du même côté. Rend faux si
-## aucun endroit ne convient.
-func attaquer() -> bool:
+## aucun endroit ne convient. grand : la crise du passage à l'Âge IV, tant de pillards, contre le centre.
+func attaquer(grand := 0) -> bool:
 	var devant := monde.maille_libre(monde.site + Vector2(0.0, 9.0), 3)
 	var z := monde.morceau(devant)
 	var murs := _murs().keys()
 	@warning_ignore("integer_division")
-	var nb := clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, village.a_loger() / PAR_PILLARD)))
+	var nb := grand if grand > 0 else clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, village.a_loger() / PAR_PILLARD)))
 	if repaire.debout():
 		var q := repaire.devant()
 		if monde.zone(q) == z or (not murs.is_empty() and not monde.percer(monde.maille(q), devant, murs).is_empty()):
-			_arriver(q, nb)
+			_arriver(q, nb, grand > 0)
 			return true
 	for essai in 90:
 		var a := monde.alea.randf() * TAU
@@ -154,13 +155,13 @@ func attaquer() -> bool:
 			continue
 		if village.batiments.values().any(func(b): return b.pos.distance_to(q) < ECART):
 			continue
-		_arriver(q, nb)
+		_arriver(q, nb, grand > 0)
 		return true
 	dans = Age.JOUR
 	return false
 
 
-func _arriver(q: Vector2, nb: int) -> void:
+func _arriver(q: Vector2, nb: int, grand := false) -> void:
 	var z := monde.zone(q)
 	for k in nb:
 		var x := Pillard.new()
@@ -172,8 +173,8 @@ func _arriver(q: Vector2, nb: int) -> void:
 		x.sortie = q
 		x.cap = atan2(monde.site.x - q.x, monde.site.y - q.y)
 		pillards.append(x)
-	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}}
-	_dire("raid", {"nb": nb, "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant()})
+	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}, "grand": grand}
+	_dire("raid", {"nb": nb, "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant(), "grand": grand})
 	village.cite.secourir()
 
 
@@ -196,6 +197,8 @@ func _finir() -> void:
 		m.erase("pv")
 	village.cite.raccompagner()
 	_dire("raid_fini", b)
+	if b.get("grand", false):
+		village.crise.raid_fini()
 
 
 # --- Un pillard ----------------------------------------------------------------------------------
@@ -210,8 +213,15 @@ func _agir(x: Pillard, portes: Array, dt: float) -> void:
 		"vient":
 			var b := _depot(x)
 			if _avancer_vers(x, monde.autour(village.centre(b), village.rayon_depot(b), x.pos), 2.0, portes, dt):
-				x.etat = "pille"
+				x.etat = "siege" if bilan.get("grand", false) else "pille"
 				x.temps = 0.0
+		"siege":
+			x.fait = "frappe"
+			_regarder(x, monde.site, dt)
+			x.temps += dt
+			if x.temps >= COUP_S:
+				x.temps -= COUP_S
+				_assieger()
 		"pille":
 			if x.but < 0 or not village.batiments.has(x.but):
 				x.etat = "vient"
@@ -232,8 +242,23 @@ func _agir(x: Pillard, portes: Array, dt: float) -> void:
 				_dire("pillard_parti", {"x": x})
 
 
-## Le dépôt le plus proche où il y a à prendre ; la maison communautaire sinon.
+## Un coup contre le centre administratif ; quand il tombe, tous se servent et repartent.
+func _assieger() -> void:
+	var c: Dictionary = village.batiments[0]
+	c.pv = maxf(0.0, float(c.get("pv", mur_plein(c))) - DEGATS)
+	_dire("coup", {"pos": c.pos})
+	if c.pv <= 0.0:
+		village.crise.tombe = true
+		for x in pillards:
+			if not x.garde and x.etat != "part":
+				_prendre(x)
+				_partir(x)
+
+
+## Le dépôt le plus proche où il y a à prendre ; la maison communautaire sinon. Un grand raid va droit au centre.
 func _depot(x: Pillard) -> Dictionary:
+	if bilan.get("grand", false):
+		x.but = 0
 	if village.batiments.has(x.but):
 		return village.batiments[x.but]
 	var mieux: Dictionary = village.batiments[0]
@@ -376,8 +401,10 @@ func _abattre(m: Dictionary) -> void:
 		_dire("breche", {"b": m})
 
 
-## Points de vie d'une longueur de palissade ou de rempart ; moins si elle n'est pas finie.
+## Points de vie d'une longueur de palissade ou de rempart ; moins si elle n'est pas finie. Ou du centre, lors d'un grand raid.
 func mur_plein(m: Dictionary) -> float:
+	if m.type == "tente":
+		return Age4.CENTRE_VIE * (Age3.MUR if village.sait("3A2") else 1.0)
 	return MUR_VIE * (Age3.MUR if village.sait("3A2") else 1.0) * maxf(0.1, m.fait)
 
 
@@ -581,12 +608,13 @@ func activite(x: Pillard) -> String:
 		return "Combat"
 	match x.etat:
 		"garde": return "Monte la garde au repaire"
+		"siege": return "Abat " + village.maison()
 		"pille": return "Pille : %s" % village.infos(village.batiments[x.but]).nom if village.batiments.has(x.but) else "Pille"
 		"part":
 			for r in x.butin:
 				return "Repart avec %d %s" % [x.butin[r], r]
 			return "S'enfuit"
-	return "Abat la palissade" if x.mur > 0 and x.fait == "frappe" else "Vient piller les réserves"
+	return "Abat la palissade" if x.mur > 0 and x.fait == "frappe" else ("Vient abattre " + village.maison() if bilan.get("grand", false) else "Vient piller les réserves")
 
 
 # --- Sauvegarde ------------------------------------------------------------------------------------------

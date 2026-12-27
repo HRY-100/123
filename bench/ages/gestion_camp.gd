@@ -8,6 +8,7 @@ const ChiffresCamp := preload("res://bench/ages/chiffres_camp.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Passage := preload("res://bench/ages/passage.gd")
 const Monde := preload("res://bench/ages/monde.gd")
@@ -464,7 +465,7 @@ func _explication() -> String:
 				if d.affames > 0:
 					l.append("%s faim." % ("1 famille a" if d.affames == 1 else "%d familles ont" % d.affames))
 			if v.zones.familles() + camp.gens.chez_eux() > 0:
-				l.append("Le marché a %d nourriture pour eux." % int(v.zones.vivres))
+				l.append("Le marché a %s nourriture pour eux." % Village.milliers(int(v.zones.vivres)))
 		"betes":
 			if not v.sait_capturer():
 				l.append("Pour l'instant, %s ne sait que chasser." % v.le_lieu())
@@ -536,7 +537,7 @@ static func _n(n: int, mot: String) -> String:
 
 
 static func _prix(p: Dictionary) -> String:
-	return ", ".join(p.keys().map(func(r): return "%d\u00a0%s" % [p[r], Village.nom_res(r, p[r])]))
+	return ", ".join(p.keys().map(func(r): return "%s\u00a0%s" % [Village.milliers(p[r]), Village.nom_res(r, p[r])]))
 
 
 func _choisir_oisifs() -> void:
@@ -668,7 +669,7 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I"][v.age - 1]},
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I"][mini(v.age, 3) - 1]},
 		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():
@@ -679,7 +680,7 @@ func _evolutions() -> Array:
 		o.append_array([_titre("Recherche en cours"), {"t": "lignes", "genre": "barre", "h": 42, "forme": "c", "l": cours}])
 	var boutons := []
 	var dit := ""
-	var ages := [[3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(3 - v.age)
+	var ages := [[3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 3 - v.age))
 	for code in ages.reduce(func(l, a): return l + a[1].keys(), []):
 		if v.sait(code) or v.en_recherche(code) or v.verrou(code) != "":
 			continue
@@ -721,7 +722,10 @@ func _passage() -> Array:
 	var suite: String = Village.SUIVANT[v.age]
 	var l := []
 	for i in c.size():
-		l.append({"k": i, "nom": c[i].nom, "ic": c[i].icone, "note": c[i].texte, "val": "rempli" if c[i].rempli else "à faire"})
+		l.append({"k": i, "nom": c[i].nom, "ic": c[i].icone, "note": c[i].texte, "val": "rempli" if c[i].rempli else ("en cours" if c[i].get("encours", false) and v.crise.en_cours() else "à faire")})
+	if v.age == 3 and not v.crise.en_cours():
+		for x in v.crise.preparatifs():
+			l.append({"k": l.size(), "nom": Age4.CRISES[x[0]].nom, "ic": Age4.CRISES[x[0]].icone, "note": x[1], "val": "prêt" if x[2] else "à prévoir"})
 	var dit: String = v.demande() + "."
 	var tente: Dictionary = v.batiments[0]
 	var boutons := []

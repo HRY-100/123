@@ -26,7 +26,8 @@ const FICHES := {
 }
 
 ## Le camp, puis le village, puis la cité, dans les phrases ci-dessus.
-const LIEUX := [[], [], [[" camp", " village"]], [["Le camp", "La cité"], [" au camp", " dans la cité"], [" le camp", " la cité"], [" du camp", " de la cité"]]]
+const LIEUX := [[], [], [[" camp", " village"]], [["Le camp", "La cité"], [" au camp", " dans la cité"], [" le camp", " la cité"], [" du camp", " de la cité"]],
+	[["Le camp", "La ville"], [" au camp", " dans la ville"], [" le camp", " la ville"], [" du camp", " de la ville"]]]
 
 var camp
 var age := 1               # celui de ces chiffres
@@ -50,8 +51,8 @@ func _init(c) -> void:
 					F[id][i] = str(F[id][i]).replace(m[0], m[1])
 				F[id][i] = str(F[id][i]).replace("une ferme leur fait donner du lait", "un enclos d'élevage leur fait donner du lait, de la laine")
 		F.personnes[6] = F.personnes[6].replace("60", str(camp.village.population_max()))
-		F.pierre[6] = "Elle sert à bâtir, à paver et à rechercher des évolutions." if age == 3 else "Elle sert à bâtir, et à fabriquer les chariots."
-		F.passage[6] = "Quatre conditions, et deux des quatre savoirs au choix."
+		F.pierre[6] = "Elle sert à bâtir, à paver et à rechercher des évolutions." if age >= 3 else "Elle sert à bâtir, et à fabriquer les chariots."
+		F.passage[6] = "Quatre conditions, et deux des quatre savoirs au choix." if age == 2 else "Quatre conditions, deux des quatre autres au choix, et une crise à traverser."
 		F.bois[6] = "Il sert à bâtir, à rechercher des évolutions et à cuire les poteries."
 	fiches = F
 	_remettre()

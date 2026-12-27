@@ -519,6 +519,7 @@ func _manger(b: Dictionary, recolte := 0.0) -> float:
 	var pris := minf(faut, recolte)
 	var achat := minf(faut - pris, vivres)
 	vivres -= achat
+	achat += village.crise.secourir(faut - pris - achat)
 	b.nourri = (pris + achat) / faut if faut > 0.0 else 1.0
 	b.jeune = 0.0
 	return pris

@@ -1,0 +1,203 @@
+extends RefCounted
+## À partir de l'Âge IV, la ville se refait rue par rue à chaque passage d'âge : dans chaque zone, du monument
+## vers le bord, en quatre jours, contre un peu de pierre. Les habitants y restent chez eux et gardent leur
+## travail ; l'aspect seul change. Une maison posée à la main change avec la rue si elle est prise dans une
+## zone. Le joueur peut mettre en pause. Sans affichage. Les nombres sont dans age4.gd.
+
+const Age := preload("res://bench/ages/age1.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
+const AUTOUR: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
+
+var village                            # village.gd
+var reste := {}                        # zone → rues à refaire, dans l'ordre ; une rue : les numéros de ses maisons
+var pas := {}                          # zone → secondes par rue
+var faites := 0
+var total := 0
+var pause := false
+var _t := {}                           # zone → secondes passées sur sa première rue ; absent : elle n'est pas payée
+
+
+## Un âge vient de passer : la ville est à refaire.
+func commencer() -> void:
+	reste = {}
+	pas = {}
+	_t = {}
+	faites = 0
+	total = 0
+	for type in Age3.ZONES:
+		var l := decouper(type)
+		if not l.is_empty():
+			reste[type] = l
+			pas[type] = Age4.RUES_J * Age.JOUR / l.size()
+			total += l.size()
+
+
+func en_cours() -> bool:
+	return not reste.is_empty()
+
+
+## Ce que l'on voit de cette maison : 0 telle qu'elle est, 1 en charpente, 2 déjà refaite. Dans une rue en
+## travaux, l'une après l'autre.
+func etape(b: Dictionary) -> int:
+	for type in _t:
+		var rue: Array = reste[type][0]
+		var i := rue.find(b.n)
+		if i >= 0:
+			var x: float = _t[type] / float(pas[type]) - 0.7 * i / rue.size()
+			return 0 if x < 0.0 else (1 if x < 0.3 else 2)
+	return 0
+
+
+## Les maisons des rues en travaux.
+func chantiers() -> Array:
+	var l := []
+	for type in _t:
+		l.append_array(reste[type][0].filter(func(n): return village.batiments.has(n)))
+	return l
+
+
+## Ce qui manque de pierre pour la rue suivante ; 0 si rien n'attend.
+func manque() -> int:
+	for type in reste:
+		if not _t.has(type):
+			var faut: int = _prix(reste[type][0]).pierre - int(village.gens.stock.pierre)
+			if faut > 0:
+				return faut
+	return 0
+
+
+func _prix(rue: Array) -> Dictionary:
+	return Age4.prix_rue(rue.filter(func(n): return village.batiments.has(n)).size())
+
+
+func avancer(dt: float) -> void:
+	if pause:
+		return
+	for type in reste.keys():
+		var rue: Array = reste[type][0]
+		if not _t.has(type):
+			var prix := _prix(rue)
+			if village.manque_pour(prix) != "":
+				continue
+			village._payer(prix)
+			_t[type] = 0.0
+			village._dire("rue_commence", {"type": type, "rue": rue})
+		_t[type] += dt
+		if _t[type] < pas[type]:
+			continue
+		_t.erase(type)
+		reste[type].pop_front()
+		if reste[type].is_empty():
+			reste.erase(type)
+		faites += 1
+		var l := []
+		for n in rue:
+			if village.batiments.has(n):
+				village.batiments[n].refait = true
+				l.append(village.batiments[n])
+		village._dire("rue_refaite", {"type": type, "bats": l, "reste": total - faites})
+
+
+# --- Les rues ------------------------------------------------------------------------------------------
+
+## Les maisons de cette zone encore à refaire, rue par rue, du monument vers le bord. Une rue va d'un carrefour
+## à l'autre ; celles qu'aucune route ne touche viennent en dernier.
+func decouper(type: String) -> Array:
+	var routes = village.routes
+	var zones = village.zones
+	var loin := _distances(type)
+	var troncons := _troncons()
+	var groupes := {}
+	for b in village.batiments.values():
+		if not Age4.REFAITS.has(b.type) or b.get("refait", false):
+			continue
+		if b.type != Age3.ZONES[type].bat and (b.type != "maison" or zones.en(b.pos) != type):
+			continue
+		var pres := Vector2i(-1, -1)
+		for c in routes.terrain(b, 1):
+			if loin.has(c) and (pres.x < 0 or loin[c] < loin[pres]):
+				pres = c
+		var cle: int = troncons.get(pres, -1) if pres.x >= 0 else -2
+		if not groupes.has(cle):
+			groupes[cle] = []
+		groupes[cle].append([int(loin.get(pres, 1000000)), b.n])
+	var l := []
+	for cle in groupes:
+		var g: Array = groupes[cle]
+		g.sort()
+		for k in range(0, g.size(), Age4.RUE_MAX):
+			l.append(g.slice(k, k + Age4.RUE_MAX))
+	l.sort_custom(func(a, b): return a[0] < b[0])
+	return l.map(func(g): return g.map(func(x): return x[1]))
+
+
+## Maille de route → pas depuis le monument de la zone, en suivant la route ; depuis le centre s'il n'y en a pas.
+func _distances(type: String) -> Dictionary:
+	var routes = village.routes
+	var l: Array = village.actifs(Age3.ZONES[type].monument)
+	var file := []
+	for b in l if not l.is_empty() else [village.batiments[0]]:
+		file.append_array(routes.terrain(b, 1).filter(func(c): return routes.reliees.has(c)))
+	var d := {}
+	for c in file:
+		d[c] = 0
+	var i := 0
+	while i < file.size():
+		var c: Vector2i = file[i]
+		i += 1
+		for u in AUTOUR:
+			if routes.reliees.has(c + u) and not d.has(c + u):
+				d[c + u] = d[c] + 1
+				file.append(c + u)
+	return d
+
+
+## Maille de route → numéro de son tronçon, d'un carrefour à l'autre.
+func _troncons() -> Dictionary:
+	var l: Dictionary = village.routes.reliees
+	var croix := {}
+	for c in l:
+		var bras := 0
+		for k in AUTOUR.size():   # suites de mailles voisines, en faisant le tour
+			bras += int(l.has(c + AUTOUR[k]) and not l.has(c + AUTOUR[k - 1]))
+		if bras >= 3:
+			croix[c] = true
+	var out := {}
+	var n := 0
+	for c in l:
+		if out.has(c) or croix.has(c):
+			continue
+		n += 1
+		out[c] = n
+		var file := [c]
+		while not file.is_empty():
+			var q: Vector2i = file.pop_back()
+			for u in AUTOUR:
+				if l.has(q + u) and not out.has(q + u) and not croix.has(q + u):
+					out[q + u] = n
+					file.append(q + u)
+	for c in croix:   # un carrefour suit l'une de ses rues
+		for u in AUTOUR:
+			if out.has(c + u) and not croix.has(c + u):
+				out[c] = out[c + u]
+				break
+	return out
+
+
+# --- Sauvegarde ------------------------------------------------------------------------------------------
+
+func ecrire() -> Dictionary:
+	return {"reste": reste.duplicate(true), "pas": pas.duplicate(), "t": _t.duplicate(), "faites": faites, "total": total, "pause": pause}
+
+
+## Absente d'une partie d'avant la version 11.
+func lire(d: Dictionary) -> void:
+	for type in d.get("reste", {}):
+		reste[str(type)] = d.reste[type].map(func(r): return r.map(func(n): return int(n)))
+		pas[str(type)] = float(d.pas[type])
+	for type in d.get("t", {}):
+		_t[str(type)] = float(d.t[type])
+	faites = int(d.get("faites", 0))
+	total = int(d.get("total", 0))
+	pause = bool(d.get("pause", false))

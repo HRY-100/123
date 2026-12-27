@@ -3,20 +3,24 @@ extends RefCounted
 ## élevage, champs, pièges, ateliers, bateaux, chariots, palissade, et le passage à l'âge suivant.
 ## Dès l'Âge I, un bâtiment qu'aucune route ne relie à la grande tente est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, le commerce, l'impôt et les voisins de l'Âge III
-## dans cite.gd, les zones et leurs habitants dans zones.gd, les textes et les nombres dans age1.gd, age2.gd et age3.gd.
+## dans cite.gd, les zones et leurs habitants dans zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville
+## refaite rue par rue dans rues.gd, les textes et les nombres dans age1.gd à age4.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const Routes := preload("res://bench/ages/routes.gd")
 const Cite := preload("res://bench/ages/cite.gd")
 const Zones := preload("res://bench/ages/zones.gd")
+const Crise := preload("res://bench/ages/crise.gd")
+const Rues := preload("res://bench/ages/rues.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc"]     # à bâtir au bord de l'eau
-const SUIVANT := {1: "Âge II", 2: "Âge III"}   # où mène le passage ; rien au-delà
+const SUIVANT := {1: "Âge II", 2: "Âge III", 3: "Âge IV"}   # où mène le passage ; rien au-delà
 const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS]   # celles de chaque âge
-const VOIES := {1: 1, 2: Age3.SAVOIRS}         # conditions au choix qu'il demande
+const VOIES := {1: 1, 2: Age3.SAVOIRS, 3: Age4.SAVOIRS}         # conditions au choix qu'il demande
 const ENTIERS := ["ferme", "bateaux", "chariots", "chez", "champ", "habitant"]   # d'un bâtiment, relus d'un fichier
 
 var monde: Monde:
@@ -26,10 +30,14 @@ var monde: Monde:
 		routes.village = self
 		cite.village = self
 		zones.village = self
+		crise.village = self
+		rues.village = self
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
 var zones := Zones.new()
+var crise := Crise.new()
+var rues := Rues.new()
 static var monnaie := false            # l'or se compte en pièces : la Monnaie est connue
 var age := 1
 var acquis := {}                       # évolutions connues : code → true
@@ -39,6 +47,7 @@ var laine := 0.0                       # tissus que l'on peut encore tisser
 var echanges := {"poterie": 0, "tissu": 0}   # lots donnés aux nomades de passage
 var _suivant := 1
 var _formes := {}                      # type → bâtiment dans sa forme du moment, si elle a changé
+var _refaits := {}                     # les mêmes, une fois leur rue refaite
 var _quais := {}                       # camp de pêche → où ses bateaux accostent
 var _porte: Dictionary = Age2.BATS.palissade.merged(Age2.PORTE, true)
 
@@ -68,8 +77,13 @@ func _dire(quoi: String, d := {}) -> void:
 		sur.call(quoi, d)
 
 
+## Ce que devient ce bâtiment une fois sa rue refaite.
+func refait(type: String) -> Dictionary:
+	return _refaits[type]
+
+
 func infos(b: Dictionary) -> Dictionary:
-	return _porte if b.get("porte", false) else forme(b.type)
+	return _porte if b.get("porte", false) else (_refaits[b.type] if b.get("refait", false) else forme(b.type))
 
 
 ## Ce type de bâtiment, tel qu'il est avec ce que l'on sait.
@@ -86,6 +100,10 @@ func _former() -> void:
 	for type in Age3.FORMES if age >= 3 else {}:
 		if sait(Age3.FORMES[type].get("demande2", "")) or not Age3.FORMES[type].has("demande2"):
 			_formes[type] = forme(type).merged(Age3.FORMES[type], true)
+	for type in Age4.FORMES if age >= 4 else {}:
+		_formes[type] = forme(type).merged(Age4.FORMES[type], true)
+	for type in Age4.REFAITS:
+		_refaits[type] = forme(type).merged(Age4.REFAITS[type], true)
 	var rempart: bool = _formes.has("palissade")
 	_porte = forme("palissade").merged(Age3.PORTE if rempart else Age2.PORTE, true)
 	monnaie = sait("3A4")
@@ -93,7 +111,7 @@ func _former() -> void:
 
 ## Évolutions que l'on peut connaître à l'âge en cours.
 func evos() -> Dictionary:
-	return [Age.EVOS, Age2.EVOS_II, Age2.EVOLUTIONS][age - 1]
+	return [Age.EVOS, Age2.EVOS_II, Age2.EVOLUTIONS][mini(age, 3) - 1]
 
 
 ## Ce qu'il faut encore dire d'une évolution ; vide s'il n'y a rien à ajouter.
@@ -103,7 +121,7 @@ static func note(code: String) -> String:
 
 ## Types de bâtiments de l'âge en cours, que l'on pose à la main ; le piège et la palissade en sont.
 func types() -> Array:
-	return ([Age.BATS, Age2.BATS_II, Age2.BATIMENTS][age - 1] as Dictionary).keys().filter(func(t): return not Age3.LOGIS.has(t))
+	return ([Age.BATS, Age2.BATS_II, Age2.BATIMENTS][mini(age, 3) - 1] as Dictionary).keys().filter(func(t): return not Age3.LOGIS.has(t))
 
 
 ## Longueur de mur où l'on passe, dans sa forme du moment.
@@ -127,34 +145,34 @@ func allure(p: Vector2) -> float:
 	return Age3.PAVE if not monde.paves.is_empty() and monde.paves.has(monde.maille(p)) else 1.0
 
 
-## Le camp devient un village à l'Âge II, puis une cité.
+## Le camp devient un village à l'Âge II, puis une cité, puis une ville.
 func lieu() -> String:
-	return ["", "camp", "village", "cité"][age]
+	return ["", "camp", "village", "cité", "ville"][age]
 
 
 ## « du village », « de la cité »
 func du_lieu() -> String:
-	return "de la cité" if age == 3 else "du " + lieu()
+	return ("de la " if age >= 3 else "du ") + lieu()
 
 
 ## « le village », « la cité »
 func le_lieu() -> String:
-	return ("la " if age == 3 else "le ") + lieu()
+	return ("la " if age >= 3 else "le ") + lieu()
 
 
 ## Le bâtiment principal, comme on le dit dans une phrase.
 func maison() -> String:
-	return ["", "la grande tente", "la maison communautaire", "le centre administratif"][age]
+	return ["", "la grande tente", "la maison communautaire", "le centre administratif", "le bâtiment administratif"][age]
 
 
 ## « de la grande tente », « du centre administratif »
 func de_la_maison() -> String:
-	return "du centre administratif" if age == 3 else "de " + maison()
+	return "du" + maison().trim_prefix("le") if age >= 3 else "de " + maison()
 
 
 ## « à la grande tente », « au centre administratif »
 func a_la_maison() -> String:
-	return "au centre administratif" if age == 3 else "à " + maison()
+	return "au" + maison().trim_prefix("le") if age >= 3 else "à " + maison()
 
 
 ## Bâtiments terminés de ce type.
@@ -311,7 +329,7 @@ func prix_de(quoi: String) -> Dictionary:
 	if Age2.COMMANDES.has(quoi):
 		return Age2.COMMANDES[quoi].prix
 	if quoi == Age2.PASSAGE:
-		return Age2.prix() if age == 1 else Age3.prix()
+		return [Age2.prix(), Age3.prix(), Age4.prix()][mini(age, 3) - 1]
 	if Age3.EVOS.has(quoi):
 		return Age3.prix_evo(quoi)
 	return Age.PERSONNE if quoi == "personne" else Age2.prix_evo(quoi)
@@ -336,7 +354,7 @@ func duree(quoi: String) -> float:
 		return Age.PERSONNE_S
 	if Age2.COMMANDES.has(quoi):
 		return Age2.COMMANDES[quoi].temps
-	return ((Age2.JOURS if age == 1 else Age3.JOURS) if quoi == Age2.PASSAGE else Age.TAILLES[Age2.EVOLUTIONS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0) * (Age3.ECRITURE if sait("3B1") else 1.0)
+	return ([Age2.JOURS, Age3.JOURS, Age4.JOURS][mini(age, 3) - 1] if quoi == Age2.PASSAGE else Age.TAILLES[Age2.EVOLUTIONS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0) * (Age3.ECRITURE if sait("3B1") else 1.0)
 
 
 ## Ce qui manque en réserve pour payer : « Il manque 30 bois et 10 pierre. » ; vide si tout y est.
@@ -344,13 +362,13 @@ func manque_pour(prix: Dictionary) -> String:
 	var l := []
 	for r in prix:
 		if gens.stock[r] < prix[r]:
-			l.append("%d %s" % [prix[r] - gens.stock[r], nom_res(r, prix[r] - gens.stock[r])])
+			l.append("%s %s" % [milliers(prix[r] - gens.stock[r]), nom_res(r, prix[r] - gens.stock[r])])
 	return "Il manque %s." % " et ".join(l) if not l.is_empty() else ""
 
 
 ## « 12 pierre et 3 bois »
 static func dire_prix(prix: Dictionary) -> String:
-	return " et ".join(prix.keys().map(func(r): return "%d %s" % [prix[r], nom_res(r, prix[r])]))
+	return " et ".join(prix.keys().map(func(r): return "%s %s" % [milliers(prix[r]), nom_res(r, prix[r])]))
 
 
 ## Comme on l'écrit après un nombre : « 40 bois », « 3 tissus », « 20 pièces ».
@@ -444,6 +462,8 @@ func fonder(type: String, p: Vector2, plus := {}, pour = null) -> Dictionary:
 	var b := _neuf(_suivant, type, p, orienter(type, p))
 	b.paye = prix
 	b.merge(plus, true)
+	if age >= 4 and Age4.REFAITS.has(type):   # neuf : déjà dans les matières de l'âge
+		b.refait = true
 	if type == "prairie":
 		b.ferme = _ferme_pour(p).n
 	return _planter(b)
@@ -611,6 +631,8 @@ func empeche(b: Dictionary, quoi: String) -> String:
 			return "L'âge suivant n'est pas encore dans le jeu"
 		if en_recherche(quoi):
 			return "Recherche en cours"
+		if crise.en_cours():   # la recherche a été annulée en pleine crise
+			return "Attendez la fin de la crise"
 		if attend_passage() != "":
 			return "Il manque : " + attend_passage()
 	else:
@@ -667,6 +689,8 @@ func lancer(b: Dictionary, quoi: String) -> bool:
 	var prix := prix_de(quoi)
 	_payer(prix)
 	b.file.append({"quoi": quoi, "t": 0.0, "paye": prix.duplicate()})
+	if quoi == Age2.PASSAGE and age == 3:
+		crise.commencer()
 	return true
 
 
@@ -674,7 +698,17 @@ func annuler(b: Dictionary, i: int) -> void:
 	if i < 0 or i >= b.file.size():
 		return
 	_payer(b.file[i].paye, 1)
+	if b.file[i].quoi == Age2.PASSAGE:   # une crise traversée ne sert qu'une fois
+		crise.tenue = false
 	b.file.remove_at(i)
+
+
+## La crise est perdue : la recherche du passage s'arrête, et son prix est rendu.
+func renoncer_au_passage() -> void:
+	for b in batiments.values():
+		for i in range(b.file.size() - 1, -1, -1):
+			if b.file[i].quoi == Age2.PASSAGE:
+				annuler(b, i)
 
 
 ## Un aqueduc en service, et chaque logement en accueille la moitié en plus.
@@ -839,6 +873,8 @@ func avancer(dt: float) -> void:
 	if age >= 3:
 		cite.avancer(dt)
 		zones.avancer(dt)
+		crise.avancer(dt)
+		rues.avancer(dt)
 	if sait("2A2"):
 		laine = minf(Age2.LAINE_MAX, laine + tondues() * Age2.LAINE_MIN * dt / 60.0)
 
@@ -900,7 +936,10 @@ func attend(b: Dictionary, rang := 0) -> String:
 	match b.file[rang].quoi:
 		"bateau": return "une place dans un camp de pêche" if _places_a_quai() == 0 else ""
 		"chariot": return "une bête apprivoisée" if _a_atteler().is_empty() else ""
-		Age2.PASSAGE: return attend_passage()
+		Age2.PASSAGE:
+			if crise.en_cours() and b.file[rang].t >= duree(Age2.PASSAGE) - 1.0:
+				return "la fin de la crise"
+			return attend_passage()
 	return ""
 
 
@@ -1134,7 +1173,7 @@ func _elever(b: Dictionary, dt: float) -> void:
 
 func recolte(b: Dictionary) -> float:
 	return Age.RECOLTE * (1.0 if b.fertile else Age.TERRE_PAUVRE) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0) * (Age2.CHAMP if sait("2A1") else 1.0) \
-		* (Age2.ARROSAGE if arrose(b) else 1.0)
+		* (Age2.ARROSAGE if arrose(b) else 1.0) * crise.moisson()
 
 
 ## Un point d'eau en service est assez près de ce champ. Deux ne donnent pas plus qu'un.
@@ -1200,7 +1239,7 @@ func _guetter(b: Dictionary) -> void:
 # --- Passage à l'âge suivant -------------------------------------------------------------------------
 
 ## Conditions du passage : {nom, texte, rempli, choix, icone}. Celles qui ne sont pas au choix sont obligatoires ;
-## parmi les autres, il en faut VOIES.
+## parmi les autres, il en faut VOIES. encours : cela se joue une fois la recherche lancée.
 func conditions() -> Array:
 	var o := []
 	var dire := func(nom_: String, texte: String, rempli: bool, icone_: String, choix := false) -> void:
@@ -1223,12 +1262,33 @@ func conditions() -> Array:
 		dire.call("Cuivre", "Cuivre connu", sait("2C3"), "cuivre", true)
 		dire.call("Marques", "Marques administratives et stockage protégé", sait("2B2") and not actifs("stockage").is_empty(), "sceau", true)
 		dire.call("Échanges", "Poteries et tissus échangés avec des nomades", sait("2C1") and sait("2C2") and echanges.poterie > 0 and echanges.tissu > 0, "echange", true)
+	elif age == 3:
+		var qui := habitants()
+		var mur := finis("palissade").size() if sait("3A2") else 0
+		var seuls := actifs("bourg").filter(func(b): return sait("3C2") and b.habitants >= Age3.DOMAINE).size()
+		var bats := ["metallurgie", "grenier", "marche"].filter(func(t): return actifs(t).is_empty()).map(func(t): return str(forme(t).nom).to_lower())
+		dire.call("Savoirs de la cité", "Administration, architecture en pierre et monnaie", ["3A1", "3A2", "3A4"].all(sait), "territoire")
+		dire.call("Ouvrages", "Une forge, un grenier et un marché en service" + ("" if bats.is_empty() else " (il manque : %s)" % ", ".join(bats)), bats.is_empty(), "enclume")
+		dire.call("Rempart", "%d longueurs de rempart (%d)" % [Age4.REMPART, mur], mur >= Age4.REMPART, "rempart")
+		dire.call("Habitants", "%s habitants (%s)" % [milliers(Age4.HABITANTS), milliers(qui)], qui >= Age4.HABITANTS, "groupe")
+		dire.call("Crise", "Une crise traversée, lancée avec la recherche", crise.tenue, "bouclier")
+		o[-1].encours = true
+		dire.call("Villages", "Trois villages qui se nourrissent seuls (%d)" % seuls, seuls >= Age4.VILLAGES, "hameau", true)
+		dire.call("Lois", "Lois et fiscalité connues", sait("3B2"), "balance", true)
+		dire.call("Cultes", "Un temple en service et des cultes communs", sait("3C3") and not actifs("temple").is_empty(), "flamme", true)
+		dire.call("Caravane", "Une caravane qui circule pendant la crise", crise.caravane if crise.tenue else not cite.caravanes.is_empty(), "chariot", true)
 	return o
+
+
+## « 1 000 »
+static func milliers(n: int) -> String:
+	@warning_ignore("integer_division")
+	return str(n) if n < 1000 else "%d\u00a0%03d" % [n / 1000, n % 1000]
 
 
 ## Ce qu'il faut remplir, en une phrase.
 func demande() -> String:
-	return "Les trois premières, et l'une des deux voies" if age == 1 else "Les quatre premières, et deux des quatre suivantes"
+	return ["Les trois premières, et l'une des deux voies", "Les quatre premières, et deux des quatre suivantes", "Les quatre premières et deux des quatre dernières ; la crise vient ensuite"][mini(age, 3) - 1]
 
 
 func pret_a_passer() -> bool:
@@ -1241,11 +1301,12 @@ func attend_passage() -> String:
 	for c in conditions():
 		if c.choix:
 			au_choix += int(c.rempli)
-		elif not c.rempli:
+		elif not c.rempli and not c.get("encours", false):
 			return str(c.texte).left(1).to_lower() + str(c.texte).substr(1)
 	if au_choix >= int(VOIES.get(age, 0)):
 		return ""
-	return "une voie, les champs ou l'élevage" if age == 1 else "%d des quatre savoirs au choix : irrigation, cuivre, marques, échanges" % VOIES[age]
+	return ["une voie, les champs ou l'élevage", "%d des quatre savoirs au choix : irrigation, cuivre, marques, échanges" % VOIES[2],
+		"%d des quatre conditions au choix : villages, lois, cultes, caravane" % VOIES[3]][mini(age, 3) - 1]
 
 
 ## Des générations ont passé : les bâtiments changent de forme sur place, chaque personne laisse la suite à
@@ -1261,6 +1322,8 @@ func _passer() -> void:
 	gens.generations()
 	if age == 3:
 		gens.combat.repaire.installer()
+	if age >= 4:
+		rues.commencer()
 	_dire("passage", {})
 
 
@@ -1275,7 +1338,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "zones": zones.ecrire()}
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire()}
 
 
 ## Relit les bâtiments ; pose leurs obstacles. À appeler après monde.poser_grille et avant les chemins.
@@ -1306,3 +1369,5 @@ func lire(d: Dictionary) -> void:
 		if b.n > 0 and infos(b).barre > 0.0:
 			monde.bloquer(b.pos, infos(b).barre, 1)
 	zones.lire(d.get("zones", {}))   # absentes avant la version 10
+	crise.lire(d.get("crise", {}))
+	rues.lire(d.get("rues", {}))

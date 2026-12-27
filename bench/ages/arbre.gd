@@ -1,11 +1,12 @@
 extends "res://bench/ui/fenetre.gd"
 ## L'arbre des évolutions : celles de l'âge en cours par branche et ses bâtiments, puis celles des âges
 ## d'avant, et où en est le passage à l'âge suivant. Se consulte, comme l'arbre des technologies d'Age
-## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd, d'age2.gd et d'age3.gd.
+## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd à age4.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Ordres := preload("res://bench/ages/ordres.gd")
 const Village := preload("res://bench/ages/village.gd")
@@ -15,7 +16,7 @@ var camp
 
 func _init() -> void:
 	super(1500.0, 900.0)
-	titrer(Fenetres.dire_age("Arbre de l'Âge I"), ["", Kit.NOMS[1], "Âge II, puis Âge I", "Âge III, puis Âges II et I"][Kit.age])
+	titrer(Fenetres.dire_age("Arbre de l'Âge I"), ["", Kit.NOMS[1], "Âge II, puis Âge I", "Âge III, puis Âges II et I", "Âge IV, puis Âges III, II et I"][Kit.age])
 	pied.add_child(Kit.vide_extensible())
 	pied.add_child(Kit.principal(Kit.bouton("Fermer", fermer, 220.0, 66.0)))
 
@@ -23,9 +24,13 @@ func _init() -> void:
 func montrer() -> void:
 	Kit.vider(corps)
 	var v = camp.village
+	var neufs: Array = Age4.FORMES.keys() if v.age > 3 else []
 	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
+	if v.age > 3:
+		_age(4, "Âge IV · ", [], [], neufs)
 	if v.age > 2:
 		_age(3, "Âge III · ", Age3.BRANCHES, Age3.EVOS.keys(), changes + Age3.BATS.keys())
+	changes += neufs
 	if v.age > 1:
 		var bats: Array = Age2.FORMES.keys() + Age2.BATS.keys().filter(func(x): return not Age2.FORMES.has(x))
 		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), bats.filter(func(x): return not x in changes))
@@ -40,7 +45,7 @@ func montrer() -> void:
 func _vers() -> void:
 	var v = camp.village
 	corps.add_child(Kit.titre(22, "Vers l'Âge %s · %s" % [Kit.ROMAINS[v.age + 1], Kit.NOMS[v.age + 1]], Kit.LIMBE))
-	var ou: String = "dans la grande tente" if v.age == 1 else "à la maison communautaire"
+	var ou: String = "dans la grande tente" if v.age == 1 else v.a_la_maison()
 	var pas := "Tout est prêt : la recherche se lance %s." % ou if v.pret_a_passer() else "%s ; la recherche se lance ensuite %s." % [v.demande(), ou]
 	if v.en_recherche(Age2.PASSAGE):
 		pas = "Passage en cours : %d %%." % int(v.avance(Age2.PASSAGE) * 100.0) + ("" if v.pret_a_passer() else " Il reprendra quand toutes les conditions seront de nouveau remplies.")
@@ -50,6 +55,13 @@ func _vers() -> void:
 		r.add_child(_image("acquis" if c.rempli else "stop", 24, Kit.BON if c.rempli else Kit.DISCRET))
 		r.add_child(Kit.texte(22, ("Au choix : %s" if c.choix else "%s") % c.texte, Kit.TEXTE if c.rempli else Kit.DISCRET, true))
 		corps.add_child(r)
+	if v.age == 3:
+		corps.add_child(Kit.texte(22, "La crise est tirée au sort. Prévoyez de quoi tenir :", Kit.LIMBE, true))
+		for x in v.crise.preparatifs():
+			var r := Kit.rangee(12)
+			r.add_child(_image(Age4.CRISES[x[0]].icone, 24, Kit.BON if x[2] else Kit.DISCRET))
+			r.add_child(Kit.texte(22, "%s : %s" % [Age4.CRISES[x[0]].nom, x[1]], Kit.TEXTE if x[2] else Kit.DISCRET, true))
+			corps.add_child(r)
 
 
 ## Une rangée par branche, puis les bâtiments. La lettre de la branche vient après le chiffre de l'âge.

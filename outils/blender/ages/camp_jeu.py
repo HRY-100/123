@@ -2,13 +2,13 @@
 # cultures. Âge II (--age 2) : les bâtiments qui changent de forme au passage (age02.py), ceux que l'on ajoute, le
 # bateau et le chariot (age02_village.py). Âge III (--age 3) : les trois qui changent au passage (age03_cite.py), ceux
 # que l'on ajoute, le rempart, sa porte et les ponts (age03_batir.py), l'armée et le repaire (age03_armee.py), les fermes et
-# les maisons des zones (age03_zones.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# les maisons des zones (age03_zones.py). Âge IV (--age 4) : le bâtiment administratif, les fermes et les maisons (age04_ville.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
-#   python outils/blender/ages/camp_jeu.py -- [--age 2 ou 3] [--sortie DOSSIER]      (Blender comme module, ou blender -b -P …)
-#   python outils/blender/ages/camp_jeu.py --images [--age 2 ou 3] [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
+#   python outils/blender/ages/camp_jeu.py -- [--age 2, 3 ou 4] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
+#   python outils/blender/ages/camp_jeu.py --images [--age 2, 3 ou 4] [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
 #
-# Sortie par défaut : modeles/age_01, age_02 ou age_03 (versionnés : le jeu en a besoin). La seconde commande passe les
+# Sortie par défaut : modeles/age_01 à age_04 (versionnés : le jeu en a besoin). La seconde commande passe les
 # images en JPEG, quatre fois plus légères, et corrige les fichiers .gltf.
 
 import glob
@@ -54,6 +54,7 @@ import age03_cite as cite  # noqa: E402
 import age03_batir as neuf  # noqa: E402
 import age03_armee as armee  # noqa: E402
 import age03_zones as zones  # noqa: E402
+import age04_ville as ville  # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -379,6 +380,10 @@ if AGE == 3:
                  ("CAMP_MILITAIRE", armee.camp_militaire), ("FERMETTE", zones.fermette), ("FERMETTE_B", zones.fermette_b),
                  ("LOGIS", zones.logis), ("LOGIS_B", zones.logis_b)]
     CHARPENTE = {"pierre_taille", "bois_taille", "sol", "terre_battue", "herbe"}
+if AGE == 4:
+    SIMPLES = [("BATIMENT_ADMINISTRATIF", ville.batiment_administratif)]
+    BATIMENTS = [("FERMETTE", ville.fermette), ("FERMETTE_B", ville.fermette_b), ("LOGIS", ville.logis), ("LOGIS_B", ville.logis_b), ("MAISON", ville.maison)]
+    CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER

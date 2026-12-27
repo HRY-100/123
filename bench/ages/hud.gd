@@ -16,6 +16,8 @@ const ROCHE := preload("res://bench/accueil/ages/images/roche.jpg")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
+const Bandeau := preload("res://bench/ages/bandeau.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
 const Preferences := preload("res://bench/ui/preferences.gd")
@@ -59,6 +61,7 @@ var _fond_carte: ImageTexture
 var fond_zones: ImageTexture         # les zones, un point par maille : la petite carte et le plan de Gestion
 var _indice: PanelContainer
 var _indice_texte: Label
+var _bandeau: Bandeau                 # la crise, puis les rues que l'on refait
 var _message: PanelContainer
 var _message_texte: Label
 var _message_t := 0.0
@@ -69,6 +72,7 @@ var _montre := ""                    # ce que la fiche affiche déjà ; REFAIRE 
 var _vivants := {}                   # étiquettes mises à jour sans tout refaire
 var _vies := {}                      # barre d'un blessé → [personne, longueur]
 var _acc := 0.0
+var _sous := 0.0                      # bas des pastilles du haut
 var _flottants: Array = []           # « +10 » qui montent au-dessus de la tente
 var pause: Fenetres.Pause
 var aide: Fenetres.Aide
@@ -317,14 +321,26 @@ func _disposer() -> void:
 		_poser(p, Vector2([marge, 0.0, -marge][i], marge))
 		p.offset_bottom = marge + hp
 	_message_texte.add_theme_font_size_override("font_size", roundi(16.0 * e))
-	_message.set_meta("coin", Vector2(0, marge + hp + 10.0))
-	_poser(_message, _message.get_meta("coin"))
+	_bandeau.tailler(e)
+	_sous = marge + hp + 10.0
+	_ranger_bandeau()
 	_carte.custom_minimum_size = Vector2.ONE * CARTE * e
 	_cadre_carte.reset_size()
 	_poser(_cadre_carte, Vector2(-16.0 * e, minf(cadran.haut_options(size.x - (CARTE + 24.0) * e), cadran.haut_coin(true)) - 12.0 * e))
 
 
+## Le bandeau sous la pastille du milieu, et le message sous lui.
+func _ranger_bandeau() -> void:
+	_bandeau.suivre()
+	_poser(_bandeau, Vector2(0, _sous))
+	_message.set_meta("coin", Vector2(0, _sous + (_bandeau.get_combined_minimum_size().y + 8.0 if _bandeau.visible else 0.0)))
+	_poser(_message, _message.get_meta("coin"))
+
+
 func _messages() -> void:
+	_bandeau = Bandeau.new(camp, self)
+	_ancrer(_bandeau, Vector2(0.5, 0))
+	add_child(_bandeau)
 	_indice = _panneau(Vector2.ZERO, 9)
 	_indice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_indice_texte = Kit.texte(20, "")
@@ -375,7 +391,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"plein":
 			var v = camp.village
 			var conseil := "Bâtissez un grenier." if v.finis("grenier").is_empty() else "Menez une route au grenier." if v.actifs("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
-			_dire_une_fois("%s ne sait garder que %d de nourriture. %s" % [_maj(v.le_lieu()), v.plafond(), conseil])
+			_dire_une_fois("%s ne sait garder que %s de nourriture. %s" % [_maj(v.le_lieu()), Kit.nombre(v.plafond()), conseil])
 		"sans_enclos":
 			dire("Il n'y a plus de place dans un enclos.")
 		"echappe":
@@ -395,9 +411,24 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s : %s." % [_pret(d.p.arme), d.p.nom] if d.p.arme != "" else ("%s rejoint %s." % [d.p.nom, ou] if d.nb == 1 else "%s et les siens rejoignent %s : %d personnes." % [d.p.nom, ou, d.nb]))
 			_montre = REFAIRE
 		"raid":
-			dire("Raid ! %d pillards arrivent %s.\nIls viennent %sprendre vos réserves." % [d.nb, d.cote, "de leur repaire " if d.repaire else ""], 7.0)
-		"raid_fini":
+			if d.grand:
+				dire("Grand raid ! %d pillards arrivent %s.\nIls viennent abattre %s : défendez-le." % [d.nb, d.cote, camp.village.maison()], 9.0)
+			else:
+				dire("Raid ! %d pillards arrivent %s.\nIls viennent %sprendre vos réserves." % [d.nb, d.cote, "de leur repaire " if d.repaire else ""], 7.0)
+		"raid_fini" when not d.get("grand", false):   # « crise_finie » le dira
 			dire(_fin_du_raid(d), 7.0)
+		"crise":
+			var c: Dictionary = Age4.CRISES[d.genre]
+			dire("%s. %s\n%s" % [c.nom, c.dit, c.faire], 10.0)
+			_montre = REFAIRE
+		"crise_finie":
+			var nom: String = Age4.CRISES[d.genre].nom
+			dire("%s : la cité a tenu.\nLa recherche va à son terme." % nom if d.tenue else "%s : la cité n'a pas tenu.\nLa recherche s'arrête et son prix est rendu. Relancez-la quand vous serez prêts." % nom, 9.0)
+			_montre = REFAIRE
+		"rue_refaite":
+			if d.reste == 0:
+				dire("Toute la ville est refaite.", 5.0)
+			_montre = REFAIRE
 		"vol":
 			_flottants.append({"combien": -d.combien, "res": d.res, "t": 0.0, "pos": d.x.pos})
 			_dire_une_fois("Les pillards se servent dans vos réserves.", 30.0)
@@ -525,7 +556,7 @@ func _fenetres() -> void:
 
 func _enregistrer() -> void:
 	pause.fermer()
-	var e := "enregistrée" if camp.village.age == 3 else "enregistré"
+	var e := "enregistrée" if camp.village.age >= 3 else "enregistré"
 	dire("%s %s." % [_maj(camp.village.lieu()), e] if camp.enregistrer() else "%s n'a pas pu être %s." % [_maj(camp.village.le_lieu()), e])
 
 
@@ -1036,7 +1067,7 @@ func _etat_batiment(b: Dictionary) -> String:
 			var dit := "Impôt : %d pièces par jour" % roundi(v.habitants() * Age3.IMPOT) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
 			return dit + ("\nAlliée : " + _cite(v.cite.allie) if v.cite.allie != "" else ("\nPas encore d'alliée" if v.sait("3D3") else ""))
 		"bourg":
-			return "Reçoit toutes les récoltes, garde %d nourriture de plus%s" % [Age3.BOURG_GARDE, "\n%d habitants sur %d vivent de ses champs" % [int(b.habitants), Age3.DOMAINE] if v.sait("3C2") else ""]
+			return "Reçoit toutes les récoltes, garde %s nourriture de plus%s" % [Kit.nombre(Age3.BOURG_GARDE), "\n%d habitants sur %d vivent de ses champs" % [int(b.habitants), Age3.DOMAINE] if v.sait("3C2") else ""]
 		"temple":
 			return "Production + 25 %% à moins de %d m" % int(Age3.TEMPLE_R) if v.sait("3C3") else v.infos(b).sert
 		"aqueduc":
@@ -1061,6 +1092,8 @@ func _etat_bete(a: Dictionary) -> String:
 
 func suivre(dt: float) -> void:
 	_remplir_vite(dt)
+	if _bandeau.suivre():
+		_ranger_bandeau()
 	var t: String = camp.commandes.intention()
 	_indice.visible = t != ""
 	if t != "":

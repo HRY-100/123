@@ -231,7 +231,7 @@ func _recherche() -> void:
 	c.avancer(minf(reste, 208.0))
 	var tot: int = v.age
 	c.avancer(20.0)
-	check("puis la cité : Âge III, et rien au-delà pour l'instant", tot == 2 and v.age == 3 and v.empeche(t, Age2.PASSAGE) == "L'âge suivant n'est pas encore dans le jeu", "%d %d %s" % [tot, v.age, v.empeche(t, Age2.PASSAGE)])
+	check("puis la cité : Âge III, et de nouvelles conditions pour la suite", tot == 2 and v.age == 3 and v.empeche(t, Age2.PASSAGE) == "Il manque : administration, architecture en pierre et monnaie", "%d %d %s" % [tot, v.age, v.empeche(t, Age2.PASSAGE)])
 	c._parti = true
 
 
@@ -366,7 +366,7 @@ func _ecran() -> void:
 	check("Échap la ferme", not c.hud.fenetre_ouverte())
 	check("les trois bâtiments ont leur nouveau modèle", ["tente", "grenier", "metallurgie"].all(func(x): return modele(v.finis(x)[0]) == c.dessin._maille(Age3.FORMES[x].modele)))
 	check("300 corps neufs, à leur place", c.dessin._figures.size() == 300 and c.dessin._figures[1] != figure and Vector2(c.dessin._figures[1].position.x, c.dessin._figures[1].position.z).distance_to(g[0].pos) < 0.1, str(c.dessin._figures.size()))
-	check("Gestion : plus de passage à préparer, et les mots de la cité", c.gestion.groupes()[-1][1] == ["evolutions"] and c.gestion.entete().nom == "La cité" and "dans la cité" in str(c.gestion.ch.F).to_lower() and not " village" in str(c.gestion.ch.F.personnes), str(c.gestion.ch.F.personnes))
+	check("Gestion : le passage suivant à préparer, et les mots de la cité", c.gestion.groupes()[-1][1] == ["evolutions", "passage"] and c.gestion.entete().nom == "La cité" and "dans la cité" in str(c.gestion.ch.F).to_lower() and not " village" in str(c.gestion.ch.F.personnes), str(c.gestion.ch.F.personnes))
 	for k in ["ouvrage", "logement", "nourriture", "bois", "pierre", "distance", "champs", "evolutions"]:
 		if not c.gestion.ouverte():
 			c.gestion.ouvrir(k)
@@ -380,7 +380,7 @@ func _ecran() -> void:
 	await images(2)
 	await touche(KEY_H)
 	await images(3)
-	check("le centre administratif : arrivées et combattants, sans le passage", c.hud._titre.text == "Centre administratif" and not c.hud.ordres._toutes.any(func(e): return e.code == Age2.PASSAGE) and case_de("famille") != null, c.hud._titre.text)
+	check("le centre administratif : arrivées, combattants et passage suivant", c.hud._titre.text == "Centre administratif" and c.hud.ordres._toutes.any(func(e): return e.code == Age2.PASSAGE) and case_de("famille") != null, c.hud._titre.text)
 	c.commandes.choisir([])
 	c.commandes.objet = {"genre": "batiment", "n": forge.n}
 	await images(3)
@@ -423,7 +423,7 @@ func _garder() -> void:
 	var part: float = v.avance(Age2.PASSAGE)
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format 10", int(ecrit.version) == 10 and Fichier.VERSION == 10)
+	check("au format du jeu", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION >= 10)
 	await ouvrir({"action": "reprendre"})
 	c._fx.reduce = true
 	_noter()

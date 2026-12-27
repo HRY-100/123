@@ -799,7 +799,7 @@ func _reprise() -> void:
 		v.retirer(b)
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("la sauvegarde est de la version 10", int(d.version) == 10)
+	check("la sauvegarde est de la version du jeu", int(d.version) == Fichier.VERSION)
 	d["version"] = 9
 	for bloc in d.values():
 		if bloc is Dictionary:

@@ -61,8 +61,8 @@ habitants autonomes. À chaque passage d'âge, la ville se transforme rue par ru
 Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 10, 20 ou 30 % de ce que produisent les zones, et gagne une
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
-Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21). **Pas encore
-là** : la transformation rue par rue, qui commence à l'Âge IV, et tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
+Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21).
+Programmée pour l'Âge IV : la transformation rue par rue (partie 22). **Pas encore là** : la zone commerciale et tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
@@ -190,7 +190,7 @@ Demande du propriétaire : le menu principal prend le visuel de l'âge, l'écran
 - L'accueil montre l'âge de la partie que « Continuer » reprend ; sans partie, la Préhistoire. Le camp est à l'Âge I, la ville de CITÉ à
   l'Âge IX [PI].
 - Décors faits : I (grotte, mains peintes, mammouths sous la neige), II (mur de brique crue, menu écrit sur une tablette d'argile, ville au bord
-  du fleuve) et IX (ville de nuit). Les neuf autres se feront avec leur âge.
+  du fleuve) et IX (ville de nuit). Ceux des Âges III et IV sont venus depuis (parties 18 et 22). Les sept autres se feront avec leur âge.
 - L'ancien film Lune, Terre, quartier a été retiré du projet le 24 décembre 2026, avec l'accord du propriétaire (point de restauration local
   `avant-retrait-film`).
 
@@ -614,7 +614,7 @@ Assauts simulés, trois tirages chacun, sans évolution d'armes en plus : ce son
 
 **Pas encore là** : la fluidité n'a pas été mesurée sur le PC du propriétaire. Les zones sont à la partie 21.
 
-## 21. Les zones de l'Âge III (27 décembre 2026, demandées par le propriétaire ; nombres [PI] à valider)
+## 21. Les zones de l'Âge III (validées par le propriétaire le 27 décembre 2026, avec tous leurs nombres)
 
 Les règles sont celles que le propriétaire a validées le 24 décembre (`docs/ARBRE_DES_AGES.md`, partie 4) : deux zones, « S'installer », la part du
 marché, un pouvoir par monument, le coup de main. Ce qui suit marqué [PI] n'y était pas chiffré.
@@ -667,5 +667,68 @@ Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aq
   `hud.gd`, `gestion_camp.gd`, `plan_camp.gd`. Modèles : `outils/blender/ages/age03_zones.py`. Essai : `outils/tests/test_zones.gd`, en neuf parties
   (nombres, tracer, installer, seuls, vivre, quartier, pouvoirs, ecran, reprise).
 
-**Pas encore là** : la transformation rue par rue et les zones suivantes, à partir de l'Âge IV. Les personnes que vous dirigez ne mangent toujours pas.
+**Pas encore là** : les zones suivantes, à partir de l'Âge IV. La transformation rue par rue est dans la partie 22. Les personnes que vous dirigez ne mangent toujours pas.
 Une partie jouée jusqu'à 600 habitants n'a pas été essayée du début à la fin. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+
+## 22. Le passage à l'Âge IV (27 décembre 2026, demandé par le propriétaire ; choix [PI] à valider)
+
+Les conditions, la recherche et la transformation rue par rue sont celles que le propriétaire a validées (`docs/ARBRE_DES_AGES.md`). Ce qui suit
+marqué [PI] n'y était pas chiffré.
+
+![La ville se refait rue par rue](ages/age4_rues.jpg)
+![Une maison par sa charpente](ages/age4_charpente.jpg)
+![La ville refaite](ages/age4_ville.jpg)
+![Les habits du Moyen Âge](ages/age4_gens.jpg)
+![Ce que la recherche annonce](ages/age4_recherche.jpg)
+![Un grand raid devant le centre](ages/age4_raid.jpg)
+![Une fenêtre dit ce qui a changé](ages/age4_annonce.jpg)
+![L'accueil à l'Âge IV](ages/age4_accueil.jpg)
+
+| Condition | Remplie quand |
+|---|---|
+| Savoirs de la cité | Administration territoriale, Architecture en pierre et Monnaie connues |
+| Ouvrages | une forge, un grenier et un marché en service |
+| Rempart | 10 longueurs terminées [PI], portes comprises, avec Architecture en pierre |
+| Habitants | 1 000, familles installées et villages compris |
+| Crise | traversée une fois la recherche lancée |
+| Deux au choix sur quatre | trois villages qui se nourrissent seuls ; Lois et fiscalité ; un temple en service et Cultes communs ; une caravane qui circule pendant la crise |
+
+La recherche se lance au centre administratif : 1 200 nourriture, 800 pierre, 5 jours, un quart de moins avec l'Écriture et avec la Transmission des
+savoirs. Une crise commence aussitôt, tirée au sort. L'infobulle, l'arbre et la Gestion disent avant de lancer ce qu'il vaut mieux avoir pour chacune.
+
+| Crise [PI] | Ce qui se passe | Tenue si | Prévoir |
+|---|---|---|---|
+| Mauvaise récolte, 2 jours | les champs donnent moitié moins, même déjà mûrs ; votre réserve nourrit les familles quand le marché est vide | jamais plus de 15 % des familles affamées pendant une demi-journée | la moitié de leurs repas pour deux jours, en plus du prix |
+| Commerce coupé, 2 jours | ni marché ni impôt ; la caisse paie 1 pièce pour 4 habitants et par jour ; une seule cité reste joignable, l'alliée ou la plus proche | la caisse n'est jamais vide pendant une demi-journée | 1 pièce pour 2 habitants |
+| Grand raid | 30 pillards arrivent un quart de jour après l'alerte et vont droit au centre, qui a 3 000 points de vie | ils sont repoussés avant qu'il tombe | 15 combattants et un rempart fermé |
+
+- Le manque s'efface quand le pain ou l'argent revient. Les raids ordinaires attendent la fin de la crise. Le repaire détruit, le grand raid ne vient plus.
+- Crise perdue : la recherche s'arrête, son prix est rendu en entier, le centre est relevé, personne ne part. On relance quand on veut, avec une nouvelle
+  crise tirée au sort. Une recherche annulée en pleine crise ne l'arrête pas.
+- Un bandeau sous la pastille du milieu dit la crise, le temps qui reste, ce qui baisse, et combien de temps la cité tient encore. Des pillards qui
+  s'enfuient, il le dit aussi.
+
+| Ce qui change à l'Âge IV | |
+|---|---|
+| Le centre administratif | devient le bâtiment administratif, au même endroit |
+| La ville | se refait rue par rue en 4 jours, dans chaque zone à la fois, du monument vers le bord |
+| Une rue | va d'un carrefour à l'autre, 8 maisons au plus [PI] ; elle coûte 5 pierres par maison [PI] et attend si la pierre manque |
+| Une maison | passe par sa charpente, l'une après l'autre. Une maison posée à la main change avec la rue si elle est dans une zone, sinon elle reste |
+| Une maison neuve | est déjà du Moyen Âge |
+| Les habitants | restent chez eux, avec le même travail ; leurs descendants portent un prénom et des habits du Moyen Âge |
+| Les travaux | s'arrêtent et reprennent d'un clic sur le bandeau |
+
+- Tout le reste demeure : réserves, bâtiments, routes, zones, évolutions, soldats. Les évolutions des âges d'avant se cherchent encore.
+- L'accueil prend le décor du Moyen Âge de la maquette du propriétaire : la porte aux pentures forgées, un vitrail par choix, la rosace sur la ville sous
+  l'orage. La charge sur le PC du propriétaire n'est pas mesurée ; Paramètres › Interface › Animations : Réduites l'allège.
+- Les nombres à partir de 1 000 s'écrivent partout avec une espace : « 1 200 ».
+- Corrigé, un défaut présent depuis l'Âge II : dès qu'un pillard paraissait, les habitants cachés par un toit ou un arbre se voyaient en bleu comme lui.
+  Ils restent en ocre.
+- Sauvegarde au format 11, en pleine crise, en plein siège et en pleins travaux. Une cité d'avant se rouvre à l'Âge III, sans crise.
+- Fichiers : `bench/ages/age4.gd` (nombres), `crise.gd`, `rues.gd` (règles), `bandeau.gd` (écran), `village.gd`, `combat.gd`, `corps.gd`. Modèles :
+  `outils/blender/ages/age04_ville.py`. Accueil : `bench/accueil/ages/decor_04.gd` et ses ombrages. Essai : `outils/tests/test_age4.gd`, en onze parties
+  (texte, conditions, recolte, commerce, raid, defense, passer, rues, ecran, garder, accueil).
+
+**Pas encore là** : les douze évolutions et les onze autres bâtiments de l'Âge IV, la zone commerciale, le passage à l'Âge V. Le jeu ne va donc pas plus
+loin que cette ville pour l'instant. Une partie jouée à la main jusqu'à 1 000 habitants n'a pas été essayée du début à la fin : la cité d'essai a été bâtie
+par un programme, avec des réserves toujours pleines.

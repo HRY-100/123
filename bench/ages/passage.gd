@@ -6,6 +6,7 @@ extends CanvasLayer
 const Kit := preload("res://bench/ui/kit.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const VITE := 8.0                    # un clic : le temps qui reste passe … fois plus vite
 const CERNES := """
@@ -75,7 +76,8 @@ func jouer(changer: Callable) -> void:
 		await _passer(3.6, func(x: float):
 			var e := smoothstep(0.0, 1.0, x)
 			_fond.material.set_shader_parameter("cours", e)
-			date.text = "%s av. J.-C." % Kit.nombre(roundi(-lerpf(Age2.ANNEES[avant], Age2.ANNEES[Kit.age], e) / 10.0) * 10))
+			var an := roundi(lerpf(Age2.ANNEES[avant], Age2.ANNEES[Kit.age], e) / 10.0) * 10
+			date.text = "%s av. J.-C." % Kit.nombre(-an) if an < 0 else "l'an %d" % maxi(1, an))
 	var ancien := _fond
 	_fond = _toile(1.0)
 	_tout.move_child(_fond, 1)
@@ -133,8 +135,8 @@ func _page(lignes: Array) -> VBoxContainer:
 
 ## Ce que le passage a changé, pour la fenêtre qui suit : [icône, titre, phrase].
 static func changements(village, gens: Array) -> Array:
-	if village.age == 3:
-		return _vers_la_cite(village, gens)
+	if village.age > 2:
+		return _vers_la_cite(village, gens) if village.age == 3 else _vers_la_ville(village, gens)
 	var o := [["home", "La maison communautaire", "Elle a remplacé la grande tente, au même endroit : le village se dirige d'ici."]]
 	if village.sait("2A1"):
 		var n: int = village.finis("parcelles").size()
@@ -162,6 +164,16 @@ static func _vers_la_cite(village, gens: Array) -> Array:
 		o.append(["repaire", "Le repaire des pillards", "Ils se sont fortifiés %s, et leurs raids partent de là. Le Camp militaire forme l'infanterie et les machines de siège : la maison de leur chef abattue, plus aucun raid ne viendra." % village.gens.combat.du_cote(village.gens.combat.repaire.pos)])
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos autres bâtiments, vos routes et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	o.append(["evolutions", "%d évolutions à chercher" % Age3.EVOS.size(), "La Monnaie ouvre le marché, l'Écriture les lois et l'impôt, l'Ingénierie civile les ponts. On bâtit d'abord à moins de %d m du centre ; l'Administration territoriale double cette distance." % int(Age3.TERRITOIRE)])
+	return o
+
+
+static func _vers_la_ville(village, gens: Array) -> Array:
+	var o := [["home", "Le bâtiment administratif", "Il a remplacé le centre administratif, au même endroit : la ville se dirige d'ici."]]
+	if village.rues.en_cours():
+		var n: int = village.rues.total
+		o.append(["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d pierres par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE]])
+	o.append(_descendants(gens))
+	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	return o
 
 

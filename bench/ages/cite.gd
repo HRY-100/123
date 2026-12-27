@@ -42,6 +42,8 @@ func prix_achat(res: String) -> int:
 func refuse(b: Dictionary, res: String, achat: bool) -> String:
 	if not village.en_service(b):
 		return "Inactif : " + village.defaut(b) if b.fini else "Le bâtiment n'est pas terminé"
+	if village.crise.genre == "commerce":
+		return "Commerce coupé : les marchands ne passent plus"
 	if not achat:
 		return village.manque_pour({res: Age3.LOT})
 	if res == "nourriture" and village.gens.stock.nourriture + Age3.LOT > village.plafond():
@@ -87,7 +89,7 @@ func avancer(dt: float) -> void:
 
 ## L'impôt rentre : la loi est connue, et un bâtiment civique en service la fait appliquer.
 func percoit() -> bool:
-	return village.sait("3B2") and not village.actifs("civique").is_empty()
+	return village.sait("3B2") and not village.actifs("civique").is_empty() and village.crise.genre != "commerce"
 
 
 ## Habitants des villages, qui vivent seuls.
@@ -169,9 +171,11 @@ func _mener(c: Dictionary, dt: float) -> void:
 					village._dire("caravane_partie", {"c": c})
 					return
 				c.m = autres[0].n
-			if c.t >= 4.0 and village.ouvert(c.m):
+			if c.t >= 4.0 and village.ouvert(c.m) and village.crise.joignable(c.vers):
 				c.t = 0.0
 				_partir(c, sortie(c.vers, c.pos), "part")
+				if c.etat == "part":
+					village.crise.circule()
 		"part":
 			if c.chemin.is_empty():
 				c.etat = "charge"
@@ -192,6 +196,7 @@ func _mener(c: Dictionary, dt: float) -> void:
 				village.gens.stock["or"] += n
 				c.etat = "charge"
 				c.t = 0.0
+				village.crise.circule()
 				village._dire("caravane_rentree", {"c": c, "or": n})
 	c.vitesse = avant.distance_to(c.pos) / dt if dt > 0.0 else 0.0
 

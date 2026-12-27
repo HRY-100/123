@@ -10,6 +10,7 @@ const Combat := preload("res://bench/ages/combat.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age4 := preload("res://bench/ages/age4.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
 const Zones := preload("res://bench/ages/dessin_zones.gd")
@@ -154,13 +155,15 @@ func preparer(c) -> void:
 	_cible = _anneau(1.0, 0.05, CHOIX)
 
 
-## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux de l'Âge III
+## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux des Âges III et IV
 ## attendent d'y être.
 func _lire_modeles() -> void:
 	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
 	if camp.village.age >= 3:
 		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + Age3.LOGIS.values()
 		armee.lire_modeles()
+	if camp.village.age >= 4:
+		l += Age4.FORMES.values() + Age4.REFAITS.keys().map(camp.village.refait)
 	for info in l:
 		if not info.has("modele"):
 			continue
@@ -213,7 +216,7 @@ func changer_d_age() -> void:
 	_lire_modeles()
 	_nouveaux()
 	for b in camp.village.batiments.values():
-		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type):
+		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type) or Age4.FORMES.has(b.type):
 			_batis[b.n].etape = -1
 			_edifier(b)
 	_projet_type = ""
@@ -334,16 +337,20 @@ static func etape(b: Dictionary) -> int:
 
 func _edifier(b: Dictionary) -> void:
 	var info: Dictionary = camp.village.infos(b)
+	var rue: int = camp.village.rues.etape(b)   # sa rue est en travaux
 	if not _batis.has(b.n):
 		var n := Node3D.new()
 		n.position = Vector3(b.pos.x, camp.hauteur(b.pos), b.pos.y)
 		n.rotation.y = b.tour
 		add_child(n)
-		_batis[b.n] = {"noeud": n, "etape": -1}
+		_batis[b.n] = {"noeud": n, "etape": -1, "rue": 0}
 	var v: Dictionary = _batis[b.n]
-	if v.etape == etape(b):
+	if v.etape == etape(b) and v.rue == rue:
 		return
 	v.etape = etape(b)
+	v.rue = rue
+	if rue > 0:
+		info = camp.village.refait(b.type)
 	if b.type == "palissade":   # des dizaines de longueurs : une seule maille chacune, qui sort de terre
 		_dresser(b, v)
 		return
@@ -355,7 +362,7 @@ func _edifier(b: Dictionary) -> void:
 	if v.etape == 0 and b.type != "piege":
 		mi.mesh = _maille("CHANTIER")
 		mi.scale = Vector3(info.demi / 5.0, 1.0, info.demi / 5.0)
-	elif v.etape == 1 and ResourceLoader.exists(_chemin(nom + "_OS")):
+	elif (v.etape == 1 or rue == 1) and ResourceLoader.exists(_chemin(nom + "_OS")):
 		mi.mesh = _maille(nom + "_OS")
 	else:
 		mi.mesh = _maille(nom)
@@ -831,6 +838,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			tondre(d.b.pos, camp.village.infos(d.b).demi)
 		"bati":
 			_edifier(d.b)
+		"rue_refaite":
+			for b in d.bats:
+				_batis[b.n].etape = -1
+				_edifier(b)
 		"retire":
 			if _batis.has(d.b.n):
 				_batis[d.b.n].noeud.queue_free()
@@ -949,6 +960,8 @@ func montrer(dt: float) -> void:
 			for x in _ranges[n]:
 				x.queue_free()
 			_ranges.erase(n)
+	for n in camp.village.rues.chantiers():
+		_edifier(camp.village.batiments[n])
 	for b in camp.village.batiments.values():
 		if not b.fini:
 			_edifier(b)
