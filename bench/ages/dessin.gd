@@ -12,6 +12,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
+const Zones := preload("res://bench/ages/dessin_zones.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
@@ -90,6 +91,7 @@ const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les ro
 var camp
 var routes: Chemins                  # les routes, sur le sol
 var armee: Armee                     # machines de siège et repaire des pillards
+var zones: Zones                     # les zones, sur le sol
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -135,6 +137,9 @@ func preparer(c) -> void:
 	armee = Armee.new()
 	add_child(armee)
 	armee.preparer(self)
+	zones = Zones.new()
+	add_child(zones)
+	zones.preparer(c)
 	_camp()
 	_ressources()
 	_lire_modeles()
@@ -154,26 +159,28 @@ func preparer(c) -> void:
 func _lire_modeles() -> void:
 	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
 	if camp.village.age >= 3:
-		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE]
+		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + Age3.LOGIS.values()
 		armee.lire_modeles()
 	for info in l:
 		if not info.has("modele"):
 			continue
-		_maille(info.modele)
 		if info.has("clos"):
 			_maille(info.clos)
-		if ResourceLoader.exists(_chemin(info.modele + "_OS")):
-			_maille(info.modele + "_OS")
+		for nom in [info.modele] + ([info.modele + "_B"] if info.get("varie", false) else []):
+			_maille(nom)
+			if ResourceLoader.exists(_chemin(nom + "_OS")):
+				_maille(nom + "_OS")
 
 
 ## Personnes et bêtes qui n'ont pas encore de corps.
 func _nouveaux() -> void:
 	for p in camp.gens.gens:
 		if not _figures.has(p.n):
-			var f := Corps.Figure.new(p.femme, p.n, camp.village.age)
+			var f := Corps.Figure.new(p.femme, p.n, camp.village.age, false, habit(p))
 			add_child(f)
 			_figures[p.n] = f
-			_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
+			if not _anneaux.has(p.n):
+				_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
 	for x in camp.combat.pillards:
 		if not _pillards.has(x.n):
 			var f := Corps.Figure.new(false, x.n % 6, 1, true)
@@ -187,6 +194,14 @@ func _nouveaux() -> void:
 			k.poser(0.0, 0.0, false, true, 10.0)
 			k.visible = camp.monde.gisements.has(a.gisement)
 		_cerfs.append(k)
+
+
+## Les vêtements de cette personne : ceux de tout le monde, ou ceux d'un paysan ou d'un citadin installés.
+func habit(p) -> String:
+	if p.habitant == 0:
+		return ""
+	var z = camp.village.zones   # le chapeau de paille va à qui travaille aux champs
+	return "paysan" if z.maison(p).get("champ", 0) > 0 or z.places_aux_champs(p.poste) else "citadin"
 
 
 ## Âge II : chaque personne laisse la place à son descendant, les bâtiments prennent leur nouvelle forme.
@@ -335,14 +350,15 @@ func _edifier(b: Dictionary) -> void:
 	for c in v.noeud.get_children():
 		c.queue_free()
 	v.erase("pousse")
+	var nom: String = info.modele + ("_B" if info.get("varie", false) and hash(Vector2i(b.pos)) % 2 == 1 else "")
 	var mi := MeshInstance3D.new()
 	if v.etape == 0 and b.type != "piege":
 		mi.mesh = _maille("CHANTIER")
 		mi.scale = Vector3(info.demi / 5.0, 1.0, info.demi / 5.0)
-	elif v.etape == 1 and ResourceLoader.exists(_chemin(info.modele + "_OS")):
-		mi.mesh = _maille(info.modele + "_OS")
+	elif v.etape == 1 and ResourceLoader.exists(_chemin(nom + "_OS")):
+		mi.mesh = _maille(nom + "_OS")
 	else:
-		mi.mesh = _maille(info.modele)
+		mi.mesh = _maille(nom)
 	v.noeud.add_child(mi)
 	if b.type == "parcelles" and v.etape == 2:
 		var rangs: Array = CHAMP if camp.village.sait("2A1") else PARCELLE
@@ -807,6 +823,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			routes.changer(d.mailles)
 			for c in d.mailles:
 				tondre(camp.monde.centre(c), Monde.PAS * 1.5)
+		"zone":
+			zones.changer(d.mailles)
 		"chantier":
 			_edifier(d.b)
 			routes.autour_de(d.b)
@@ -988,10 +1006,17 @@ func _pillard(x, dt: float) -> void:
 
 func _personne(p, dt: float) -> void:
 	var f = _figures[p.n]
+	if f.habit != habit(p):   # elle vient de s'installer, ou de perdre sa maison
+		f.queue_free()
+		_figures.erase(p.n)
+		_nouveaux()
+		f = _figures[p.n]
+	f.visible = not p.dedans()
 	f.position = Vector3(p.pos.x, maxf(camp.hauteur(p.pos), camp.WATER_Y - 0.25) if p.bateau == 0 else camp.WATER_Y - 0.12 + sin(_t * 1.1 + p.n) * 0.03, p.pos.y)
 	f.rotation.y = p.cap
 	var geste := "marche" if p.vitesse > 0.4 else ""
 	var outil := ""
+	var sac := ""
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
 	if p.arme != "" and p.bateau == 0:
@@ -1010,7 +1035,13 @@ func _personne(p, dt: float) -> void:
 		"travail", "vers":
 			var la: bool = p.etat == "travail"
 			match p.ordre.type:
-				"batir":
+				"installer" when p.bat() <= 0:   # en chemin avec ses matériaux
+					sac = "bois" if p.ordre.has("prix") else ""
+				"courses", "tenir":
+					geste = "cueillir" if la and fposmod(p.temps, 7.0) < 3.0 else geste
+				"chez":   # il revient du marché
+					sac = "grain" if p.ordre.get("sac", false) else ""
+				"batir", "installer":
 					outil = "hache"
 					geste = "pic" if la else geste
 				"cultiver":
@@ -1040,7 +1071,7 @@ func _personne(p, dt: float) -> void:
 	if p.bateau > 0 and geste == "marche":   # elle pagaie, assise sur ses talons
 		geste = "cueillir"
 	f.tenir(outil)
-	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and not p.chariot and p.bateau == 0 and p.etat in ["retour", "marche", "repos"] else "")
+	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and not p.chariot and p.bateau == 0 and p.etat in ["retour", "marche", "repos"] else sac)
 	if dt > 0.0:
 		f.poser(geste, t, p.vitesse, dt)
 
@@ -1289,6 +1320,8 @@ func _montrer_choix() -> void:
 		a.scale = Vector3.ONE * (4.2 if machine else 1.0)
 	var o: Dictionary = cmd.objet if not cmd.objet.is_empty() else (cmd.survol if cmd.survol.has("genre") else {})
 	var q: Vector2 = cmd.place_objet(o) if not o.is_empty() else Vector2.INF
+	if o.get("genre", "") == "zone":   # c'est la zone qui s'éclaire
+		q = Vector2.INF
 	_cible.visible = q != Vector2.INF   # rien : cueilli, abattu ou démoli à l'instant
 	if q != Vector2.INF:
 		var r := rayon(o.genre)
@@ -1319,7 +1352,7 @@ func portraits(qui: Array) -> Dictionary:
 		v.transparent_bg = true
 		v.msaa_3d = Viewport.MSAA_4X
 		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		var f := Corps.Figure.new(p.femme, p.n, camp.village.age)
+		var f := Corps.Figure.new(p.femme, p.n, camp.village.age, false, habit(p))
 		v.add_child(f)
 		f.equiper(p.arme)
 		f.poser("", 0.0, 0.0, 1.0)

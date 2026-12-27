@@ -9,8 +9,9 @@ Sixième, validée le 26 décembre 2026 : les routes dès l'Âge I (touche C) ; 
 validée le 26 décembre 2026 : les combats de l'Âge II ; des pillards viennent prendre les réserves, défenseurs, frondeurs et archers les repoussent.
 Huitième, validée le 26 décembre 2026 : le passage à l'Âge III ; le village devient une cité de l'Antiquité. Neuvième, validée le 26 décembre 2026 : la cité, quatorze
 évolutions, le marché, le bâtiment civique, le temple, l'aqueduc, les villages, le rempart, les routes pavées, les ponts, les caravanes et les alliances.
-Dixième, à valider : l'armée de l'Âge III ; camp militaire, infanterie légère et lourde, machine de siège, formations, et le repaire des pillards à abattre.
-Les zones de l'Âge III et les Âges IV à XII ne sont pas encore là.
+Dixième, validée le 27 décembre 2026 : l'armée de l'Âge III ; camp militaire, infanterie légère et lourde, machine de siège, formations, et le repaire des pillards à abattre.
+Onzième, à valider : les zones agricole et résidentielle (touche V) ; vos travailleurs s'y installent, bâtissent leur maison et vivent de leur métier.
+Les Âges IV à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

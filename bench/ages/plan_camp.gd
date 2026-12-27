@@ -4,10 +4,11 @@ extends "res://bench/gestion/relief.gd"
 ## grande tente (« Nord-est, 80 m »). Un jour passé, chaque lieu prend la couleur qu'il avait.
 
 const Monde := preload("res://bench/ages/monde.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const LIEU := 60.0
 const CADRE_MIN := Vector2(330, 185)      # en unités du plan
 const PERSONNE := 100000                  # objet : n° de bâtiment, ou PERSONNE + n° de personne
-const TOITS := ["tente", "abri", "hutte", "maison"]   # dessinés avec un toit pointu
+const TOITS := ["tente", "abri", "hutte", "maison", "fermette", "logis"]   # dessinés avec un toit pointu
 const NON := Color("#f0693f")
 const OUI := Color("#4f8fd6")
 const VENTS := [["Est", "E"], ["Est-sud-est", "ESE"], ["Sud-est", "SE"], ["Sud-sud-est", "SSE"], ["Sud", "S"], ["Sud-sud-ouest", "SSO"], ["Sud-ouest", "SO"], ["Ouest-sud-ouest", "OSO"],
@@ -23,6 +24,7 @@ const CALQUES := {
 	"pierre": {"nom": "Pierre", "ic": "pierre", "fait": "pierre", "leg": _PROCHE, "f": "n", "ou": "Où en trouver"},
 	"distance": {"nom": "Chemin du dépôt", "ic": "walk", "fait": "distance", "leg": _PROCHE, "f": "d", "ou": "Les trajets les plus longs"},
 	"betes": {"nom": "Bêtes", "ic": "chevre", "fait": "betes", "leg": [["Gardées", OUI], ["Sauvages", NON]], "f": "n", "ou": "Où elles vivent"},
+	"zones": {"nom": "Zones", "ic": "zone", "fait": "zones", "leg": [["Agricole", Color("#f2bd33")], ["Résidentielle", Color("#59a8f5")]], "f": "n", "ou": "Où l'on s'est installé"},
 	"champs": {"nom": "Champs", "ic": "epi", "fait": "champs", "leg": [["Champ en terre fertile", OUI], ["Champ en terre pauvre", NON]], "f": "n", "ou": "Où sont les champs"},
 }
 const RES := {"nourriture": Monde.RES_NOURRITURE, "bois": Monde.RES_BOIS, "pierre": Monde.RES_PIERRE}
@@ -141,6 +143,10 @@ func _couleur_bat(b: Dictionary) -> Color:
 	if libre and b.fini and not camp.village.en_service(b):   # aucune route ne le touche
 		return Kit.MAUVAIS
 	match calque:
+		"zones":
+			for z in Age3.ZONES.values():
+				if b.type == z.bat:
+					return z.couleur
 		"logement":
 			if info.loge > 0:
 				return OUI if b.fini or not libre else NON
@@ -215,6 +221,8 @@ func _peindre() -> void:
 	if libre and calque == "champs" and camp.village.sait("C1"):
 		for f in camp.monde.fertiles:
 			_fond.draw_circle(f.pos, f.r, Color("#8fbf4d", 0.34))
+	if libre and camp.hud.fond_zones:
+		_fond.draw_texture_rect(camp.hud.fond_zones, Rect2(-cote * 0.5, -cote * 0.5, cote, cote), false, Color(1, 1, 1, 1.0 if calque == "zones" else 0.4))
 	if libre:
 		for m in camp.village.routes.mailles:
 			_fond.draw_rect(Rect2(camp.monde.centre(m) - Vector2.ONE * Monde.PAS * 0.5, Vector2.ONE * Monde.PAS), Kit.FOND.lerp(Kit.TEXTE, 0.36))
@@ -242,7 +250,7 @@ func _peindre() -> void:
 func couleur_lieu(_q: int, v: PackedFloat32Array) -> Color:
 	if calque == "distance":
 		return teinte_loin(v[_q])
-	if calque in ["ouvrage", "champs"]:
+	if calque in ["ouvrage", "champs", "zones"]:
 		return NON if calque == "ouvrage" else OUI
 	var mx := 0.001
 	for x in v:
@@ -310,7 +318,9 @@ func _dessiner_plus() -> void:
 		var o := _ecran(p.pos.x, p.pos.y, 1.0)
 		var c := Kit.TEXTE
 		if calque == "ouvrage":
-			c = NON if p.etat == "repos" else OUI
+			c = _muet() if not p.obeit() else (NON if p.etat == "repos" else OUI)
+		elif calque == "zones":
+			c = OUI if p.habitant > 0 else _muet()
 		elif calque == "distance":
 			var l: Array = camp.gestion.trajet(p)
 			if not l.is_empty():

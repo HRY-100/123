@@ -1,6 +1,6 @@
 # Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept. Programmés : l'Âge I (le camp, ses 19 évolutions et ses 12 bâtiments) ; l'Âge II (le passage, ses 14 évolutions, ses 12 bâtiments, ses raids ; le défenseur, le frondeur et l'archer s'y forment) ; l'Âge III (le passage, ses 16 évolutions, ses 10 bâtiments, son armée), sans ses zones ; `docs/AGE_OF_SERENITY.md`, parties 8, 9 et 14 à 20.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
+**Statut : concept. Programmés : l'Âge I (le camp, ses 19 évolutions et ses 12 bâtiments) ; l'Âge II (le passage, ses 14 évolutions, ses 12 bâtiments, ses raids ; le défenseur, le frondeur et l'archer s'y forment) ; l'Âge III (le passage, ses 16 évolutions, ses 10 bâtiments, son armée, ses zones agricole et résidentielle) ; `docs/AGE_OF_SERENITY.md`, parties 8, 9 et 14 à 21.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.

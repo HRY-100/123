@@ -1,7 +1,7 @@
 extends SceneTree
 ## Interface adaptable : à chaque taille d'écran et à chaque taille d'interface, tout ce qui est
 ## affiché tient dans l'écran (accueil et ses fenêtres, vue planète, ville et ses panneaux, camp).
-## godot --headless --path . -s res://outils/tests/test_interface.gd [-- accueil|ville|gestion|planete|camp|gestion_camp]
+## godot --headless --path . -s res://outils/tests/test_interface.gd [-- accueil|ville|gestion|planete|camp|zones|gestion_camp]
 ## Doit finir par « TEST interface : N réussis, 0 échecs ».
 
 const Echelle := preload("res://bench/ui/echelle.gd")
@@ -42,6 +42,8 @@ func _initialize() -> void:
 		await _planete()
 	if a.is_empty() or "camp" in a:
 		await _camp()
+	if a.is_empty() or "zones" in a:
+		await _zones()
 	if a.is_empty() or "gestion_camp" in a:
 		await _gestion_camp()
 	print("TEST interface : %d réussis, %d échecs" % [ok, ko])
@@ -477,12 +479,69 @@ func _camp() -> void:
 	c.queue_free()
 
 
+## Les zones de l'Âge III : l'outil, les fiches, les pouvoirs, la Gestion.
+func _zones() -> void:
+	var c = await _ouvrir_camp()
+	var courts := [ECRANS[0], ECRANS[1], ECRANS[3], ECRANS[5], ECRANS[6]]
+	var libre := func(out): _camp_libre(c, out)
+	c._fx.reduce = true
+	for k in 2:
+		c.village._passer()
+		while c.passage == null:
+			await process_frame
+		while c.passage != null:
+			await process_frame
+		c.hud.nouvel_age.fermer()
+	var v = c.village
+	var z = v.zones
+	var s: Vector2 = c.monde.site
+	c.combat.dans = 1e9
+	for e in ["3A2", "3A4"]:
+		v._apprendre(e)
+	c.commandes.choisir([])
+	c.commandes.zoner()
+	await tailles("zones : l'outil", c.hud, courts, Callable(), libre)
+	c.commandes.pose = ""
+	z.ouvertes = {"agricole": true, "residentielle": true}
+	for k in 16:   # une rue où il y a de la place
+		var u := Vector2.from_angle(TAU * k / 16.0)
+		v.routes.poser(v.routes.trace(s + Vector2(0, 12), s + u * 14.0))
+		v.routes.poser(v.routes.trace(s + u * 14.0, s + u * 90.0))
+		z.tracer("agricole", s + u * 55.0 - Vector2.ONE * 40.0, s + u * 55.0 + Vector2.ONE * 40.0)
+		if z.libres("agricole").size() > 3:
+			break
+	c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0}
+	var p = c.gens.gens[0]
+	z.installer([p], "agricole", s)
+	for k in 600:
+		if p.habitant > 0:
+			break
+		c.avancer(0.5)
+	check("zones : quelqu'un s'est installé", p.habitant > 0)
+	var chez: Dictionary = z.maison(p)
+	chez.nourri = 0.2   # sa fiche la plus longue
+	chez.membres = 5.0
+	for o in [["un habitant", {"genre": "habitant", "n": p.n}], ["sa ferme", {"genre": "batiment", "n": chez.n}], ["son champ", {"genre": "batiment", "n": chez.champ}],
+			["la zone", {"genre": "zone", "n": 0, "type": "agricole", "pos": chez.pos}]]:
+		c.commandes.objet = o[1]
+		await tailles("zones : " + o[0], c.hud, courts, Callable(), libre)
+	c.commandes.objet = {}
+	var ge = c.gestion
+	ge.ouvrir("zones")
+	await tailles("zones, gestion : la ligne Zones", ge._hote, courts)
+	ge.fermer()
+	c.hud.aide.ouvrir()
+	await tailles("zones : l'aide", c.hud.aide, courts)
+	c.hud.aide.fermer()
+	c.queue_free()
+
+
 func _gestion_camp() -> void:
 	var c = await _ouvrir_camp()
 	var ge = c.gestion
 	var e := [ECRANS[0], ECRANS[1], ECRANS[5], ECRANS[6]]
 	ge.ouvrir()
-	for k in ge.PlanCamp.CALQUES.keys() + ["evolutions", "passage"]:
+	for k in ge.PlanCamp.CALQUES.keys().filter(func(x): return x != "zones") + ["evolutions", "passage"]:   # les zones : _zones
 		ge.choisir(k)
 		await tailles("camp, gestion : " + k, ge._hote, e)
 	ge.choisir("bois")

@@ -2,11 +2,13 @@ extends RefCounted
 ## Les personnes du camp et leurs ordres, comme dans Age of Empires : elles vont où on leur
 ## dit, récoltent, bâtissent, cultivent, élèvent, fabriquent, capturent, rapportent au dépôt le plus
 ## proche et reprennent d'elles-mêmes, à pied, avec un chariot ou en bateau. Sans affichage. Ce que les
-## évolutions changent est dans village.gd ; les coups et les raids, dans combat.gd.
+## évolutions changent est dans village.gd ; les coups et les raids, dans combat.gd ; ce que font seuls ceux qui se
+## sont installés dans une zone, dans zones.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Combat := preload("res://bench/ages/combat.gd")
+const Zones := preload("res://bench/ages/zones.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 
@@ -19,6 +21,7 @@ const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true],
 ## Celles qui rejoignent le camp : une racine, puis « a » pour une femme et « o » pour un homme [PI].
 const RACINES := ["Ag", "Bel", "Dar", "En", "Gor", "Hal", "Ir", "Jen", "Kel", "Lun", "Mar", "Nor", "Or", "Pel", "Ran", "Sel", "Tor", "Ul", "Var", "Yen", "Zel", "Bran", "Ten", "Sor", "Mil", "Ket"]
 const MODES := ["recolter", "cultiver", "elever"]                 # travaux où l'on rapporte une charge
+const SOUCIS := ["impossible", "epuise", "complet", "plein", "inactif"]
 const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer"}   # ce que l'on fait à ce bâtiment
 
 
@@ -50,12 +53,25 @@ class Personne extends RefCounted:
 	var bateau := 0                     # camp de pêche dont elle a pris le bateau
 	var embarque := 0                   # camp de pêche où elle va le prendre
 	var quai := Vector2.ZERO            # où elle le rendra
+	var habitant := 0                   # Âge III : sa maison, une fois installée dans une zone ; elle ne se dirige plus
+	var poste := 0                      # bâtiment où elle a son métier
+	var prete := 0.0                    # coup de main : secondes pendant lesquelles elle se dirige encore
+	var oisif := 0.0                    # secondes sans rien à faire
+	var gagne := 0.0                    # pièces de la journée en cours
+	var salaire := 0.0                  # et de la précédente
+	var compte := 0.0                   # secondes de cette journée
 
 	func genre() -> String:             # ce qu'elle récolte
 		return str(ordre.get("genre", ""))
 
 	func bat() -> int:                  # bâtiment où elle travaille, −1 sinon
 		return int(ordre.get("b", -1))
+
+	func obeit() -> bool:               # elle se dirige
+		return habitant == 0 or prete > 0.0
+
+	func dedans() -> bool:              # chez elle, porte fermée
+		return etat == "travail" and ordre.get("type", "") == "chez"
 
 
 var monde: Monde
@@ -142,6 +158,23 @@ func nombre() -> int:
 	return gens.reduce(func(n, p): return n + int(not p.renfort), 0)
 
 
+## Celles qui ont leur maison dans une zone.
+func chez_eux() -> int:
+	return gens.reduce(func(n, p): return n + int(p.habitant > 0), 0)
+
+
+## Et qui vivent leur vie.
+func installes() -> Array:
+	return gens.filter(func(p): return not p.obeit())
+
+
+## Quelqu'un de la famille prend la suite d'un habitant.
+func naitre(q: Vector2) -> Personne:
+	var p := _nouvelle()
+	p.pos = q
+	return p
+
+
 ## Un combattant d'une cité alliée arrive ici.
 func renforcer(q: Vector2, arme: String) -> Personne:
 	var p := _nouvelle()
@@ -169,16 +202,26 @@ func personne(n: int) -> Personne:
 ## Elle a perdu tous ses points de vie. Son chariot revient à la menuiserie, sa bête reste là.
 func mourir(p: Personne) -> void:
 	_lacher(p)
-	var l := village.finis("menuiserie")
-	if p.chariot and not l.is_empty():
-		l[0].chariots += 1
+	rendre_chariot(p)
+	village.zones.perdre(p)
 	gens.erase(p)
 	p.etat = "mort"
 	p.vitesse = 0.0
 	_dire("mort", {"p": p})
 
 
+## Son chariot revient à la menuiserie.
+func rendre_chariot(p: Personne) -> void:
+	var l := village.finis("menuiserie")
+	if p.chariot and not l.is_empty():
+		l[0].chariots += 1
+	p.chariot = false
+
+
+## Les soucis de qui vit sa vie ne regardent pas le joueur.
 func _dire(quoi: String, d := {}) -> void:
+	if quoi in SOUCIS and d.has("p") and not d.p.obeit():
+		return
 	if sur.is_valid():
 		sur.call(quoi, d)
 
@@ -272,8 +315,9 @@ func _depart(p: Personne, ajouter: bool) -> Vector2:
 func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 	if not b.fini:
 		_au_batiment("batir", qui, b, ajouter)
-	elif not village.en_service(b):   # rien à y faire : on va seulement devant
-		_dire("inactif", {"b": b})
+	elif not village.en_service(b) or b.get("chez", 0) > 0:   # rien à y faire : on va seulement devant
+		if not village.en_service(b):
+			_dire("inactif", {"b": b})
 		aller(qui, b.pos + Vector2(0.0, village.infos(b).demi + 1.0), ajouter)
 	elif METIERS.has(b.type):
 		_au_batiment(METIERS[b.type], qui, b, ajouter)
@@ -289,10 +333,14 @@ func employer(qui: Array, b: Dictionary, ajouter := false) -> void:
 
 func _au_batiment(type: String, qui: Array, b: Dictionary, ajouter: bool) -> void:
 	for p: Personne in qui:
-		var o := {"type": type, "b": b.n, "pos": b.pos}
-		if type in MODES:
-			o["genre"] = "grain" if type == "cultiver" else "lait"
-		ordonner(p, o, ajouter)
+		ordonner(p, ordre_au(type, b), ajouter)
+
+
+static func ordre_au(type: String, b: Dictionary) -> Dictionary:
+	var o := {"type": type, "b": b.n, "pos": b.pos}
+	if type in MODES:
+		o["genre"] = "grain" if type == "cultiver" else "lait"
+	return o
 
 
 ## Capture vivante ; une seule personne par bête, les autres prennent les suivantes du troupeau.
@@ -346,6 +394,7 @@ func deposer(qui: Array, ajouter := false, voulu := -1) -> void:
 
 
 func arreter(qui: Array) -> void:
+	village.zones.perimer()   # une parcelle qui attendait quelqu'un se libère
 	for p: Personne in qui:
 		p.file.clear()
 		_lacher(p)
@@ -358,7 +407,9 @@ func ordonner(p: Personne, o: Dictionary, ajouter := false) -> void:
 	if ajouter and not p.ordre.is_empty():
 		p.file.append(o)
 		return
-	p.file.clear()
+	if not p.file.is_empty():
+		p.file.clear()
+		village.zones.perimer()
 	_commencer(p, o)
 
 
@@ -387,7 +438,7 @@ func reprendre(p: Personne, o: Dictionary) -> void:
 
 
 func _commencer(p: Personne, o: Dictionary) -> void:
-	if o.type != "mener":
+	if o.type != "mener" and not is_same(o, p.ordre):
 		_lacher(p)
 	p.ordre = o
 	p.place = Vector2.INF
@@ -426,6 +477,8 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 				_suivant(p)
 				return
 			_approcher_batiment(p, b)
+		"installer", "courses", "chez", "tenir", "flaner":
+			village.zones.partir(p)
 		"capturer":
 			var a := monde.animal(o.a)
 			if a.is_empty() or not Monde.sauvage(a):
@@ -453,7 +506,7 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 
 ## Personnes dont l'ordre en cours est ce travail, dans ce bâtiment.
 func _attaches(b: Dictionary, type: String, sauf: Personne = null) -> Array:
-	return gens.filter(func(q): return q != sauf and q.ordre.get("type", "") == type and q.bat() == b.n)
+	return gens.filter(func(q): return q != sauf and ((q.ordre.get("type", "") == type and q.bat() == b.n) or (q.poste == b.n and b.fini)))   # un poste reste à son habitant
 
 
 ## Au travail dans ce bâtiment : arrivées au moins une fois, même parties déposer.
@@ -472,13 +525,18 @@ func _approcher_batiment(p: Personne, b: Dictionary) -> void:
 	if autres.size() < _places_max(type):
 		q = village.place(b, p.pos, autres.map(func(o): return o.place).filter(func(o): return o != Vector2.INF), monde.zone(p.pos), type == "cultiver")
 	if q == Vector2.INF:   # complet : le même travail, à côté
-		_autre_batiment(p, b)
+		if p.obeit():
+			_autre_batiment(p, b)
+		else:
+			p.poste = 0
+			_repos(p)
 		return
 	p.ordre.pos = b.pos
 	p.place = q
 	p.etat = "vers"
 	if p.pos.distance_to(q) > 0.15 and not _marcher_vers(p, q):
 		_dire("impossible", {"p": p})
+		p.poste = 0
 		_repos(p)
 
 
@@ -488,7 +546,7 @@ func _autre_batiment(p: Personne, sauf: Dictionary) -> void:
 	for b in village.batiments.values():
 		if b.n == sauf.n or b.pos.distance_to(sauf.pos) > CHERCHE:
 			continue
-		var bon: bool = not b.fini if type == "batir" else village.en_service(b) and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type)
+		var bon: bool = not b.fini if type == "batir" else village.en_service(b) and b.get("chez", 0) == 0 and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type)
 		if bon and (mieux.is_empty() or b.pos.distance_to(p.pos) < mieux.pos.distance_to(p.pos)):
 			mieux = b
 	if mieux.is_empty():
@@ -626,7 +684,8 @@ func _rentrer(p: Personne) -> void:
 		p.pas = 0
 		return
 	var voulu: int = p.bat() if p.ordre.type == "deposer" else -1
-	if not _marcher_vers(p, village.depot(p.pos, p.porte, voulu)[1]):
+	var vers: Array = village.zones.debouche(p) if not p.obeit() else []
+	if not _marcher_vers(p, (village.depot(p.pos, p.porte, voulu) if vers.is_empty() else vers)[1]):
 		_dire("impossible", {"p": p})
 		_repos(p)
 
@@ -680,7 +739,12 @@ func avancer(dt: float) -> void:
 		var avant := p.pos
 		match p.etat:
 			"repos":
-				if not p.file.is_empty():
+				if not p.obeit():
+					p.oisif += dt
+					if p.oisif >= 1.0:
+						p.oisif = 0.0
+						village.zones.suite(p)
+				elif not p.file.is_empty():
 					_suivant(p)
 				else:
 					combat.guetter(p)
@@ -714,7 +778,7 @@ func avancer(dt: float) -> void:
 						_suivant(p)
 					else:
 						_commencer(p, p.ordre)
-		if p.etat == "travail" and p.ordre.type == "batir":
+		if p.etat == "travail" and p.ordre.type in ["batir", "installer"] and p.bat() > 0:
 			chantiers[p.bat()] = int(chantiers.get(p.bat(), 0)) + 1
 		p.vitesse = avant.distance_to(p.pos) / dt if dt > 0.0 else 0.0
 	for n in chantiers:
@@ -764,7 +828,7 @@ func _au_travail(p: Personne) -> void:
 		p.etat = "travail"
 		p.temps = 0.0
 		p.refaire = 7.0
-		if p.ordre.type != "batir":
+		if not p.ordre.type in ["batir", "installer"]:
 			p.ordre["la"] = true
 		if p.ordre.type in MODES:
 			_changer_de_charge(p)
@@ -797,6 +861,11 @@ func _changer_de_charge(p: Personne) -> void:
 
 
 func _travailler(p: Personne, dt: float) -> void:
+	if not p.obeit() and village.zones.pause(p, dt):
+		return
+	if p.ordre.type in Zones.GESTES:
+		village.zones.vivre(p, dt)
+		return
 	if p.ordre.type != "recolter":
 		_travailler_au_batiment(p, dt)
 		return
@@ -866,7 +935,7 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 
 ## Le chantier est fini : un autre tout près, sinon le travail qui va avec, comme dans Age of Empires.
 func _apres_le_chantier(p: Personne, b: Dictionary) -> void:
-	if not p.file.is_empty():
+	if not p.file.is_empty() or not p.obeit():
 		_suivant(p)
 		return
 	var mieux := {}
@@ -898,7 +967,11 @@ func _regarder(p: Personne, q: Vector2, dt: float) -> void:
 
 
 func _vider(p: Personne) -> void:
-	if p.charge > 0:
+	if p.charge > 0 and not p.obeit() and not village.zones.debouche(p).is_empty():   # au marché : une part pour la réserve
+		var garde: int = village.zones.livrer(p)
+		if garde > 0:
+			_dire("depot", {"p": p, "res": Monde.RES_NOURRITURE, "combien": garde, "garde": garde})
+	elif p.charge > 0:
 		var res: String = Monde.GENRES[p.porte].res
 		var garde: int = village.garder(res, p.charge)
 		if garde < p.charge:   # la réserve est pleine
@@ -1055,6 +1128,8 @@ func _conduire(p: Personne, dt: float) -> void:
 
 ## La bête que menait p est lâchée : elle reste où elle est, en liberté.
 func _lacher(p: Personne) -> void:
+	if p.ordre.get("type", "") == "installer":
+		village.zones.renoncer(p)
 	if p.ordre.get("type", "") != "mener":
 		return
 	var a := monde.animal(int(p.ordre.a))
@@ -1132,7 +1207,7 @@ func _ecarter(dt: float) -> void:
 # --- Pour l'interface --------------------------------------------------------------------
 
 func sans_ouvrage() -> Array:
-	return gens.filter(func(p): return p.arme == "" and (p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty())))
+	return gens.filter(func(p): return p.arme == "" and p.obeit() and (p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty())))
 
 
 func combattants() -> Array:
@@ -1143,7 +1218,7 @@ func combattants() -> Array:
 func a_la_tache() -> Dictionary:
 	var out := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0}
 	for p in gens:
-		if p.genre() != "" and p.etat != "repos":
+		if p.genre() != "" and p.etat != "repos" and p.obeit():
 			out[Monde.GENRES[p.genre()].res] += 1
 	return out
 
@@ -1162,6 +1237,8 @@ func activite(p: Personne) -> String:
 		"mene": return "Mène une chèvre à l'enclos"
 		"accoste", "debarque": return "Ramène le bateau"
 		"retour": return "Rapporte sa charge" if p.charge > 0 else "Rentre " + ("à la cité" if village.age == 3 else "au " + village.lieu())
+	if p.ordre.type in Zones.GESTES:
+		return village.zones.activite(p)
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:
@@ -1216,6 +1293,7 @@ func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
+			"habitant": p.habitant, "poste": p.poste, "prete": p.prete, "oisif": p.oisif, "gagne": p.gagne, "salaire": p.salaire, "compte": p.compte,
 			"arme": p.arme, "formation": p.formation, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
@@ -1237,6 +1315,10 @@ func lire(d: Dictionary) -> void:
 		p.arme = str(e.get("arme", ""))
 		p.formation = str(e.get("formation", ""))
 		p.renfort = bool(e.get("renfort", false))
+		p.habitant = int(e.get("habitant", 0))   # absents avant la version 10
+		p.poste = int(e.get("poste", 0))
+		for k in ["prete", "oisif", "gagne", "salaire", "compte"]:
+			p.set(k, float(e.get(k, 0.0)))
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])

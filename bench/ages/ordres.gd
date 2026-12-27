@@ -16,13 +16,13 @@ const Routes := preload("res://bench/ages/routes.gd")
 const TOUCHES := [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H]   # places sur le clavier
 const TOURNER := -1                  # page de la case qui change de page : toutes
 const PARTOUT := -2                  # une case de toutes les pages
-enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR, FORMER}
-## Nom, icône, explication. Le dernier vient avec l'Âge III.
+enum {CHOISIR, BATIR, ROUTE, RECHERCHER, RAPPORTER, ARRETER, DEMOLIR, FORMER, ZONER}
+## Nom, icône, explication. Les deux derniers viennent avec l'Âge III.
 const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment sur la carte"], ["Bâtir", "batir", "Constructions (B)"],
 	["Route", "road", "Tracer ou effacer une route (C) : un bâtiment ne sert que relié à %s"],
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"],
-	["Formation", "formation", "Ranger les combattants choisis"]]
+	["Formation", "formation", "Ranger les combattants choisis"], ["Zones", "zone", "Tracer les zones où l'on s'installe (V)"]]
 const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu"}
 
 var camp
@@ -33,6 +33,7 @@ var _toutes: Array = []              # avec celles des autres pages
 var _batir: Array = []               # les cases des constructions, faites une fois
 var _voirie: Array = []              # tracer et effacer une route, de même
 var _rangs: Array = []               # les formations, de même
+var _zonage: Array = []              # les zones et le coup de main, de même
 var _page := 0
 var _recherches := false             # l'outil « Rechercher » : ouvrir à la page des recherches
 var _feuille := ""                   # ce que l'orbite montre déjà
@@ -60,12 +61,12 @@ static func duree_texte(s: float) -> String:
 
 func monter() -> void:
 	var armee: bool = camp.village.age > 2
-	for i in OUTILS.size() - int(not armee):
+	for i in OUTILS.size() - 2 * int(not armee):
 		var b := Kit.bouton(OUTILS[i][0], _outil.bind(i))
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
 		cadran.ajouter_outil(b, OUTILS[i][1])
-	for t in [[BATIR, 58.0, 15.0], [ROUTE, 76.0, 14.0], [RECHERCHER, 76.0, 14.0]] + ([[FORMER, 76.0, 14.0]] if armee else []):
+	for t in [[BATIR, 58.0, 15.0], [ROUTE, 76.0, 14.0], [RECHERCHER, 76.0, 14.0]] + ([[FORMER, 76.0, 14.0], [ZONER, 76.0, 14.0]] if armee else []):
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
@@ -88,6 +89,16 @@ func monter() -> void:
 		_toutes[-1].signe = Age3.FORMATIONS[f].icone
 	_rangs = _toutes
 	_toutes = []
+	for geste in Commandes.ZONAGE if armee else {}:
+		var type: String = Commandes.ZONAGE[geste]
+		_case(ZONER, func(): return Age3.ZONES[type].court if type != "" else "Effacer\nune zone", func(): camp.commandes.tracer_des_routes(true, geste),
+			func(): return "choisi" if camp.commandes.pose == geste else ("verrou" if type != "" and camp.village.zones.attend(type) != "" else ""), _aide_zone.bind(type), func(): return {})
+		_toutes[-1].signe = Age3.ZONES[type].icone if type != "" else "eraser"
+	if armee:
+		_case(ZONER, func(): return "Coup\nde main", appeler, func(): return "pauvre" if camp.village.zones.refuse_aide() != "" else "", _aide_appel, func(): return {})
+		_toutes[-1].signe = "groupe"
+	_zonage = _toutes
+	_toutes = []
 	cadran.range_.connect(_ranger)
 
 
@@ -100,7 +111,7 @@ func _prix_route() -> String:
 
 
 func _outil(i: int) -> void:
-	if i != ROUTE and camp.commandes.pose in Commandes.VOIRIE:
+	if (i != ROUTE and camp.commandes.pose in Commandes.VOIRIE) or (i != ZONER and camp.commandes.pose in Commandes.ZONAGE):
 		camp.commandes.tracer_des_routes(false)
 	match i:
 		CHOISIR:
@@ -126,6 +137,8 @@ func _outil(i: int) -> void:
 			camp.commandes.arreter()
 		DEMOLIR:
 			camp.commandes.retirer()
+		ZONER:
+			camp.commandes.zoner()
 		FORMER:   # les autres restent à leur travail
 			camp.commandes.choisir(camp.commandes.choix.filter(func(p): return p.arme != ""))
 
@@ -135,6 +148,8 @@ func suivre() -> void:
 	var cle := ""
 	if cmd.pose in Commandes.VOIRIE:
 		cle = "voirie"
+	elif cmd.pose in Commandes.ZONAGE:
+		cle = "zones"
 	elif not cmd.choix.is_empty():
 		cle = "rangs" if cmd.ouvriers().is_empty() and camp.village.sait("3E1") else "gens"
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
@@ -159,6 +174,8 @@ func suivre() -> void:
 		outil = ROUTE
 	elif cle == "rangs":
 		outil = FORMER
+	elif cle == "zones":
+		outil = ZONER
 	elif not cases.is_empty():
 		outil = RECHERCHER
 	if cadran.outil != outil:
@@ -229,8 +246,8 @@ static func _cherche_ici(type: String, n: int) -> Array:
 func _refaire(cle: String) -> void:
 	_page = 0
 	cases = []
-	if cle in ["gens", "voirie", "rangs"]:
-		_toutes = {"gens": _batir, "voirie": _voirie, "rangs": _rangs}[cle]
+	if cle in ["gens", "voirie", "rangs", "zones"]:
+		_toutes = {"gens": _batir, "voirie": _voirie, "rangs": _rangs, "zones": _zonage}[cle]
 		return
 	_toutes = []
 	if cle == "":
@@ -265,10 +282,52 @@ func _refaire(cle: String) -> void:
 	for code in Age2.COMMANDES if camp.village.age > 1 else {}:
 		if Age2.COMMANDES[code].lieu == b.type and code != "famille":
 			_recherche(b, code, Age2.COMMANDES[code].court, int(b.type == "marche"))
+	if camp.village.age > 2:
+		for p in Age3.POUVOIRS:
+			if Age3.ZONES[Age3.POUVOIRS[p].zone].monument == b.type:
+				_pouvoir(p)
 	if b.type == "tente" and Village.SUIVANT.has(camp.village.age):
 		_recherche(b, Age2.PASSAGE, "Passer à\nl'" + str(Village.SUIVANT[camp.village.age]), PARTOUT)
 	if not pages.is_empty():
 		_tourner(RECHERCHER, pages)
+
+
+## Ce que l'on peut lancer depuis ce monument, une fois tous les quinze jours.
+func _pouvoir(quoi: String) -> void:
+	var z = camp.village.zones
+	var info: Dictionary = Age3.POUVOIRS[quoi]
+	_case(RECHERCHER, func(): return _en_deux(info.nom),
+		func():
+			if z.refuse(quoi) != "":
+				hud.dire(z.refuse(quoi) + ".")
+			else:
+				z.lancer(quoi),
+		func(): return "verrou" if z.attend(info.zone) != "" else ("pauvre" if z.refuse(quoi) != "" else ""),
+		func(): return "%s\n%s\nUne fois tous les %d jours%s" % [info.nom, info.sert, int(Age3.POUVOIR_J), "\n" + z.refuse(quoi) if z.refuse(quoi) != "" else ""], func(): return {}, quoi)
+	_toutes[-1].signe = info.icone
+
+
+func _aide_zone(type: String) -> String:
+	if type == "":
+		return "Appuyer, glisser, relâcher : la zone disparaît sous le rectangle.\nLes maisons et les champs restent."
+	var z: Dictionary = Age3.ZONES[type]
+	var t := "%s\n%s : %s.\nAppuyer, glisser, relâcher : les parcelles se rangent au bord des routes.\nPuis choisir des travailleurs et cliquer à droite dans la zone. Sans rien à faire, ils s'y installent seuls." % [z.nom, z.sert, prix_texte(camp.village.prix_bat(z.bat))]
+	return t + ("\n" + camp.village.zones.attend(type) if camp.village.zones.attend(type) != "" else "")
+
+
+## Dix habitants laissent leur travail : les voilà choisis.
+func appeler() -> void:
+	var raison: String = camp.village.zones.refuse_aide()
+	if raison != "":
+		hud.dire(raison + ".")
+		return
+	camp.commandes.tracer_des_routes(false)
+	camp.commandes.choisir(camp.village.zones.aider())
+
+
+func _aide_appel() -> String:
+	var raison: String = camp.village.zones.refuse_aide()
+	return "Coup de main\n%d habitants installés, les plus proches du centre, se dirigent de nouveau pendant %d jours :\nun chantier, une attaque. Leur travail s'arrête, puis ils rentrent chez eux." % [Age3.COUP_DE_MAIN, int(Age3.COUP_DE_MAIN_J)] + ("\n" + raison if raison != "" else "")
 
 
 ## Vendre ou acheter un lot de cette ressource.
@@ -336,7 +395,7 @@ func _case(orbite: int, nom: Callable, action: Callable, etat: Callable, aide: C
 
 ## Le prix se pose sur la dernière ligne du bouton.
 func _ranger() -> void:
-	for c in _batir + _voirie + _rangs + (_toutes if not _toutes in [_batir, _voirie, _rangs] else []):
+	for c in _batir + _voirie + _rangs + _zonage + (_toutes if not _toutes in [_batir, _voirie, _rangs, _zonage] else []):
 		var b: Button = c.bouton
 		if not is_instance_valid(b):
 			continue

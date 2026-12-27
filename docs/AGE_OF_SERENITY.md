@@ -61,7 +61,8 @@ habitants autonomes. À chaque passage d'âge, la ville se transforme rue par ru
 Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 10, 20 ou 30 % de ce que produisent les zones, et gagne une
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
-Les nombres restent à essayer. **Pas encore là** : rien n'est programmé, le zonage actuel du jeu est inchangé.
+Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21). **Pas encore
+là** : la transformation rue par rue, qui commence à l'Âge IV, et tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
@@ -544,7 +545,7 @@ Avec Outils de construction (Âge I), ces prix baissent d'un quart, comme les au
 
 La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 20. L'armée de l'Âge III (27 décembre 2026, demandée par le propriétaire ; nombres [PI] à valider)
+## 20. L'armée de l'Âge III (validée par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
 Un bâtiment, deux évolutions, trois soldats, quatre formations, et le repaire fortifié des pillards, accepté par le propriétaire le 26 décembre : le
 détruire arrête les raids.
@@ -611,5 +612,60 @@ Assauts simulés, trois tirages chacun, sans évolution d'armes en plus : ce son
   (machines, repaire), `ordres.gd`, `commandes.gd`. Modèles : `outils/blender/ages/age03_armee.py`. Essai : `outils/tests/test_armee.gd`, en huit
   parties (nombres, soldats, formations, repaire, assaut, machine, ecran, reprise).
 
-**Pas encore là** : les zones agricole et résidentielle, « S'installer ». Personne ne mange encore. La fluidité n'a pas été mesurée sur le PC du
-propriétaire.
+**Pas encore là** : la fluidité n'a pas été mesurée sur le PC du propriétaire. Les zones sont à la partie 21.
+
+## 21. Les zones de l'Âge III (27 décembre 2026, demandées par le propriétaire ; nombres [PI] à valider)
+
+Les règles sont celles que le propriétaire a validées le 24 décembre (`docs/ARBRE_DES_AGES.md`, partie 4) : deux zones, « S'installer », la part du
+marché, un pouvoir par monument, le coup de main. Ce qui suit marqué [PI] n'y était pas chiffré.
+
+![Des fermes et leurs champs](ages/zones_fermes.jpg)
+![Le quartier](ages/zones_quartier.jpg)
+![Un habitant et sa fiche](ages/zones_habitant.jpg)
+![Tracer une zone](ages/zones_tracer.jpg)
+![Votre part, au marché](ages/zones_marche.jpg)
+![Les zones dans Gestion](ages/zones_gestion.jpg)
+
+| Zone | S'ouvre | Chacun y bâtit [PI] | Une famille [PI] |
+|---|---|---|---|
+| Agricole | dès l'Âge III, avec un grenier en service | une ferme et son champ : 80 bois, 20 pierre, 40 s | jusqu'à 5 personnes |
+| Résidentielle | à 600 habitants, avec Architecture en pierre | une maison : 60 bois, 60 pierre, 50 s ; il travaille ailleurs dans la cité | jusqu'à 10 personnes |
+
+Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aqueduc augmente la place de moitié : 7 et 15 personnes.
+
+| Geste | Effet |
+|---|---|
+| V, ou l'outil Zones, puis glisser | Tracer une zone le long d'une route ; les parcelles se rangent au bord. Le pointeur dit combien |
+| Effacer une zone | Le tracé disparaît, ce qui est bâti reste |
+| Des travailleurs, clic droit dans la zone | S'installer. Un combattant y va seulement. Avec Ctrl, tous y vont seulement |
+| Un nouvel ordre avant que la maison soit finie | L'installation est annulée, les matériaux reviennent |
+| Clic sur un habitant, une ferme, le sol d'une zone | Sa vie, qui y habite, ce que la zone contient |
+| Coup de main, dans l'outil Zones | 10 habitants, les plus proches du centre, se dirigent de nouveau pendant 2 jours |
+| Clic sur le grenier, sur le centre administratif | Grande moisson, Appel aux familles ; 15 jours d'attente entre deux |
+
+| La vie d'un habitant [PI] | |
+|---|---|
+| Seul | un travailleur sans rien à faire depuis une minute s'installe, s'il y a une parcelle et de quoi bâtir. Il en reste toujours 8 |
+| Métier | paysan dans sa ferme ; dans le quartier, d'abord les champs, l'élevage et les ateliers libres, puis le marché et les bâtiments publics |
+| Places | marché et bâtiment civique 4 ; temple, forge, menuiserie, stockage et grenier 2 |
+| Salaire | 15 pièces pour un jour entier de travail, dès la monnaie ; un paysan vend sa récolte au marché |
+| Nourriture | 5 par personne et par jour. Une ferme nourrit sa famille et 4 autres habitants. Un paysan dont la récolte tarde ou ne suffit pas complète au marché |
+| Marché | sans lui, les paysans donnent tout à la réserve et les familles ne grandissent pas. Avec lui, votre part va à la réserve, le reste à leur table et au marché, qui en garde 1 500 |
+| Votre part | 10, 20 ou 30 %, sur la fiche du marché ; 20 au départ |
+| Humeur | une part légère et un marché à moins de 60 m la font monter ; une part lourde, la faim et l'absence de métier la font baisser |
+| Arrivées | une personne par famille et par jour ; moitié moins si elle est mécontente, moitié plus si elle est contente ; aucune si elle a faim ou si la route est coupée |
+| Mort | la famille garde la maison ; un jour plus tard, l'un des siens prend sa suite |
+
+- Une ferme et son champ ne vont pas l'un sans l'autre : démolir l'un démolit l'autre, et la personne redevient travailleur.
+- Les habitants installés ne prennent plus de place dans vos logements et ne font plus grossir les raids. En haut de l'écran : ceux que vous logez, et
+  dessous tous les habitants de la cité.
+- Une parcelle demande une route en service, un sol presque plat et aucun arbre. Les maisons suivent la route, chacune a sa porte devant.
+- Fermes et maisons ont chacune deux modèles. Les paysans portent un chapeau de paille.
+- Le Cadran a un neuvième outil, Zones, dès l'Âge III. Gestion a une ligne de plus, Zones, avec ses couleurs sur le plan. L'aide aussi.
+- Sauvegarde au format 10. Les parties d'avant se rouvrent, sans zone tracée.
+- Fichiers : `bench/ages/age3.gd` (nombres), `zones.gd` (règles), `dessin_zones.gd` (tracé au sol), `gens.gd`, `village.gd`, `commandes.gd`, `ordres.gd`,
+  `hud.gd`, `gestion_camp.gd`, `plan_camp.gd`. Modèles : `outils/blender/ages/age03_zones.py`. Essai : `outils/tests/test_zones.gd`, en neuf parties
+  (nombres, tracer, installer, seuls, vivre, quartier, pouvoirs, ecran, reprise).
+
+**Pas encore là** : la transformation rue par rue et les zones suivantes, à partir de l'Âge IV. Les personnes que vous dirigez ne mangent toujours pas.
+Une partie jouée jusqu'à 600 habitants n'a pas été essayée du début à la fin. La fluidité n'a pas été mesurée sur le PC du propriétaire.

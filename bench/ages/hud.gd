@@ -56,6 +56,7 @@ var _contenu: VBoxContainer
 var _cadre_carte: PanelContainer
 var _carte: Control
 var _fond_carte: ImageTexture
+var fond_zones: ImageTexture         # les zones, un point par maille : la petite carte et le plan de Gestion
 var _indice: PanelContainer
 var _indice_texte: Label
 var _message: PanelContainer
@@ -411,8 +412,36 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"mort":
 			dire("%s est mort%s au combat." % [d.p.nom, "e" if d.p.femme else ""])
 			_montre = REFAIRE
+		"bati" when Age3.LOGIS.has(d.b.type) or d.b.get("chez", 0) > 0:   # « installe » le dira
+			_montre = REFAIRE
 		"bati":
 			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car %s (C)" % camp.village.defaut(d.b)])
+			_montre = REFAIRE
+		"zone":
+			_peindre_zones()
+			_montre = REFAIRE
+		"zone_ouverte":
+			dire("%s : ouverte.\nTracez-la le long d'une route (V), puis envoyez-y des travailleurs d'un clic droit.\n%s." % [Age3.ZONES[d.type].nom, Age3.ZONES[d.type].sert], 9.0)
+		"zone_pleine":
+			dire("%s : pas de parcelle libre pour %s. Agrandissez-la, ou menez-y une route." % [Age3.ZONES[d.type].nom, _pluriel(d.nb, "personne")])
+		"part_seul":
+			if float(_repete.get(quoi, 0.0)) <= 0.0:
+				dire("%s n'avait rien à faire et va s'installer : %s." % [d.p.nom, str(Age3.ZONES[d.type].nom).to_lower()])
+			_repete[quoi] = 25.0
+		"installe":
+			dire("%s s'installe avec sa famille : %s. Un clic sur %s pour suivre sa vie." % [d.p.nom, str(camp.village.infos(d.b).nom).to_lower(), "elle" if d.p.femme else "lui"])
+			_portraits.erase(d.p.n)
+			_montre = REFAIRE
+		"heritier":
+			dire("%s prend la suite dans la maison de famille." % d.p.nom)
+			_montre = REFAIRE
+		"aide":
+			dire("%s viennent donner un coup de main pendant %d jours." % [_pluriel(d.qui.size(), "habitant"), int(Age3.COUP_DE_MAIN_J)], 5.0)
+		"aide_finie":
+			dire("Le coup de main est fini : %s chez %s." % [_pluriel(d.nb, "habitant") + (" rentrent" if d.nb > 1 else " rentre"), "eux" if d.nb > 1 else "soi"])
+			_montre = REFAIRE
+		"pouvoir":
+			dire("Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J) if d.quoi == "appel" else "Grande moisson : %s, + %d dans la réserve." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), d.garde], 5.0)
 			_montre = REFAIRE
 		"route":
 			if not d.perdus.is_empty():
@@ -530,6 +559,16 @@ func _peindre_carte() -> void:
 			var c := Vector2i((g.pos / camp.monde.cote + Vector2.ONE * 0.5) * n)
 			im.set_pixelv(c.clamp(Vector2i.ZERO, Vector2i(n - 1, n - 1)), Color(0.14, 0.24, 0.12))
 	_fond_carte = ImageTexture.create_from_image(im)
+	_peindre_zones()
+
+
+func _peindre_zones() -> void:
+	var m: Dictionary = camp.village.zones.mailles
+	var n := int(camp.monde.cote / Monde.PAS)
+	var im := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
+	for c: Vector2i in m:
+		im.set_pixelv(c, Color(Age3.ZONES[m[c]].couleur, 0.45))
+	fond_zones = ImageTexture.create_from_image(im) if not m.is_empty() else null
 
 
 func _vers_carte(p: Vector2) -> Vector2:
@@ -547,6 +586,8 @@ func _dessiner_carte() -> void:
 	if camp.village.sait("C1"):
 		for f in camp.monde.fertiles:
 			_carte.draw_circle(_vers_carte(f.pos), f.r / camp.monde.cote * _carte.size.x, Color(0.62, 0.86, 0.3, 0.45))
+	if fond_zones:
+		_carte.draw_texture_rect(fond_zones, Rect2(Vector2.ZERO, _carte.size), false)
 	for m in camp.village.routes.mailles:
 		_carte.draw_rect(Rect2(_vers_carte(camp.monde.centre(m)) - Vector2(0.8, 0.8), Vector2(1.6, 1.6)), Color(0.72, 0.58, 0.4))
 	for b in camp.village.batiments.values():
@@ -640,9 +681,9 @@ func _remplir() -> void:
 	if not cmd.choix.is_empty():
 		cle = "gens " + " ".join(cmd.choix.map(func(p): return str(p.n)))
 	elif not cmd.objet.is_empty():
-		cle = "%s %d" % [cmd.objet.genre, cmd.objet.n]
+		cle = "%s %d %s" % [cmd.objet.genre, cmd.objet.n, cmd.objet.get("type", "")]
 		if cmd.objet.genre in ["batiment", "tente"]:   # la file change : le panneau se refait
-			cle += " " + " ".join(camp.village.batiments[cmd.objet.n].file.map(func(e): return e.quoi))
+			cle += " " + " ".join(camp.village.batiments[cmd.objet.n].file.map(func(e): return e.quoi)) + str(camp.village.zones.part)
 	if cle != "" and cle == _montre and not _milieu.visible:   # sa croix : plus rien n'est choisi
 		cmd.choix.clear()
 		cmd.objet = {}
@@ -659,6 +700,8 @@ func _remplir() -> void:
 			_une(cmd.choix[0])
 		elif cmd.choix.size() > 1:
 			_plusieurs(cmd.choix)
+		elif cmd.objet.get("genre", "") == "habitant":
+			_habitant(camp.gens.personne(cmd.objet.n))
 		elif cle != "":
 			_chose(cmd.objet)
 		_milieu.visible = cle != ""
@@ -692,6 +735,47 @@ func _une(p) -> void:
 	v.add_child(a)
 	r.add_child(v)
 	_contenu.add_child(r)
+
+
+## Quelqu'un qui s'est installé : on le regarde vivre.
+func _habitant(p) -> void:
+	var z = camp.village.zones
+	_titre.text = p.nom
+	var r := Kit.rangee(18)
+	r.add_child(_portrait(p, 80.0 * cadran.e))
+	var v := Kit.pile(4)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	for x in [[15.5, Kit.TEXTE, func() -> String: return z.metier(p) + _famille(z.maison(p))], [14.0, Kit.DISCRET, func() -> String: return "Descend " + Passage.de(p.ancetre) if p.ancetre != "" else ("Femme" if p.femme else "Homme")], [15.5, Kit.TEXTE, func() -> String: return camp.gens.activite(p)]]:
+		var l := _ligne(x[0], "", x[1])
+		_vivants[l] = x[2]
+		v.add_child(l)
+	r.add_child(v)
+	_contenu.add_child(r)
+	var bas := _ligne(14.0, "", Kit.DOUX)
+	_vivants[bas] = func() -> String: return _vie_de(p)
+	_contenu.add_child(bas)
+
+
+## « , 5 personnes à la maison »
+func _famille(b: Dictionary) -> String:
+	return "" if b.is_empty() else (", %d personnes à la maison" % int(b.membres) if b.membres >= 2.0 else ", sans famille")
+
+
+func _vie_de(p) -> String:
+	var z = camp.village.zones
+	var b: Dictionary = z.maison(p)
+	if b.is_empty():
+		return ""
+	var l := ["Habite : " + str(camp.village.infos(b).nom).to_lower()]
+	if b.champ == 0 and p.poste > 0 and camp.village.batiments.has(p.poste):
+		l[0] += "  ·  travaille : " + str(camp.village.infos(camp.village.batiments[p.poste]).nom).to_lower()
+	l.append(("Famille " if b.membres >= 2.0 else "Humeur : ") + str(z.dire_humeur(b)).to_lower())
+	if camp.village.sait("3A4"):
+		l.append(("%s : %d pièces par jour" % ["Ses ventes" if b.champ > 0 else "Son salaire", roundi(p.salaire)]) if p.salaire > 0.0 else "Sa première journée n'est pas finie")
+	if p.prete > 0.0:
+		l.append("Donne un coup de main : encore %s" % z.jours(p.prete))
+	return "\n".join(l)
 
 
 static func _maj(t: String) -> String:
@@ -768,6 +852,10 @@ func _chose(o: Dictionary) -> void:
 			titre = camp.village.infos(b).nom
 			ic = camp.village.infos(b).icone
 			detail = func() -> String: return _etat_batiment(b) if camp.village.batiments.has(b.n) else ""
+		"zone":
+			titre = Age3.ZONES[o.type].nom
+			ic = Age3.ZONES[o.type].icone
+			detail = func() -> String: return _etat_zone(o.type)
 		"cerf":
 			var a: Dictionary = camp.monde.animal(o.n)
 			titre = {"cerf": "Cerf" if a.male else "Biche", "chevre": "Bouc" if a.male else "Chèvre"}[a.espece]
@@ -797,8 +885,55 @@ func _chose(o: Dictionary) -> void:
 	_vivants[l] = detail
 	r.add_child(l)
 	_contenu.add_child(r)
+	if o.genre == "batiment" and camp.village.batiments[o.n].type == "marche" and camp.village.batiments[o.n].fini and camp.village.age > 2:
+		_contenu.add_child(_part())
 	if o.genre in ["tente", "batiment"] and not camp.village.batiments[o.n].file.is_empty():
 		_contenu.add_child(_attente(camp.village.batiments[o.n]))
+
+
+## La part des récoltes que le joueur garde.
+func _part() -> Control:
+	var v := Kit.pile(6)
+	v.add_child(_ligne(14.0, "Votre part des récoltes des paysans", Kit.DISCRET))
+	var r := Kit.rangee(8)
+	v.add_child(r)
+	for i in Age3.PARTS.size():
+		var n: int = Age3.PARTS[i]
+		var b := Kit.bouton("%d %%" % n, func():
+			camp.village.zones.part = n, 74.0 * cadran.e, 36.0 * cadran.e)
+		b.focus_mode = Control.FOCUS_NONE
+		b.toggle_mode = true
+		b.set_pressed_no_signal(camp.village.zones.part == n)
+		b.add_theme_font_size_override("font_size", roundi(15.0 * cadran.e))
+		b.tooltip_text = ["Les habitants installés sont plus contents : davantage de familles arrivent", "Ni l'un ni l'autre", "Les habitants installés sont mécontents : moins de familles arrivent"][i]
+		r.add_child(b)
+	return v
+
+
+func _etat_zone(type: String) -> String:
+	var z = camp.village.zones
+	var d: Dictionary = z.bilan(type)
+	if z.attend(type) != "":
+		return z.attend(type)
+	var nom := "ferme" if type == "agricole" else "maison"
+	var l := [("1 %s habitée" % nom if d.maisons == 1 else "%d %ss habitées" % [d.maisons, nom]) + (", %d en chantier" % d.chantiers if d.chantiers > 0 else "") + (", %d vide%s" % [d.vides, "s" if d.vides > 1 else ""] if d.vides > 0 else ""),
+		"Pas de parcelle libre : agrandissez la zone le long d'une route" if d.libres == 0 else ("1 parcelle libre" if d.libres == 1 else "%d parcelles libres" % d.libres)]
+	if d.habitants > 0:
+		l.append("%s : %d contents, %d mécontents" % [_pluriel(d.habitants, "habitant"), d.humeurs[2], d.humeurs[0]])
+	if d.affames > 0:
+		l.append("%s : il manque un marché, ou des fermes" % ("1 famille a faim" if d.affames == 1 else "%d familles ont faim" % d.affames))
+	elif d.habitants > 0 and camp.village.actifs("marche").is_empty():
+		l.append("Sans marché, aucune famille ne les rejoint")
+	return "\n".join(l)
+
+
+## Une ferme ou une maison : qui y vit, et comment.
+func _etat_logis(b: Dictionary) -> String:
+	var z = camp.village.zones
+	if b.habitant == 0:
+		return "Maison vide\nClic droit avec un travailleur : il s'y installe" if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
+	var p = camp.gens.personne(b.habitant)
+	return "%s, %s  ·  %d personnes sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), int(b.membres), z.famille_max(b), z.dire_humeur(b)]
 
 
 ## Recherches et arrivées en cours, la première avec son avancement ; un clic l'annule et la rend.
@@ -846,6 +981,7 @@ func _etat_batiment(b: Dictionary) -> String:
 	if b.has("pv"):
 		return "Les pillards l'abattent : %d %% tient encore" % ceili(b.pv / camp.combat.mur_plein(b) * 100.0)
 	match b.type:
+		"fermette", "logis": return _etat_logis(b)
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage":
 			var objet: String = v.objet_de(b.type)
@@ -876,7 +1012,11 @@ func _etat_batiment(b: Dictionary) -> String:
 			var terre := "Terre fertile" if b.fertile else "Terre pauvre : moitié moins de grain"
 			var n: int = camp.gens.occupes(b.n, "cultiver")
 			var phase: String = {"preparer": "champ à préparer, %d %%" % int(b.travail * 100.0), "pousse": "le grain pousse, %d %%" % int(b.travail * 100.0), "mure": "%d grain à récolter" % int(b.grain)}[b.phase]
-			return "%s%s\n%s  ·  %d sur %d au travail" % [terre, "  ·  arrosée" if v.arrose(b) else "", phase.substr(0, 1).to_upper() + phase.substr(1), n, v.par_parcelle()]
+			var qui: String = "%d sur %d au travail" % [n, v.par_parcelle()]
+			if b.get("chez", 0) > 0:
+				var p = camp.gens.personne(v.batiments[b.chez].habitant)
+				qui = "champ de " + str(p.nom) if p else "champ d'une ferme vide"
+			return "%s%s\n%s  ·  %s" % [terre, "  ·  arrosée" if v.arrose(b) else "", phase.substr(0, 1).to_upper() + phase.substr(1), qui]
 		"ferme":
 			var l: Array = v.betes(b)
 			var n: int = camp.gens.occupes(b.n, "elever")
@@ -890,7 +1030,8 @@ func _etat_batiment(b: Dictionary) -> String:
 		"marche":
 			var l: Array = v.cite.du_marche(b.n)
 			var dehors: int = l.filter(func(c): return c.etat != "charge").size()
-			return "Achète et vend par lots de %d%s" % [Age3.LOT, "\n%s sur %d, dont %d en voyage" % [_pluriel(l.size(), "caravane"), Age3.CARAVANES, dehors] if v.sait("3B3") else ""]
+			return "Achète et vend par lots de %d%s" % [Age3.LOT, "\n%s sur %d, dont %d en voyage" % [_pluriel(l.size(), "caravane"), Age3.CARAVANES, dehors] if v.sait("3B3") else ""] \
+				+ ("\nNourriture pour les habitants : %d" % int(v.zones.vivres) if v.zones.familles() + v.gens.chez_eux() > 0 else "")
 		"civique":
 			var dit := "Impôt : %d pièces par jour" % roundi(v.habitants() * Age3.IMPOT) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
 			return dit + ("\nAlliée : " + _cite(v.cite.allie) if v.cite.allie != "" else ("\nPas encore d'alliée" if v.sait("3D3") else ""))
@@ -958,12 +1099,16 @@ func _remplir_vite(dt: float) -> void:
 	_date.text = "Jour %d  ·  %d h" % [camp.jour(), int(camp.heure())]
 	cadran.eclairer(camp.heure())
 	var loge: int = camp.village.logements()
-	var nous: int = camp.gens.nombre()
+	var nous: int = camp.village.a_loger()
 	_population.text = "%d / %d" % [nous, loge]
 	_population.add_theme_color_override("font_color", Kit.TEXTE if nous < loge or loge == 8 else Kit.LIMBE)
 	_bulle_population.tooltip_text = "Population\n%d personnes, %d places pour dormir, %d au plus %s" % [nous, loge, camp.village.population_max(), "à l'Âge I" if camp.village.age == 1 else "pour l'instant"]
+	var chez_eux: int = camp.village.zones.familles() + camp.gens.chez_eux()
+	if chez_eux > 0:
+		_bulle_population.tooltip_text += "\nEt %d habitants installés dans les zones, familles comprises" % chez_eux
 	if camp.village.cite.domaines() > 0:
 		_bulle_population.tooltip_text += "\nEt %d habitants qui vivent seuls dans les villages" % camp.village.cite.domaines()
+	_entrees[-1][4].text = "Personnes" if chez_eux + camp.village.cite.domaines() == 0 else "sur %s hab." % Kit.nombre(camp.village.habitants())
 	var plein: int = camp.village.plafond()
 	var mieux: String = " ; %s avec un grenier" % ("le double" if camp.village.age < 3 else "%d fois plus" % (2 * Age3.GRENIER)) if camp.village.actifs("grenier").is_empty() else ""
 	if camp.village.age > 1 and not camp.village.sait("2A3"):

@@ -423,7 +423,7 @@ func _garder() -> void:
 	var part: float = v.avance(Age2.PASSAGE)
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format 9", int(ecrit.version) == 9 and Fichier.VERSION == 9)
+	check("au format 10", int(ecrit.version) == 10 and Fichier.VERSION == 10)
 	await ouvrir({"action": "reprendre"})
 	c._fx.reduce = true
 	_noter()

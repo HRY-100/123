@@ -4,6 +4,7 @@ extends "res://bench/gestion/releve.gd"
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const Lieux := preload("res://bench/gestion/memoire_lieux.gd")
 const Village := preload("res://bench/ages/village.gd")
 const JOURS := 400        # jours gardés [PI]
@@ -20,6 +21,7 @@ const FICHES := {
 	"betes": ["", "Bêtes au camp", "n", [], true, "", "Capturées dans un enclos, elles y deviennent apprivoisées ; une ferme leur fait donner du lait et des petits.", ""],
 	"champs": ["", "Champs en service", "n", [], true, "", "Deux personnes préparent un champ, attendent qu'il pousse, puis rapportent son grain.", ""],
 	"evolutions": ["", "Évolutions acquises", "n", [], true, "", "Chaque évolution change une règle du camp ou ouvre un bâtiment.", ""],
+	"zones": ["", "Habitants installés dans les zones", "n", [], true, "", "Un travailleur s'y installe avec sa famille : il vit de son métier, ne se dirige plus et paie l'impôt.", ""],
 	"passage": ["", "Conditions remplies pour l'âge suivant", "n", [], true, "", "Trois conditions, et l'une des deux voies : les champs ou l'élevage.", ""],
 }
 
@@ -69,7 +71,8 @@ func valeur(id: String) -> float:
 	match id:
 		"personnes": return camp.gens.nombre()
 		"oisifs": return camp.gens.sans_ouvrage().size()
-		"places": return maxi(0, v.logements() - camp.gens.nombre())
+		"places": return maxi(0, v.logements() - v.a_loger())
+		"zones": return v.zones.familles() + camp.gens.chez_eux()
 		"nourriture", "bois", "pierre": return camp.gens.stock[id]
 		"distance": return camp.gestion.distance_moyenne()
 		"betes": return camp.monde.animaux.filter(func(a): return a.lieu != 0 and not a.mort).size()
@@ -123,6 +126,7 @@ func finir_jour(j: int, valeurs: Dictionary) -> void:
 func evenement(quoi: String, d: Dictionary) -> void:
 	match quoi:
 		"depot": rapporte[d.res] += int(d.garde)
+		"bati" when Age3.LOGIS.has(d.b.type) or d.b.get("chez", 0) > 0: pass   # les habitants bâtissent chez eux
 		"bati":
 			if not _actes.is_empty() and _actes[-1][0] == aujourd_hui() and _actes[-1][1] == d.b.type:
 				_actes[-1][2] += 1

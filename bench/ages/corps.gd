@@ -9,6 +9,9 @@ const CUIR := [Color(0.42, 0.28, 0.17), Color(0.5, 0.36, 0.23), Color(0.35, 0.22
 const LIN := [Color(0.6, 0.52, 0.38), Color(0.68, 0.61, 0.48), Color(0.5, 0.4, 0.28), Color(0.56, 0.5, 0.42)]
 const TOILE := [Color(0.80, 0.76, 0.67), Color(0.74, 0.58, 0.36), Color(0.52, 0.56, 0.5), Color(0.66, 0.42, 0.28)]   # Antiquité : lin blanchi, laine teinte
 const MANTEAU := [Color(0.5, 0.17, 0.12), Color(0.82, 0.78, 0.7), Color(0.33, 0.4, 0.42)]
+const CLAIR := [Color(0.85, 0.82, 0.75), Color(0.78, 0.74, 0.66), Color(0.86, 0.8, 0.68), Color(0.74, 0.74, 0.7)]   # lin fin des citadins
+const TEINTES := [Color(0.3, 0.16, 0.36), Color(0.14, 0.32, 0.4), Color(0.62, 0.38, 0.1)]   # pourpre, pastel, safran
+const PAILLE := Color(0.76, 0.6, 0.3)
 const OCRE := Color(0.62, 0.16, 0.09)       # la marque du joueur
 const GUEDE := Color(0.1, 0.2, 0.42)        # celle des pillards
 const FOURRURE := Color(0.3, 0.21, 0.14)
@@ -203,9 +206,10 @@ static func _pan(q: Vector3, cuisses: float) -> Array:
 
 ## Maillage d'une personne ; k choisit la peau, les cheveux et le vêtement. Un pillard : peaux de bêtes,
 ## ceinture et front teints de guède.
-static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> ArrayMesh:
+## habit : « paysan » (chapeau de paille, tunique de laine) ou « citadin » (tunique claire à liseré, manteau) pour qui s'est installé.
+static func maille_personne(femme: bool, k: int, age := 1, pillard := false, habit := "") -> ArrayMesh:
 	k %= 12                              # au-delà, les teintes et les coupes reviennent : le même corps sert
-	var cle := "p%d%s%d%s" % [k, femme, age, pillard]
+	var cle := "p%d%s%d%s%s" % [k, femme, age, pillard, habit]
 	var marque := GUEDE if pillard else OCRE
 	if _mailles.has(cle):
 		return _mailles[cle]
@@ -215,6 +219,8 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 	var tisse := age > 1                 # Néolithique : longue tunique, sandales, châle de laine pour certains
 	var antique := age > 2               # Antiquité : tunique courte pour les hommes, longue pour les femmes, manteau drapé
 	var cuir: Color = (TOILE if antique else (LIN if tisse else CUIR))[(k * 5 + int(femme)) % CUIR.size()]
+	if habit != "":
+		cuir = (LIN if habit == "paysan" else CLAIR)[(k * 5 + int(femme)) % 4]
 	var sombre := Color(0.34, 0.23, 0.15) if tisse else cuir.darkened(0.25)
 	var mollet := peau if tisse else sombre
 	var pli := 0.0 if tisse else 1.0
@@ -252,9 +258,11 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 	m.tube(jupe, 14, Vector3.RIGHT, false)
 	m.tube([[Vector3(0, 1.0, 0.004), 0.164 * l, 0.118, marque, [[BASSIN, 0.7], [TORSE, 0.3]]], [Vector3(0, 1.035, 0.004), 0.166 * l, 0.12, marque, [[BASSIN, 0.6], [TORSE, 0.4]]]], 14, Vector3.RIGHT, false)
 	if antique:
-		if k % 3 != 1:   # manteau drapé sur l'épaule gauche
-			var drap: Color = MANTEAU[(k * 7 + int(femme)) % MANTEAU.size()]
+		if habit == "citadin" or (habit == "" and k % 3 != 1):   # manteau drapé sur l'épaule gauche
+			var drap: Color = (TEINTES if habit != "" else MANTEAU)[(k * 7 + int(femme)) % 3]
 			m.draper(jupe, [1.28, 0.165], [0.86, -0.12], drap)
+			if habit != "":   # le liseré de la tunique, de la même teinture
+				m.tube([[Vector3(0, bas + 0.005, 0.004), ourlet + 0.006, (ourlet + 0.006) * 0.86, drap, _pan.bind(0.65)], [Vector3(0, bas + 0.06, 0.004), ourlet + 0.003, (ourlet + 0.003) * 0.86, drap, _pan.bind(0.64)]], 14, Vector3.RIGHT, false)
 	elif not tisse or k % 3 == 0:
 		var col := LAINE if tisse else FOURRURE
 		var poils := 0.05 if tisse else 0.3
@@ -293,6 +301,10 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false) -> 
 		m.boule(Vector3(0, 1.621, 0.1), Vector3(0.033, 0.007, 0.011), poil, t, 8, 4)
 		for s in [1.0, -1.0]:
 			m.boule(Vector3(s * 0.069, 1.62, 0.034), Vector3(0.012, 0.034, 0.034), poil, t, 6, 4)
+	if habit == "paysan":   # chapeau de paille à large bord
+		m.tube([[Vector3(0, 1.742, -0.012), 0.205, 0.215, PAILLE.darkened(0.18), t], [Vector3(0, 1.765, -0.012), 0.2, 0.21, PAILLE, t], [Vector3(0, 1.785, -0.012), 0.108, 0.12, PAILLE.darkened(0.08), t],
+			[Vector3(0, 1.845, -0.014), 0.088, 0.098, PAILLE, t], [Vector3(0, 1.87, -0.014), 0.03, 0.034, PAILLE, t]], 16)
+		m.tube([[Vector3(0, 1.787, -0.012), 0.111, 0.123, marque, t], [Vector3(0, 1.806, -0.012), 0.105, 0.117, marque, t]], 14, Vector3.RIGHT, false)
 	if pillard:   # bandeau
 		m.tube([[Vector3(0, 1.728, -0.008), 0.093, 0.107, marque, t], [Vector3(0, 1.756, -0.01), 0.088, 0.102, marque, t]], 12, Vector3.RIGHT, false)
 	_mailles[cle] = m.finir(matiere_pillards() if pillard else matiere_gens())
@@ -542,13 +554,15 @@ class Figure extends Node3D:
 	var _charge: MeshInstance3D
 	var _tenu := ""
 	var _porte := ""
+	var habit := ""
 	var _phase := 0.0
 	var _chute := 0.0
 	var _angles := {}          # os → angles actuels : le geste change sans à-coup
 
-	func _init(femme: bool, k: int, age := 1, pillard := false) -> void:
+	func _init(femme: bool, k: int, age := 1, pillard := false, avec := "") -> void:
 		_femme = femme
-		sk = Corps.squelette(Corps.maille_personne(femme, k, age, pillard), Corps.SQUELETTE)
+		habit = avec
+		sk = Corps.squelette(Corps.maille_personne(femme, k, age, pillard, habit), Corps.SQUELETTE)
 		sk.scale = Vector3.ONE * (0.95 if femme else 1.0 + 0.012 * (k % 4))
 		add_child(sk)
 		var main := BoneAttachment3D.new()

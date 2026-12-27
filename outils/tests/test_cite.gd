@@ -134,7 +134,7 @@ func _donnees() -> void:
 	check("une unité : 150 nourriture et 100 pierre", trois.contains("**Unité de coût :** 150 nourriture + 100 pierre.") and Age3.prix_evo("3A4") == {"nourriture": 150, "pierre": 100} and Age3.prix_evo("3A1") == {"nourriture": 300, "pierre": 200}, str(Age3.prix_evo("3A1")))
 	check("les évolutions d'avant gardent leur prix", Age2.prix_evo("A1") == Age.prix_evo("A1") and Age2.prix_evo("2C1") == {"nourriture": 100, "bois": 75})
 	var menu: Array = Age3.MENU[0][1] + Age3.MENU[1][1] + Age3.MENU[2][1]
-	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte"])) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
+	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte"] + Age3.LOGIS.keys())) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
 	check("l'Âge II ne connaît rien de l'Âge III", Age2.EVOS_II.keys().all(func(x): return not x.begins_with("3")) and Age2.EVOS_II.size() == 33 and not Age2.BATS_II.has("marche") and Age2.EVOLUTIONS.size() == 49, "%d %d" % [Age2.EVOS_II.size(), Age2.EVOLUTIONS.size()])
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
 	var trois_c: Array = Age2.COMMANDES.values().filter(func(x): return x.demande.begins_with("3"))
@@ -622,7 +622,7 @@ func _menus() -> void:
 	await touche(KEY_H)
 	await images(4)
 	var codes := Age3.EVOS.keys().filter(func(x): return Age3.EVOS[x][1] == "tente")
-	check("le centre : qui faire venir, puis les recherches de l'Âge III", vues.call() == ["personne", "famille", "defenseur", "frondeur", "archer", ""] and tourne.call() == "Recherches de l'Âge III", "%s %s" % [vues.call(), tourne.call()])
+	check("le centre : qui faire venir, puis les recherches de l'Âge III", vues.call() == ["personne", "famille", "defenseur", "frondeur", "archer", "appel", ""] and tourne.call() == "Recherches de l'Âge III", "%s %s" % [vues.call(), tourne.call()])
 	await appuyer(ord.cases[-1].bouton)
 	await images(4)
 	var restent := Age.EVOS.keys().filter(func(x): return Age.EVOS[x][1] == "tente" and not v.sait(x))
@@ -881,7 +881,7 @@ func _sauver() -> void:
 	check("de quoi garder : un pont, trois caravanes, un allié, des renforts", avant.ponts.size() == 1 and avant.n.size() == 3 and avant.renforts == 6 and avant.domaines > 0, str(avant))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("la sauvegarde est de la version 9", int(d.version) == 9, str(d.version))
+	check("la sauvegarde est de la version 10", int(d.version) == 10, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	var apres := _etat_cite()

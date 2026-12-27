@@ -15,6 +15,11 @@ const RAMENER := ["Clic droit, le camp militaire choisi", "Là où iront les sol
 const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Ranger les combattants choisis (B, puis une lettre) ; elle compte à partir de 5, serrés"],
 	["Clic droit sur le repaire des pillards", "L'assaillir : ouvrir une brèche, puis abattre la maison du chef. Les raids cessent alors"],
 	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort"], RAMENER]]
+const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; les parcelles se rangent au bord"],
+	["Travailleurs choisis, clic droit dans une zone", "S'y installer : chacun bâtit sa maison, puis vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
+	["Clic droit sur une maison vide", "S'y installer"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ses parcelles libres et ses habitants"],
+	["Une famille a faim", "Il faut un marché, et assez de fermes : chacune nourrit sa famille et 4 autres habitants"],
+	["Zones, puis Coup de main", "10 habitants installés se dirigent de nouveau pendant 2 jours"], ["Clic sur le grenier ou le centre administratif", "Lancer la Grande moisson ou l'Appel aux familles"]]]
 const TOUCHES := [
 	["Choisir", [["Clic gauche", "Une personne"], ["Clic gauche et glisser", "Toutes celles du rectangle"], ["Double-clic, ou Ctrl + clic", "Toutes celles du même métier à l'écran"],
 		["Maj + clic", "Ajouter ou retirer une personne"], ["Clic sur le sol, ou Échap", "Ne plus rien choisir"]]],
@@ -25,6 +30,7 @@ const TOUCHES := [
 		["Clic droit sur un chantier", "Aider à le bâtir"], ["Clic droit sur des parcelles ou une ferme", "Y travailler"], ["Clic gauche sur un bâtiment", "Voir ses recherches et ses arrivées ; clic sur l'une d'elles : l'annuler"],
 		["B, puis une lettre", "Prendre un bâtiment ou une recherche au clavier"], ["C, ou Route, puis clic gauche et glisser", "Tracer une route : un bâtiment ne sert que relié à la grande tente"], PALISSADE, CHARIOT, BATEAU, ["Clic droit, la grande tente choisie", "Là où iront les personnes qui arrivent"], ["Suppr", "Annuler le chantier ou démolir"], ["T", "Arbre de l'Âge I"]]],
 	ARMEE,
+	ZONES,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -60,7 +66,7 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
-			if s == ARMEE and Kit.age < 3:
+			if s in [ARMEE, ZONES] and Kit.age < 3:
 				continue
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:

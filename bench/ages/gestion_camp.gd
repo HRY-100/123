@@ -14,13 +14,13 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
 
 const GROUPES := [["Personnes", ["ouvrage", "logement"]], ["Réserves", ["nourriture", "bois", "pierre"]], ["Travail", ["distance"]],
-	["Élevage et cultures", ["betes", "champs"]], ["Sans lieu", ["evolutions", "passage"]]]
+	["Élevage et cultures", ["betes", "champs"]], ["Habitants installés", ["zones"]], ["Sans lieu", ["evolutions", "passage"]]]
 const VOLETS := {"evolutions": ["Évolutions", "evolutions"], "passage": ["Vers l'%s", "acquis"]}
 ## Ce que l'on bâtit pour améliorer chaque information, le plus utile d'abord.
 const BATIR := {"logement": ["abri", "hutte"], "nourriture": ["garde_manger", "camp_peche"], "bois": ["reserve"], "pierre": ["reserve"], "distance": ["garde_manger", "reserve"],
 	"betes": ["enclos", "ferme"], "champs": ["parcelles", "grenier"]}
 const BATIR_II := {"logement": ["maison"], "nourriture": ["garde_manger", "camp_peche"], "bois": ["reserve", "stockage"], "pierre": ["reserve", "stockage"], "distance": ["stockage", "garde_manger", "reserve"],
-	"betes": ["enclos", "ferme"], "champs": ["parcelles", "point_eau", "grenier"]}
+	"betes": ["enclos", "ferme"], "champs": ["parcelles", "point_eau", "grenier"], "zones": ["grenier", "marche"]}
 const OBJETS := {"poterie": ["poterie", "Poteries"], "tissu": ["tissu", "Tissus"], "or": ["or", "Or"]}   # n'apparaissent que s'il y en a
 const RES := PlanCamp.RES
 const REGARD := 1.0         # s entre deux mises à jour quand le temps passe
@@ -225,6 +225,8 @@ func par_lieu() -> Dictionary:
 		plus.call("bati", b.pos, 1.0)
 		if camp.village.en_service(b) and int(camp.village.infos(b).loge) > 0:
 			plus.call("logement", b.pos, float(camp.village.infos(b).loge))
+		if Age3.LOGIS.has(b.type) and b.fini and b.membres > 0.0:
+			plus.call("zones", b.pos, float(int(b.membres)))
 		if camp.village.en_service(b) and b.type == "parcelles":
 			plus.call("champs", b.pos, 1.0)
 	for g in camp.monde.gisements.values():
@@ -239,7 +241,7 @@ func par_lieu() -> Dictionary:
 	var combien := {}
 	for p in camp.gens.gens:
 		plus.call("gens", p.pos, 1.0)
-		if p.etat == "repos":
+		if p.etat == "repos" and p.obeit():
 			plus.call("ouvrage", p.pos, 1.0)
 		var l := trajet(p)
 		if not l.is_empty():
@@ -269,7 +271,8 @@ func valeurs(k: String) -> PackedFloat32Array:
 # --- Ce que l'écran montre ----------------------------------------------------------------------
 
 func groupes() -> Array:
-	return GROUPES if Village.SUIVANT.has(camp.village.age) else GROUPES.map(func(g): return [g[0], g[1].filter(func(k): return k != "passage")])
+	var l := GROUPES.map(func(g): return [g[0], g[1].filter(func(k): return (k != "passage" or Village.SUIVANT.has(camp.village.age)) and (k != "zones" or camp.village.age > 2))])
+	return l.filter(func(g): return not g[1].is_empty())
 
 
 func a_un_lieu(k: String) -> bool:
@@ -342,7 +345,9 @@ func reserves() -> Array:
 	for k in OBJETS:
 		if camp.gens.stock[k] > 0:
 			o.append([OBJETS[k][0], Kit.nombre(camp.gens.stock[k]), "Pièces" if k == "or" and camp.village.monnaie else OBJETS[k][1], _voir_atelier.bind(k)])
-	o.append(["groupe", "%d / %d" % [camp.gens.nombre(), camp.village.logements()], "Personnes, et places pour dormir", choisir.bind("logement")])
+	o.append(["groupe", "%d / %d" % [camp.village.a_loger(), camp.village.logements()], "Personnes, et places pour dormir", choisir.bind("logement")])
+	if ch.valeur("zones") > 0:
+		o.append(["zone", Kit.nombre(int(ch.valeur("zones"))), "Habitants installés dans les zones", choisir.bind("zones")])
 	return o
 
 
@@ -443,11 +448,23 @@ func _explication() -> String:
 				l.append("%s sait en garder %d%s." % [ch._maj(v.le_lieu()), v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
 		"logement":
 			var armes: int = camp.gens.combattants().size()
-			l.append("%s%s, %d places." % [_n(camp.gens.nombre(), "personne"), " dont " + _n(armes, "combattant") if armes > 0 else "", v.logements()])
+			l.append("%s%s, %d places." % [_n(v.a_loger(), "personne"), " dont " + _n(armes, "combattant") if armes > 0 else "", v.logements()])
 			if v.cite.domaines() > 0:
 				l.append("Les villages nourrissent et logent %d habitants de plus." % v.cite.domaines())
 			if v.cite.percoit():
 				l.append("L'impôt rapporte %d pièces par jour." % roundi(v.habitants() * Age3.IMPOT))
+		"zones":
+			for type in Age3.ZONES:
+				var z: Dictionary = Age3.ZONES[type]
+				if v.zones.attend(type) != "":
+					l.append("%s : pas encore ouverte. %s." % [z.nom, v.zones.attend(type)])
+					continue
+				var d: Dictionary = v.zones.bilan(type)
+				l.append("%s : %s, %s." % [z.nom, _n(d.habitants, "habitant"), "aucune parcelle libre" if d.libres == 0 else _n(d.libres, "parcelle") + (" libre" if d.libres == 1 else " libres")])
+				if d.affames > 0:
+					l.append("%s faim." % ("1 famille a" if d.affames == 1 else "%d familles ont" % d.affames))
+			if v.zones.familles() + camp.gens.chez_eux() > 0:
+				l.append("Le marché a %d nourriture pour eux." % int(v.zones.vivres))
 		"betes":
 			if not v.sait_capturer():
 				l.append("Pour l'instant, %s ne sait que chasser." % v.le_lieu())
@@ -491,6 +508,10 @@ func _actions() -> Array:
 		return ["Choisissez-les, puis clic droit sur un arbre, un buisson, une pierre ou l'eau.", [["Choisir les personnes sans ouvrage", "", "oisif", _choisir_oisifs]]]
 	var boutons := []
 	var dit := ""
+	if calque == "zones" and Age3.ZONES.keys().any(func(t): return v.zones.attend(t) == ""):
+		var ouvertes: Array = Age3.ZONES.keys().filter(func(t): return v.zones.attend(t) == "")
+		return ["Tracez une zone le long d'une route, puis envoyez-y des travailleurs d'un clic droit.",
+			ouvertes.map(func(t): return ["Tracer : " + str(Age3.ZONES[t].nom).to_lower(), "", Age3.ZONES[t].icone, _tracer.bind("zone_" + t)])]
 	var types: Array = (BATIR if v.age == 1 else BATIR_II)[calque]
 	for t in types:
 		if v.verrou(t) != "":
@@ -536,6 +557,12 @@ func _batir(type: String) -> void:
 	camp.commandes.preparer(type)
 
 
+## Ferme Gestion avec cet outil de zone en main.
+func _tracer(geste: String) -> void:
+	fermer(true)
+	camp.commandes.tracer_des_routes(true, geste)
+
+
 func _lieu() -> Array:
 	var pl := plan as PlanCamp
 	var bati := valeurs("bati")
@@ -544,12 +571,12 @@ func _lieu() -> Array:
 	if bati.is_empty():
 		return o + [{"t": "note", "x": "Ce jour n'a pas été gardé lieu par lieu."}]
 	var l := []
-	for k in ["nourriture", "bois", "pierre", "distance", "logement", "betes", "champs"]:
+	for k in ["nourriture", "bois", "pierre", "distance", "logement", "zones", "betes", "champs"]:
 		var x: float = valeurs(k)[quartier]
 		if is_nan(x):
 			continue
 		var c: Dictionary = PlanCamp.CALQUES[k]
-		var d := {"k": k, "nom": {"logement": "Couchages", "distance": "Chemin du dépôt"}.get(k, c.nom), "ic": c.ic, "val": ch.ecrire(c.f, x), "choisie": k == calque, "a": colorer.bind(k)}
+		var d := {"k": k, "nom": {"logement": "Couchages", "distance": "Chemin du dépôt", "zones": "Habitants installés"}.get(k, c.nom), "ic": c.ic, "val": ch.ecrire(c.f, x), "choisie": k == calque, "a": colorer.bind(k)}
 		if k == "distance":
 			d.st = 0 if x <= 30.0 else (1 if x <= 45.0 else 2)
 		l.append(d)
@@ -618,8 +645,13 @@ func _personne(p) -> Array:
 	var o := [{"t": "tete", "retour": reculer, "nom": p.nom, "sous": ("Femme" if p.femme else "Homme") + ("" if p.ancetre == "" else ", descend " + Passage.de(p.ancetre))}, _phrase("%s. %s." % [camp.gens.activite(p), camp.hud._charge(p)])]
 	if not t.is_empty():
 		o.append({"t": "lignes", "genre": "info", "l": [{"k": "d", "nom": "Chemin du dépôt", "ic": "walk", "val": ch.ecrire("d", t[0]), "st": 0 if t[0] <= 30.0 else (1 if t[0] <= 45.0 else 2)}]})
-	return o + [{"t": "faire", "x": "", "l": [["Choisir cette personne", "", "target", func():
+	if not p.obeit():
+		o.append(_phrase(camp.hud._vie_de(p).replace("\n", ". ") + "."))
+	return o + [{"t": "faire", "x": "", "l": [["Choisir cette personne" if p.obeit() else "Aller voir cette personne", "", "target", func():
 		fermer(true)
+		if not p.obeit():
+			_aller_voir(p.pos, {"genre": "habitant", "n": p.n})
+			return
 		camp.commandes.choisir([p])
 		camp.commandes.centrer_choix()]]}]
 

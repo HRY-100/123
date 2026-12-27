@@ -396,7 +396,7 @@ func _ecran() -> void:
 	var ou: Vector2 = devant(50.0)
 	var l := lever([[4, "lourd"], [3, "leger"], [2, "archer"], [1, "machine"]], ou)
 	await images(4)
-	check("huit outils au cadran", c.hud.cadran.outils.size() == 8)
+	check("neuf outils au cadran", c.hud.cadran.outils.size() == 9)
 	c.commandes.choisir([c.gens.gens[0]])
 	await images(3)
 	check("une personne sans arme : l'outil est éteint", outil(Ordres.FORMER).disabled)

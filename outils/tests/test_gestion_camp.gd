@@ -86,10 +86,11 @@ func _ecran() -> void:
 	await appui(c.hud._b_gestion)
 	check("il ouvre Gestion et arrête le temps", ge.ouverte() and c.pause and c.arrete())
 	await images(3)
-	check("la liste montre dix informations", PlanCamp.CALQUES.keys().all(func(k): return ligne(ge._liste, PlanCamp.CALQUES[k].nom) != null) and ligne(ge._liste, "Évolutions") != null and ligne(ge._liste, "Vers l'Âge II") != null)
+	var calques: Array = PlanCamp.CALQUES.keys().filter(func(k): return k != "zones")
+	check("la liste montre dix informations, sans les zones avant l'Âge III", ligne(ge._liste, "Zones") == null and calques.all(func(k): return ligne(ge._liste, PlanCamp.CALQUES[k].nom) != null) and ligne(ge._liste, "Évolutions") != null and ligne(ge._liste, "Vers l'Âge II") != null)
 	var attendu := {"ouvrage": 6, "logement": 0, "nourriture": 120, "bois": 120, "pierre": 120, "betes": 0, "champs": 0}
 	var faux := []
-	for k in PlanCamp.CALQUES:
+	for k in calques:
 		await appui(ligne(ge._liste, PlanCamp.CALQUES[k].nom))
 		if ge.calque != k or ge._titre_plan.text != PlanCamp.CALQUES[k].nom or titre() != PlanCamp.CALQUES[k].nom or ge.plan.calque != k or (attendu.has(k) and grand() != str(attendu[k])):
 			faux.append([k, ge.calque, ge._titre_plan.text, titre(), grand()])

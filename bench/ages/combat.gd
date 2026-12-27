@@ -138,7 +138,7 @@ func attaquer() -> bool:
 	var z := monde.morceau(devant)
 	var murs := _murs().keys()
 	@warning_ignore("integer_division")
-	var nb := clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, gens.nombre() / PAR_PILLARD)))
+	var nb := clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, village.a_loger() / PAR_PILLARD)))
 	if repaire.debout():
 		var q := repaire.devant()
 		if monde.zone(q) == z or (not murs.is_empty() and not monde.percer(monde.maille(q), devant, murs).is_empty()):

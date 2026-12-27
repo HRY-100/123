@@ -2,7 +2,7 @@ extends RefCounted
 ## Âge III : le passage, les 16 évolutions, les bâtiments, dont quatre prennent sur place la suite d'un plus
 ## ancien, et l'armée. Noms, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
 ## (outils/tests/test_age3.gd et test_cite.gd comparent) ; les autres nombres ont été validés le 26 décembre
-## 2026, sauf ceux de l'armée et du repaire, proposés [PI].
+## 2026, ceux de l'armée et du repaire le 27 ; ceux des zones sont proposés [PI].
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -31,7 +31,7 @@ const EVOS := {
 }
 
 const NOTES := {
-	"3A2": "Pour l'instant, seuls les murs reçoivent des coups. La zone résidentielle viendra avec les zones.",
+	"3A2": "Pour l'instant, seuls les murs reçoivent des coups. La zone résidentielle s'ouvre à 600 habitants, avec un centre administratif.",
 	"3E1": "Les formations se choisissent sur l'écran, pour les combattants que l'on a pris ensemble.",
 	"3E2": "Pour l'instant, les seuls murs à abattre sont ceux du repaire des pillards.",
 	"3C2": "Ces habitants s'installent en 4 jours. Ils ne se dirigent pas, mais ils paient l'impôt.",
@@ -114,7 +114,7 @@ const CARAVANE_PRIX := {"bois": 100, "nourriture": 50}
 const ALLIANCE_PRIX := {"or": 150}
 const RENFORTS := 6                    # combattants que l'allié envoie à chaque raid
 
-# --- L'armée [PI] ---------------------------------------------------------------------------
+# --- L'armée -------------------------------------------------------------------------------
 ## Mêmes champs que dans age2.gd, et : allure, par rapport à un marcheur ; mur, dégâts aux murs par rapport à
 ## ceux que reçoit une personne ; temps de formation ; rang dans une formation, 0 devant.
 const SOLDATS := {
@@ -148,6 +148,44 @@ const GARDE_COUP_S := 1.5
 const GARDE_ABRI := 0.5                # ce qui le touche d'un trait passé par-dessus l'enceinte
 const RELEVE_J := 1.0                  # jours pour qu'un garde tombé soit remplacé
 
+# --- Les zones [PI] -------------------------------------------------------------------------
+## Type → nom, monument (type de bâtiment), habitants et évolution qu'elle demande, ce que chacun y bâtit.
+const ZONES := {
+	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "habitants": 0, "savoir": "", "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Chacun y bâtit sa ferme et son champ, puis y vit avec sa famille"},
+	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "habitants": 600, "savoir": "3A2", "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Chacun y bâtit sa maison ; il travaille ailleurs dans la cité"},
+}
+## Ce qui se bâtit dans les zones, jamais à la main. Mêmes champs que BATS ; famille : personnes par logis ;
+## varie : un second modèle, « _B », en alterne.
+const LOGIS := {
+	"fermette": {"nom": "Ferme", "court": "Ferme", "demande": [], "sert": "Une famille de paysans et son champ", "bois": 80, "pierre": 20, "temps": 40.0, "demi": 3.0, "barre": 2.3, "haut": 3.6, "depots": [], "loge": 0, "famille": 5, "icone": "epi", "modele": "age_03/AGE03_FERMETTE", "varie": true},
+	"logis": {"nom": "Maison du quartier", "court": "Maison", "demande": [], "sert": "Une famille, qui travaille ailleurs dans la cité", "bois": 60, "pierre": 60, "temps": 50.0, "demi": 5.0, "barre": 3.6, "haut": 5.0, "depots": [], "loge": 0, "famille": 10, "icone": "home", "modele": "age_03/AGE03_LOGIS", "varie": true},
+}
+const OISIF_S := 60.0                  # une demi-journée sans rien à faire, et l'on s'installe seul
+const DIRIGES := 8                     # travailleurs qui ne partent jamais d'eux-mêmes
+const PARTS := [10, 20, 30]            # votre part des récoltes (%) : contents, ni l'un ni l'autre, mécontents
+const PART := 20
+const REPAS := 5.0                     # nourriture que mange un habitant installé, par jour
+const VIVRES := 1500                   # nourriture qu'un marché garde pour les habitants
+const MARCHE_PRES := 60.0              # maison mieux nourrie et plus contente à moins de … du marché (m)
+const ARRIVEES := 1.0                  # personnes qui rejoignent une famille par jour, si elle mange
+const ACCUEIL := [0.5, 1.0, 1.5]       # famille mécontente, ni l'un ni l'autre, contente
+const SALAIRE := 15.0                  # pièces par jour de travail
+const COUP_DE_MAIN := 10               # habitants
+const COUP_DE_MAIN_J := 2.0
+const POUVOIRS := {
+	"moisson": {"nom": "Grande moisson", "zone": "agricole", "icone": "epi", "sert": "Tous les champs sont récoltés tout de suite"},
+	"appel": {"nom": "Appel aux familles", "zone": "residentielle", "icone": "groupe", "sert": "Arrivées × 2 pendant 5 jours"},
+}
+const POUVOIR_J := 15.0                # jours avant de recommencer
+const APPEL_J := 5.0
+const APPEL := 2.0
+## Personnes employées, en plus de celles qui cultivent, élèvent et fabriquent : bâtiment → [combien, homme, femme].
+const POSTES := {
+	"marche": [4, "Marchand", "Marchande"], "civique": [4, "Scribe", "Scribe"], "temple": [2, "Prêtre", "Prêtresse"], "metallurgie": [2, "Forgeron", "Forgeronne"],
+	"menuiserie": [2, "Charpentier", "Charpentière"], "stockage": [2, "Magasinier", "Magasinière"], "grenier": [2, "Grenetier", "Grenetière"],
+}
+const METIERS := {"parcelles": ["Paysan", "Paysanne"], "fermette": ["Paysan", "Paysanne"], "ferme": ["Éleveur", "Éleveuse"], "poterie": ["Potier", "Potière"], "tissage": ["Tisserand", "Tisserande"]}
+
 ## Prénoms des descendants : une racine, puis la fin d'une femme ou d'un homme.
 const RACINES := ["Ael", "Ant", "Aur", "Caec", "Cass", "Claud", "Corn", "Dec", "Dom", "Fab", "Flav", "Hort", "Jul", "Liv",
 	"Luc", "Marc", "Max", "Oct", "Oppid", "Pomp", "Port", "Quint", "Serv", "Sext", "Sulp", "Tib", "Tull", "Ulp", "Val", "Vib"]
@@ -158,6 +196,7 @@ const FINS := [["ia", "ius"], ["illa", "illus"], ["ina", "inus"], ["iana", "ianu
 static func _static_init() -> void:
 	Age2.EVOLUTIONS.merge(EVOS)
 	Age2.BATIMENTS.merge(BATS)
+	Age2.BATIMENTS.merge(LOGIS)
 	Age2.COMBATTANTS.merge(SOLDATS)
 	for c in SOLDATS:
 		Age2.COMMANDES[c] = Age2.recrue(c, "camp_militaire")

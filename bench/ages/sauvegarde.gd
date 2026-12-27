@@ -2,7 +2,7 @@ extends RefCounted
 ## Fichier du camp, puis du village : un seul, à part des villes. Écrit à côté puis renommé : une coupure
 ## pendant l'écriture ne perd jamais l'ancien.
 
-const VERSION := 9                        # 2 : évolutions et bâtiments ; 3 : passage à l'Âge II ; 4 : tout l'Âge II ; 5 : routes ; 6 : routes reliées à la grande tente, combats ; 7 : passage à l'Âge III ; 8 : marché, caravanes, ponts, villages ; 9 : armée, repaire des pillards. Les anciennes se rouvrent.
+const VERSION := 10                       # 2 : évolutions et bâtiments ; 3 : passage à l'Âge II ; 4 : tout l'Âge II ; 5 : routes ; 6 : routes reliées à la grande tente, combats ; 7 : passage à l'Âge III ; 8 : marché, caravanes, ponts, villages ; 9 : armée, repaire des pillards ; 10 : zones et habitants installés. Les anciennes se rouvrent.
 const AGES := 3                           # âges programmés
 static var chemin := "user://camp.json"   # les tests écrivent ailleurs
 
