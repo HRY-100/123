@@ -732,7 +732,7 @@ savoirs. Une crise commence aussitôt, tirée au sort. L'infobulle, l'arbre et l
 **La suite** est dans la partie 24. Une partie jouée à la main jusqu'à 1 000 habitants n'a pas été essayée du début à la fin : la cité d'essai a été bâtie
 par un programme, avec des réserves toujours pleines.
 
-## 23. Le début de partie : un endroit choisi sur une planète, puis le camp (27 décembre 2026, demandé par le propriétaire ; choix [PI] à valider)
+## 23. Le début de partie : un endroit choisi sur une planète, puis le camp (demandé puis validé par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
 Demande du propriétaire, le 27 décembre 2026 : choisir son emplacement dans le système solaire et sur la planète de son choix, exactement comme dans CITÉ,
 puis arriver à l'Âge I avec huit personnes, dont une tire une charrette avec de quoi bâtir la grande tente communautaire. Avant cette correction,
@@ -788,7 +788,7 @@ puis arriver à l'Âge I avec huit personnes, dont une tire une charrette avec d
 
 **Pas encore là** : plusieurs camps d'une même planète ne s'échangent rien. La fluidité du passage n'a pas été mesurée sur le PC du propriétaire.
 
-## 24. La ville de l'Âge IV (27 décembre 2026, demandée par le propriétaire ; choix [PI] à valider)
+## 24. La ville de l'Âge IV (validée par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
 Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`. L'armée de l'Âge IV et la zone commerciale viendront ensuite.
 

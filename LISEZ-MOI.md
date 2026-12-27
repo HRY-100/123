@@ -12,8 +12,8 @@ Huitième, validée le 26 décembre 2026 : le passage à l'Âge III ; le village
 Dixième, validée le 27 décembre 2026 : l'armée de l'Âge III ; camp militaire, infanterie légère et lourde, machine de siège, formations, et le repaire des pillards à abattre.
 Onzième, validée le 27 décembre 2026 : les zones agricole et résidentielle (touche V) ; vos travailleurs s'y installent, bâtissent leur maison et vivent de leur métier.
 Douzième, validée le 27 décembre 2026 : le passage à l'Âge IV ; une crise à traverser, puis la ville se refait rue par rue aux couleurs du Moyen Âge.
-Treizième, à valider : « Nouvelle partie » mène au choix d'un endroit sur une planète, comme dans CITÉ, puis à l'Âge I : huit personnes et une charrette qui porte de quoi
-bâtir la grande tente. Quatorzième, à valider : la ville de l'Âge IV, neuf évolutions, l'atelier, l'imprimerie, l'université, le domaine, le chantier naval et ses navires, la
+Treizième, validée le 27 décembre 2026 : « Nouvelle partie » mène au choix d'un endroit sur une planète, comme dans CITÉ, puis à l'Âge I : huit personnes et une charrette qui porte de quoi
+bâtir la grande tente. Quatorzième, validée le 27 décembre 2026 : la ville de l'Âge IV, neuf évolutions, l'atelier, l'imprimerie, l'université, le domaine, le chantier naval et ses navires, la
 Grande Halle, le moulin et les maisons à étages.
 L'armée et la zone commerciale de l'Âge IV, puis les Âges V à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
