@@ -406,6 +406,7 @@ func _peupler() -> void:
 		if village.age >= 3:   # partie d'avant l'armée
 			combat.repaire.installer()
 		village.cite.lire((_repris.get("village", {}) as Dictionary).get("cite", {}))
+		village.commerce.lire((_repris.get("village", {}) as Dictionary).get("commerce", {}))
 		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
 		if village.age >= 4 and int(_repris.get("version", 0)) < 14:   # partie d'avant l'armée de l'Âge IV
 			combat.repaire.fortifier()

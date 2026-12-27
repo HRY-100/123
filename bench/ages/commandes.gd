@@ -14,7 +14,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
-const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_effacer": ""}   # ni pour une zone
+const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_effacer": ""}   # ni pour une zone
 const VIE := Color(0.45, 0.85, 0.35)       # sur le paysage, les mêmes à tous les âges
 const ENNEMI := Color(0.97, 0.27, 0.2)
 const CASERNES := ["camp_militaire", "chateau", "arsenal"]   # là où se forment des soldats
@@ -705,7 +705,7 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 		"batiment":
 			var b: Dictionary = camp.village.batiments[s.n]
 			if _maison_vide(b) and not ouvriers().is_empty():
-				installer("agricole" if b.type == "fermette" else "residentielle", b.pos, maj)
+				installer(Age3.ZONES.keys().filter(func(z): return Age3.ZONES[z].bat == b.type)[0], b.pos, maj)
 				return
 			var prise := _dans_le_piege(b) if b.type == "piege" else 0
 			if prise > 0 and _capturable(prise):

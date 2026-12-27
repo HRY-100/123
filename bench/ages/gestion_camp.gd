@@ -329,6 +329,8 @@ func legende() -> Array:
 	if vu >= 0:
 		return [c.nom, c.leg if calque == "distance" else []]
 	var l: Array = c.leg.duplicate()
+	if calque == "zones":
+		l = camp.village.zones.types().map(func(t): return [ch._maj(str(Age3.ZONES[t].nom).trim_prefix("Zone ")), Age3.ZONES[t].couleur])
 	if calque == "champs" and camp.village.sait("C1"):
 		l.append(["Terre fertile", Color("#8fbf4d")])
 	if camp.village.batiments.values().any(func(b): return b.fini and not camp.village.en_service(b)):
@@ -461,7 +463,7 @@ func _explication() -> String:
 			if v.cite.percoit():
 				l.append("L'impôt rapporte %d pièces par jour." % roundi(v.habitants() * Age3.IMPOT))
 		"zones":
-			for type in Age3.ZONES:
+			for type in v.zones.types():
 				var z: Dictionary = Age3.ZONES[type]
 				if v.zones.attend(type) != "":
 					l.append("%s : pas encore ouverte. %s." % [z.nom, v.zones.attend(type)])
@@ -470,6 +472,8 @@ func _explication() -> String:
 				l.append("%s : %s, %s." % [z.nom, _n(d.habitants, "habitant"), "aucune parcelle libre" if d.libres == 0 else _n(d.libres, "parcelle") + (" libre" if d.libres == 1 else " libres")])
 				if d.affames > 0:
 					l.append("%s faim." % ("1 famille a" if d.affames == 1 else "%d familles ont" % d.affames))
+				if type == "commerciale" and d.maisons > 0:
+					l.append(camp.hud._ventes(v.commerce.par_jour()) + ".")
 			if v.zones.familles() + camp.gens.chez_eux() > 0:
 				l.append("Le marché a %s nourriture pour eux." % Village.milliers(int(v.zones.vivres)))
 		"betes":
@@ -515,8 +519,8 @@ func _actions() -> Array:
 		return ["Choisissez-les, puis clic droit sur un arbre, un buisson, une pierre ou l'eau.", [["Choisir les personnes sans ouvrage", "", "oisif", _choisir_oisifs]]]
 	var boutons := []
 	var dit := ""
-	if calque == "zones" and Age3.ZONES.keys().any(func(t): return v.zones.attend(t) == ""):
-		var ouvertes: Array = Age3.ZONES.keys().filter(func(t): return v.zones.attend(t) == "")
+	var ouvertes: Array = v.zones.types().filter(func(t): return v.zones.attend(t) == "")
+	if calque == "zones" and not ouvertes.is_empty():
 		return ["Tracez une zone le long d'une route, puis envoyez-y des travailleurs d'un clic droit.",
 			ouvertes.map(func(t): return ["Tracer : " + str(Age3.ZONES[t].nom).to_lower(), "", Age3.ZONES[t].icone, _tracer.bind("zone_" + t)])]
 	var types: Array = BATIR_IV[calque] if v.age > 3 and BATIR_IV.has(calque) else (BATIR if v.age == 1 else BATIR_II)[calque]

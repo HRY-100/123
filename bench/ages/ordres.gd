@@ -9,6 +9,7 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Commerce := preload("res://bench/ages/commerce.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Cite := preload("res://bench/ages/cite.gd")
@@ -95,6 +96,8 @@ func monter() -> void:
 	_toutes = []
 	for geste in Commandes.ZONAGE if armee else {}:
 		var type: String = Commandes.ZONAGE[geste]
+		if type != "" and not type in camp.village.zones.types():
+			continue
 		_case(ZONER, func(): return Age3.ZONES[type].court if type != "" else "Effacer\nune zone", func(): camp.commandes.tracer_des_routes(true, geste),
 			func(): return "choisi" if camp.commandes.pose == geste else ("verrou" if type != "" and camp.village.zones.attend(type) != "" else ""), _aide_zone.bind(type), func(): return {})
 		_toutes[-1].signe = Age3.ZONES[type].icone if type != "" else "eraser"
@@ -162,7 +165,7 @@ func suivre() -> void:
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
-			cle = "%d %s %s" % [b.n, camp.village.en_service(b), _d_avant().map(func(x): return x[0]) if b.type == "tente" else (_a_vendre() if b.type == "marche" else [])]
+			cle = "%d %s %s" % [b.n, camp.village.en_service(b), _d_avant().map(func(x): return x[0]) if b.type == "tente" else (_a_vendre() + [b.get("halle", false)] if b.type == "marche" else [])]
 	if cle != _montre:
 		_montre = cle
 		if cle != "gens":
@@ -285,7 +288,7 @@ func _refaire(cle: String) -> void:
 		for bien in _a_vendre():
 			_troquer(b, bien, false)
 	# Dès l'Âge II, le bâtiment principal a plusieurs pages : qui faire venir, l'âge en cours, puis ce qu'il reste des
-	# âges d'avant. Le marché en a deux : ce qui se vend, puis les caravanes.
+	# âges d'avant. Le marché en a deux : ce qui se vend, puis les caravanes ; la Grande Halle, une de plus.
 	var pages := []
 	if b.type == "tente" and camp.village.age > 1:
 		pages = ["Habitants,\ncombattants"]
@@ -296,6 +299,10 @@ func _refaire(cle: String) -> void:
 	else:
 		if b.type == "marche":
 			pages = ["Vendre,\nacheter", "Routes\net caravanes"]
+			if b.get("halle", false):
+				pages.append("Commandes\net foire")
+				for place in Age4.COMMANDES:
+					_livrer(place, 2)
 		for n in range(_dernier(), 0, -1):
 			for code in _cherche_ici(b.type, n):
 				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), int(b.type == "marche"))
@@ -303,17 +310,42 @@ func _refaire(cle: String) -> void:
 		if Age2.COMMANDES[code].lieu == b.type and code != "famille":
 			_recherche(b, code, Age2.COMMANDES[code].court, int(b.type == "marche"))
 	if camp.village.age > 2:
+		var est_halle: bool = b.get("halle", false)
 		for p in Age3.POUVOIRS:
-			if Age3.ZONES[Age3.POUVOIRS[p].zone].monument == b.type:
-				_pouvoir(p)
+			if Age3.ZONES[Age3.POUVOIRS[p].zone].monument == ("halle" if est_halle else b.type):
+				_pouvoir(p, pages.size() - 1 if est_halle else 0)
 	if b.type == "tente" and Village.SUIVANT.has(camp.village.age):
 		_recherche(b, Age2.PASSAGE, "Passer à\nl'" + str(Village.SUIVANT[camp.village.age]), PARTOUT)
 	if not pages.is_empty():
 		_tourner(RECHERCHER, pages)
 
 
+## Livrer d'un clic ce que cherche un marchand de passage, s'il y en a un à cette place.
+func _livrer(place: int, page: int) -> void:
+	var c = camp.village.commerce
+	var quoi := func(o: Dictionary) -> String: return "%d %s" % [Commerce.combien(o), Village.nom_res(o.res, Commerce.combien(o))]
+	_case(RECHERCHER, func(): return "Livrer\n" + quoi.call(c.commande_en(place)) if not c.commande_en(place).is_empty() else "Pas de\ncommande",
+		func():
+			var o: Dictionary = c.commande_en(place)
+			if o.is_empty():
+				hud.dire("Pas de commande : un marchand passe tous les %d jours environ." % int(Age4.COMMANDE_REPIT_J))
+			elif c.refuse(o) != "":
+				hud.dire(c.refuse(o))
+			else:
+				c.livrer(o),
+		func(): return "verrou" if c.commande_en(place).is_empty() else ("pauvre" if c.refuse(c.commande_en(place)) != "" else ""),
+		func():
+			var o: Dictionary = c.commande_en(place)
+			if o.is_empty():
+				return "Pas de commande\nUn marchand de passage vient tous les %d jours environ. Il paie %d fois le prix du marché\net attend %d jours." % [int(Age4.COMMANDE_REPIT_J), Age4.COMMANDE_FOIS, int(Age4.COMMANDE_J)]
+			return "Livrer %s\nUn marchand de passage en donne %s, %d fois le prix du marché.\nIl attend encore %s.%s" % [quoi.call(o), "%s %s" % [Village.milliers(o.prix), Village.nom_res("or", o.prix)], Age4.COMMANDE_FOIS,
+				camp.village.zones.jours(o.t), "\n" + c.refuse(o) if c.refuse(o) != "" else ""],
+		func(): return {}, "", page)
+	_toutes[-1].gagne = func() -> int: return int(c.commande_en(place).get("prix", 0))
+
+
 ## Ce que l'on peut lancer depuis ce monument, une fois tous les quinze jours.
-func _pouvoir(quoi: String) -> void:
+func _pouvoir(quoi: String, page := 0) -> void:
 	var z = camp.village.zones
 	var info: Dictionary = Age3.POUVOIRS[quoi]
 	_case(RECHERCHER, func(): return _en_deux(info.nom),
@@ -323,7 +355,7 @@ func _pouvoir(quoi: String) -> void:
 			else:
 				z.lancer(quoi),
 		func(): return "verrou" if z.attend(info.zone) != "" else ("pauvre" if z.refuse(quoi) != "" else ""),
-		func(): return "%s\n%s\nUne fois tous les %d jours%s" % [info.nom, info.sert, int(Age3.POUVOIR_J), "\n" + z.refuse(quoi) if z.refuse(quoi) != "" else ""], func(): return {}, quoi)
+		func(): return "%s\n%s\nUne fois tous les %d jours%s" % [info.nom, info.sert, int(Age3.POUVOIR_J), "\n" + z.refuse(quoi) if z.refuse(quoi) != "" else ""], func(): return {}, quoi, page)
 	_toutes[-1].signe = info.icone
 
 
@@ -372,12 +404,17 @@ func _aide_marche(b: Dictionary, res: String, achat: bool) -> String:
 	var n: int = cite.prix_achat(res) if achat else cite.prix_vente(res)
 	var raison := cite.refuse(b, res, achat)
 	var lot := Cite.lot(res)
+	var plus := ""
+	if not achat and cite.reseaux() > 1.0:
+		var foire: bool = camp.village.commerce.foire > 0.0
+		plus = ", + 50 % par les Réseaux marchands" + (", × 2 par la foire" if foire else "") if not cite.achetes.has(res) \
+			else ", sans le gain des Réseaux marchands%s : vous en avez acheté" % (" ni celui de la foire" if foire else "")
 	var atelier := ""
 	if Age4.BIENS.has(res):
 		atelier = "%s, faits %s : %s chacun, vendus %d fois plus cher. En réserve : %d.\n" % [Age4.BIENS[res].nom, {"echoppe": "à l'atelier", "imprimerie": "à l'imprimerie"}[Age4.BIENS[res].lieu], prix_texte(Age4.BIENS[res].matieres), int(Age4.BIENS[res].fois), camp.gens.stock[res]]
 	return "%s %d %s\n%s%d %s, %s%s. Chaque lot %s le prix de %d %% ;\nil revient au prix normal en %d jours.%s" % ["Acheter" if achat else "Vendre", lot, Village.nom_res(res, lot), atelier, n, Village.nom_res("or", n),
 		"sans taxe : vous êtes alliés à " + str(Age3.VOISINES[cite.allie][0]) if cite.allie != "" else "taxe de %d %% comprise" % int(Age3.TAXE * 100.0),
-		"" if achat or cite.reseaux() == 1.0 else (", + 50 % par les Réseaux marchands" if not cite.achetes.has(res) else ", sans le gain des Réseaux marchands : vous en avez acheté"),
+		plus,
 		"vendu ou acheté fait monter" if achat else "vendu fait baisser", int(Age3.BOUGE * 100.0), int(Age3.RETOUR_J), "\n" + raison if raison != "" else ""]
 
 

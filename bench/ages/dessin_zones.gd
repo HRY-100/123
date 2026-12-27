@@ -32,6 +32,7 @@ var _matiere: ShaderMaterial
 var _force := 0.0
 var _trace: MultiMeshInstance3D        # ce que l'on trace ou efface
 var _cadres := {}                      # type → contours des parcelles
+var _points := {}                      # hauteurs aux points du sol affiché, gardées
 
 
 func preparer(c) -> void:
@@ -69,8 +70,24 @@ func montrer(fort: bool, type: String, dt: float) -> void:
 		encadrer(t, camp.village.zones.libres(t) if t == type else [])
 
 
+## La hauteur du sol affiché : il n'a qu'un point tous les 2,7 m et va droit de l'un à l'autre, quand le sol calculé
+## saute d'un coup au pied d'une colline ou sur une berge.
 func _sol(q: Vector2) -> float:
-	return maxf(camp.monde.sol.call(q.x, q.y), camp.WATER_Y)
+	if camp._t3d_node == null:
+		return maxf(camp.monde.sol.call(q.x, q.y), camp.WATER_Y)
+	var large: float = camp._rsize * camp.CELL
+	var pas: float = large / camp.T3D_RES
+	var p := (q + Vector2.ONE * large * 0.5) / pas
+	var a := Vector2i(p.floor())
+	var t := p - p.floor()
+	return maxf(lerpf(lerpf(_point(a, pas, large), _point(a + Vector2i(1, 0), pas, large), t.x),
+		lerpf(_point(a + Vector2i(0, 1), pas, large), _point(a + Vector2i(1, 1), pas, large), t.x), t.y), camp.WATER_Y)
+
+
+func _point(a: Vector2i, pas: float, large: float) -> float:
+	if not _points.has(a):
+		_points[a] = float(camp.monde.sol.call(a.x * pas - large * 0.5, a.y * pas - large * 0.5))
+	return _points[a]
 
 
 func _refaire(ici: Vector2i) -> void:

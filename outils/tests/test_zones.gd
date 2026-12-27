@@ -8,7 +8,7 @@ extends "res://outils/tests/test_cite.gd"
 
 const Zones := preload("res://bench/ages/zones.gd")
 const Combat := preload("res://bench/ages/combat.gd")
-const ENTRE := ["agricole", "residentielle"]
+const ENTRE := ["agricole", "residentielle"]   # à l'Âge III ; la commerciale : test_commerce.gd
 
 var z                      # les zones
 var axe := Vector2.ZERO    # de la rue
@@ -102,7 +102,7 @@ func _nombres() -> void:
 			modeles.append(x.modele + fin)
 	check("chaque maison a deux modèles, et leurs charpentes", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
 	var menu: Array = Age3.MENU[0][1] + Age3.MENU[1][1] + Age3.MENU[2][1]
-	check("une ferme et une maison du quartier ne se posent pas à la main", Age3.LOGIS.keys().all(func(t): return not t in menu and Age2.BATIMENTS.has(t)) and Age3.LOGIS.keys() == ["fermette", "logis"])
+	check("une ferme et une maison du quartier ne se posent pas à la main", ["fermette", "logis"].all(func(t): return Age3.LOGIS.has(t) and not t in menu and Age2.BATIMENTS.has(t)))
 	check("plus on prend, moins on est content", Age3.ACCUEIL == [0.5, 1.0, 1.5])
 	check("chaque métier a un nom, chaque poste un bâtiment", Age3.POSTES.keys().all(func(t): return Age2.BATIMENTS.has(t) and Age3.POSTES[t].size() == 3 and Age3.POSTES[t][0] > 0) and Gens.METIERS.keys().all(func(t): return Age3.METIERS.has(t)))
 	check("la maison et son champ tiennent dans la parcelle", ENTRE.all(func(t): return Zones.MAISON[t] * 2.0 + 1.0 >= Age3.LOGIS[Age3.ZONES[t].bat].barre and (Zones.FACE + 0.5) * 2.0 >= Age3.LOGIS[Age3.ZONES[t].bat].barre) and Zones.CHAMP + 2 < Zones.FOND.agricole)
@@ -789,6 +789,13 @@ func _reprise() -> void:
 			b.sort()
 		check("repris : " + quoi, a == b or (quoi == "vivres" and pres(a, b, 0.5)) or (quoi == "attente" and pres(a.appel, b.appel, 1.0)) or (quoi == "appel" and pres(a, b, 1.0)), "%s\n%s" % [str(a).left(400), str(b).left(400)])
 	await images(4)
+	var dz = c.dessin.zones
+	var marche_ := 0.0                 # le liseré ne fait pas de marche : au plus la pente du sol affiché
+	for m in z.mailles:
+		var o: Vector2 = c.monde.centre(m)
+		for d in dz.COTES:
+			marche_ = maxf(marche_, absf(dz._sol(o + Vector2(d)) - dz._sol(o + Vector2(d) * 0.76)))
+	check("le bord des zones suit le sol affiché", marche_ < 0.8, "%.2f m" % marche_)
 	check("les zones sont redessinées", not c.dessin.zones._carres.is_empty() and c.hud.fond_zones != null)
 	c.avancer(JOUR * 3.0)
 	check("ceux qui étaient en chemin sont chez eux", g.filter(func(p): return p.habitant > 0).size() >= 7, str(g.filter(func(p): return p.habitant > 0).size()))

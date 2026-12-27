@@ -16,7 +16,8 @@ Treizième, validée le 27 décembre 2026 : « Nouvelle partie » mène au choix
 bâtir la grande tente. Quatorzième, validée le 27 décembre 2026 : la ville de l'Âge IV, neuf évolutions, l'atelier, l'imprimerie, l'université, le domaine, le chantier naval et ses navires, la
 Grande Halle, le moulin et les maisons à étages. Quinzième, validée le 27 décembre 2026 : les mouvements des personnes viennent de la Universal Animation Library de Quaternius (CC0).
 Seizième, validée le 27 décembre 2026 : l'armée de l'Âge IV ; arsenal, château fort où l'on s'abrite, arbalétrier, chevalier, bombarde, et le fort de pierre des pillards.
-La zone commerciale de l'Âge IV, puis les Âges V à XII, ne sont pas encore là.
+Dix-septième, à valider : la zone commerciale de l'Âge IV ; des boutiques, des marchands de passage qui paient deux fois le prix, et la foire de la Grande Halle.
+Les Âges V à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

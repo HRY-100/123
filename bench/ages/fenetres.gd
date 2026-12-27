@@ -21,6 +21,8 @@ const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Trac
 	["Clic droit sur une maison vide", "S'y installer"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ses parcelles libres et ses habitants"],
 	["Une famille a faim", "Il faut un marché, et assez de fermes : chacune nourrit sa famille et 4 autres habitants"],
 	["Zones, puis Coup de main", "10 habitants installés se dirigent de nouveau pendant 2 jours"], ["Clic sur le grenier ou le centre administratif", "Lancer la Grande moisson ou l'Appel aux familles"]]]
+const COMMERCE := ["Le commerce", [["Zones, puis Zone commerciale", "Chacun y bâtit sa boutique ; les habitants à moins de 60 m y achètent, et vous touchez votre part des ventes"],
+	["Clic sur la Grande Halle, puis Commandes et foire", "Livrer à un marchand de passage ce qu'il cherche, à deux fois le prix ; ouvrir la foire"]]]
 const DEBUT := ["Le premier jour", [["Personnes choisies, Bâtir, puis la grande tente", "La poser où l'on veut ; la charrette y va seule, et porte de quoi la bâtir"],
 	["Clic droit sur la charrette", "La tirer, ou y rapporter ce que l'on porte"]]]
 const TOUCHES := [
@@ -35,6 +37,7 @@ const TOUCHES := [
 		["B, puis une lettre", "Prendre un bâtiment ou une recherche au clavier"], ["C, ou Route, puis clic gauche et glisser", "Tracer une route : un bâtiment ne sert que relié à la grande tente"], PALISSADE, CHARIOT, BATEAU, ["Clic droit, la grande tente choisie", "Là où iront les personnes qui arrivent"], ["Suppr", "Annuler le chantier ou démolir"], ["T", "Arbre de l'Âge I"]]],
 	ARMEE,
 	ZONES,
+	COMMERCE,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner ; sur une planète, s'éloigner toujours plus y remonte"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -76,7 +79,7 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
-			if s in [ARMEE, ZONES] and Kit.age < 3 or s == DEBUT and Kit.age > 1:
+			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s == DEBUT and Kit.age > 1:
 				continue
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:

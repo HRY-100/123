@@ -3,8 +3,9 @@ extends RefCounted
 ## élevage, champs, pièges, ateliers, bateaux, chariots, palissade, et le passage à l'âge suivant.
 ## Dès l'Âge I, un bâtiment qu'aucune route ne relie à la grande tente est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, le commerce, l'impôt et les voisins de l'Âge III
-## dans cite.gd, les zones et leurs habitants dans zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville
-## refaite rue par rue dans rues.gd, le château fort dans chateau.gd, les textes et les nombres dans age1.gd à age4.gd.
+## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les zones et leurs habitants dans
+## zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville refaite rue par rue dans rues.gd, le château
+## fort dans chateau.gd, les textes et les nombres dans age1.gd à age4.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -16,6 +17,7 @@ const Cite := preload("res://bench/ages/cite.gd")
 const Zones := preload("res://bench/ages/zones.gd")
 const Crise := preload("res://bench/ages/crise.gd")
 const Rues := preload("res://bench/ages/rues.gd")
+const Commerce := preload("res://bench/ages/commerce.gd")
 const Chateau := preload("res://bench/ages/chateau.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
@@ -35,9 +37,11 @@ var monde: Monde:
 		crise.village = self
 		rues.village = self
 		chateaux.village = self
+		commerce.village = self
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
+var commerce := Commerce.new()
 var zones := Zones.new()
 var crise := Crise.new()
 var rues := Rues.new()
@@ -90,7 +94,7 @@ func _neuf(n: int, type: String, pos: Vector2, tour: float) -> Dictionary:
 		"camp_peche": b.merge({"bateaux": 0})
 		"menuiserie": b.merge({"chariots": 0})     # rangés ici
 		"bourg": b.merge({"habitants": 0.0})       # qui vivent de leur domaine
-		"fermette", "logis":   # la personne qui l'a bâtie, son champ, sa famille avec elle, le temps et la part de leur dernier repas
+		"fermette", "logis", "boutique":   # la personne qui l'a bâtie, son champ, sa famille avec elle, le temps et la part de leur dernier repas
 			b.merge({"habitant": 0, "champ": 0, "membres": 0.0, "jeune": 0.0, "nourri": 1.0, "deuil": 0.0})
 	return b
 
@@ -103,6 +107,11 @@ func _dire(quoi: String, d := {}) -> void:
 ## Ce que devient ce bâtiment une fois sa rue refaite.
 func refait(type: String) -> Dictionary:
 	return _refaits[type]
+
+
+## Tous ceux qui vont et viennent pour le commerce : les caravanes et les navires de la ville, et ceux d'ailleurs.
+func convois() -> Array:
+	return cite.caravanes + commerce.visiteurs
 
 
 func infos(b: Dictionary) -> Dictionary:
@@ -275,12 +284,13 @@ func _touchee(b: Dictionary) -> bool:
 
 ## Un pont a disparu : qui était dessus regagne la rive, qui allait y passer cherche un autre chemin.
 func repecher() -> void:
-	for x in gens.gens.filter(func(p): return p.bateau == 0) + gens.combat.pillards + cite.caravanes.filter(func(c): return not c.navire):
+	for x in gens.gens.filter(func(p): return p.bateau == 0) + gens.combat.pillards + cite.caravanes.filter(func(c): return not c.navire) + commerce.visiteurs:
 		if not monde.terre_ferme(x.pos):
 			var q := monde.point_libre(x.pos)
 			x.pos = q if q != Vector2.INF else x.pos
 	gens.rechercher_chemins()
 	cite.rechercher_chemins()
+	commerce.rechercher_chemins()
 
 
 ## Paie et trace ces mailles. Rend ce qui manque pour les payer ; vide si la route est faite.
@@ -644,7 +654,7 @@ func retirer(b: Dictionary) -> void:
 	match b.type:
 		"camp_peche": gens.sans_bateau(b.n)
 		"marche": _elever_la_halle()
-		"fermette", "logis":
+		"fermette", "logis", "boutique":
 			zones.deloger(b)
 			if batiments.has(b.champ) and b.champ > 0:
 				var champ: Dictionary = batiments[b.champ]
@@ -976,6 +986,8 @@ func avancer(dt: float) -> void:
 		zones.avancer(dt)
 		crise.avancer(dt)
 		rues.avancer(dt)
+	if age >= 4:
+		commerce.avancer(dt)
 	if sait("2A2"):
 		laine = minf(Age2.LAINE_MAX, laine + tondues() * Age2.LAINE_MIN * dt / 60.0)
 
@@ -1457,7 +1469,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(),
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(),
 		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 

@@ -14,6 +14,7 @@ const Age4 := preload("res://bench/ages/age4.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
 const Zones := preload("res://bench/ages/dessin_zones.gd")
+const Foire := preload("res://bench/ages/dessin_foire.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
@@ -101,6 +102,7 @@ var camp
 var routes: Chemins                  # les routes, sur le sol
 var armee: Armee                     # machines de siège et repaire des pillards
 var zones: Zones                     # les zones, sur le sol
+var foire: Foire                     # les étals autour de la Grande Halle
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -152,6 +154,9 @@ func preparer(c) -> void:
 	zones = Zones.new()
 	add_child(zones)
 	zones.preparer(c)
+	foire = Foire.new()
+	add_child(foire)
+	foire.preparer(self)
 	await camp._souffler()
 	if camp.village.monte():
 		_camp()
@@ -175,13 +180,13 @@ func preparer(c) -> void:
 func _lire_modeles() -> void:
 	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
 	if camp.village.age >= 3:
-		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + Age3.LOGIS.values()
+		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + camp.village.zones.types().map(func(z): return Age3.LOGIS[Age3.ZONES[z].bat])
 		armee.lire_modeles()
 	if camp.village.age >= 4:
 		l += Age4.BATS.values() + Age4.FORMES.values() + Age4.REFAITS.keys().map(camp.village.refait)
 		for t in Age4.ETAGES:
 			l.append(camp.village.refait(t).merged(Age4.ETAGES[t], true))
-		for nom in [NAVIRE, VOILURE, AILES]:
+		for nom in [NAVIRE, VOILURE, AILES] + Foire.modeles():
 			_maille(nom)
 	for info in l:
 		if not info.has("modele"):
@@ -1233,7 +1238,7 @@ func _atteler(p, dt: float) -> void:
 ## Les caravanes : un marchand, puis deux chariots de sacs, l'un derrière l'autre.
 func _caravanes(dt: float) -> void:
 	for n in _convois.keys():
-		if not camp.village.cite.caravanes.any(func(c): return c.n == n):
+		if not camp.village.convois().any(func(c): return c.n == n):
 			if _convois[n].has("voile"):
 				_convois[n].noeud.queue_free()
 				_convois.erase(n)
@@ -1241,12 +1246,13 @@ func _caravanes(dt: float) -> void:
 			for x in [_convois[n].marchand, _convois[n].chars[0].noeud, _convois[n].chars[1].noeud]:
 				x.queue_free()
 			_convois.erase(n)
-	for c in camp.village.cite.caravanes:
+	foire.montrer()
+	for c in camp.village.convois():
 		if c.navire:
 			_voguer(c, dt)
 			continue
 		if not _convois.has(c.n):
-			var f := Corps.Figure.new(c.n % 2 == 0, c.n + 40, 3)
+			var f := Corps.Figure.new(c.n % 2 == 0, c.n + 40, camp.village.age)
 			add_child(f)
 			_convois[c.n] = {"marchand": f, "chars": [_chariot(true), _chariot(true)]}
 			for x in _convois[c.n].chars:
@@ -1261,7 +1267,7 @@ func _caravanes(dt: float) -> void:
 		var cap: float = c.cap
 		for x in v.chars:
 			x.noeud.visible = la
-			_tirer(x, devant, cap, 4.0 if x == v.chars[0] else 5.2, "sacs" if c.etat != "charge" else "", c.vitesse, dt)
+			_tirer(x, devant, cap, 4.0 if x == v.chars[0] else 5.2, "sacs" if c.get("plein", c.etat != "charge") else "", c.vitesse, dt)
 			cap = x.noeud.rotation.y
 			devant = x.pos
 

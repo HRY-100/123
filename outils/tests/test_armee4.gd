@@ -553,7 +553,7 @@ func _sauver() -> void:
 	# Une ville d'avant l'armée de l'Âge IV : son repaire de bois devient un fort.
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version 14", int(d.version) == 14, str(d.version))
+	check("version 15", int(d.version) == 15, str(d.version))
 	d["version"] = 13
 	d.combat.repaire.erase("pierre")
 	d.combat.erase("pillards")

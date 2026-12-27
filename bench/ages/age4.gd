@@ -2,7 +2,7 @@ extends RefCounted
 ## Âge IV : le passage, la crise que la cité doit traverser pour y arriver, la ville refaite rue par rue, puis les
 ## évolutions et les bâtiments de la ville. Noms, lieux, demandes, tailles et effets sont ceux de
 ## docs/ARBRE_DES_AGES.md (outils/tests/test_ville4.gd compare). Les nombres du passage et de la crise ont été
-## validés le 27 décembre 2026, ceux de la ville et de l'armée aussi.
+## validés le 27 décembre 2026, ceux de la ville et de l'armée aussi ; ceux du commerce sont proposés [PI].
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -28,7 +28,7 @@ const EVOS := {
 }
 
 const NOTES := {
-	"4A2": "Le marché où on la cherche devient la Grande Halle. Le gain vaut aussi pour les caravanes et les navires, pas pour revendre un achat. La zone commerciale, les commandes et les foires viendront ensuite.",
+	"4A2": "Le marché où on la cherche devient la Grande Halle. Le gain vaut aussi pour les caravanes et les navires, pas pour revendre un achat. Des marchands de passage y viennent passer commande.",
 	"4A3": "Le fer se compte avec la pierre, rapportée moitié plus vite.",
 	"4A4": "Un étage de plus à chaque maison déjà refaite ou neuve. Ouvre aussi le chantier naval, l'université et, avec la Métallurgie, le château fort.",
 	"4B1": "Les terres pauvres sont des terres lourdes : elles donnent maintenant autant que les fertiles.",
@@ -72,11 +72,13 @@ const REFAITS := {
 	"fermette": {"modele": "age_04/AGE04_FERMETTE", "sert": "Une famille de paysans et son champ, sous un toit de chaume"},
 	"logis": {"modele": "age_04/AGE04_LOGIS", "sert": "Une famille, dans une maison à pans de bois"},
 	"maison": {"modele": "age_04/AGE04_MAISON"},
+	"boutique": {"modele": "age_04/AGE04_BOUTIQUE"},
 }
 ## Les mêmes avec les Techniques de construction : un étage de plus. La ferme n'en a pas [PI].
 const ETAGES := {
 	"logis": {"famille": 20, "haut": 7.8, "modele": "age_04/AGE04_LOGIS_ETAGE", "sert": "Une famille par étage, dans une maison à pans de bois"},
 	"maison": {"loge": 30, "haut": 7.0, "modele": "age_04/AGE04_MAISON_ETAGE", "sert": "Loge 30 personnes, sur deux étages"},
+	"boutique": {"famille": 20, "haut": 9.6, "modele": "age_04/AGE04_BOUTIQUE_ETAGE"},
 }
 const RUES_J := 4.0                    # jours pour refaire toute la ville
 const RUE_MAX := 8                     # maisons d'une rue ; plus longue, elle se refait en plusieurs fois [PI]
@@ -106,7 +108,29 @@ const NAVIRE_ALLURE := 1.6             # par rapport à un marcheur
 const POSTES := {
 	"arsenal": [3, "Armurier", "Armurière"], "domaine": [2, "Régisseur", "Régisseuse"], "chantier_naval": [4, "Charpentier de marine", "Charpentière de marine"], "universite": [4, "Maître", "Maîtresse"],
 }
-const METIERS := {"echoppe": ["Artisan", "Artisane"], "imprimerie": ["Imprimeur", "Imprimeuse"]}
+const METIERS := {"echoppe": ["Artisan", "Artisane"], "imprimerie": ["Imprimeur", "Imprimeuse"], "boutique": ["Marchand", "Marchande"]}
+
+# --- La zone commerciale, les commandes, la foire [PI] ------------------------------------------
+## Voir age3.gd.
+const ZONES := {
+	"commerciale": {"nom": "Zone commerciale", "court": "Zone\ncommerciale", "age": 4, "monument": "halle", "habitants": 0, "savoir": "", "bat": "boutique", "icone": "shop", "couleur": Color(0.95, 0.42, 0.74), "sert": "Chacun y bâtit sa boutique et vit au-dessus avec sa famille"},
+}
+const LOGIS := {
+	"boutique": {"nom": "Boutique", "court": "Boutique", "demande": [], "sert": "Un marchand vend au rez-de-chaussée et vit au-dessus avec sa famille", "bois": 100, "pierre": 60, "temps": 60.0, "demi": 5.0, "barre": 3.6, "haut": 7.6, "depots": [], "loge": 0, "famille": 10, "icone": "shop", "modele": "age_04/AGE04_BOUTIQUE", "varie": true},
+}
+const POUVOIRS := {
+	"foire": {"nom": "Foire", "zone": "commerciale", "icone": "flag", "sert": "Ventes × 2 pendant 5 jours ; les caravanes de toutes les villes connues arrivent"},
+}
+const FOIRE_J := 5.0
+const FOIRE := 2.0
+const CLIENT := 1.0                    # pièces que chaque habitant dépense par jour à la boutique la plus proche
+const CLIENTS := 40                    # habitants qu'une boutique sert au plus
+const BOUTIQUE_POUR := 4               # maisons et fermes : une boutique de plus, et l'on s'y installe seul
+const COMMANDE_J := 5.0                # jours que le marchand attend
+const COMMANDE_FOIS := 2               # par rapport au prix normal du marché, taxe comprise
+const COMMANDE_REPIT_J := 2.0          # jours entre deux marchands
+const COMMANDES := 2                   # marchands qui attendent en même temps
+const COMMANDE_LOTS := {"nourriture": [2, 5], "bois": [2, 5], "pierre": [2, 5], "bien": [1, 3], "livre": [1, 3]}   # de … à …
 
 # --- L'armée -----------------------------------------------------------------------------
 ## Mêmes champs que dans age3.gd, et : lieu, où il se forme ; armure, dégâts à qui en porte une ; siege, ne vise que
@@ -165,6 +189,10 @@ const FINS := [["burge", "bert"], ["garde", "gar"], ["trude", "ric"], ["linde", 
 static func _static_init() -> void:
 	Age2.EVOLUTIONS.merge(EVOS)
 	Age2.BATIMENTS.merge(BATS)
+	Age2.BATIMENTS.merge(LOGIS)
+	Age3.ZONES.merge(ZONES)
+	Age3.LOGIS.merge(LOGIS)
+	Age3.POUVOIRS.merge(POUVOIRS)
 	Age3.POSTES.merge(POSTES)
 	Age3.METIERS.merge(METIERS)
 	Age2.COMBATTANTS.merge(SOLDATS)

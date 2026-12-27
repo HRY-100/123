@@ -36,6 +36,16 @@ func terrain(b: Dictionary, tour := 0) -> Array:
 	return out
 
 
+## Les mailles que prennent les bâtiments autour de celui-ci, sans lui, champs compris : on y marche, on ne s'y arrête pas.
+func voisinage(b: Dictionary, r := 40.0) -> Dictionary:
+	var out := {}
+	for x in village.batiments.values():
+		if x.n != b.n and x.pos.distance_to(b.pos) < r:
+			for c in terrain(x):
+				out[c] = true
+	return out
+
+
 ## Une route venue de la grande tente passe-t-elle contre ce bâtiment ? En l : d'autres mailles que celles-là.
 func touche(b: Dictionary, l := reliees) -> bool:
 	return terrain(b, 1).any(func(c): return l.has(c))

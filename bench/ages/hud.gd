@@ -17,6 +17,8 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Commerce := preload("res://bench/ages/commerce.gd")
+const Village := preload("res://bench/ages/village.gd")
 const Bandeau := preload("res://bench/ages/bandeau.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
@@ -30,7 +32,7 @@ const OCRE := Color(0.93, 0.52, 0.33)
 const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
 	[Monde.RES_PIERRE, "pierre", "Pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Argent", "Pas encore : pour l'instant, on échange"]]
 const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus. La Monnaie, à l'Âge III, en fera des pièces"]
-const PIECES := "Pièces\nPar la vente au marché, l'impôt et les caravanes"
+const PIECES := "Pièces\nPar la vente au marché, l'impôt, les caravanes et, dès l'Âge IV, les boutiques"
 
 var camp
 var fx
@@ -488,7 +490,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Le coup de main est fini : %s chez %s." % [_pluriel(d.nb, "habitant") + (" rentrent" if d.nb > 1 else " rentre"), "eux" if d.nb > 1 else "soi"])
 			_montre = REFAIRE
 		"pouvoir":
-			dire("Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J) if d.quoi == "appel" else "Grande moisson : %s, + %d dans la réserve." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), d.garde], 5.0)
+			dire(("Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J)) if d.quoi == "appel" else ("La foire est ouverte pour %d jours : chaque vente rapporte deux fois plus.\nUne caravane de chaque cité connue est en route." % int(Age4.FOIRE_J)) if d.quoi == "foire" else "Grande moisson : %s, + %d dans la réserve." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), d.garde], 5.0)
 			_montre = REFAIRE
 		"route":
 			if not d.perdus.is_empty():
@@ -511,6 +513,19 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"halle":
 			dire("Le marché devient la Grande Halle, le monument du commerce.", 5.0)
 			_montre = REFAIRE
+		"foire_finie":
+			dire("La foire est finie : les prix redeviennent ordinaires.")
+			_montre = REFAIRE
+		"caravane_foire":
+			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
+			dire("La caravane de %s arrive à la foire : elle achète pour %d pièces." % [_cite(d.c.vers), d["or"]])
+		"commande":
+			dire("Un marchand de passage attend devant la Grande Halle.\nIl cherche %s et en donne %s pièces, %d fois le prix du marché. Il attend %d jours." % [_demande(d.o), Village.milliers(d.o.prix), Age4.COMMANDE_FOIS, int(Age4.COMMANDE_J)], 8.0)
+		"commande_livree":
+			_flottants.append({"combien": int(d.o.prix), "res": "or", "t": 0.0, "pos": camp.village.finis("halle")[0].pos})
+			dire("Commande livrée : %s, contre %s pièces." % [_demande(d.o), Village.milliers(d.o.prix)])
+		"commande_perdue":
+			dire("Le marchand n'attend plus : il repart sans %s." % _demande(d.o))
 		"alliance":
 			dire("Alliance avec %s : %d défenseurs viendront à chaque raid, et la taxe disparaît." % [_cite(d.vers), Age3.RENFORTS], 6.0)
 			_montre = REFAIRE
@@ -654,7 +669,7 @@ func _dessiner_carte() -> void:
 		_carte.draw_rect(Rect2(_vers_carte(camp.village.charrette.pos) - Vector2(3, 3), Vector2(6, 6)), OCRE)
 	for p in camp.gens.gens:
 		_carte.draw_circle(_vers_carte(p.pos), 2.6, Kit.IVOIRE if p in camp.commandes.choix else OCRE)
-	for c in camp.village.cite.caravanes:
+	for c in camp.village.convois():
 		if c.etat != "loin":
 			_carte.draw_circle(_vers_carte(c.pos), 2.6, Kit.BON)
 	if camp.combat.repaire.debout():   # le repaire : une enceinte rouge
@@ -824,11 +839,11 @@ func _vie_de(p) -> String:
 	if b.is_empty():
 		return ""
 	var l := ["Habite : " + str(camp.village.infos(b).nom).to_lower()]
-	if b.champ == 0 and p.poste > 0 and camp.village.batiments.has(p.poste):
+	if b.champ == 0 and p.poste > 0 and p.poste != b.n and camp.village.batiments.has(p.poste):
 		l[0] += "  ·  travaille : " + str(camp.village.infos(camp.village.batiments[p.poste]).nom).to_lower()
 	l.append(("Famille " if b.membres >= 2.0 else "Humeur : ") + str(z.dire_humeur(b)).to_lower())
 	if camp.village.sait("3A4"):
-		l.append(("%s : %d pièces par jour" % ["Ses ventes" if b.champ > 0 else "Son salaire", roundi(p.salaire)]) if p.salaire > 0.0 else "Sa première journée n'est pas finie")
+		l.append(("%s : %d pièces par jour" % ["Ses ventes" if b.champ > 0 or b.type == "boutique" else "Son salaire", roundi(p.salaire)]) if p.salaire > 0.0 else "Sa première journée n'est pas finie")
 	if p.prete > 0.0:
 		l.append("Donne un coup de main : encore %s" % z.jours(p.prete))
 	return "\n".join(l)
@@ -960,7 +975,7 @@ func _chose(o: Dictionary) -> void:
 ## La part des récoltes que le joueur garde.
 func _part() -> Control:
 	var v := Kit.pile(6)
-	v.add_child(_ligne(14.0, "Votre part des récoltes des paysans", Kit.DISCRET))
+	v.add_child(_ligne(14.0, "Votre part des récoltes des paysans" + (" et des ventes des boutiques" if camp.village.age > 3 else ""), Kit.DISCRET))
 	var r := Kit.rangee(8)
 	v.add_child(r)
 	for i in Age3.PARTS.size():
@@ -1001,11 +1016,13 @@ func _etat_zone(type: String) -> String:
 	var d: Dictionary = z.bilan(type)
 	if z.attend(type) != "":
 		return z.attend(type)
-	var nom := "ferme" if type == "agricole" else "maison"
+	var nom: String = {"agricole": "ferme", "commerciale": "boutique"}.get(type, "maison")
 	var l := [("1 %s habitée" % nom if d.maisons == 1 else "%d %ss habitées" % [d.maisons, nom]) + (", %d en chantier" % d.chantiers if d.chantiers > 0 else "") + (", %d vide%s" % [d.vides, "s" if d.vides > 1 else ""] if d.vides > 0 else ""),
 		"Pas de parcelle libre : agrandissez la zone le long d'une route" if d.libres == 0 else ("1 parcelle libre" if d.libres == 1 else "%d parcelles libres" % d.libres)]
 	if d.habitants > 0:
 		l.append("%s : %d contents, %d mécontents" % [_pluriel(d.habitants, "habitant"), d.humeurs[2], d.humeurs[0]])
+	if type == "commerciale" and d.maisons > 0:
+		l.append(_ventes(camp.village.commerce.par_jour()))
 	if d.affames > 0:
 		l.append("%s : il manque un marché, ou des fermes" % ("1 famille a faim" if d.affames == 1 else "%d familles ont faim" % d.affames))
 	elif d.habitants > 0 and camp.village.actifs("marche").is_empty():
@@ -1013,13 +1030,31 @@ func _etat_zone(type: String) -> String:
 	return "\n".join(l)
 
 
-## Une ferme ou une maison : qui y vit, et comment.
+## La foire en cours et les marchands qui attendent devant la Grande Halle.
+func _etat_halle() -> String:
+	var c = camp.village.commerce
+	var t: String = "\nFoire : ventes × 2, encore " + camp.village.zones.jours(c.foire) if c.foire > 0.0 else ""
+	for o in c.commandes:
+		t += "\nUn marchand cherche %s : encore %s" % [_demande(o), camp.village.zones.jours(o.t)]
+	return t
+
+
+## Une ferme, une maison ou une boutique : qui y vit, et comment.
 func _etat_logis(b: Dictionary) -> String:
 	var z = camp.village.zones
+	var vend: bool = b.type == "boutique"
 	if b.habitant == 0:
-		return "Maison vide\nClic droit avec un travailleur : il s'y installe" if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
+		return "%s vide\nClic droit avec un travailleur : il s'y installe" % ("Boutique" if vend else "Maison") if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
 	var p = camp.gens.personne(b.habitant)
-	return "%s, %s  ·  %d personnes sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), int(b.membres), z.famille_max(b), z.dire_humeur(b)]
+	var clients: int = camp.village.commerce.clients.get(b.n, 0)
+	return "%s, %s  ·  %d personnes sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), int(b.membres), z.famille_max(b), z.dire_humeur(b)] \
+		+ (("\nFermée : son marchand donne un coup de main" if p.prete > 0.0 else "\n%s%s\n%s" % [_pluriel(clients, "client") if clients > 0 else "Aucun client à moins de %d m" % int(Age3.MARCHE_PRES),
+			", %d servis au plus" % Age4.CLIENTS if clients > Age4.CLIENTS else "", _ventes(camp.village.commerce.recette(b))]) if vend else "")
+
+
+## « Ventes : 23 pièces par jour, dont 6 pour vous »
+func _ventes(x: float) -> String:
+	return "Ventes : %d pièces par jour, dont %d pour vous" % [roundi(x), roundi(x * camp.village.zones.part / 100.0)] + (" (foire)" if camp.village.commerce.foire > 0.0 else "")
 
 
 ## Recherches et arrivées en cours, la première avec son avancement ; un clic l'annule et la rend.
@@ -1053,6 +1088,11 @@ func _nom_attendu(quoi: String) -> String:
 	return "Une personne" if quoi == "personne" else camp.village.nom(quoi)
 
 
+## « 200 nourriture » : ce que cherche un marchand de passage.
+static func _demande(o: Dictionary) -> String:
+	return "%d %s" % [Commerce.combien(o), Village.nom_res(o.res, Commerce.combien(o))]
+
+
 static func _pluriel(n: int, mot: String) -> String:
 	return "%d %s%s" % [n, mot, "s" if n > 1 else ""]
 
@@ -1069,7 +1109,7 @@ func _etat_batiment(b: Dictionary) -> String:
 	if b.has("pv"):
 		return "Les pillards l'abattent : %d %% tient encore" % ceili(b.pv / camp.combat.mur_plein(b) * 100.0)
 	match b.type:
-		"fermette", "logis": return _etat_logis(b)
+		"fermette", "logis", "boutique": return _etat_logis(b)
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage", "echoppe", "imprimerie":
 			var objet: String = v.objet_de(b.type)
@@ -1135,7 +1175,7 @@ func _etat_batiment(b: Dictionary) -> String:
 			var l: Array = v.cite.du_marche(b.n)
 			var dehors: int = l.filter(func(c): return c.etat != "charge").size()
 			return "Achète et vend par lots de %d%s" % [Age3.LOT, "\n%s sur %d, dont %d en voyage" % [_pluriel(l.size(), "caravane"), Age3.CARAVANES, dehors] if v.sait("3B3") else ""] \
-				+ ("\nNourriture pour les habitants : %d" % int(v.zones.vivres) if v.zones.familles() + v.gens.chez_eux() > 0 else "")
+				+ ("\nNourriture pour les habitants : %d" % int(v.zones.vivres) if v.zones.familles() + v.gens.chez_eux() > 0 else "") + (_etat_halle() if b.get("halle", false) else "")
 		"civique":
 			var dit := "Impôt : %d pièces par jour" % roundi(v.habitants() * Age3.IMPOT) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
 			return dit + ("\nAlliée : " + _cite(v.cite.allie) if v.cite.allie != "" else ("\nPas encore d'alliée" if v.sait("3D3") else ""))

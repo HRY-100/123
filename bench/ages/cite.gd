@@ -40,15 +40,20 @@ static func valeur(res: String) -> float:
 	return Age4.valeur(res) if Age4.BIENS.has(res) else Age3.VALEUR
 
 
-## Pièces reçues pour un lot vendu maintenant. Le prix bouge d'abord, et le gain des Réseaux marchands ne va pas à
-## ce que l'on a acheté : le revendre ne rapporte jamais.
+## Pièces reçues pour un lot vendu maintenant. Le prix bouge d'abord, et le gain des Réseaux marchands et des foires
+## ne va pas à ce que l'on a acheté : le revendre ne rapporte jamais.
 func prix_vente(res: String) -> int:
-	return maxi(1, floori(valeur(res) * maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE)) * (1.0 - taxe()) * (reseaux() if not achetes.has(res) else 1.0)))
+	return maxi(1, floori(valeur(res) * maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE)) * (1.0 - taxe()) * (reseaux() * village.commerce.ventes() if not achetes.has(res) else 1.0)))
 
 
 ## Ce que les Réseaux marchands ajoutent à chaque vente.
 func reseaux() -> float:
 	return Age4.RESEAUX if village.sait("4A2") else 1.0
+
+
+## Ce qu'un marchand de passage paie pour tant de lots : tant de fois le prix d'un jour ordinaire.
+func prix_commande(res: String, lots: int) -> int:
+	return Age4.COMMANDE_FOIS * lots * floori(valeur(res) * (1.0 - taxe()) * reseaux())
 
 
 func prix_achat(res: String) -> int:
@@ -139,9 +144,14 @@ func du_marche(n: int) -> Array:
 	return caravanes.filter(func(c): return c.m == n)
 
 
-func atteler(b: Dictionary, vers: String, navire := false) -> void:
-	var c := {"n": _suivant, "m": b.n, "vers": vers, "navire": navire, "etat": "charge", "pos": village.quai(b) if navire else _devant(b), "cap": b.tour if navire else 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
+## Le numéro du prochain convoi.
+func numero() -> int:
 	_suivant += 1
+	return _suivant - 1
+
+
+func atteler(b: Dictionary, vers: String, navire := false) -> void:
+	var c := {"n": numero(), "m": b.n, "vers": vers, "navire": navire, "etat": "charge", "pos": village.quai(b) if navire else _devant(b), "cap": b.tour if navire else 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
 	caravanes.append(c)
 	village._dire("caravane", {"c": c})
 
@@ -330,8 +340,7 @@ func lire(d: Dictionary) -> void:
 	for e in d.get("caravanes", []):
 		if not Age3.VOISINES.has(e.vers):
 			continue
-		var c := {"n": _suivant, "m": int(e.m), "vers": str(e.vers), "navire": bool(e.get("navire", false)), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": float(e.t), "vitesse": 0.0}
-		_suivant += 1
+		var c := {"n": numero(), "m": int(e.m), "vers": str(e.vers), "navire": bool(e.get("navire", false)), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": float(e.t), "vitesse": 0.0}
 		caravanes.append(c)
 		if c.etat in ["part", "revient"]:
 			_reprendre(c)

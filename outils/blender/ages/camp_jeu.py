@@ -60,6 +60,7 @@ import age03_zones as zones  # noqa: E402
 import age04_ville as ville  # noqa: E402
 import age04_batir as bourg  # noqa: E402
 import age04_armee as siege  # noqa: E402
+import age04_commerce as negoce  # noqa: E402
 import pieces as p  # noqa: E402
 
 
@@ -399,11 +400,13 @@ if AGE == 3:
 if AGE == 4:
     SIMPLES = [("BATIMENT_ADMINISTRATIF", ville.batiment_administratif), ("AILES", bourg.ailes), ("NAVIRE", bourg.navire), ("VOILURE", bourg.voilure),
                ("BOMBARDE", siege.bombarde), ("BOMBARDE_TUBE", siege.bombarde_tube), ("FORT_MUR", siege.fort_mur), ("FORT_PORTE", siege.fort_porte),
-               ("FORT_TOUR", siege.fort_tour), ("FORT_DONJON", siege.fort_donjon)]
+               ("FORT_TOUR", siege.fort_tour), ("FORT_DONJON", siege.fort_donjon),
+               ("ETAL", negoce.etal), ("ETAL_B", negoce.etal_b), ("ETAL_C", negoce.etal_c), ("MAT_FOIRE", negoce.mat_foire)]
     BATIMENTS = [("FERMETTE", ville.fermette), ("FERMETTE_B", ville.fermette_b), ("LOGIS", ville.logis), ("LOGIS_B", ville.logis_b), ("MAISON", ville.maison),
                  ("LOGIS_ETAGE", ville.logis_etage), ("LOGIS_ETAGE_B", ville.logis_b_etage), ("MAISON_ETAGE", ville.maison_etage), ("DOMAINE", bourg.domaine),
                  ("ATELIER", bourg.atelier), ("GRANDE_HALLE", bourg.grande_halle), ("MOULIN", bourg.moulin), ("IMPRIMERIE", bourg.imprimerie),
-                 ("CHANTIER_NAVAL", bourg.chantier_naval), ("UNIVERSITE", bourg.universite), ("ARSENAL", siege.arsenal), ("CHATEAU_FORT", siege.chateau_fort)]
+                 ("CHANTIER_NAVAL", bourg.chantier_naval), ("UNIVERSITE", bourg.universite), ("ARSENAL", siege.arsenal), ("CHATEAU_FORT", siege.chateau_fort),
+                 ("BOUTIQUE", negoce.drapier), ("BOUTIQUE_B", negoce.boulanger), ("BOUTIQUE_ETAGE", negoce.drapier_etage), ("BOUTIQUE_ETAGE_B", negoce.boulanger_etage)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre

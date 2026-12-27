@@ -24,7 +24,7 @@ const CALQUES := {
 	"pierre": {"nom": "Pierre", "ic": "pierre", "fait": "pierre", "leg": _PROCHE, "f": "n", "ou": "Où en trouver"},
 	"distance": {"nom": "Chemin du dépôt", "ic": "walk", "fait": "distance", "leg": _PROCHE, "f": "d", "ou": "Les trajets les plus longs"},
 	"betes": {"nom": "Bêtes", "ic": "chevre", "fait": "betes", "leg": [["Gardées", OUI], ["Sauvages", NON]], "f": "n", "ou": "Où elles vivent"},
-	"zones": {"nom": "Zones", "ic": "zone", "fait": "zones", "leg": [["Agricole", Color("#f2bd33")], ["Résidentielle", Color("#59a8f5")]], "f": "n", "ou": "Où l'on s'est installé"},
+	"zones": {"nom": "Zones", "ic": "zone", "fait": "zones", "leg": [], "f": "n", "ou": "Où l'on s'est installé"},
 	"champs": {"nom": "Champs", "ic": "epi", "fait": "champs", "leg": [["Champ en terre fertile", OUI], ["Champ en terre pauvre", NON]], "f": "n", "ou": "Où sont les champs"},
 }
 const RES := {"nourriture": Monde.RES_NOURRITURE, "bois": Monde.RES_BOIS, "pierre": Monde.RES_PIERRE}
@@ -311,7 +311,7 @@ func _dessiner_plus() -> void:
 		if not a.mort and a.lieu >= 0:   # une bête attelée suit la personne qui mène le chariot
 			_dessus.draw_circle(_ecran(a.pos.x, a.pos.y, 1.0), clampf(1.7 * _fond.scale.x, 2.0, Briques.t(5)), _couleur_bete(a), true, -1.0, true)
 	var r := Briques.t(5.5)
-	for c in camp.village.cite.caravanes:   # carrées : ce ne sont pas des personnes
+	for c in camp.village.convois():   # carrées : ce ne sont pas des personnes
 		if c.etat != "loin":
 			_dessus.draw_rect(Rect2(_ecran(c.pos.x, c.pos.y, 1.0) - Vector2.ONE * r, Vector2.ONE * r * 2.0), Kit.BON)
 	for p in camp.gens.gens:

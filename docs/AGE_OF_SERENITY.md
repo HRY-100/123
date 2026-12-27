@@ -62,7 +62,7 @@ Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
 Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21).
-Programmée pour l'Âge IV : la transformation rue par rue (partie 22). **Pas encore là** : la zone commerciale et tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
+Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
@@ -791,7 +791,7 @@ puis arriver à l'Âge I avec huit personnes, dont une tire une charrette avec d
 ## 24. La ville de l'Âge IV (validée par le propriétaire le 27 décembre 2026, avec tous ses choix)
 
 Neuf des douze évolutions et les bâtiments civils de `docs/ARBRE_DES_AGES.md`. Les trois autres sont celles de l'armée, partie 26. La zone commerciale
-viendra ensuite.
+est dans la partie 27.
 
 ![La ville](ages/ville4_large.jpg)
 ![La Grande Halle et ce qu'elle vend](ages/ville4_halle.jpg)
@@ -836,7 +836,7 @@ viendra ensuite.
   `gestion_camp.gd` (écran). Modèles : `outils/blender/ages/age04_batir.py`. Essai : `outils/tests/test_ville4.gd`, en huit parties (donnees, effets, etages,
   ateliers, halle, navires, menus, sauver).
 
-**Pas encore là** : la zone commerciale, ses commandes et ses foires ; le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
+La zone commerciale, ses commandes et ses foires sont dans la partie 27. **Pas encore là** : le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
 
 ## 25. Les personnes et leurs mouvements (demandés puis validés par le propriétaire le 27 décembre 2026)
 
@@ -927,4 +927,52 @@ Assauts simulés, deux tirages chacun, avec les trois évolutions de l'armée : 
   `corps.gd` (tenues, mailles, cheval), `dessin_armee.gd` (bombarde, fort). Modèles : `outils/blender/ages/age04_armee.py`. Essai :
   `outils/tests/test_armee4.gd`, en huit parties (donnees, former, armure, fort, bombarde, chateau, ecran, sauver).
 
-**Pas encore là** : la zone commerciale, qui vient ensuite. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+**Pas encore là** : la fluidité n'a pas été mesurée sur le PC du propriétaire. La zone commerciale est venue ensuite (partie 27).
+
+## 27. La zone commerciale de l'Âge IV (à valider)
+
+La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses commandes. Ce qui est marqué [PI] n'y était pas chiffré.
+
+![Une rue commerçante](ages/commerce_rue.jpg)
+![Une boutique](ages/commerce_boutique.jpg)
+![La foire autour de la Grande Halle](ages/commerce_foire.jpg)
+![Deux marchands attendent leur commande](ages/commerce_commandes.jpg)
+![Les zones dans Gestion](ages/commerce_gestion.jpg)
+
+**Ouvrir et tracer** : la zone s'ouvre à l'Âge IV dès que la Grande Halle est en service. On la trace comme les deux autres : outil Zones (V), puis un rectangle le long d'une route. On y envoie des travailleurs d'un clic droit.
+
+| Boutique [PI] | |
+|---|---|
+| Prix | 100 bois, 60 pierre, un quart de moins avec Outils de construction ; 60 s de travaux |
+| Qui l'habite | le marchand et sa famille, au-dessus : dix personnes, vingt avec les Techniques de construction, qui ajoutent un étage |
+| Son métier | il tient sa boutique, debout près de sa porte. On ne le dirige plus. Il vit de ses ventes, sans salaire |
+| Ses clients | les habitants des trois zones, chez la boutique la plus proche, à 60 m au plus ; quarante clients au plus |
+| Ses ventes | une pièce par client et par jour. Votre part (10, 20 ou 30 %, réglée à la Grande Halle) va dans la caisse, le reste au marchand |
+| Ce qu'elle apporte | une famille qui a une boutique tout près est aussi contente que près du marché ; elle y fait ses courses |
+| Fermée | si son marchand meurt ou part donner un coup de main |
+| Seuls | les travailleurs sans ouvrage en ouvrent une pour quatre maisons ou fermes |
+
+| Commandes, à la Grande Halle | |
+|---|---|
+| Qui | un marchand de passage tous les deux jours environ, deux au plus en même temps [PI] |
+| Quoi | 200 à 500 nourriture, bois ou pierre ; 10 à 30 biens ou livres, si on sait les faire [PI] |
+| Prix | deux fois le prix ordinaire du marché ; la foire n'y change rien |
+| Temps | il attend cinq jours, puis repart sans rien |
+| Livrer | troisième page des ordres de la Grande Halle, « Commandes et foire » : un clic. Le cours du marché ne bouge pas |
+
+| Foire, à la Grande Halle | |
+|---|---|
+| Durée | cinq jours, une fois tous les quinze jours |
+| Ventes | deux fois plus de pièces, au marché comme dans les boutiques. Ce qu'on a acheté se revend sans ce gain : acheter pour revendre ne rapporte rien |
+| Caravanes | une de chacune des trois cités connues vient. Chacune dépense en arrivant ce que rapporte un voyage chez elle, puis reste jusqu'à la fin [PI] |
+| Autour | des étals sur les côtés de la halle et un mât à fanions s'il y a la place. Rien sur les routes ni dans les champs |
+
+- Sans Grande Halle, plus de foire ni de marchands. Sans route, elle ne livre plus.
+- Gestion : la zone a sa couleur, ses habitants, ses ventes par jour et son bouton pour la tracer. L'aide a une partie « Le commerce ».
+- Corrigé en route, pour toutes les zones : leur liseré faisait un mur au pied des collines et sur les berges. Il suit maintenant le sol.
+- Sauvegarde au format 15. Les parties d'avant se rouvrent ; à l'Âge IV, la zone s'y ouvre si la Grande Halle est en service.
+- Fichiers : `bench/ages/age4.gd` (données), `commerce.gd` (clients, commandes, foire), `zones.gd` (zone et marchands), `dessin_foire.gd` (étals).
+  Modèles : `outils/blender/ages/age04_commerce.py`. Essai : `outils/tests/test_commerce.gd`, en sept parties (textes, boutiques, ventes,
+  commandes, foire, menus, garder).
+
+**Pas encore là** : les autres sortes de boutiques et les fonctions suivantes du marché, prévues aux Âges V à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
