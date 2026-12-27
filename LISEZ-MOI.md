@@ -16,9 +16,11 @@ Treizième, validée le 27 décembre 2026 : « Nouvelle partie » mène au choix
 bâtir la grande tente. Quatorzième, validée le 27 décembre 2026 : la ville de l'Âge IV, neuf évolutions, l'atelier, l'imprimerie, l'université, le domaine, le chantier naval et ses navires, la
 Grande Halle, le moulin et les maisons à étages. Quinzième, validée le 27 décembre 2026 : les mouvements des personnes viennent de la Universal Animation Library de Quaternius (CC0).
 Seizième, validée le 27 décembre 2026 : l'armée de l'Âge IV ; arsenal, château fort où l'on s'abrite, arbalétrier, chevalier, bombarde, et le fort de pierre des pillards.
-Dix-septième, à valider : la zone commerciale de l'Âge IV ; des boutiques, des marchands de passage qui paient deux fois le prix, et la foire de la Grande Halle.
-Dix-huitième, à valider : des terrains carrés, des bâtiments collés à la route et entre eux ; des zones comme dans CITÉ, où les bâtiments poussent seuls, et où les personnes sans ouvrage viennent habiter et travailler.
+Dix-septième, validée le 27 décembre 2026 : la zone commerciale de l'Âge IV ; des boutiques, des marchands de passage qui paient deux fois le prix, et la foire de la Grande Halle.
+Dix-huitième, validée le 27 décembre 2026 : des terrains carrés, des bâtiments collés à la route et entre eux ; des zones comme dans CITÉ, où les bâtiments poussent seuls, et où les personnes sans ouvrage viennent habiter et travailler.
 Dix-neuvième, demandée le 27 décembre 2026 : plus aucun objectif de population, ni pour changer d'âge, ni pour ouvrir une zone.
+Vingtième, demandée le 27 décembre 2026 : un environnement de test ; une ville toute prête à chaque âge, le temps accéléré, les raids à la demande, et tous les essais automatiques d'un clic.
+Bouton en bas à droite de l'accueil, ou F9.
 Les Âges V à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
@@ -170,7 +172,16 @@ Les raccourcis peuvent être changés dans Projet > Paramètres du projet > Cont
 1. Dans Godot : Éditeur > Gérer les modèles d'export > Télécharger et installer (une seule fois).
 2. Projet > Exporter > « Windows Desktop » > Exporter le projet. L'exécutable va dans `export\AgeOfSerenity.exe`.
 
-## Menu des tests (le plus simple)
+## Tests d'Age Of Serenity (le plus simple)
+
+Dans le jeu lancé depuis le projet : accueil, « Environnement de test » (F9), « Tout vérifier ». Détail : `docs/AGE_OF_SERENITY.md`, partie 30. Sans ouvrir le jeu, en PowerShell depuis le dossier du projet :
+
+```
+godot.exe --headless --path . -s res://outils/tests/lancer_serie.gd                     # toute la série
+godot.exe --headless --path . -s res://outils/tests/lancer_serie.gd -- test_zones "test_age4 raid"   # seulement ceux-là
+```
+
+## Menu des tests de CITÉ
 
 Double-cliquez **`MENU_TESTS.bat`** dans le dossier du projet. Il cherche Godot (version console) dans `C:\Godot`, Téléchargements et Bureau ; sinon : `MENU_TESTS.bat "C:\Godot\Godot_v4.7.2-stable_win64_console.exe"`.
 

@@ -15,6 +15,8 @@ const Hud := preload("res://bench/ages/hud.gd")
 const Gestion := preload("res://bench/ages/gestion_camp.gd")
 const Attente := preload("res://bench/ages/attente.gd")
 const Passage := preload("res://bench/ages/passage.gd")
+const Essai := preload("res://bench/ages/essai.gd")
+const EssaiPanneau := preload("res://bench/ages/essai_panneau.gd")
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Fichier := preload("res://bench/ages/sauvegarde.gd")
@@ -61,6 +63,8 @@ var _jour_vu := 0
 var _parti := false
 var passage: Passage             # l'écran du passage d'âge, tant qu'il dure
 var _a_passer := false
+var essai: Essai                  # environnement de test : à part des vraies parties ; null ailleurs
+var panneau_essai: EssaiPanneau
 
 
 ## Réglages lus par diagnostics.gd (qualité automatique), comme le fait game_ui.gd pour la ville.
@@ -89,6 +93,9 @@ func _ready() -> void:
 	Preferences.appliquer(cfg, get_tree().root)
 	_fond = bool(demande.get("fond", false))
 	_planete = PlaneteLien.adresse(demande)
+	if demande.has("essai"):
+		essai = Essai.new(self)
+		Essai.ecouter()
 	var perdu := false
 	if demande.get("action", "") in ["reprendre", "entrer"]:
 		_repris = Fichier.lire(fichier())
@@ -101,6 +108,13 @@ func _ready() -> void:
 	nom = str(_repris.get("nom", demande.get("nom", "")))
 	_dresse = bool(demande.get("dresse", false))
 	var age := Fichier.age(_repris)
+	if essai != null:
+		var e: Dictionary = _repris.get("essai", demande.essai)
+		essai.age = clampi(int(e.get("age", 1)), 1, Fichier.AGES)
+		essai.situation = str(e.get("situation", "debut"))
+		if _repris.is_empty():
+			age = essai.age
+			_dresse = age > 1 or essai.situation != "debut"
 	if _fond:
 		process_mode = Node.PROCESS_MODE_DISABLED   # rien ne tourne tant que tout n'est pas créé
 	else:
@@ -159,6 +173,12 @@ func _ready() -> void:
 	await _peupler()
 	if not is_inside_tree():
 		return
+	if essai != null and _repris.is_empty():
+		_loading.step("La ville de test se bâtit…", 0.97)
+		await _souffler()
+		essai.monter()
+	elif essai != null:
+		essai.comparer()
 	_setup_render()
 	await _souffler()
 	_probe.visible = false
@@ -211,7 +231,9 @@ func _ready() -> void:
 	if not is_inside_tree():
 		return
 	Charte.prendre(village.age)
-	if _repris.is_empty():
+	if essai != null:
+		hud.dire("Environnement de test : %s, %s. F9 montre ou cache le panneau." % ["Âge " + Charte.ROMAINS[village.age], Essai.nom_de(essai.situation).to_lower()])
+	elif _repris.is_empty():
 		hud.accueillir()
 	if perdu:
 		hud.dire("Ce camp n'a pas pu être relu : un nouveau commence. L'ancien fichier est gardé à côté.")
@@ -255,6 +277,12 @@ func _monter_panneaux(suivi: Variant) -> void:
 	hud.gestion = gestion
 	_ui_layer.add_child(hud)
 	_theme = hud.theme
+	if essai != null:                  # par-dessus, et le même d'un âge à l'autre
+		if panneau_essai == null:
+			panneau_essai = EssaiPanneau.new(self)
+			_ui_layer.add_child(panneau_essai)
+		_ui_layer.move_child(panneau_essai, -1)
+		panneau_essai.habiller()
 
 
 # --- Le monde ----------------------------------------------------------------------------
@@ -455,8 +483,11 @@ func _process(delta: float) -> void:
 		_changer_d_age()
 	var dt := minf(delta, 0.1)
 	var t := 0.0 if arrete() else dt * vitesse
-	_time += t
-	avancer(t)
+	if essai != null:
+		t = 0.0 if arrete() else essai.courir(t)
+	else:
+		_time += t
+		avancer(t)
 	if not _vue_tenue:
 		_camera(dt)
 	_update_day_night()
@@ -710,12 +741,16 @@ func etat() -> Dictionary:
 	d.merge({"graine": _map_seed, "temps": _time, "jour": jour(), "ressources": res, "animaux": betes,
 		"village": village.ecrire(), "combat": combat.ecrire(), "fertiles": monde.fertiles.map(func(f): return [snappedf(f.pos.x, 0.01), snappedf(f.pos.y, 0.01), f.r]),
 		"vue": [vise_but.x, vise_but.y, dist_but], "groupes": commandes.groupes_a_ecrire(), "gestion": gestion.ch.garder()})
+	if essai != null:
+		d["essai"] = {"age": essai.age, "situation": essai.situation}
 	return d
 
 
 func enregistrer() -> bool:
 	if not _ville_de_planete():
-		return Fichier.ecrire(etat())
+		if essai != null:
+			DirAccess.make_dir_recursive_absolute(Essai.DOSSIER)
+		return Fichier.ecrire(etat(), fichier())
 	var pl := _planete
 	DirAccess.make_dir_recursive_absolute(PlaneteRegistre.dossier(pl.graine, pl.niveau))
 	if not Fichier.ecrire(etat(), fichier()):
@@ -732,6 +767,8 @@ func enregistrer() -> bool:
 
 ## Le fichier de ce camp : dans le dossier de sa planète, ou celui du camp hors planète.
 func fichier() -> String:
+	if essai != null:
+		return Essai.fichier
 	return Fichier.chemin if _planete.is_empty() else PlaneteRegistre.chemin_ville(_planete.graine, _planete.niveau, _planete.face, _planete.x, _planete.y)
 
 
@@ -933,6 +970,8 @@ func _notification(quoi: int) -> void:
 	if quoi == NOTIFICATION_WM_CLOSE_REQUEST and _booted and not _fond and not _parti and _auto():
 		enregistrer()
 	elif quoi == NOTIFICATION_PREDELETE:
+		if essai != null:
+			Essai.ne_plus_ecouter()
 		Fils.finir(self)   # calculs encore en cours
 		if is_instance_valid(planete_gardee):
 			planete_gardee.free()

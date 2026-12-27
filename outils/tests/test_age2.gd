@@ -47,8 +47,10 @@ func preparer_passage(voie := "agricole") -> void:
 func laisser_passer() -> void:
 	await images(3)
 	var t := Time.get_ticks_msec()
+	Engine.time_scale = PRESSE
 	while (c.passage != null or c._a_passer) and Time.get_ticks_msec() - t < 20000:
 		await process_frame
+	Engine.time_scale = 1.0
 	await images(4)
 
 

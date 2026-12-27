@@ -931,7 +931,7 @@ Assauts simulés, deux tirages chacun, avec les trois évolutions de l'armée : 
 
 **Pas encore là** : la fluidité n'a pas été mesurée sur le PC du propriétaire. La zone commerciale est venue ensuite (partie 27).
 
-## 27. La zone commerciale de l'Âge IV (à valider)
+## 27. La zone commerciale de l'Âge IV (validée par le propriétaire le 27 décembre 2026, avec tous ses nombres)
 
 La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses commandes. Ce qui est marqué [PI] n'y était pas chiffré.
 
@@ -979,10 +979,10 @@ La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses
 
 **Pas encore là** : les autres sortes de boutiques et les fonctions suivantes du marché, prévues aux Âges V à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
-## 28. Des bâtiments collés, et des zones qui se bâtissent et se peuplent seules (demandés par le propriétaire le 27 décembre 2026, choix à valider)
+## 28. Des bâtiments collés, et des zones qui se bâtissent et se peuplent seules (demandés puis validés par le propriétaire le 27 décembre 2026, avec tous leurs réglages)
 
 Quatre demandes du même jour : l'emplacement des bâtiments est carré ou rectangulaire ; ils touchent la route et se touchent entre eux ; les zones
-marchent comme dans CITÉ, et les personnes sans ouvrage les peuplent et y travaillent d'elles-mêmes. Ce qui est marqué [PI] est un choix à valider.
+marchent comme dans CITÉ, et les personnes sans ouvrage les peuplent et y travaillent d'elles-mêmes. Ce qui est marqué [PI] n'était pas dans la demande.
 
 ![Une rue où tout se touche](ages/colle_rue.jpg)
 ![Des fermes de l'Âge III des deux côtés d'une route](ages/colle_age3.jpg)
@@ -1058,3 +1058,54 @@ Le nombre d'habitants n'ouvre plus rien : ni un âge, ni une zone, ni une évolu
 
 Fichiers : `bench/ages/village.gd` (conditions), `zones.gd`, `age3.gd`, `age4.gd`, `chiffres_camp.gd`. L'arbre : `outils/arbres/donnees.py` et `generer.py`, remis
 d'accord avec les règles des zones de la partie 28, qui n'étaient écrites que dans le document. Essais : `test_age3.gd`, `test_age4.gd`, `test_zones.gd`, `test_commerce.gd`.
+
+## 30. L'environnement de test (demandé par le propriétaire le 27 décembre 2026)
+
+Pour essayer sans jouer des heures : une ville toute prête à chaque âge, le temps accéléré, les événements à la demande, et les essais automatiques à portée d'un bouton.
+
+![Choisir l'âge et la situation](ages/essai_choix.jpg)
+![Le panneau dans la ville](ages/essai_panneau.jpg)
+
+**Ouvrir** : bouton « Environnement de test » en bas à droite de l'accueil, ou F9. On choisit l'âge, de I à IV, et la situation. La carte est toujours la même.
+
+| Situation | La ville à l'ouverture |
+|---|---|
+| Début de l'âge | l'âge vient de s'ouvrir ; tout reste à faire |
+| Ville complète | toutes les évolutions, chaque bâtiment, les zones habitées, des soldats dès l'Âge III |
+| Prêt à passer | la ville complète, et tout ce que demande l'âge suivant. Pas au dernier âge |
+
+La seconde image vient d'une machine sans carte graphique : d'où son « 1 img/s ».
+
+La ville a son propre fichier : les vraies parties ne sont ni lues ni modifiées. « Reprendre le dernier essai » la rouvre.
+
+**Le panneau**, à droite de l'écran ; F9 le cache et le remontre. Il n'existe pas dans une vraie partie.
+
+| Partie | Ce qu'on y fait |
+|---|---|
+| Temps | de ×1 à ×40, + 1 jour, + 5 jours. Le calcul ne prend qu'une part de chaque image ; quand l'ordinateur ne suit pas, le panneau dit la vitesse tenue |
+| D'un coup | Bâtir et Rechercher finissent tout de suite ; Réserve pleine : rien ne manque jamais |
+| Ville | tout bâtir, remplir la réserve |
+| Provoquer | raid, grand raid, les trois crises de l'Âge III, foire, commande d'un marchand, cinq personnes ou six soldats de plus. Un bouton éteint dit pourquoi |
+| Âge | passer au suivant sans condition ni recherche |
+| Contrôler la ville | neuf contrôles : erreurs du jeu, réserves négatives, personnes hors de la carte ou dans l'eau, habitants sans maison, bâtiments l'un sur l'autre, dans l'eau ou sans route, enregistrement |
+| Parcours automatique | la ville se bâtit, vit un jour, subit un raid, se contrôle et passe à l'âge suivant, jusqu'au dernier |
+| Copier le rapport | l'âge, la ville, la vitesse de l'image, les contrôles et les erreurs, à coller dans un message. Ni nom ni dossier de l'ordinateur |
+| Rouvrir | enregistre, rouvre la même ville et compare |
+
+**Les essais automatiques** : « Tout vérifier », dans la même fenêtre, lance tous les essais du projet, sans image, quatre à la fois au plus. Le jeu reste ouvert, les
+échecs s'affichent, « Copier les résultats » les met dans le presse-papiers. Ce bouton n'existe que quand le jeu est lancé depuis le projet : les essais ne sont pas dans le jeu exporté.
+Sans ouvrir le jeu : `godot --headless --path . -s res://outils/tests/lancer_serie.gd`, avec après `--` les essais voulus (`test_zones`, `"test_age4 raid"`).
+
+| Mesuré ici, 4 processeurs, sans carte graphique | Avant | Maintenant |
+|---|---|---|
+| Les onze parties de l'essai de l'Âge IV | 76 s | 40 s |
+| Du début de l'Âge I à la fin de l'Âge IV, en jouant tout seul | impossible | 25 s |
+| La série entière, 3 602 vérifications | jamais lancée d'un seul tenant | 8 min 10 s, aucun échec |
+
+- Ce qui prenait le temps : ouvrir le jeu et attendre les écrans. Les parties d'un même essai se suivent maintenant dans un seul lancement, les fondus et les écrans de passage vont vingt
+  fois plus vite, et les lancements les plus longs partent d'abord. Aucune vérification n'a été retirée.
+
+Fichiers : `bench/ages/essai.gd` (règles), `essai_panneau.gd` (panneau), `bench/ui/essais.gd` (fenêtre), `outils/tests/serie.gd` et `lancer_serie.gd` (série).
+Essai : `outils/tests/test_environnement.gd`, en six parties (situations, outils, controles, fenetre, panneau, parcours).
+
+**Pas encore là** : les Âges V à XII, qui s'ajouteront à la fenêtre en arrivant dans le jeu. La durée de la série et la fluidité n'ont pas été mesurées sur le PC du propriétaire.

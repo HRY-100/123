@@ -2,7 +2,7 @@ extends RefCounted
 ## Âge IV : le passage, la crise que la cité doit traverser pour y arriver, la ville refaite rue par rue, puis les
 ## évolutions et les bâtiments de la ville. Noms, lieux, demandes, tailles et effets sont ceux de
 ## docs/ARBRE_DES_AGES.md (outils/tests/test_ville4.gd compare). Les nombres du passage et de la crise ont été
-## validés le 27 décembre 2026, ceux de la ville et de l'armée aussi ; ceux du commerce sont proposés [PI].
+## validés le 27 décembre 2026, ceux de la ville, de l'armée et du commerce aussi.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")

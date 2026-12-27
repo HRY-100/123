@@ -2,7 +2,7 @@ extends RefCounted
 ## Âge III : le passage, les 16 évolutions, les bâtiments, dont quatre prennent sur place la suite d'un plus
 ## ancien, et l'armée. Noms, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
 ## (outils/tests/test_age3.gd et test_cite.gd comparent) ; les autres nombres ont été validés le 26 décembre
-## 2026, ceux de l'armée et du repaire le 27 ; ceux des zones sont proposés [PI].
+## 2026, ceux de l'armée et du repaire le 27 ; ceux des zones aussi.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")

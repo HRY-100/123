@@ -608,6 +608,7 @@ func _sauvegarde() -> void:
 	ge.load_data({"hist": d.hist})
 	check("une sauvegarde sans suivi ni lieux se charge", ge._hist[0].size() == hist[0].size() and ch.suivi.jour < 0 and ge.lieux.jours.is_empty())
 	ge.open()
+	c.choisir("moral")                  # une autre partie a pu laisser un volet sans grand chiffre
 	await images(3)
 	check("et la carte s'ouvre avec elle", ge.visible_now() and grand() != "")
 	ge.close()

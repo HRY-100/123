@@ -120,6 +120,7 @@ func _boutiques() -> void:
 	peuple(14)
 	c.gens.arreter(g)
 	var q := zone("commerciale", 9)
+	check("la boutique n'est pas dans le menu Bâtir : la zone la bâtit", not "boutique" in v.types())
 	var prix: Dictionary = v.prix_bat("boutique")
 	var nues: Array = z.mailles.keys().slice(0, 25).filter(func(m): return not v.routes.mailles.has(m))
 	check("une parcelle coûte une boutique, un quart de moins avec les Outils de construction", prix == {"bois": 75, "pierre": 45} and z.prix("commerciale", nues) == {"bois": ceili(nues.size() * 3.0), "pierre": ceili(nues.size() * 1.8)}, "%s %s" % [prix, z.prix("commerciale", nues)])
@@ -201,9 +202,14 @@ func _ventes() -> void:
 			attendu[bout[int(d[1] < d[0])].n] += 6
 	check("chaque habitant est client de la boutique la plus proche", co.clients == attendu and attendu.values().reduce(func(x, y): return x + y) >= 24, "%s %s" % [co.clients, attendu])
 	check("une pièce par client et par jour", pres(co.recette(bout[0]), attendu[bout[0].n] * 1.0) and pres(co.par_jour(), co.recette(bout[0]) + co.recette(bout[1])), "%.1f" % co.recette(bout[0]))
-	var loin: Dictionary = mais[0].duplicate()
-	loin.pos = bout[0].pos + Vector2(400, 0)
-	check("personne ne vient de trop loin", bout.all(func(b): return b.pos.distance_to(loin.pos) > Age3.MARCHE_PRES))
+	var tous: int = attendu.values().reduce(func(x, y): return x + y)
+	var voisine: Dictionary = mais.filter(func(b): return bout[0].pos.distance_to(b.pos) <= Age3.MARCHE_PRES)[0]
+	var chez: Vector2 = voisine.pos
+	voisine.pos = chez + Vector2(0, 4000)
+	co.compter()
+	check("personne ne vient de trop loin", co.clients.values().reduce(func(x, y): return x + y) == tous - 6, "%s sur %d" % [co.clients, tous])
+	voisine.pos = chez
+	co.compter()
 	var total := 0.0
 	c.gens.stock["or"] = 0
 	co._du = 0.0
@@ -262,6 +268,13 @@ func _ventes() -> void:
 	for k in 20:
 		z._tenir(bout[0], 5.0, 0.0)
 	check("il vit de ses ventes, pas d'un salaire", qui.gagne < 1.0, "%.2f" % qui.gagne)
+	savoir(["3A4"])
+	var ouvrage: Dictionary = qui.ordre
+	qui.gagne = 0.0
+	qui.ordre = {"type": "tenir", "n": 0}
+	z.pause(qui, JOUR)
+	check("ni quand il travaille ailleurs", qui.gagne == 0.0, "%.2f" % qui.gagne)
+	qui.ordre = ouvrage
 	# Parti aider, sa boutique est fermée.
 	qui.prete = 100.0
 	z.relever()
@@ -406,6 +419,17 @@ func _foire() -> void:
 				champ[m] = true
 	check("ni dans un champ", c.dessin.foire.get_children().all(func(x): return not champ.has(c.monde.maille(Vector2(x.position.x, x.position.z)))))
 	check("chacun tourne son comptoir vers dehors", etals.all(func(x): return Vector2(sin(x.rotation.y), cos(x.rotation.y)).dot((Vector2(x.position.x, x.position.z) - Vector2(ha.pos)).normalized()) > 0.6))
+	# Une place prise par le terrain d'un voisin ne sert pas aux caravanes.
+	var libres: Array = co.visiteurs.duplicate()
+	co.visiteurs.clear()
+	var voisin: Dictionary = v.batiments.values().filter(func(x): return x.n != ha.n)[0]
+	var chez: Vector2 = voisin.pos
+	var place: Vector2 = co._place(ha)
+	voisin.pos = place
+	var autre: Vector2 = co._place(ha)
+	check("aucune caravane sur le terrain d'un voisin", not v.routes.terrain(voisin).has(c.monde.maille(autre)) and v.routes.terrain(voisin).has(c.monde.maille(place)), "%s puis %s" % [place, autre])
+	voisin.pos = chez
+	co.visiteurs.assign(libres)
 	# Les caravanes.
 	check("une caravane de chaque ville connue est en route", co.visiteurs.map(func(x): return x.vers) == Age3.VOISINES.keys() and co.visiteurs.all(func(x): return x.foire and x.etat == "vient" and x.plein))
 	await images(3)

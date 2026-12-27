@@ -11,6 +11,7 @@ const Nouvelle := preload("res://bench/ui/nouvelle.gd")
 const Charger := preload("res://bench/ui/charger.gd")
 const Credits := preload("res://bench/ui/credits.gd")
 const Confirmation := preload("res://bench/ui/confirmation.gd")
+const Essais := preload("res://bench/ui/essais.gd")
 const Parties := preload("res://bench/parties.gd")
 const Camp := preload("res://bench/ages/sauvegarde.gd")
 const Lien := preload("res://bench/planete/planete_lien.gd")
@@ -37,6 +38,7 @@ var charger: Charger
 var reglages: Reglages
 var credits: Credits
 var confirmation: Confirmation
+var essais: Essais                   # environnement de test
 var boutons := {}                    # nom → Button
 var peint := false                   # le décor grave lui-même le titre et les boutons
 var capitales := Kit.age == 3        # Antiquité : mots en capitales espacées, au milieu d'un mur
@@ -111,7 +113,19 @@ func _ready() -> void:
 	reglages = Reglages.new(func(k, d): return Preferences.lire(cfg, k, d), _regler)
 	credits = Credits.new()
 	confirmation = Confirmation.new()
-	for f in [nouvelle, charger, reglages, credits, confirmation]:
+	essais = Essais.new()
+	var be := Kit.bouton("Environnement de test", func(): essais.ouvrir(), 0.0, 44.0)   # dans un coin : le décor ne compte que les boutons de la liste
+	be.tooltip_text = "Une ville prête à chaque âge, pour essayer (F9)"
+	be.add_theme_font_size_override("font_size", 18)
+	Kit.discret(be, Color(Kit.TEXTE, 0.8))
+	be.add_theme_stylebox_override("normal", Kit.pilule(Color(Kit.FOND, 0.45), Kit.ROND, Color(Kit.TEXTE, 0.25)))
+	be.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	be.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	be.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	be.offset_top -= 34.0
+	be.offset_bottom -= 34.0
+	add_child(be)
+	for f in _fenetres():
 		f.fx = fx
 		add_child(f)
 		f.visibility_changed.connect(_fenetre_changee)
@@ -121,6 +135,7 @@ func _ready() -> void:
 	charger.partie_choisie.connect(reprendre)
 	charger.camp_choisi.connect(_partir_au_camp)
 	charger.ville_choisie.connect(_charger_ville)
+	essais.lancee.connect(func(d: Dictionary): partir(func(): return [d, CAMP]))
 	_noir = ColorRect.new()
 	_noir.color = Color(0, 0, 0, 0)
 	_noir.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -290,7 +305,13 @@ func _ecrire(c: CanvasItem, f: Font, corps: int, t: String, r: Rect2, col: Color
 
 
 func _fenetres() -> Array:
-	return [nouvelle, charger, reglages, credits, confirmation].filter(func(f): return f != null)
+	return [nouvelle, charger, reglages, credits, confirmation, essais].filter(func(f): return f != null)
+
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F9 and not _parti and not fenetre_ouverte():
+		essais.ouvrir()
+		get_viewport().set_input_as_handled()
 
 
 func fenetre_ouverte() -> bool:

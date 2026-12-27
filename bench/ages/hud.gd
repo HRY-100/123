@@ -75,6 +75,7 @@ var _vivants := {}                   # étiquettes mises à jour sans tout refai
 var _vies := {}                      # barre d'un blessé → [personne, longueur]
 var _acc := 0.0
 var _sous := 0.0                      # bas des pastilles du haut
+var a_droite := 0.0                   # place prise au bord par le panneau de l'environnement de test : la petite carte se range à côté
 var _flottants: Array = []           # « +10 » qui montent au-dessus de la tente
 var pause: Fenetres.Pause
 var aide: Fenetres.Aide
@@ -328,7 +329,7 @@ func _disposer() -> void:
 	_ranger_bandeau()
 	_carte.custom_minimum_size = Vector2.ONE * CARTE * e
 	_cadre_carte.reset_size()
-	_poser(_cadre_carte, Vector2(-16.0 * e, minf(cadran.haut_options(size.x - (CARTE + 24.0) * e), cadran.haut_coin(true)) - 12.0 * e))
+	_poser(_cadre_carte, Vector2(-16.0 * e - a_droite, minf(cadran.haut_options(size.x - (CARTE + 24.0) * e - a_droite), cadran.haut_coin(true)) - 12.0 * e))
 
 
 ## Le bandeau sous la pastille du milieu, et le message sous lui.
@@ -605,7 +606,8 @@ func ouvrir_arbre() -> void:
 
 
 func fenetre_ouverte() -> bool:
-	return pause.visible or reglages.visible or aide.visible or arbre.visible or nouvel_age.visible or gestion.ouverte()
+	return pause.visible or reglages.visible or aide.visible or arbre.visible or nouvel_age.visible or gestion.ouverte() \
+		or (camp.panneau_essai != null and camp.panneau_essai.fenetre.visible)
 
 
 # --- Petite carte ----------------------------------------------------------------------------

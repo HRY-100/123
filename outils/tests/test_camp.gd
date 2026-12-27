@@ -33,6 +33,10 @@ func images(n := 2) -> void:
 		await process_frame
 
 
+## Ce que l'on ne fait qu'attendre (un écran qui s'efface, des générations qui passent) va plus vite.
+const PRESSE := 20.0
+
+
 func ouvrir(demande: Dictionary) -> void:
 	Lien.demande = demande
 	change_scene_to_file(SCENE)
@@ -42,7 +46,9 @@ func ouvrir(demande: Dictionary) -> void:
 		await process_frame
 	c.pause = true      # le temps n'avance que lorsque l'essai le demande
 	root.size = Vector2i(1920, 1080)   # après les réglages d'affichage, qui la changent
+	Engine.time_scale = PRESSE
 	await create_timer(0.8).timeout    # l'écran de chargement s'efface
+	Engine.time_scale = 1.0
 	await images(3)
 
 
