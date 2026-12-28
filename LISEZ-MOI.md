@@ -26,7 +26,8 @@ Vingt-deuxième, validée le 28 décembre 2026 : la ville de l'Âge V, douze év
 emprunt, les immeubles de brique.
 Vingt-troisième, validée le 28 décembre 2026 : l'armée de l'Âge V, le mousquetaire et le canon mobile, la forteresse bastionnée, les canons des pillards et leur fort à bastions.
 Vingt-quatrième, validée le 28 décembre 2026 : la zone industrielle de l'Âge V, ses fabriques qui fument, leurs maîtres et leurs ouvriers, et la Grande commande de la Manufacture royale.
-Vingt-cinquième, à valider : les contrats de la Bourse à l'Âge V, une livraison chaque jour à prix fixe, de nourriture, de bois, de fer ou de charbon.
+Vingt-cinquième, validée le 28 décembre 2026 : les contrats de la Bourse à l'Âge V, une livraison chaque jour à prix fixe, de nourriture, de bois, de fer ou de charbon.
+Vingt-sixième, à valider : à l'Âge V, quand moins de fermes suffisent à nourrir la ville, une famille de paysans par jour déménage d'elle-même dans une fabrique.
 Les Âges VI à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 

@@ -62,7 +62,7 @@ Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
 Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21).
-Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34) et les contrats de la Bourse (partie 35). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
+Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34), les contrats de la Bourse (partie 35) et les paysans en trop (partie 36). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
@@ -838,7 +838,7 @@ est dans la partie 27.
   `gestion_camp.gd` (écran). Modèles : `outils/blender/ages/age04_batir.py`. Essai : `outils/tests/test_ville4.gd`, en huit parties (donnees, effets, etages,
   ateliers, halle, navires, menus, sauver).
 
-La zone commerciale, ses commandes et ses foires sont dans la partie 27. **Pas encore là** : le passage à l'Âge V. Le jeu ne va pas plus loin que cette ville pour l'instant.
+La zone commerciale, ses commandes et ses foires sont dans la partie 27, le passage à l'Âge V dans la partie 31.
 
 ## 25. Les personnes et leurs mouvements (demandés puis validés par le propriétaire le 27 décembre 2026)
 
@@ -1375,9 +1375,9 @@ ouverture, equipe, matieres, commande, fiches, retour).
 Vérifié ici, sans carte graphique : la série entière, 4 171 contrôles, sans échec, en 9 min 49 s ; 68 défauts mis exprès dans des copies, 67 vus au premier passage. Pour le dernier, un contrôle trop facile a été
 durci : tous sont vus. Non vérifié : la fluidité sur votre PC, avec les fumées en plus, et une partie jouée à la main du début à la fin de l'âge.
 
-Les contrats de la Bourse sont dans la partie 35. **Pas encore là** : les paysans en trop qui partent d'eux-mêmes vers la zone la plus récente, le passage à l'Âge VI.
+Les contrats de la Bourse sont dans la partie 35, les paysans en trop dans la partie 36. **Pas encore là** : le passage à l'Âge VI.
 
-## 35. Les contrats de la Bourse (commencés à la demande du propriétaire le 28 décembre 2026, à valider)
+## 35. Les contrats de la Bourse (validés par le propriétaire le 28 décembre 2026, avec tous leurs nombres)
 
 La fonction du marché à l'Âge V dans `docs/ARBRE_DES_AGES.md` : « une livraison chaque jour, à prix fixe : ce que votre terre n'a pas arrive quand même ». Ce qui est marqué [PI] n'y était pas : ce sont mes propositions.
 
@@ -1425,4 +1425,39 @@ repartir, bourse, rouvrir).
 Vérifié ici, sans carte graphique : la série entière, 4 298 contrôles, sans échec, en 10 min 17 s ; 86 défauts mis exprès dans des copies, tous vus, l'un d'eux après avoir durci un contrôle. Non vérifié : la fluidité sur votre PC, et une
 partie jouée à la main du début à la fin de l'âge.
 
-**Pas encore là** : les paysans en trop qui partent d'eux-mêmes vers la zone la plus récente, le passage à l'Âge VI.
+Les paysans en trop sont dans la partie 36. **Pas encore là** : le passage à l'Âge VI.
+
+## 36. Les paysans en trop (commencés à la demande du propriétaire le 28 décembre 2026, à valider)
+
+La dernière règle de l'Âge V dans `docs/ARBRE_DES_AGES.md` : « à chaque âge, il faut moins de monde aux champs. Les paysans en trop partent travailler dans la zone la plus récente, et déménagent si besoin. » Le reste [PI] est proposé.
+
+![Une famille quitte les champs pour une fabrique](ages/paysans5_depart.jpg)
+![Ce que les récoltes nourrissent, dans Gestion](ages/paysans5_gestion.jpg)
+
+Rien à faire : une famille de paysans déménage d'elle-même. Elle laisse sa ferme et son champ, qui attendent quelqu'un d'autre.
+
+| Mes propositions [PI] | |
+|---|---|
+| Où | un bâtiment vide et fini de la zone industrielle ; tant qu'elle n'est pas ouverte, une boutique |
+| Quand | une famille par jour au plus, dès l'Âge V |
+| En trop | les fermes qui restent doivent suffire de deux façons : une pour trois maisons, boutiques ou fabriques (deux sans la Rotation des cultures), et des récoltes qui nourrissent toutes les familles, même au complet |
+| Les récoltes | la moyenne des deux derniers jours entiers, sans votre part. On ne sait donc rien avant deux jours |
+| Qui | la famille la plus proche, une fois sa récolte rentrée ; pas pendant un coup de main |
+| Personne ne part | sans marché, pendant une crise, si les fabriques manquent de bois ou de fer, ou si l'eau barre le chemin |
+
+- Un message annonce chaque départ. L'ancien paysan change de vêtements et devient fabricant ou marchand.
+- Gestion, page Zones, dit combien d'habitants les récoltes nourrissent, et combien il faudra en nourrir quand les familles seront au complet.
+- L'environnement de test a un bouton « Un paysan change de zone ». Il fait partir quelqu'un même si aucune ferme n'est de trop, et libère une place s'il le faut.
+- La sauvegarde reste au format 20. Une ville d'avant se rouvre et compte ses récoltes à partir de ce jour.
+
+**À savoir** : dans la ville toute prête de l'environnement de test, personne ne part de soi-même. Ses 11 fermes nourrissent environ 370 habitants, et ses familles au complet seraient 857 : aucune ferme n'est de trop. Trois familles y ont même
+faim au quatorzième jour, alors que votre réserve est pleine. Avec l'aqueduc et les Immeubles de brique, une maison pleine compte 45 personnes, plus que ce qu'une ferme nourrit (environ 34) ; la règle « une ferme pour trois maisons », qui place les
+personnes sans ouvrage, est alors trop faible. Elle n'est pas changée : c'est au propriétaire d'en décider.
+
+Fichiers : `bench/ages/zones.gd` (récoltes comptées, départ), `age5.gd` (nombres), `hud.gd`, `gestion_camp.gd`, `fenetres.gd`, `essai.gd` (écran). Essai : `outils/tests/test_paysans.gd`, en cinq parties (calcul, depart, retenus,
+annonces, suite).
+
+Vérifié ici, sans carte graphique : la série entière, 4 353 contrôles, sans échec, en 10 min 28 s ; 47 défauts mis exprès dans des copies, tous vus, trois d'entre eux après avoir durci les contrôles. Non vérifié : la fluidité sur votre PC,
+et une partie jouée à la main du début à la fin de l'âge.
+
+**Pas encore là** : le passage à l'Âge VI.

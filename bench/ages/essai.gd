@@ -388,9 +388,31 @@ func evenements() -> Array:
 		l.append(["convoi", "Convoi d'un contrat", "charbon", "Il faut la Bourse en service" if v.actifs("halle").is_empty() else ""])
 		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
 		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut la Manufacture royale en service")])
+		l.append(["paysan", "Un paysan change de zone", "fabrique", "" if _place_en_zone() else v.zones.retient(false)])
 	l.append(["famille", "5 personnes de plus", "groupe", ""])
 	l.append(["soldats", "6 soldats de plus", "epee", "" if v.age >= 2 else "Dès l'Âge II"])
 	return l
+
+
+## Il ne manque au paysan qu'un bâtiment vide : on peut en trouver un.
+func _place_en_zone() -> bool:
+	var z = camp.village.zones
+	return z.retient(false).begins_with("Aucun bâtiment vide") and not (z.libres(z.recente()).is_empty() and z._habites(z.recente()).is_empty())
+
+
+## Il sort de terre tout de suite, s'il reste une parcelle ; sinon, une famille laisse le sien.
+func _faire_de_la_place() -> void:
+	var z = camp.village.zones
+	var type: String = z.recente()
+	if z.libres(type).is_empty():
+		var b: Dictionary = z._habites(type)[0]
+		z.deloger(b)
+		b.merge({"habitant": 0, "membres": 0.0}, true)
+		z.perimer()
+		return
+	z._pousser(type)
+	for b in z.vides(type):
+		camp.village.batir(b, 1, 1.0e6)
 
 
 ## Provoque cet événement tout de suite ; rend faux si le jeu ne le permet pas en ce moment.
@@ -407,6 +429,10 @@ func provoquer(quoi: String) -> bool:
 			var n: int = v.commerce.visiteurs.size()
 			v.commerce._inviter()
 			return v.commerce.visiteurs.size() > n
+		"paysan":
+			if _place_en_zone():
+				_faire_de_la_place()
+			return v.zones.liberer(false)
 		"region": v.royaume.decouvrir(Age5.LOINTAINES.keys().filter(func(r): return not r in v.royaume.regions)[0])
 		"famille":
 			for _k in 5:

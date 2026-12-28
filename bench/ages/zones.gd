@@ -24,6 +24,7 @@ const PAUSE := 0.5                     # s : ce qui n'a pas besoin d'être regar
 const CHEZ_S := 8.0
 const ACHATS_S := 4.0
 const FLANER_S := 8.0
+const VOIR_S := 5.0                    # quand personne ne peut quitter les champs, on regarde de nouveau après ce temps
 const PLACE_S := 25.0                  # à son poste, on change de place
 const JEUNE_J := 2.5                   # jours sans manger, et la famille a faim
 
@@ -38,6 +39,9 @@ var _lots := {}                        # type → parcelles libres, tant que rie
 var _vides := {}                       # type → bâtiments où personne n'habite ni ne va
 var _pousse := 0.0                     # s depuis le dernier chantier sorti de terre
 var _hauteurs := {}                    # maille → hauteur du sol
+var recoltes := [0.0]                  # nourriture que les paysans ont tirée des champs pour les habitants, un nombre par jour ; aujourd'hui en dernier
+var _midi := 0.0                       # s passées de ce jour
+var _partent := 0.0                    # s depuis le dernier paysan parti vers une autre zone
 var _t := 0.0
 var _du := 0.0                         # part d'unité déjà due à la réserve
 var _familles := 0                     # habitants que l'on ne voit pas : la famille de chacun
@@ -552,6 +556,7 @@ func debouche(p) -> Array:
 
 ## Il y est : rend ce qui est allé dans la réserve.
 func livrer(p) -> int:
+	recoltes[-1] += village.moudre(p.charge) * (100 - part) / 100.0
 	return _partager(p.charge, maison(p), p)
 
 
@@ -734,6 +739,11 @@ func avancer(dt: float) -> void:
 			_tenir(b, t, arrivees)
 	_compter()
 	_suivre_chacun(t)
+	_compter_les_jours(t)
+	if village.age >= 5:
+		_partent += t
+		if _partent >= Age5.PARTENT_J * Age.JOUR:
+			_partent = 0.0 if liberer() else _partent - VOIR_S
 
 
 ## Une maison : la faim, les arrivées, la suite de qui est mort.
@@ -811,6 +821,110 @@ func _besoins() -> Array:
 	for x in [["industrielle", Age5.FABRIQUE_POUR], ["commerciale", Age4.BOUTIQUE_POUR]]:
 		ordre.insert(0 if (int(tenus[x[0]]) + 1) * int(x[1]) <= fermes + logis else ordre.size(), x[0])
 	return ordre.filter(func(type): return ouvertes.has(type) and not vides(type).is_empty())
+
+
+# --- Les paysans en trop, dès l'Âge V -------------------------------------------------------------------------
+
+func _compter_les_jours(t: float) -> void:
+	_midi += t
+	while _midi >= Age.JOUR:
+		_midi -= Age.JOUR
+		recoltes.append(0.0)
+		if recoltes.size() > Age5.RECOLTES_J + 1:
+			recoltes.pop_front()
+
+
+## Habitants que les récoltes des derniers jours entiers nourrissent ; -1 tant qu'on ne le sait pas.
+func nourris() -> int:
+	if recoltes.size() <= Age5.RECOLTES_J:
+		return -1
+	return int(recoltes.slice(0, -1).reduce(func(n, x): return n + x, 0.0) / Age5.RECOLTES_J / Age3.REPAS)
+
+
+## Bâtiments habités de cette zone.
+func _habites(type: String) -> Array:
+	return village.batiments.values().filter(func(b): return b.type == Age3.ZONES[type].bat and b.fini and not vide(b))
+
+
+## Habitants de toutes les zones, quand chaque famille sera au complet.
+func bouches() -> int:
+	return Age3.ZONES.keys().reduce(func(n, type): return n + _habites(type).reduce(func(m, b): return m + famille_max(b), 0), 0)
+
+
+## Les fermes suffisent-elles, une de moins ? Il en reste une pour trois maisons, boutiques ou fabriques (deux sans la
+## Rotation des cultures), et leurs récoltes nourrissent toutes les familles, même au complet : personne n'aura faim.
+func en_trop(vers: Dictionary) -> bool:
+	var fermes := _habites("agricole")
+	var reste := fermes.size() - 1     # la dernière ne part jamais
+	var ville := 1 + Age3.ZONES.keys().reduce(func(n, type): return n + (_habites(type).size() if type != "agricole" else 0), 0) as int
+	return reste * (Age5.FERME_POUR if village.sait("5A4") else 2) >= ville \
+		and nourris() * float(reste) / fermes.size() >= bouches() - famille_max(fermes[0]) + famille_max(vers)
+
+
+## La zone la plus récente qui soit ouverte ; vide si elle date d'avant les boutiques.
+func recente() -> String:
+	var l := types().filter(func(type): return ouvertes.has(type) and int(Age3.ZONES[type].get("age", 3)) >= Age5.PARTENT_ZONE)
+	return l.back() if not l.is_empty() else ""
+
+
+## Ce qui retient les paysans aux champs ; vide si l'un d'eux peut partir. Sans compter : même si aucune ferme n'est de
+## trop, pour l'environnement de test.
+func retient(compter := true) -> String:
+	var type := recente()
+	if type == "":
+		return "Aucune zone plus récente n'est ouverte"
+	if _marches.is_empty():
+		return "Il faut un marché en service"
+	if village.crise.en_cours():
+		return "Pas pendant une crise"
+	if type == "industrielle" and village.industrie.manque() != "":
+		return "Les fabriques manquent de matières"
+	if _attendent(type).is_empty():
+		return "Aucun bâtiment vide : %s" % str(Age3.ZONES[type].nom).to_lower()
+	if not compter:
+		return "" if not _habites("agricole").is_empty() else "Aucune ferme n'est habitée"
+	if nourris() < 0:
+		return "Les récoltes se comptent encore"
+	return "" if en_trop(_attendent(type)[0]) else "Aucune ferme n'est de trop"
+
+
+## Bâtiments de cette zone où une famille peut emménager tout de suite.
+func _attendent(type: String) -> Array:
+	return vides(type).filter(func(b): return b.fini and village.en_service(b))
+
+
+## Un paysan en trop déménage avec sa famille dans la zone la plus récente, au plus court. Vrai s'il est parti.
+func liberer(compter := true) -> bool:
+	if retient(compter) != "":
+		return false
+	var monde: Monde = village.monde
+	var mieux := []                    # [distance, qui, où]
+	for p in village.gens.gens:
+		if p.habitant == 0 or p.prete > 0.0 or p.charge > 0 or maison(p).champ == 0:   # il rentre d'abord sa récolte
+			continue
+		for b in _attendent(recente()):
+			var d: float = maison(p).pos.distance_to(b.pos)
+			if (mieux.is_empty() or d < mieux[0]) and monde.zone(p.pos) == monde.zone(porte(b)):
+				mieux = [d, p, b]
+	if mieux.is_empty():
+		return false
+	_demenager(mieux[1], mieux[2])
+	return true
+
+
+## Toute la famille change de maison ; la ferme reste, vide, avec son champ.
+func _demenager(p, b: Dictionary) -> void:
+	var de := maison(p)
+	b.merge({"habitant": p.n, "membres": minf(de.membres, famille_max(b)), "nourri": de.nourri, "jeune": de.jeune}, true)
+	de.merge({"habitant": 0, "membres": 0.0, "nourri": 1.0, "jeune": 0.0, "deuil": 0.0}, true)
+	p.habitant = b.n
+	p.poste = 0
+	p.file.clear()
+	village.gens._lacher(p)
+	village.gens._commencer(p, _ordre_chez(b))
+	perimer()
+	_compter()
+	village._dire("demenage", {"p": p, "de": de, "b": b})
 
 
 # --- Pouvoirs, coup de main ----------------------------------------------------------------------------------
@@ -904,7 +1018,7 @@ func ecrire() -> Dictionary:
 		while mailles.get(c + Vector2i(n, 0), "") == type:
 			n += 1
 		z[type].append_array([c.x, c.y, n])
-	return {"zones": z, "ouvertes": ouvertes.keys(), "part": part, "vivres": vivres, "attente": attente.duplicate(), "appel": appel, "du": _du}
+	return {"zones": z, "ouvertes": ouvertes.keys(), "part": part, "vivres": vivres, "attente": attente.duplicate(), "appel": appel, "du": _du, "recoltes": recoltes.duplicate(), "midi": _midi, "partent": _partent}
 
 
 ## Absent d'une partie d'avant la version 10. À appeler une fois les bâtiments relus.
@@ -920,6 +1034,9 @@ func lire(d: Dictionary) -> void:
 	vivres = float(d.get("vivres", 0.0))
 	appel = float(d.get("appel", 0.0))
 	_du = float(d.get("du", 0.0))
+	recoltes = d.get("recoltes", [0.0]).map(func(x): return float(x))
+	_midi = float(d.get("midi", 0.0))
+	_partent = float(d.get("partent", 0.0))
 	for k in attente:
 		attente[k] = float((d.get("attente", {}) as Dictionary).get(k, 0.0))
 	_compter()

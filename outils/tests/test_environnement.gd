@@ -114,6 +114,9 @@ func _situations() -> void:
 						signe = es.provoquer("convoi") and v.contrats.signes == ["pierre"]
 						c.avancer(1.0)
 						check(nom + " : un second convoi sans attendre", signe and livrent.call() == 2, str(livrent.call()))
+						var au_champ: int = v.zones._habites("agricole").size()
+						var fabriques: int = v.zones._habites("industrielle").size()
+						check(nom + " : un paysan change de zone à la demande", es.provoquer("paysan") and v.zones._habites("agricole").size() == au_champ - 1 and v.zones._habites("industrielle").size() == fabriques and v.zones.vides("industrielle").is_empty(), str(es.evenements()).right(300))
 					check(nom + " : chaque bâtiment et chaque évolution", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
 				"veille":
 					check(nom + " : l'âge suivant peut se rechercher", restent.is_empty() and v.attend_passage() == "", "%s %s" % [restent, v.attend_passage()])
@@ -193,6 +196,7 @@ func _outils() -> void:
 	for r in Essai.Age5.LOINTAINES:
 		check("Âge V, la région de %s à la demande" % Essai.Age5.LOINTAINES[r][0], es.provoquer("region") and v.royaume.regions[-1] == r, str(v.royaume.regions))
 	check("et plus aucune ensuite", not es.provoquer("region") and v.royaume.regions.size() == 3)
+	check("Âge V, avant les fabriques, un paysan va tenir une boutique à la demande", v.zones.recente() == "commerciale" and es.provoquer("paysan") and v.zones.vides("agricole").size() == 1, str(es.evenements()).right(500))
 	check("dernier âge : on ne passe pas au suivant", es.dernier_age() and not es.passer() and c.passage == null)
 
 

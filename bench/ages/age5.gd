@@ -130,6 +130,10 @@ const POUVOIRS := {
 const GRANDE_J := 5.0
 const GRANDE := 2.0
 const MAITRE := ["Fabricant", "Fabricante"]
+# Les paysans en trop : une famille quitte les champs pour la zone la plus récente [PI].
+const PARTENT_J := 1.0                 # jours entre deux départs
+const PARTENT_ZONE := 4                # âge à partir duquel une zone les attire
+const RECOLTES_J := 2                  # jours entiers de récoltes que l'on regarde avant de laisser partir quelqu'un
 const FABRIQUE_POUR := 4               # maisons et fermes habitées : une fabrique de plus, et l'on s'y installe seul
 const RESERVES := [300, 1000, 3000]    # bois et fer que les fabriques vous laissent, au choix
 const RESERVE := 1000

@@ -496,6 +496,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s s'installe avec sa famille : %s. Un clic sur %s pour suivre sa vie." % [d.p.nom, str(camp.village.infos(d.b).nom).to_lower(), "elle" if d.p.femme else "lui"])
 			_portraits.erase(d.p.n)
 			_montre = REFAIRE
+		"demenage":
+			dire("%s et sa famille quittent les champs pour une %s.\nMoins de fermes suffisent à nourrir la ville." % [d.p.nom, str(camp.village.infos(d.b).nom).to_lower()])
+			_portraits.erase(d.p.n)
+			_montre = REFAIRE
 		"heritier":
 			dire("%s prend la suite dans la maison de famille." % d.p.nom)
 			_montre = REFAIRE

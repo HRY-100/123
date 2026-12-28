@@ -490,6 +490,8 @@ func _explication() -> String:
 					l.append(camp.hud._biens().replace("\n", ". ") + ".")
 			if v.zones.familles() + camp.gens.chez_eux() > 0:
 				l.append("Le marché a %s nourriture pour eux." % Village.milliers(int(v.zones.vivres)))
+				if v.age >= 5 and v.zones.nourris() >= 0:
+					l.append("Les récoltes nourrissent %s ; il en faudra pour %d quand toutes les familles seront au complet." % [_n(v.zones.nourris(), "habitant"), v.zones.bouches()])
 		"betes":
 			if not v.sait_capturer():
 				l.append("Pour l'instant, %s ne sait que chasser." % v.le_lieu())
