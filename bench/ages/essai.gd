@@ -385,6 +385,7 @@ func evenements() -> Array:
 		l.append(["foire", "Foire", "bien", "Une foire est déjà ouverte" if v.commerce.foire > 0.0 else halle])
 		l.append(["marchand", "Commande d'un marchand", "echange", halle])
 	if v.age >= 5:
+		l.append(["convoi", "Convoi d'un contrat", "charbon", "Il faut la Bourse en service" if v.actifs("halle").is_empty() else ""])
 		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
 		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut la Manufacture royale en service")])
 	l.append(["famille", "5 personnes de plus", "groupe", ""])
@@ -401,6 +402,7 @@ func provoquer(quoi: String) -> bool:
 		"grand_raid": return camp.combat.attaquer(Age4.PILLARDS)
 		"foire": v.commerce.ouvrir_foire()
 		"grande": v.industrie.ouvrir()
+		"convoi": v.contrats.presser()
 		"marchand":
 			var n: int = v.commerce.visiteurs.size()
 			v.commerce._inviter()
@@ -501,7 +503,7 @@ func empreinte() -> Dictionary:
 	for b in v.batiments.values():
 		types[b.type] = types.get(b.type, 0) + 1
 	return {"âge": v.age, "personnes": gens.nombre(), "habitants installés": gens.chez_eux(), "bâtiments": types, "évolutions": v.acquis.size(),
-		"routes": v.routes.mailles.size(), "zones": v.zones.mailles.size(), "réserve": gens.stock.duplicate()}
+		"routes": v.routes.mailles.size(), "zones": v.zones.mailles.size(), "réserve": gens.stock.duplicate(), "contrats": v.contrats.signes.duplicate()}
 
 
 ## Ce qu'il faut pour comprendre un problème, à coller dans un message ; aucun nom, aucun chemin de l'ordinateur.

@@ -617,7 +617,7 @@ func _menus() -> void:
 	await touche(KEY_ESCAPE)
 	# Gestion.
 	c.gens.stock.poterie = 12
-	for r in ["tissu", "bien", "livre"]:
+	for r in ["tissu", "bien", "livre", "charbon"]:   # le charbon n'arrive qu'à l'Âge V
 		c.gens.stock[r] = 0
 	c.gestion.ouvrir("evolutions")
 	await images(4)

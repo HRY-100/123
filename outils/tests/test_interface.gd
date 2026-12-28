@@ -15,6 +15,15 @@ const TOL := 2.5   # px
 
 var ok := 0
 var ko := 0
+var journal := Journal.new()
+
+
+## Les erreurs de script ne passent plus inaperçues : la suite d'une fonction arrêtée n'était pas regardée.
+class Journal extends Logger:
+	var erreurs: Array[String] = []
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == Logger.ERROR_TYPE_SCRIPT:
+			erreurs.append("%s:%d %s %s" % [file, line, code, rationale])
 
 
 func check(nom: String, cond: bool, detail := "") -> void:
@@ -27,6 +36,7 @@ func check(nom: String, cond: bool, detail := "") -> void:
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
+	OS.add_logger(journal)
 	Parties.dossier = "user://test_interface_parties/"
 	Preferences.chemin = "user://test_interface.cfg"
 	_echelle()
@@ -46,6 +56,8 @@ func _initialize() -> void:
 		await _zones()
 	if a.is_empty() or "gestion_camp" in a:
 		await _gestion_camp()
+	check("aucune erreur de script", journal.erreurs.is_empty(), str(journal.erreurs).left(300))
+	OS.remove_logger(journal)
 	print("TEST interface : %d réussis, %d échecs" % [ok, ko])
 	quit(1 if ko > 0 else 0)
 
@@ -462,7 +474,7 @@ func _camp() -> void:
 		for k in 400:
 			var q: Vector2 = c.village.caler(c.monde.site + Vector2.from_angle(k * 0.7) * (14.0 + k * 0.2))
 			if c.village.refus(type, q) == "":
-				c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
+				c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0, "charbon": 0}
 				b = c.village.fonder(type, q)
 				c.village.routes.desservir(b)
 				c.village.batir(b, 1, 9999.0)
@@ -503,7 +515,7 @@ func _zones() -> void:
 	await tailles("zones : l'outil", c.hud, courts, Callable(), libre)
 	c.commandes.pose = ""
 	z.ouvertes = {"agricole": true, "residentielle": true}
-	c.gens.stock = {"nourriture": 900, "bois": 90000, "pierre": 90000, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
+	c.gens.stock = {"nourriture": 900, "bois": 90000, "pierre": 90000, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0, "charbon": 0}
 	for k in 16:   # une rue où il y a de la place
 		var u := Vector2.from_angle(TAU * k / 16.0)
 		v.routes.poser(v.routes.trace(s + Vector2(0, 12), s + u * 14.0))
@@ -511,7 +523,7 @@ func _zones() -> void:
 		z.tracer("agricole", s + u * 55.0 - Vector2.ONE * 40.0, s + u * 55.0 + Vector2.ONE * 40.0)
 		if z.libres("agricole").size() > 3:
 			break
-	c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
+	c.gens.stock = {"nourriture": 900, "bois": 900, "pierre": 900, "or": 900, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0, "charbon": 0}
 	var p = c.gens.gens[0]
 	z._pousser("agricole")
 	z.installer([p], "agricole", s)

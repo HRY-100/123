@@ -3,7 +3,7 @@ extends RefCounted
 ## élevage, champs, pièges, ateliers, bateaux, chariots, palissade, et le passage à l'âge suivant.
 ## Dès l'Âge I, un bâtiment qu'aucune route ne relie à la grande tente est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, le commerce, l'impôt et les voisins de l'Âge III
-## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les fabriques dans industrie.gd, les zones et leurs habitants dans
+## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les contrats dans contrats.gd, les fabriques dans industrie.gd, les zones et leurs habitants dans
 ## zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville refaite rue par rue dans rues.gd, le château
 ## fort dans chateau.gd, le charbon, les régions lointaines et l'emprunt de l'Âge V dans royaume.gd, les textes et les
 ## nombres dans age1.gd à age5.gd.
@@ -20,6 +20,7 @@ const Zones := preload("res://bench/ages/zones.gd")
 const Crise := preload("res://bench/ages/crise.gd")
 const Rues := preload("res://bench/ages/rues.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
+const Contrats := preload("res://bench/ages/contrats.gd")
 const Chateau := preload("res://bench/ages/chateau.gd")
 const Royaume := preload("res://bench/ages/royaume.gd")
 const Industrie := preload("res://bench/ages/industrie.gd")
@@ -43,12 +44,14 @@ var monde: Monde:
 		rues.village = self
 		chateaux.village = self
 		commerce.village = self
+		contrats.village = self
 		royaume.village = self
 		industrie.village = self
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
 var commerce := Commerce.new()
+var contrats := Contrats.new()
 var zones := Zones.new()
 var crise := Crise.new()
 var rues := Rues.new()
@@ -1158,6 +1161,7 @@ func avancer(dt: float) -> void:
 	if age >= 4:
 		commerce.avancer(dt)
 	if age >= 5:
+		contrats.avancer(dt)
 		royaume.avancer(dt)
 		industrie.avancer(dt)
 	if sait("2A2"):
@@ -1681,7 +1685,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(),
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(),
 		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 
@@ -1697,6 +1701,7 @@ func lire(d: Dictionary) -> void:
 		charrette.par = int(charrette.par)
 	royaume.lire(d.get("royaume", {}))   # absent avant la version 17
 	industrie.lire(d.get("industrie", {}))   # absente avant la version 19
+	contrats.lire(d.get("contrats", {}))   # absents avant la version 20
 	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	routes.lire_ponts(d.get("ponts", []))
 	for c in d.acquis:

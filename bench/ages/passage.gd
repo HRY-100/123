@@ -185,7 +185,7 @@ static func _vers_la_renaissance(village, gens: Array) -> Array:
 	if n > 0:
 		o.append(["domaine", "La Ferme royale" if n == 1 else "Les Fermes royales", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % (("Elle a remplacé le moulin" if n == 1 else "Elles ont remplacé les moulins") if village.sait("4B2") else ("Elle a remplacé le grenier" if n == 1 else "Elles ont remplacé les greniers"))])
 	if not village.finis("halle").is_empty():
-		o.append(["halle", "La Bourse", "Elle a remplacé la Grande Halle : les foires et les commandes s'y tiennent maintenant."])
+		o.append(["halle", "La Bourse", "Elle a remplacé la Grande Halle : les foires et les commandes s'y tiennent maintenant. On y signe aussi des contrats : une livraison chaque jour, à prix fixe."])
 	if not village.finis("chantier_naval").is_empty():
 		o.append(["galion", "Le Grand arsenal naval", "Il a remplacé le chantier naval : la Construction navale y ouvrira les galions."])
 	if village.gens.combat.repaire.debout():

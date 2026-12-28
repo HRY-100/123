@@ -532,7 +532,7 @@ func _retour() -> void:
 	check("de quoi garder : deux fabriques, leurs ouvriers, une Grande commande, des biens faits", avant.fabriques.size() == 2 and avant.industrie[0] > 0 and ind.faits[-1] > 10 and avant.metiers.filter(func(x): return not x.is_empty() and "Ouvri" in x[1]).size() == 4, str(avant).left(500))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 19, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 20, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_tenir()

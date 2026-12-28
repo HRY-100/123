@@ -62,7 +62,7 @@ Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
 Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21).
-Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
+Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34) et les contrats de la Bourse (partie 35). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
@@ -1322,11 +1322,11 @@ Vérifié ici, sans carte graphique : la série entière, 4 054 contrôles, sans
 contrôle trop facile a été durci, et deux lignes de dessin inutiles ont été retirées, leur défaut étant remplacé par un autre : tous sont vus. Non vérifié : la fluidité sur votre PC, et une partie
 jouée à la main du début à la fin de l'âge.
 
-La zone industrielle et sa Grande commande sont dans la partie 34. **Pas encore là** : les contrats de la Bourse, le passage à l'Âge VI.
+La zone industrielle et sa Grande commande sont dans la partie 34, les contrats de la Bourse dans la partie 35. **Pas encore là** : le passage à l'Âge VI.
 
-## 34. La zone industrielle de l'Âge V (commencée à la demande du propriétaire le 28 décembre 2026, à valider)
+## 34. La zone industrielle de l'Âge V (validée par le propriétaire le 28 décembre 2026, avec tous ses nombres)
 
-La quatrième zone de `docs/ARBRE_DES_AGES.md`, son monument, la Manufacture royale, et son pouvoir, la Grande commande. Ce qui est marqué [PI] n'y était pas chiffré : ce sont mes propositions.
+La quatrième zone de `docs/ARBRE_DES_AGES.md`, son monument, la Manufacture royale, et son pouvoir, la Grande commande. Ce qui est marqué [PI] n'y était pas chiffré : ce sont mes propositions, acceptées telles quelles.
 
 ![Une rue de fabriques](ages/industrie5_rue.jpg)
 ![Les fabriques et leur fumée](ages/industrie5_fumee.jpg)
@@ -1375,4 +1375,54 @@ ouverture, equipe, matieres, commande, fiches, retour).
 Vérifié ici, sans carte graphique : la série entière, 4 171 contrôles, sans échec, en 9 min 49 s ; 68 défauts mis exprès dans des copies, 67 vus au premier passage. Pour le dernier, un contrôle trop facile a été
 durci : tous sont vus. Non vérifié : la fluidité sur votre PC, avec les fumées en plus, et une partie jouée à la main du début à la fin de l'âge.
 
-**Pas encore là** : les paysans en trop qui partent d'eux-mêmes vers la zone la plus récente, les contrats de la Bourse, le passage à l'Âge VI.
+Les contrats de la Bourse sont dans la partie 35. **Pas encore là** : les paysans en trop qui partent d'eux-mêmes vers la zone la plus récente, le passage à l'Âge VI.
+
+## 35. Les contrats de la Bourse (commencés à la demande du propriétaire le 28 décembre 2026, à valider)
+
+La fonction du marché à l'Âge V dans `docs/ARBRE_DES_AGES.md` : « une livraison chaque jour, à prix fixe : ce que votre terre n'a pas arrive quand même ». Ce qui est marqué [PI] n'y était pas : ce sont mes propositions.
+
+![Un convoi de charbon arrive à la Bourse](ages/bourse5_convoi.jpg)
+![Les contrats, à la Bourse](ages/bourse5_contrats.jpg)
+![Un convoi de fer](ages/bourse5_fer.jpg)
+![Le charbon dans Gestion](ages/bourse5_gestion.jpg)
+
+**Signer** : choisir la Bourse, puis la page « Contrats de livraison » du cadran. Un clic signe, un second clic rompt.
+
+| Ce que dit l'arbre | |
+|---|---|
+| Où | à la Bourse, à partir de l'Âge V |
+| Livraison | une par jour, sans rien refaire |
+| Prix | fixe : une fois et demie le prix normal, quel que soit le cours du jour |
+| Charbon | un contrat de charbon vaut un gisement pour une terre qui n'en a pas |
+
+| Mes propositions [PI] | |
+|---|---|
+| Matières | nourriture, bois, fer et charbon ; un contrat par matière, donc quatre à la fois au plus |
+| Un convoi | 200 de la matière, contre 60 pièces payées à la livraison ; rien à la signature |
+| Le charbon | son contrat demande Sciences, l'évolution qui le fait connaître. Il s'ajoute à la réserve et ne sert à rien avant les mines de l'Âge VI |
+| Le trajet | deux chariots chargés arrivent du bord de la carte, toujours du même côté pour une matière, déchargent 8 s devant la Bourse et repartent vides |
+| Pas assez de pièces, réserve de nourriture pleine, Bourse sans route | le convoi repart avec son chargement, vous ne payez rien, et le contrat continue le lendemain |
+| Rompre | sans frais et tout de suite : les convois en route font demi-tour. Signer de nouveau le même jour ne fait pas venir un second convoi |
+| Bourse démolie | tous les contrats s'arrêtent |
+| Revendre | ce qui vient d'un contrat se vend au prix du marché, sans le gain des Réseaux marchands ni de la foire, comme un lot acheté. Cela dure cinq jours après la dernière livraison, même si le contrat est rompu. Sinon, 100 bois payés 30 pièces par contrat se revendaient 43 pièces pendant une foire |
+
+- On voit ce qui arrive : du charbon en blocs avec une pelle, des troncs, des lingots et des barres de fer, des sacs de nourriture. À la livraison, « + 200 » monte au-dessus du convoi et « − 60 » au-dessus de la Bourse.
+- La fiche de la Bourse donne la liste des contrats et leur coût par jour. Chaque case du cadran dit où en est son convoi.
+- Gestion a un compteur de charbon dès qu'il y en a ; un clic dessus mène à la Bourse. Les pages Nourriture, Bois et Fer disent ce qu'un contrat apporte.
+- Quand Sciences ne trouve pas de charbon sous la ville, le message conseille maintenant le contrat. L'aide a une partie « Les contrats de la Bourse ».
+- L'environnement de test fait venir un convoi à la demande.
+- Sauvegarde au format 20. Une ville d'avant se rouvre, sans contrat.
+
+Fichiers : `bench/ages/contrats.gd` (nouveau : signer, rompre, convois, livraison), `age5.gd` (nombres et textes), `commerce.gd`, `cite.gd`, `gens.gd`, `village.gd`, `sauvegarde.gd` (règles), `dessin.gd` (chargements), `ordres.gd`, `hud.gd`,
+`gestion_camp.gd`, `fenetres.gd`, `passage.gd`, `essai.gd` (écran). Modèles : trois chargements dans `outils/blender/ages/age05_industrie.py`. Essai : `outils/tests/test_bourse.gd`, en six parties (tableau, signer, livrer,
+repartir, bourse, rouvrir).
+
+**Corrigé en chemin**
+
+- Un contournement : se faire livrer pendant une foire, rompre le contrat, puis revendre avec le gain. La règle des cinq jours le ferme.
+- L'essai de l'interface ne voyait pas les erreurs de script : 35 y passaient inaperçues depuis l'arrivée du charbon, dans l'essai seulement. Il les compte maintenant comme des échecs.
+
+Vérifié ici, sans carte graphique : la série entière, 4 298 contrôles, sans échec, en 10 min 17 s ; 86 défauts mis exprès dans des copies, tous vus, l'un d'eux après avoir durci un contrôle. Non vérifié : la fluidité sur votre PC, et une
+partie jouée à la main du début à la fin de l'âge.
+
+**Pas encore là** : les paysans en trop qui partent d'eux-mêmes vers la zone la plus récente, le passage à l'Âge VI.

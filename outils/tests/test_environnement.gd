@@ -107,6 +107,13 @@ func _situations() -> void:
 						check(nom + " : le marché est devenu la Grande Halle", v.actifs("halle").size() == 1)
 					if age >= 5:
 						check(nom + " : une Grande commande à la demande", es.provoquer("grande") and v.industrie.grande > 0.0 and not es.provoquer("grande"))
+						var livrent := func() -> int: return v.commerce.visiteurs.filter(func(x): return x.livre == "pierre").size()
+						var signe: bool = es.provoquer("convoi") and v.contrats.signes == ["pierre"]
+						c.avancer(1.0)
+						check(nom + " : un contrat de fer et son convoi à la demande", signe and livrent.call() == 1, str(livrent.call()))
+						signe = es.provoquer("convoi") and v.contrats.signes == ["pierre"]
+						c.avancer(1.0)
+						check(nom + " : un second convoi sans attendre", signe and livrent.call() == 2, str(livrent.call()))
 					check(nom + " : chaque bâtiment et chaque évolution", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
 				"veille":
 					check(nom + " : l'âge suivant peut se rechercher", restent.is_empty() and v.attend_passage() == "", "%s %s" % [restent, v.attend_passage()])
@@ -181,6 +188,8 @@ func _outils() -> void:
 	check("Âge IV, une commande à la demande", es.provoquer("marchand") and v.commerce.visiteurs.size() == cm + 1)
 	await ville(Fichier.AGES, "debut")
 	check("Âge V, pas de Grande commande sans la Manufacture royale", not es.provoquer("grande") and "Manufacture royale" in str(es.evenements()), str(es.evenements()))
+	v.retirer(v.finis("halle")[0])
+	check("Âge V, pas de convoi sans la Bourse", not es.provoquer("convoi") and "Il faut la Bourse" in str(es.evenements()) and v.contrats.signes.is_empty())
 	for r in Essai.Age5.LOINTAINES:
 		check("Âge V, la région de %s à la demande" % Essai.Age5.LOINTAINES[r][0], es.provoquer("region") and v.royaume.regions[-1] == r, str(v.royaume.regions))
 	check("et plus aucune ensuite", not es.provoquer("region") and v.royaume.regions.size() == 3)

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Le commerce de l'Âge IV, autour de la Grande Halle : les marchands de passage et leurs commandes, la foire et les
-## caravanes qu'elle attire, les boutiques et leurs clients. Sans affichage. Les textes et les nombres sont dans
-## age4.gd ; les prix et les voyages, dans cite.gd ; ceux qui tiennent les boutiques, dans zones.gd.
+## caravanes qu'elle attire, les boutiques et leurs clients ; à l'Âge V, les convois des contrats (contrats.gd). Sans
+## affichage. Les textes et les nombres sont dans age4.gd ; les prix et les voyages, dans cite.gd ; ceux qui tiennent les boutiques, dans zones.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
@@ -13,7 +13,7 @@ const CERCLE := 6                      # places autour de la halle
 const ETALS := 5.5                     # m entre ses murs et ces places : les étals de la foire tiennent entre les deux
 
 var village                            # village.gd
-var visiteurs: Array[Dictionary] = []  # venus d'ailleurs : une caravane de cite.gd, et {foire, veut : sa commande, but}
+var visiteurs: Array[Dictionary] = []  # venus d'ailleurs : une caravane de cite.gd, et {foire, veut : sa commande, livre : la matière d'un contrat, but}
 var commandes: Array[Dictionary] = []  # {n : le marchand, place : 0 ou 1, res, lots, prix, t : s qui restent}
 var foire := 0.0                       # s de foire qui restent
 var clients := {}                      # boutique → habitants qui y achètent
@@ -198,13 +198,13 @@ func _oublier(o: Dictionary) -> void:
 
 # --- Sur la route -----------------------------------------------------------------------------------------------
 
-func _venir(voulu: float, vers := "", veut := {}) -> void:
+func _venir(voulu: float, vers := "", veut := {}, livre := "") -> void:
 	var cite = village.cite
 	var b: Dictionary = village.actifs("halle")[0]
 	var de: Vector2 = cite.bord(voulu, cite._devant(b))
 	if de == Vector2.INF:
 		de = cite._devant(b)
-	var c := {"n": cite.numero(), "m": b.n, "vers": vers, "navire": false, "foire": vers != "", "plein": vers != "", "veut": veut, "etat": "vient", "pos": de, "but": _place(b), "cap": 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
+	var c := {"n": cite.numero(), "m": b.n, "vers": vers, "navire": false, "foire": vers != "", "plein": vers != "" or livre != "", "veut": veut, "livre": livre, "etat": "vient", "pos": de, "but": _place(b), "cap": 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
 	visiteurs.append(c)
 	cite._partir(c, c.but, "vient")
 
@@ -241,8 +241,11 @@ func _mener(c: Dictionary, dt: float) -> void:
 	c.vitesse = avant.distance_to(c.pos) / dt if dt > 0.0 and c.etat != "la" else 0.0
 
 
-## Une caravane achète pour ce que rapporte un voyage chez elle ; un marchand dit ce qu'il cherche.
+## Une caravane achète pour ce que rapporte un voyage chez elle ; un marchand dit ce qu'il cherche ; un convoi décharge.
 func _arriver(c: Dictionary) -> void:
+	if c.livre != "":
+		c.t = 0.0
+		return
 	if c.foire:
 		var n: int = village.cite.gain(c.vers)
 		encaisser(n)
@@ -275,7 +278,7 @@ func _fermer() -> void:
 
 func ecrire() -> Dictionary:
 	return {"foire": foire, "prochain": _prochain, "du": _du, "comptes": _comptes.duplicate(), "midi": _midi, "commandes": commandes.duplicate(true),
-		"visiteurs": visiteurs.map(func(c): return {"n": c.n, "m": c.m, "vers": c.vers, "plein": c.plein, "veut": c.veut, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "but": [c.but.x, c.but.y], "cap": c.cap})}
+		"visiteurs": visiteurs.map(func(c): return {"n": c.n, "m": c.m, "vers": c.vers, "plein": c.plein, "veut": c.veut, "livre": c.livre, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "but": [c.but.x, c.but.y], "cap": c.cap})}
 
 
 ## Absent d'une partie d'avant la version 15. À appeler une fois les chemins calculés, après cite.lire.
@@ -287,7 +290,7 @@ func lire(d: Dictionary) -> void:
 	_midi = float(d.get("midi", 0.0))
 	var numeros := {}
 	for e in d.get("visiteurs", []):
-		var c := {"n": village.cite.numero(), "m": int(e.m), "vers": str(e.vers), "navire": false, "foire": str(e.vers) != "", "plein": bool(e.plein), "veut": _commande(e.veut), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]),
+		var c := {"n": village.cite.numero(), "m": int(e.m), "vers": str(e.vers), "navire": false, "foire": str(e.vers) != "", "plein": bool(e.plein), "veut": _commande(e.veut), "livre": str(e.get("livre", "")), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]),
 			"but": Vector2(e.but[0], e.but[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
 		if c.foire and not Age3.VOISINES.has(c.vers):
 			continue

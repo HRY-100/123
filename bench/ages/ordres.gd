@@ -27,7 +27,7 @@ const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment su
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"],
 	["Formation", "formation", "Ranger les combattants choisis"], ["Zones", "zone", "Tracer les zones où l'on s'installe (V)"]]
-const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu", "bien": "bien", "livre": "livre"}
+const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu", "bien": "bien", "livre": "livre", "charbon": "charbon"}
 
 var camp
 var hud
@@ -294,7 +294,8 @@ func _refaire(cle: String) -> void:
 		for bien in _a_vendre():
 			_troquer(b, bien, false)
 	# Dès l'Âge II, le bâtiment principal a plusieurs pages : qui faire venir, l'âge en cours, puis ce qu'il reste des
-	# âges d'avant. Le marché en a deux : ce qui se vend, puis les caravanes ; la Grande Halle, une de plus.
+	# âges d'avant. Le marché en a deux : ce qui se vend, puis les caravanes ; la Grande Halle, une de plus,
+	# et la Bourse, encore une.
 	var pages := []
 	if b.type == "tente" and camp.village.age > 1:
 		pages = ["Habitants,\ncombattants"]
@@ -321,6 +322,10 @@ func _refaire(cle: String) -> void:
 		for p in Age3.POUVOIRS:
 			if Age3.POUVOIRS[p].zone in camp.village.zones.types() and Age3.ZONES[Age3.POUVOIRS[p].zone].monument == ("halle" if est_halle else b.type):
 				_pouvoir(p, pages.size() - 1 if est_halle else 0)
+	if b.get("halle", false) and camp.village.age > 4:
+		pages.append("Contrats\nde livraison")
+		for res in Age5.CONTRATS:
+			_contracter(res, pages.size() - 1)
 	if b.type == "banque":
 		_preter(b)
 	if b.type == "tente" and Village.SUIVANT.has(camp.village.age):
@@ -351,6 +356,39 @@ func _livrer(place: int, page: int) -> void:
 				camp.village.zones.jours(o.t), "\n" + c.refuse(o) if c.refuse(o) != "" else ""],
 		func(): return {}, "", page)
 	_toutes[-1].gagne = func() -> int: return int(c.commande_en(place).get("prix", 0))
+
+
+## Signer un contrat, ou le rompre : la case d'un contrat signé reste enfoncée.
+func _contracter(res: String, page: int) -> void:
+	var c = camp.village.contrats
+	_case(RECHERCHER, func(): return "Contrat\n%d %s" % [c.combien(), Village.nom_res(res)],
+		func():
+			if c.signe(res):
+				c.rompre(res)
+			elif not c.signer(res):
+				hud.dire(c.refuse(res) + "."),
+		func(): return "choisi" if c.signe(res) else ("verrou" if c.refuse(res) != "" else ""),
+		_aide_contrat.bind(res), func(): return {"or": c.prix(res)}, "contrat>" + res, page)
+
+
+func _aide_contrat(res: String) -> String:
+	var c = camp.village.contrats
+	var nom := Village.nom_res(res)
+	var t := "Contrat de %s%s\nUn convoi en apporte %d chaque jour, contre %s pièces :\n%s fois le prix normal, toujours le même." % [nom, ", signé" if c.signe(res) else "", c.combien(), Village.milliers(c.prix(res)), _decimal(Age5.CONTRAT_FOIS)]
+	if res == "charbon":
+		var nb: int = camp.village.royaume.charbon.size()
+		t += "\nIl compte partout comme un gisement%s. Le charbon livré attend les mines de l'Âge VI." % ("" if nb == 0 else " ; votre terre en a déjà %d" % nb)
+	if not c.signe(res):
+		return t + ("\n" + c.refuse(res) if c.refuse(res) != "" else "\nLe premier part dès la signature. Le contrat se rompt quand on veut, sans rien devoir.")
+	return t + "\n%s\nUn clic rompt le contrat : les convois en route font demi-tour." % suite(res)
+
+
+## Où en est ce contrat.
+func suite(res: String) -> String:
+	var l: Array = camp.village.contrats.convois(res)
+	if l.any(func(x): return x.etat == "la"):
+		return "Un convoi décharge devant la Bourse."
+	return "Un convoi est en route." if not l.is_empty() else "Le prochain convoi part dans moins d'un jour."
 
 
 ## Ce que l'on peut lancer depuis ce monument, une fois tous les quinze jours.
@@ -429,7 +467,7 @@ func _aide_marche(b: Dictionary, res: String, achat: bool) -> String:
 	var plus := ""
 	if not achat and cite.reseaux() > 1.0:
 		var foire: bool = camp.village.commerce.foire > 0.0
-		plus = ", + 50 % par les Réseaux marchands" + (", × 2 par la foire" if foire else "") if not cite.achetes.has(res) \
+		plus = ", + 50 % par les Réseaux marchands" + (", × 2 par la foire" if foire else "") if not cite.achete(res) \
 			else ", sans le gain des Réseaux marchands%s : vous en avez acheté" % (" ni celui de la foire" if foire else "")
 	var atelier := ""
 	if Age4.BIENS.has(res):

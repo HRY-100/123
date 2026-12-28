@@ -421,7 +421,8 @@ if AGE == 4:
 if AGE == 5:
     SIMPLES = [("HOTEL_DE_VILLE", renaissance.hotel_de_ville), ("GALION", royaume.galion), ("GALION_VOILURE", royaume.galion_voilure),
                ("MINERAI", royaume.minerai), ("CHARBON", royaume.charbon), ("CANON", poudre.canon), ("CANON_TUBE", poudre.canon_tube), ("CANON_ROUE", poudre.canon_roue),
-               ("FORT_MUR", poudre.fort_mur), ("FORT_PORTE", poudre.fort_porte), ("FORT_TOUR", poudre.fort_tour), ("FORT_DONJON", poudre.fort_donjon)]
+               ("FORT_MUR", poudre.fort_mur), ("FORT_PORTE", poudre.fort_porte), ("FORT_TOUR", poudre.fort_tour), ("FORT_DONJON", poudre.fort_donjon),
+               ("CHARGE_BOIS", industrie.charge_bois), ("CHARGE_FER", industrie.charge_fer), ("CHARGE_CHARBON", industrie.charge_charbon)]
     BATIMENTS = [("FERME_ROYALE", renaissance.ferme_royale), ("BOURSE", renaissance.bourse), ("FERMETTE", renaissance.fermette), ("FERMETTE_B", renaissance.fermette_b),
                  ("LOGIS", renaissance.logis), ("LOGIS_B", renaissance.logis_b), ("LOGIS_ETAGE", renaissance.logis_etage), ("LOGIS_ETAGE_B", renaissance.logis_b_etage),
                  ("MAISON", renaissance.maison), ("MAISON_ETAGE", renaissance.maison_etage), ("BOUTIQUE", renaissance.drapier), ("BOUTIQUE_B", renaissance.apothicaire),

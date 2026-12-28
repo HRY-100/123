@@ -518,7 +518,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			var note: String = camp.village.note(d.code)
 			if d.code == "5A1":
 				var nb: int = camp.village.royaume.charbon.size()
-				note = ("Pas de charbon sur cette terre." if nb == 0 else ("1 gisement de charbon est marqué sur la carte." if nb == 1 else "%d gisements de charbon sont marqués sur la carte." % nb)) + "\n" + note
+				note = ("Pas de charbon sur cette terre : un contrat à la Bourse le remplacera." if nb == 0 else ("1 gisement de charbon est marqué sur la carte." if nb == 1 else "%d gisements de charbon sont marqués sur la carte." % nb)) + "\n" + note
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
 		"caravane" when d.c.genre == "explorateur":
 			dire("L'explorateur part à la recherche d'une région et de son port.")
@@ -563,6 +563,15 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Commande livrée : %s, contre %s pièces." % [_demande(d.o), Village.milliers(d.o.prix)])
 		"commande_perdue":
 			dire("Le marchand n'attend plus : il repart sans %s." % _demande(d.o))
+		"contrat":
+			dire("Contrat signé : %d %s chaque jour, contre %s pièces." % [camp.village.contrats.combien(), Village.nom_res(d.res), Village.milliers(camp.village.contrats.prix(d.res))] if d.signe else "Contrat rompu : plus de convois de %s." % Village.nom_res(d.res))
+		"contrats_finis":
+			dire("Plus de Bourse : les contrats sont rompus.")
+		"livraison":
+			_flottants.append({"combien": d.nb, "res": d.res, "t": 0.0, "pos": d.c.pos})
+			_flottants.append({"combien": -d["or"], "res": "or", "t": 0.0, "pos": camp.village.finis("halle")[0].pos})
+		"livraison_refusee":
+			_dire_une_fois("Un convoi de %s repart avec son chargement : %s." % [Village.nom_res(d.res), d.raison])
 		"alliance":
 			dire("Alliance avec %s : %d défenseurs viendront à chaque raid, et la taxe disparaît." % [_cite(d.vers), Age3.RENFORTS], 6.0)
 			_montre = REFAIRE
@@ -1090,12 +1099,15 @@ func _etat_zone(type: String) -> String:
 	return "\n".join(l)
 
 
-## La foire en cours et les marchands qui attendent devant la Grande Halle.
+## La foire en cours, les marchands qui attendent devant la Grande Halle, les contrats signés à la Bourse.
 func _etat_halle() -> String:
 	var c = camp.village.commerce
 	var t: String = "\nFoire : ventes × 2, encore " + camp.village.zones.jours(c.foire) if c.foire > 0.0 else ""
 	for o in c.commandes:
 		t += "\nUn marchand cherche %s : encore %s" % [_demande(o), camp.village.zones.jours(o.t)]
+	var ct = camp.village.contrats
+	if not ct.signes.is_empty():
+		t += "\nContrat%s : %s\n%d %spar jour, %s pièces" % ["s" if ct.signes.size() > 1 else "", ", ".join(ct.signes.map(func(r): return Village.nom_res(r))), ct.combien(), "de chaque " if ct.signes.size() > 1 else "", Village.milliers(ct.par_jour())]
 	return t
 
 

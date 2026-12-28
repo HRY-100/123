@@ -500,7 +500,7 @@ func _garder() -> void:
 	garnir()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 19 and Fichier.AGES == 5 and Fichier.age(Fichier.lire()) == 5)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 20 and Fichier.AGES == 5 and Fichier.age(Fichier.lire()) == 5)
 	attendre(func(): return v.rues.faites >= 1, JOUR * 5.0, 1.0)   # la première rue de fermes, avant les autres zones
 	c.avancer(10.0)
 	v.rues.pause = true

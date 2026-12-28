@@ -195,3 +195,47 @@ def fabrique_b(m, d, r):
         for (h, e) in ((0.25, 0.26), (1.55, 0.04)):
             m.barre((a - 0.05, b - e, h), (a + 1.45, b - e, h), 0.03, METAL, 5)
     _tonneau(m, 3.0, 4.3)
+
+
+# --- Ce que porte un chariot des contrats : le plateau est à 0,66 m, ses côtés à 1,1 m ----------------------------------
+
+def _cordes(m, ys, l, z):
+    """Deux cordes passées sur le chargement."""
+    for y in ys:
+        for s in (-1, 1):
+            m.barre((s * 0.56, y, 1.08), (s * l, y, z), 0.016, "corde", 4)
+        m.barre((-l, y, z), (l, y, z), 0.016, "corde", 4)
+
+
+def charge_bois(m, d, r):
+    """Des poutres équarries et des planches, plus longues que le chariot."""
+    for (k, n) in ((0, 4), (1, 3)):
+        for i in range(n):
+            e = r.uniform(-0.12, 0.12)
+            m.boite(((i - (n - 1) * 0.5) * 0.255, 0.42 + e, 0.79 + 0.235 * k), (0.235, 2.3, 0.225), "bois_brut" if (i + k) % 3 == 2 else "bois_taille", 0.015)
+    for i in range(2):
+        for k in range(3):
+            m.boite(((i - 0.5) * 0.3 + 0.015 * k, 0.35 + r.uniform(-0.1, 0.1), 1.19 + 0.05 * k), (0.28, 2.1, 0.042), "bois_taille", 0.006)
+    _cordes(m, (-0.45, 0.65), 0.36, 1.33)
+
+
+def charge_fer(m, d, r):
+    """Des gueuses en travers, des barres en long : le fer d'une forge lointaine."""
+    for k in range(3):
+        for i in range(6 - k):
+            _gueuse(m, r.uniform(-0.025, 0.025), -0.55 + 0.12 * k + 0.25 * i, 0.74 + 0.155 * k, 0.96)
+    for i in range(5):
+        m.barre((-0.24 + 0.12 * i, -0.62, 1.2), (-0.24 + 0.12 * i, 1.35 + r.uniform(-0.1, 0.12), 1.2), 0.05, METAL, 6)
+    _cordes(m, (-0.35, 0.55), 0.34, 1.26)
+
+
+def charge_charbon(m, d, r):
+    """Du charbon de terre en vrac, en dôme au-dessus des ridelles, et la pelle plantée dedans."""
+    m.boite((0, 0.05, 0.84), (1.06, 1.6, 0.36), "charbon", 0.05)
+    for i in range(74):
+        (a, k) = (r.uniform(0.0, 2.0 * math.pi), math.sqrt(r.uniform(0.0, 1.0)))
+        e = (r.uniform(0.7, 1.25), r.uniform(0.7, 1.25), r.uniform(0.6, 0.95))
+        p.rocher(m, r, (0.42 * k * math.cos(a), 0.05 + 0.68 * k * math.sin(a), 1.02 + 0.34 * (1.0 - k * k)), r.uniform(0.08, 0.145), "charbon", e, False, 0.4)
+    m.barre((0.12, 0.3, 1.2), (0.42, 0.75, 2.0), 0.022, "bois_taille", 5)
+    m.barre((0.36, 0.78, 2.02), (0.48, 0.72, 1.98), 0.02, "bois_taille", 5)
+    m.boite((0.11, 0.28, 1.17), (0.22, 0.05, 0.3), METAL, 0.01, 0.3)

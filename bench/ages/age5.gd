@@ -1,9 +1,8 @@
 extends RefCounted
 ## Âge V : le passage, la ville refaite rue par rue dans les matières de la Renaissance, puis les évolutions et les
 ## bâtiments, l'armée comprise. Noms, conditions, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
-## (outils/tests/test_age5.gd, test_ville5.gd et test_armee5.gd comparent). Les nombres du passage, de la ville
-## et de l'armée ont été validés le 28 décembre 2026 ; ceux de la zone industrielle sont proposés [PI]. Les contrats de la
-## Bourse viendront ensuite.
+## (outils/tests/test_age5.gd, test_ville5.gd et test_armee5.gd comparent). Les nombres du passage, de la ville, de
+## l'armée et de la zone industrielle ont été validés le 28 décembre 2026 ; ceux des contrats sont proposés [PI].
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -33,7 +32,7 @@ const EVOS := {
 }
 
 const NOTES := {
-	"5A1": "La forge devient Fonderie royale et l'arsenal Fonderie d'artillerie, au même endroit. Le minerai rapporté donne deux fois plus de fer. Le charbon attend les mines de l'Âge VI ; on ne bâtit pas dessus. Certaines terres n'en ont pas.",
+	"5A1": "La forge devient Fonderie royale et l'arsenal Fonderie d'artillerie, au même endroit. Le minerai rapporté donne deux fois plus de fer. Le charbon attend les mines de l'Âge VI ; on ne bâtit pas dessus. Certaines terres n'en ont pas : un contrat à la Bourse le remplace.",
 	"5A2": "Vaut pour tout ce qui se fabrique. Avec la Production manufacturière, l'atelier devient Manufacture royale.",
 	"5A3": "Ouvre la manufacture de tissus. Avec les Mécanismes, l'atelier devient Manufacture royale, au même endroit.",
 	"5A4": "Une ferme suffit pour trois maisons au lieu de deux : les nouveaux venus prennent un autre métier.",
@@ -163,6 +162,14 @@ const CHARBON := 3                     # gisements au plus
 const CHARBON_SANS := 5                # une terre sur … n'en a pas
 const CHARBON_LOIN := [60.0, 260.0]    # de l'hôtel de ville (m)
 const CHARBON_R := 7.0                 # place gardée autour (m)
+
+# --- Les contrats de la Bourse -----------------------------------------------------------
+## Le charbon, une livraison par jour et 1,5 fois le prix normal : l'arbre. Les autres matières, et ce que porte un
+## convoi, sont proposés [PI].
+const CONTRATS := ["nourriture", "bois", "pierre", "charbon"]
+const CONTRAT_FOIS := 1.5
+const CONTRAT_LOTS := 2                # lots du marché par convoi
+const DECHARGE_S := 8.0                # devant la Bourse
 
 # --- L'explorateur et les galions [PI] -----------------------------------------------------
 ## Régions lointaines : nom de leur port, vers où (angle), jours de voyage au-delà du bord, pièces par voyage d'une

@@ -284,6 +284,7 @@ func parcourir() -> void:
 			while _en_route and camp.combat.en_cours() and t < PATIENCE_J:
 				await _jours(0.25)
 				t += 0.25
+		essai.provoquer("convoi")
 		if essai.provoquer("foire"):
 			await _jours(1.0)
 		if essai.provoquer("grande"):

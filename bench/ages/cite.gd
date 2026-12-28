@@ -44,7 +44,12 @@ static func valeur(res: String) -> float:
 ## Pièces reçues pour un lot vendu maintenant. Le prix bouge d'abord, et le gain des Réseaux marchands et des foires
 ## ne va pas à ce que l'on a acheté : le revendre ne rapporte jamais.
 func prix_vente(res: String) -> int:
-	return maxi(1, floori(valeur(res) * maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE)) * (1.0 - taxe()) * (reseaux() * village.commerce.ventes() if not achetes.has(res) else 1.0)))
+	return maxi(1, floori(valeur(res) * maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE)) * (1.0 - taxe()) * (reseaux() * village.commerce.ventes() if not achete(res) else 1.0)))
+
+
+## On en a acheté, au marché ou par contrat.
+func achete(res: String) -> bool:
+	return achetes.has(res) or village.contrats.a_livre(res)
 
 
 ## Ce que les Réseaux marchands ajoutent à chaque vente.

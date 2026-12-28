@@ -102,6 +102,8 @@ const MATS_GALION := [[Vector3(0.0, 1.05, 0.0), 1.0], [Vector3(0.0, 1.97, 3.55),
 const LONG_GALION := 12.6
 const MINERAI := "age_05/AGE05_MINERAI"          # les rochers, dès l'Âge V
 const CHARBON := "age_05/AGE05_CHARBON"
+## Ce que portent les convois des contrats ; la nourriture va dans des sacs.
+const CONTRATS := {"bois": "age_05/AGE05_CHARGE_BOIS", "pierre": "age_05/AGE05_CHARGE_FER", "charbon": "age_05/AGE05_CHARGE_CHARBON"}
 const AILES := "age_04/AGE04_AILES"
 const MOYEU := Vector3(0.0, 6.55, 2.95)          # du moulin, où tournent ses ailes
 const VEINE := 2.6                    # terre nue autour d'un gisement de charbon (m)
@@ -215,7 +217,7 @@ func _lire_modeles() -> void:
 		l += Age5.BATS.values()
 		for t in Age5.IMMEUBLES:
 			l.append(camp.village.refait(t, 5).merged(Age5.IMMEUBLES[t], true))
-		for nom in [GALION, GALION_VOILURE, MINERAI, CHARBON]:
+		for nom in [GALION, GALION_VOILURE, MINERAI, CHARBON] + CONTRATS.values():
 			_maille(nom)
 	for info in l:
 		if not info.has("modele"):
@@ -1362,7 +1364,7 @@ func _caravanes(dt: float) -> void:
 		var cap: float = c.cap
 		for x in v.chars:
 			x.noeud.visible = la
-			_tirer(x, devant, cap, 4.0 if x == v.chars[0] else 5.2, "sacs" if c.get("plein", c.etat != "charge") else "", c.vitesse, dt)
+			_tirer(x, devant, cap, 4.0 if x == v.chars[0] else 5.2, CONTRATS.get(c.get("livre", ""), "sacs") if c.get("plein", c.etat != "charge") else "", c.vitesse, dt)
 			cap = x.noeud.rotation.y
 			devant = x.pos
 
@@ -1438,7 +1440,7 @@ func _tirer(o: Dictionary, ou: Vector2, cap: float, loin: float, charge: String,
 	if charge != "" and charge != o.porte:   # le bois et la pierre se reconnaissent ; le reste va dans des sacs
 		o.porte = charge
 		var vrac: String = Monde.GENRES[charge].charge if charge in ["arbre", "pierre"] else ""
-		o.charge.mesh = Corps._objet(vrac) if vrac != "" else _maille(CHARGEMENT)
+		o.charge.mesh = Corps._objet(vrac) if vrac != "" else _maille(charge if charge in CONTRATS.values() else CHARGEMENT)
 		o.charge.scale = Vector3.ONE * (2.0 if vrac != "" else 1.0)
 		o.charge.position.y = 0.8 if vrac != "" else 0.0
 		o.charge.rotation.y = PI * 0.5 if vrac != "" else 0.0

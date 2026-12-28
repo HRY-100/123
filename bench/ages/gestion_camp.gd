@@ -348,6 +348,8 @@ func reserves() -> Array:
 	var o := []
 	for k in RES:
 		o.append([PlanCamp.CALQUES[k].ic, Kit.nombre(camp.gens.stock[RES[k]]), PlanCamp.CALQUES[k].nom, choisir.bind(k)])
+	if camp.gens.stock.charbon > 0:
+		o.append(["charbon", Kit.nombre(camp.gens.stock.charbon), "Charbon livré par contrat : il attend les mines de l'Âge VI", _voir_atelier.bind("charbon")])
 	# Dès trois sortes d'objets, ils tiennent en un seul bouton : l'en-tête n'a pas la place de tous.
 	var faits := OBJETS.keys().filter(func(k): return k != "or" and camp.gens.stock[k] > 0)
 	if faits.size() > 2:
@@ -362,11 +364,11 @@ func reserves() -> Array:
 	return o
 
 
-## L'atelier d'où vient cet objet ; pour l'or, le marché, ou l'atelier qui fait les échanges.
+## L'atelier d'où vient cet objet ; pour l'or, le marché, ou l'atelier qui fait les échanges ; pour le charbon, la Bourse.
 func _voir_atelier(objet: String) -> void:
 	var v = camp.village
-	for b in (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie") + v.finis("manufacture_tissus"):
-		if objet == v.objet_de(b.type) or objet == "or" and b.type in ["marche", "poterie", "tissage"]:
+	for b in v.finis("halle") if objet == "charbon" else (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie") + v.finis("manufacture_tissus"):
+		if objet == v.objet_de(b.type) or objet == "charbon" or objet == "or" and b.type in ["marche", "poterie", "tissage"]:
 			voir_objet(b.n)
 			return
 
@@ -457,6 +459,8 @@ func _explication() -> String:
 				ch.rapporte[RES[calque]], " ; hier : %d" % ch.hier[RES[calque]] if ch.hier.has(RES[calque]) else ""])
 			if calque == "nourriture":
 				l.append("%s sait en garder %d%s." % [ch._maj(v.le_lieu()), v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
+			if v.contrats.signe(RES[calque]):
+				l.append("Un contrat en apporte %d chaque jour, contre %s pièces." % [v.contrats.combien(), Village.milliers(v.contrats.prix(RES[calque]))])
 		"logement":
 			var armes: int = camp.gens.combattants().size()
 			l.append("%s%s, %d places." % [_n(v.a_loger(), "personne"), " dont " + _n(armes, "combattant") if armes > 0 else "", v.logements()])
@@ -464,6 +468,8 @@ func _explication() -> String:
 				l.append("Les villages nourrissent et logent %d habitants de plus." % v.cite.domaines())
 			if v.cite.percoit():
 				l.append("L'impôt rapporte %d pièces par jour." % roundi(v.cite.impots()))
+			if v.contrats.par_jour() > 0:
+				l.append("Les contrats de la Bourse coûtent %s pièces par jour." % Village.milliers(v.contrats.par_jour()))
 			if v.royaume.du > 0:
 				l.append("La banque attend encore %s pièces, %d par jour." % [Village.milliers(v.royaume.du), v.royaume.par_jour()])
 		"zones":

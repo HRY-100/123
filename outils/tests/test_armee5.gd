@@ -583,7 +583,7 @@ func _reprendre() -> void:
 	# Une ville d'avant l'armée de l'Âge V : leur fort de pierre reçoit ses bastions.
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 19, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 20, str(d.version))
 	d["version"] = 17
 	d.combat.repaire.erase("bastion")
 	for e in d.combat.get("pillards", []):

@@ -84,7 +84,7 @@ var monde: Monde
 var village: Village
 var combat: Combat
 var gens: Array[Personne] = []
-var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0}
+var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0, "charbon": 0}
 var lances: Array[Dictionary] = []     # en l'air : {de, animal, t}
 var sur := Callable()                  # (événement, données) : affichage et interface
 var _numero := 1                       # de la prochaine personne ; celui d'un mort ne resservira pas
