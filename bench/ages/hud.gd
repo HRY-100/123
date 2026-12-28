@@ -422,10 +422,18 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"raid":
 			var fer: int = camp.combat.pillards.filter(func(x): return x.armure and not x.garde).size()
 			var et := ", dont %d en armure" % fer if fer > 0 else ""
+			if d.canons > 0:
+				et += (", avec un canon" if d.canons == 1 else ", avec %d canons" % d.canons)
 			if d.grand:
 				dire("Grand raid ! %d pillards arrivent %s%s.\nIls viennent abattre %s : défendez-le." % [d.nb, d.cote, et, camp.village.maison()], 9.0)
 			else:
 				dire("Raid ! %d pillards arrivent %s%s.\nIls viennent %sprendre vos réserves." % [d.nb, d.cote, et, ("de leur fort " if camp.combat.repaire.pierre else "de leur repaire ") if d.repaire else ""], 7.0)
+		"canon" when d.has("x"):   # ceux des pillards
+			var au_mur: bool = d.x.mur > 0
+			_dire_une_fois("Les pillards bombardent %s, hors de portée de ses tirs.\nAllez à leurs canons : leurs servants se battent mal." % ("le rempart" if au_mur else camp.village.chateaux.le_nom()), 60.0)
+		"chateau_tombe":
+			dire("%s est en ruine : ceux qui s'y abritaient sont dehors.\nClic droit sur ses murs avec des travailleurs pour finir de les rebâtir : rien n'est à repayer." % _maj(camp.village.chateaux.le_nom()), 10.0)
+			_montre = REFAIRE
 		"raid_fini" when not d.get("grand", false):   # « crise_finie » le dira
 			dire(_fin_du_raid(d), 7.0)
 		"crise":
@@ -453,7 +461,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Le %s des pillards est détruit.\nPlus aucun raid ne viendra." % ("fort" if camp.combat.repaire.pierre else "repaire"), 9.0)
 			_montre = REFAIRE
 		"repaire_refait":
-			dire("Les pillards ont rebâti leur repaire en pierre, %s.\nSeule la bombarde perce ces murs." % camp.combat.du_cote(camp.combat.repaire.pos), 9.0)
+			var ici: String = camp.combat.du_cote(camp.combat.repaire.pos)
+			dire("Les pillards ont donné des bastions à leur fort, %s.\nSeuls la bombarde et le canon entament ces murs, trois fois moins vite que la pierre." % ici if camp.combat.repaire.bastion else "Les pillards ont rebâti leur repaire en pierre, %s.\nSeule la bombarde perce ces murs." % ici, 9.0)
 			_montre = REFAIRE
 		"mort":
 			dire("%s est mort%s au combat." % [d.p.nom, "e" if d.p.femme else ""])
@@ -976,8 +985,8 @@ func _chose(o: Dictionary) -> void:
 					Kit.nombre(ceili(m.vie)), Kit.nombre(int(Repaire.plein(m))), _pluriel(camp.combat.repaire.gardes().size(), "garde") + (" en armure" if camp.combat.repaire.pierre else ""), "le donjon du chef" if camp.combat.repaire.pierre else "la maison du chef"] if not m.is_empty() else ""
 		"pillard":
 			var qui = camp.combat.pillard(o.n)
-			titre = ("Garde du fort" if camp.combat.repaire.pierre else "Garde du repaire") if qui and qui.garde else ("Pillard en armure" if qui and qui.armure else "Pillard")
-			ic = "arc" if qui and qui.garde else ("armure" if qui and qui.armure else "massue")
+			titre = ("Garde du fort" if camp.combat.repaire.pierre else "Garde du repaire") if qui and qui.garde else (("Canonnier" if qui.canon else "Pillard") + (" en armure" if qui.armure else "") if qui else "Pillard")
+			ic = ("mousquet" if camp.combat.repaire.bastion else "arc") if qui and qui.garde else ("canon" if qui and qui.canon else ("armure" if qui and qui.armure else "massue"))
 			detail = func() -> String:
 				var x = camp.combat.pillard(o.n)
 				return "%d points de vie sur %d%s\n%s" % [ceili(x.vie), int(x.plein()), "  ·  armure" if x.armure and x.garde else "", camp.combat.activite(x)] if x else ""
@@ -1024,13 +1033,13 @@ func _cloche(b: Dictionary) -> Control:
 	var r := Kit.rangee(8)
 	for x in [["Sonner l'alarme", "Tous ceux qui n'ont pas d'arme, à moins de %d m, courent s'y abriter.\nIls ressortent seuls à la fin du raid et reprennent leur travail." % int(Age4.CLOCHE), func():
 			if not camp.village.en_service(b):
-				dire("Le château est inactif : %s." % camp.village.defaut(b))
+				dire("%s : %s." % ["La forteresse est inactive" if camp.village.chateaux.bastionne() else "Le château est inactif", camp.village.defaut(b)])
 				return
 			var n: int = camp.village.chateaux.sonner(b)
-			dire("%s s'abriter au château." % ("1 personne court" if n == 1 else "%d personnes courent" % n) if n > 0 else ("Le château est plein." if camp.village.chateaux.places(b) == 0 else "Personne à mettre à l'abri près du château."))],
+			dire("%s s'abriter %s." % ["1 personne court" if n == 1 else "%d personnes courent" % n, camp.village.chateaux.au()] if n > 0 else (camp.village.chateaux.complet() if camp.village.chateaux.places(b) == 0 else "Personne à mettre à l'abri dans les environs."))],
 		["Faire sortir", "Chacun ressort et reprend son travail", func():
 			if camp.village.chateaux.sortir(b) == 0:
-				dire("Personne n'est à l'abri dans ce château.")]]:
+				dire("Personne n'est à l'abri ici.")]]:
 		var bt := Kit.bouton(x[0], x[2], 190.0 * cadran.e, 36.0 * cadran.e)
 		bt.focus_mode = Control.FOCUS_NONE
 		bt.add_theme_font_size_override("font_size", roundi(15.0 * cadran.e))
@@ -1159,9 +1168,13 @@ func _etat_batiment(b: Dictionary) -> String:
 			var dedans: int = v.chateaux.abrites(b).size()
 			var viennent: int = v.chateaux.attendus(b).size() - dedans
 			return "%s : une volée toutes les %d s, jusqu'à %d m\nÀ l'abri : %s sur %d%s" % [_pluriel(v.chateaux.tireurs(b), "tireur"), int(Age4.VOLEE_S), int(Age4.REGION), _pluriel(dedans, "personne"), Age4.ABRI, ", %d en chemin" % viennent if viennent > 0 else ""]
-		"arsenal":
-			var n: int = camp.gens.gens.filter(func(p): return p.arme == "bombarde").size()
-			return (_pluriel(n, "bombarde") if n > 0 else v.infos(b).sert) + "\nClic droit sur la carte : là où elles iront"
+		"arsenal", "manufacture_armes":
+			var l := []
+			for a in ["mousquetaire"] if b.type == "manufacture_armes" else ["bombarde", "canon"]:
+				var n: int = camp.gens.gens.filter(func(p): return p.arme == a).size()
+				if n > 0:
+					l.append(_pluriel(n, a))
+			return ("  ·  ".join(l) if not l.is_empty() else v.infos(b).sert) + "\nClic droit sur la carte : là où %s iront" % ("elles" if v.age < 5 else "ils")
 		"chantier_naval":
 			if v.quai(b) == Vector2.INF:
 				return "L'eau est trop basse ici pour un navire"

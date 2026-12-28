@@ -1,14 +1,16 @@
 extends RefCounted
 ## Combats du village, dès l'Âge II : les raids, les pillards, les coups et ce que l'on jette ; à l'Âge III, les
 ## formations. Le repaire d'où viennent alors les raids est dans repaire.gd. Les pillards viennent pour les
-## réserves : à l'Âge IV, un sur trois porte une armure. Chacun emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les combattent, et la
-## palissade si elle leur barre la route. Sans affichage. Nombres validés le 26 décembre 2026.
+## réserves : à l'Âge IV, un sur trois porte une armure ; à l'Âge V, ils amènent des canons, qui visent le château. Chacun
+## emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les combattent, et la palissade si elle leur barre la
+## route. Sans affichage. Nombres validés le 26 décembre 2026.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 
 const PREMIER := 4.0          # jours entre l'entrée dans l'Âge II et le premier raid
@@ -35,6 +37,8 @@ const MUR_PRES := 3.4
 const CALME_S := 8.0          # après le dernier coup, on se remet
 const SOIN := 0.5             # points de vie par seconde
 const TIR_VITE := 24.0        # m/s
+const CANON_LONG := 4.6       # place d'un canon en batterie (m)
+const CANON_LARGE := 2.6
 const CLOS_S := 20.0
 const COTES := ["de l'est", "du sud-est", "du sud", "du sud-ouest", "de l'ouest", "du nord-ouest", "du nord", "du nord-est"]
 
@@ -49,7 +53,7 @@ class Pillard extends RefCounted:
 	var etat := "vient"                 # vient, pille, part ; garde au repaire
 	var garde := false
 	var poste := Vector2.ZERO           # où il monte la garde
-	var fait := ""                      # geste du moment : "", marche, frappe, prend, tire
+	var fait := ""                      # geste du moment : "", marche, frappe, prend, tire, canonne
 	var chemin := PackedVector2Array()
 	var pas := 0
 	var refaire := 0.0
@@ -60,6 +64,7 @@ class Pillard extends RefCounted:
 	var butin := {}
 	var sortie := Vector2.ZERO
 	var armure := false                 # Âge IV : deux fois plus dur à abattre
+	var canon := false                  # Âge V : il en sert un
 
 	func plein() -> float:
 		return VIE * (Age4.ARMURE if armure else 1.0)
@@ -74,7 +79,7 @@ var village                              # village.gd
 var gens                                 # gens.gd
 var sur := Callable()                    # (événement, données) : affichage et interface
 var pillards: Array[Pillard] = []
-var tirs: Array[Dictionary] = []         # en l'air : {de, t, duree, objet, degats, par} et ce qu'il vise : n, un pillard ; p, une personne ; m, un mur du repaire
+var tirs: Array[Dictionary] = []         # en l'air : {de, t, duree, objet, degats, par} et ce qu'il vise : n, un pillard ; p, une personne ; m, un mur du repaire ; b, un bâtiment
 var repaire := Repaire.new()
 var raids := 0                           # raids passés
 var force := 1.0                         # nombre de pillards : × …, selon la difficulté de la partie
@@ -183,10 +188,17 @@ func _arriver(q: Vector2, nb: int, grand := false) -> void:
 		x.cap = atan2(monde.site.x - q.x, monde.site.y - q.y)
 		if village.age >= 4 and k % Age4.EN_ARMURE == Age4.EN_ARMURE - 1:
 			x.armer()
+		x.canon = k < canons(nb)
 		pillards.append(x)
 	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}, "grand": grand}
-	_dire("raid", {"nb": nb, "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant(), "grand": grand})
+	_dire("raid", {"nb": nb, "canons": canons(nb), "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant(), "grand": grand})
 	village.cite.secourir()
+
+
+## Combien de canons un raid de tant de pillards amène.
+func canons(nb: int) -> int:
+	@warning_ignore("integer_division")
+	return maxi(1, nb / Age5.CANON_POUR) if village.age >= 5 else 0
 
 
 ## D'où ils viennent, vu du village : le nord est en haut de la petite carte.
@@ -221,6 +233,8 @@ func _agir(x: Pillard, portes: Array, dt: float) -> void:
 		_partir(x)
 	if x.etat != "part" and _se_battre(x, dt):
 		return
+	if x.canon and x.etat == "vient" and _bombarder(x, portes, dt):
+		return
 	match x.etat:
 		"vient":
 			var b := _depot(x)
@@ -252,6 +266,31 @@ func _agir(x: Pillard, portes: Array, dt: float) -> void:
 						bilan.perdu[r] = int(bilan.perdu.get(r, 0)) + x.butin[r]
 				pillards.erase(x)
 				_dire("pillard_parti", {"x": x})
+
+
+## Un canonnier s'en prend d'abord au château le plus proche, de plus loin que ses traits ne portent. Faux s'il n'y en a pas.
+func _bombarder(x: Pillard, portes: Array, dt: float) -> bool:
+	var b: Dictionary = village.chateaux.vise(x.pos)
+	if b.is_empty():
+		return false
+	if x.pos.distance_to(b.pos) <= Age5.CANON_PORTEE:
+		x.mur = 0
+		_canonner(x, b, dt)
+	else:
+		_avancer_vers(x, village.aupres(b, x.pos), 1.0, portes, dt)
+	return true
+
+
+## Un boulet à chaque fois que le canon est chargé, la force du vôtre.
+func _canonner(x: Pillard, b: Dictionary, dt: float) -> void:
+	var a: Dictionary = Age5.SOLDATS.canon
+	x.fait = "canonne"
+	_regarder(x, b.pos, dt)
+	x.temps += dt
+	if x.temps >= float(a.coup_s):
+		x.temps -= float(a.coup_s)
+		tirer({"de": x.pos, "b": b.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(b.pos) / TIR_VITE), "objet": "boulet", "degats": a.degats * a.mur, "par": x.n})
+		_dire("canon", {"x": x})
 
 
 ## Un coup contre le centre administratif ; quand il tombe, tous se servent et repartent.
@@ -337,7 +376,10 @@ func _avancer_vers(x: Pillard, q: Vector2, loin: float, portes: Array, dt: float
 	if x.refaire <= 0.0:
 		x.refaire = 2.5
 		_tracer(x, q, portes)
-	var m: Dictionary = village.batiments.get(x.mur, {})
+	var m: Dictionary = village.batiments.get(x.mur, {}) if x.mur > 0 else {}   # le n° 0 est le centre
+	if not m.is_empty() and x.canon and x.pos.distance_to(m.pos) <= Age5.CANON_PORTEE:
+		_canonner(x, m, dt)
+		return false
 	if not m.is_empty() and x.pos.distance_to(m.pos) <= MUR_PRES:
 		x.fait = "frappe"
 		_regarder(x, m.pos, dt)
@@ -405,16 +447,19 @@ func _portes() -> Array:
 	return village.batiments.values().filter(func(b): return b.get("porte", false)).map(func(b): return monde.maille(b.pos))
 
 
-func _abattre(m: Dictionary) -> void:
-	m.pv = minf(float(m.get("pv", INF)), mur_plein(m)) - DEGATS
+func _abattre(m: Dictionary, n := DEGATS) -> void:
+	m.pv = minf(float(m.get("pv", INF)), mur_plein(m)) - n
 	_dire("coup", {"pos": m.pos})
 	if m.pv <= 0.0:
 		village.retirer(m)
 		_dire("breche", {"b": m})
 
 
-## Points de vie d'une longueur de palissade ou de rempart ; moins si elle n'est pas finie. Ou du centre, lors d'un grand raid.
+## Points de vie d'une longueur de palissade ou de rempart ; moins si elle n'est pas finie. Ou du centre, lors d'un grand raid ;
+## ou du château, sous le canon.
 func mur_plein(m: Dictionary) -> float:
+	if m.type == "chateau":
+		return Age5.CHATEAU_VIE
 	if m.type == "tente":
 		return Age4.CENTRE_VIE * (Age3.MUR if village.sait("3A2") else 1.0)
 	return MUR_VIE * (Age3.MUR if village.sait("3A2") else 1.0) * maxf(0.1, m.fait)
@@ -432,14 +477,37 @@ func _ecarter(dt: float) -> void:
 			var b := pillards[j]
 			if a.etat == "garde" and b.etat == "garde" and a.vitesse == 0.0 and b.vitesse == 0.0:
 				continue
+			if a.fait == "canonne" and b.fait == "canonne":
+				a.pos = ranger(b, a, dt)
+				b.pos = ranger(a, b, dt)
+				continue
 			var d := b.pos - a.pos
-			if d.length() >= 0.8:
+			if d.length() >= (CANON_LONG if a.canon and b.canon else 0.8):
 				continue
 			var u := d.normalized() if d.length() > 0.01 else Vector2.from_angle(a.n * 2.1)
 			for e in [[a, -1.0], [b, 1.0]]:
 				var q: Vector2 = e[0].pos + u * float(e[1]) * 0.9 * dt
 				if monde.libre(monde.maille(q)):
 					e[0].pos = q
+
+
+## Cette personne tire au canon ou à la bombarde, à sa place.
+func en_batterie(p) -> bool:
+	return p.etat == "combat" and p.chemin.is_empty() and siege(p) and portee(p) > 0.0
+
+
+## Deux canons en batterie se rangent côte à côte : où b se met pour ne plus toucher a, un rien en avant pour
+## rester à portée.
+func ranger(a, b, dt: float) -> Vector2:
+	var u := Vector2(sin(b.cap), cos(b.cap))
+	var cote := Vector2(-u.y, u.x)
+	var d: Vector2 = b.pos - a.pos
+	var x := d.dot(cote)
+	if absf(d.dot(u)) >= CANON_LONG or absf(x) >= CANON_LARGE:
+		return b.pos
+	var sens := signf(x) if absf(x) > 0.05 else (1.0 if b.n > a.n else -1.0)
+	var q: Vector2 = b.pos + (cote * sens + u * 0.1) * minf(1.2 * dt, CANON_LARGE - absf(x))
+	return q if monde.libre(monde.maille(q)) else b.pos
 
 
 # --- Les personnes ---------------------------------------------------------------------------------
@@ -532,7 +600,7 @@ func combattre(p, dt: float) -> void:
 			p.temps -= float(a.coup_s)
 			var n: float = float(a.degats) * village.degats() * elan(p) * contre(a, x)
 			if loin > 0.0:
-				tirs.append({"de": p.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, d / TIR_VITE), "objet": a.jet, "degats": n, "par": p.n})
+				tirer({"de": p.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, d / TIR_VITE), "objet": a.jet, "degats": n, "par": p.n})
 			else:
 				_dire("coup", {"pos": x.pos})
 				toucher(x, n, p)
@@ -600,6 +668,13 @@ func blesser(p, n: float, x: Pillard) -> void:
 			gens._commencer(p, {"type": "attaquer", "r": x.n, "pos": x.pos, "poste": p.pos})
 
 
+## Un trait, une pierre ou un boulet part ; une balle, dans sa fumée.
+func tirer(l: Dictionary) -> void:
+	tirs.append(l)
+	if l.objet == "balle":
+		_dire("coup_de_feu", l)
+
+
 func _voler(dt: float) -> void:
 	for l in tirs.duplicate():
 		l.t += dt
@@ -613,16 +688,37 @@ func _voler(dt: float) -> void:
 					if l.objet == "boulet":
 						_dire("boulet", {"pos": repaire.pieces[l.m].pos})
 					repaire.frapper(repaire.pieces[l.m], l.degats, l.get("perce", false))
+			elif l.has("b"):
+				if village.batiments.has(l.b):
+					_boulet(village.batiments[l.b], l.degats, l.de)
 			elif pillard(l.n):
 				var x := pillard(l.n)
 				var abri: bool = x.garde and monde.zone(l.de) != monde.zone(x.pos)   # son mur arrête une partie des traits
 				toucher(x, l.degats * (Age3.GARDE_ABRI if abri else 1.0), gens.personne(l.par))
 
 
+## Un boulet des pillards, parti de là, tombe sur ce bâtiment.
+func _boulet(b: Dictionary, n: float, de: Vector2) -> void:
+	_dire("boulet", {"pos": _mur_vu(b, de), "b": b})
+	if b.type == "chateau":
+		if b.fini:
+			village.chateaux.subir(b, n)
+	else:
+		_abattre(b, n)
+
+
 ## Ce que vise ce tir ; Vector2.INF s'il n'est plus là.
 func but_du_tir(l: Dictionary) -> Vector2:
+	if l.has("b"):
+		return _mur_vu(village.batiments[l.b], l.de) if village.batiments.has(l.b) else Vector2.INF
 	var x = gens.personne(l.p) if l.has("p") else (repaire.pieces.get(l.m) if l.has("m") else pillard(l.n))
 	return x.pos if x != null else Vector2.INF
+
+
+## Le point du mur que l'on voit de là.
+func _mur_vu(b: Dictionary, de: Vector2) -> Vector2:
+	var d := Vector2.ONE * float(village.infos(b).demi)
+	return b.pos + (de - b.pos).clamp(-d, d)
 
 
 # --- Pour l'interface --------------------------------------------------------------------------------
@@ -630,6 +726,8 @@ func but_du_tir(l: Dictionary) -> Vector2:
 func activite(x: Pillard) -> String:
 	if x.cible > 0:
 		return "Combat"
+	if x.fait == "canonne":
+		return "Bombarde " + ("le rempart" if x.mur > 0 else village.chateaux.le_nom())
 	match x.etat:
 		"garde": return "Monte la garde au repaire"
 		"siege": return "Abat " + village.maison()
@@ -646,7 +744,7 @@ func activite(x: Pillard) -> String:
 func ecrire() -> Dictionary:
 	var l := []
 	for x in pillards:
-		l.append({"garde": x.garde, "poste": [x.poste.x, x.poste.y], "pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n, "armure": x.armure})
+		l.append({"garde": x.garde, "poste": [x.poste.x, x.poste.y], "pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n, "armure": x.armure, "canon": x.canon})
 	return {"raids": raids, "dans": dans, "bilan": bilan, "pillards": l, "repaire": repaire.ecrire()}
 
 
@@ -668,6 +766,7 @@ func lire(d: Dictionary) -> void:
 		x.butin = _entiers(e.butin)
 		x.garde = bool(e.get("garde", false))
 		x.armure = bool(e.get("armure", false))   # absent avant la version 14
+		x.canon = bool(e.get("canon", false))   # absent avant la version 18
 		var q: Array = e.get("poste", [0.0, 0.0])
 		x.poste = Vector2(q[0], q[1])
 		pillards.append(x)

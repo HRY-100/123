@@ -188,11 +188,13 @@ static func _vers_la_renaissance(village, gens: Array) -> Array:
 		o.append(["halle", "La Bourse", "Elle a remplacé la Grande Halle : les foires et les commandes s'y tiennent maintenant."])
 	if not village.finis("chantier_naval").is_empty():
 		o.append(["galion", "Le Grand arsenal naval", "Il a remplacé le chantier naval : la Construction navale y ouvrira les galions."])
+	if village.gens.combat.repaire.debout():
+		o.append(["repaire", "Le fort des pillards", "Ils lui ont donné des bastions, %s, et leurs raids amènent des canons, qui visent votre château. L'Artillerie ouvre le canon mobile, les Armes à feu le mousquetaire, la Fortification bastionnée la forteresse. Ils reviendront dans %d jours au plus tôt." % [village.gens.combat.du_cote(village.gens.combat.repaire.pos), int(Age4.REPIT_J)]])
 	o.append(["fer", "Le fer remplace la pierre", "Les rochers donnent maintenant du minerai, et votre pierre est devenue autant de fer : %s." % Kit.nombre(village.gens.stock.pierre)])
 	o.append_array(_rues(village))
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
-	o.append(["evolutions", "%d évolutions à chercher" % Age5.EVOS.size(), "Les Sciences ouvrent la Fonderie royale, les Mécanismes et la Production manufacturière les manufactures, la Cartographie l'explorateur, l'Administration l'intendance. La banque se bâtit tout de suite."])
+	o.append(["evolutions", "%d évolutions à chercher" % Age5.EVOS.size(), "Les Sciences ouvrent la Fonderie royale, les Mécanismes et la Production manufacturière les manufactures, la Cartographie l'explorateur, l'Administration l'intendance. La banque se bâtit tout de suite. La Manufacture d'armes et la Fonderie d'artillerie cherchent ce qui touche à l'armée."])
 	return o
 
 

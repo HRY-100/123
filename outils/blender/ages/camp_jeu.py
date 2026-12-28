@@ -6,7 +6,8 @@
 # (age04_ville.py), ceux que la ville ajoute, le moulin et le navire marchand (age04_batir.py), l'arsenal, le château,
 # la bombarde et le fort des pillards (age04_armee.py). Âge V (--age 5) : l'hôtel de ville, la Bourse, la ferme royale, et les
 # fermes, maisons et boutiques refaites (age05_ville.py) ; la fonderie, les manufactures, l'arsenal naval, l'intendance, la banque, les immeubles, le
-# galion, le minerai et le charbon (age05_batir.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# galion, le minerai et le charbon (age05_batir.py) ; la manufacture d'armes, la fonderie d'artillerie, la forteresse, le
+# canon et le fort bastionné des pillards (age05_armee.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2 à 5] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
@@ -62,6 +63,7 @@ import age03_zones as zones  # noqa: E402
 import age04_ville as ville  # noqa: E402
 import age05_ville as renaissance  # noqa: E402
 import age05_batir as royaume  # noqa: E402
+import age05_armee as poudre  # noqa: E402
 import age04_batir as bourg  # noqa: E402
 import age04_armee as siege  # noqa: E402
 import age04_commerce as negoce  # noqa: E402
@@ -417,13 +419,15 @@ if AGE == 4:
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
 if AGE == 5:
     SIMPLES = [("HOTEL_DE_VILLE", renaissance.hotel_de_ville), ("GALION", royaume.galion), ("GALION_VOILURE", royaume.galion_voilure),
-               ("MINERAI", royaume.minerai), ("CHARBON", royaume.charbon)]
+               ("MINERAI", royaume.minerai), ("CHARBON", royaume.charbon), ("CANON", poudre.canon), ("CANON_TUBE", poudre.canon_tube), ("CANON_ROUE", poudre.canon_roue),
+               ("FORT_MUR", poudre.fort_mur), ("FORT_PORTE", poudre.fort_porte), ("FORT_TOUR", poudre.fort_tour), ("FORT_DONJON", poudre.fort_donjon)]
     BATIMENTS = [("FERME_ROYALE", renaissance.ferme_royale), ("BOURSE", renaissance.bourse), ("FERMETTE", renaissance.fermette), ("FERMETTE_B", renaissance.fermette_b),
                  ("LOGIS", renaissance.logis), ("LOGIS_B", renaissance.logis_b), ("LOGIS_ETAGE", renaissance.logis_etage), ("LOGIS_ETAGE_B", renaissance.logis_b_etage),
                  ("MAISON", renaissance.maison), ("MAISON_ETAGE", renaissance.maison_etage), ("BOUTIQUE", renaissance.drapier), ("BOUTIQUE_B", renaissance.apothicaire),
                  ("BOUTIQUE_ETAGE", renaissance.drapier_etage), ("BOUTIQUE_ETAGE_B", renaissance.apothicaire_etage),
                  ("FONDERIE", royaume.fonderie), ("MANUFACTURE", royaume.manufacture), ("MANUFACTURE_TISSUS", royaume.manufacture_tissus),
                  ("ARSENAL_NAVAL", royaume.arsenal_naval), ("INTENDANCE", royaume.intendance), ("BANQUE", royaume.banque),
+                 ("MANUFACTURE_ARMES", poudre.manufacture_armes), ("FONDERIE_ARTILLERIE", poudre.fonderie_artillerie), ("FORTERESSE", poudre.forteresse),
                  ("LOGIS_IMMEUBLE", royaume.logis_immeuble), ("LOGIS_IMMEUBLE_B", royaume.logis_b_immeuble), ("MAISON_IMMEUBLE", royaume.maison_immeuble),
                  ("BOUTIQUE_IMMEUBLE", royaume.boutique_immeuble), ("BOUTIQUE_IMMEUBLE_B", royaume.boutique_b_immeuble)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "bois_taille", "sol", "terre_battue", "herbe"}

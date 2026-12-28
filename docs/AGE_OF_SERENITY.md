@@ -1165,10 +1165,10 @@ Vérifié ici, sans carte graphique : la série entière, 3 761 contrôles, sans
 
 Les évolutions et les bâtiments de l'Âge V sont dans la partie 32. La ville d'essai a été bâtie par un programme : personne n'a encore joué cet âge à la main du début à la fin.
 
-## 32. La ville de l'Âge V (commencée à la demande du propriétaire le 28 décembre 2026, à valider)
+## 32. La ville de l'Âge V (validée par le propriétaire le 28 décembre 2026, avec tous ses nombres)
 
 Les douze évolutions civiles et les bâtiments civils de `docs/ARBRE_DES_AGES.md` : noms, lieux, demandes, tailles et effets sont ceux du document. Ce qui est marqué [PI] n'y était pas
-chiffré : ce sont mes propositions.
+chiffré.
 
 ![La ville](ages/ville5_large.jpg)
 ![La Manufacture royale](ages/ville5_manufacture.jpg)
@@ -1233,4 +1233,93 @@ Fichiers : `bench/ages/age5.gd` (nombres), `royaume.gd` (charbon, régions, empr
 Vérifié ici, sans carte graphique : la série entière, 3 901 contrôles, sans échec, en 9 min 18 s ; 72 défauts mis exprès dans des copies, 70 vus au premier passage, tous vus après avoir durci deux
 contrôles. Pas mesuré : la fluidité sur le PC du propriétaire. La ville d'essai a été bâtie par un programme : personne n'a encore joué cet âge à la main du début à la fin.
 
-**Pas encore là** : l'armée de l'Âge V (armes à feu, artillerie, forteresse), la zone industrielle et sa Grande commande, les contrats de la Bourse, le passage à l'Âge VI.
+L'armée de l'Âge V est venue ensuite (partie 33).
+
+## 33. L'armée de l'Âge V (commencée à la demande du propriétaire le 28 décembre 2026, à valider)
+
+Les trois dernières évolutions, la manufacture d'armes, la fonderie d'artillerie et la forteresse de `docs/ARBRE_DES_AGES.md`. Ce qui est marqué [PI] n'y était pas chiffré : ce sont mes
+propositions.
+
+![La forteresse bastionnée](ages/armee5_forteresse.jpg)
+![La manufacture d'armes](ages/armee5_manufacture.jpg)
+![La fonderie d'artillerie](ages/armee5_fonderie.jpg)
+![Les soldats](ages/armee5_soldats.jpg)
+![Un tir de mousquets](ages/armee5_tir.jpg)
+![Des pillards et leurs canons](ages/armee5_canons.jpg)
+![Leur fort et ses bastions](ages/armee5_fort.jpg)
+![Vos canons devant leur fort](ages/armee5_assaut.jpg)
+![La forteresse en ruine](ages/armee5_ruine.jpg)
+
+| Évolution | Où | Demande | Prix | Ce qu'elle change |
+|---|---|---|---|---|
+| Armes à feu | manufacture d'armes | Poudre et artillerie | 600 pièces, 300 fer | ouvre le mousquetaire |
+| Artillerie | fonderie d'artillerie | Poudre et artillerie | 600 pièces, 300 fer | ouvre le canon mobile |
+| Fortification bastionnée | hôtel de ville | Artillerie | 1 200 pièces, 600 fer | le château fort devient forteresse : un boulet y fait trois fois moins de dégâts |
+
+| Bâtiment | Demande | Prix [PI] | Ce qu'il fait |
+|---|---|---|---|
+| Manufacture d'armes | Production manufacturière | 300 bois, 300 fer | on y forme les mousquetaires ; six armuriers [PI] |
+| Fonderie d'artillerie | Sciences | ne se bâtit pas, ou 300 bois, 350 fer | l'arsenal le devient, au même endroit ; on y forme bombardes et canons |
+| Forteresse bastionnée | Fortification bastionnée | ne se bâtit pas, ou 300 bois, 1 000 fer | le château fort le devient, au même endroit ; mêmes tirs, mêmes 50 places à l'abri |
+
+| Soldat [PI] | Prix | Temps | Points de vie | Coup | Marche | Rôle |
+|---|---|---|---|---|---|---|
+| Mousquetaire | 80 nourriture, 20 fer, 60 pièces | 30 s | 40 | 12 toutes les 2,2 s, à 26 m ; 24 sur une armure | normale | deux fois les dégâts d'un arbalétrier, comme le dit l'arbre |
+| Canon mobile | 150 bois, 150 fer, 200 pièces | 75 s | 120 | 200 toutes les 5 s contre un mur, à 40 m | normale | la force d'une bombarde, deux fois plus rapide ; il ne frappe que les murs |
+
+La portée est donnée avec les évolutions d'armes de l'Âge I. Les Protections de l'Âge IV servent aussi au mousquetaire : elles lui donnent une cuirasse.
+
+| Les pillards à l'Âge V [PI] | |
+|---|---|
+| Leur fort | il reçoit des bastions au moment du passage, au même endroit, même si la cité l'avait détruit. Un raid ne vient pas avant quatre jours |
+| Les bastions | ils arrêtent les deux tiers d'un boulet, et toujours les trois quarts des autres coups |
+| Les gardes | douze, en armure et en morion. Leurs arquebuses tirent deux fois moins souvent que leurs arcs, et frappent deux fois plus fort |
+| Les raids | un canon pour huit pillards, au moins un. L'alerte dit combien |
+| Leurs canons | ils s'arrêtent à 50 m du château, plus loin que ses tireurs ne portent (45 m), et tirent un boulet toutes les 5 s. Sans château debout, le canonnier va piller comme les autres |
+| Devant un rempart fermé | ils le percent de loin |
+| Votre château | 3 000 points de vie : quinze boulets. Une forteresse en supporte quarante-cinq. S'il tient, il est relevé à la fin du raid |
+| En ruine | ceux qui s'abritaient sont dehors, les soldats en cours de formation sont remboursés, il ne sert plus. On finit de le rebâtir comme un chantier à moitié fait, sans rien repayer |
+
+Assauts simulés contre le fort à bastions, deux tirages chacun : ce sont des ordres de grandeur, pas une partie jouée.
+
+| Armée | Résultat |
+|---|---|
+| 20 fantassins lourds, sans canon | tous morts en 172 s ; une seconde vague de 20 finit le travail en 86 s |
+| 20 fantassins lourds et 2 bombardes | gagné en 92 s, 1 ou 2 morts |
+| 8 fantassins lourds, 12 mousquetaires et 2 canons | gagné en 76 s, aucun ou 1 mort |
+| 20 mousquetaires et 3 canons | gagné en 64 s, 1 ou 2 morts |
+| 20 arbalétriers et 3 canons | gagné en 64 s, 2 ou 3 morts |
+| 12 chevaliers et 3 canons | gagné en 56 s, aucun mort |
+| 10 fantassins lourds, 5 chevaliers, 5 mousquetaires, 3 canons | gagné en 58 s, aucun mort |
+
+Raids simulés, la défense partant cinq secondes après le premier boulet :
+
+| Raid | Défense | Le château |
+|---|---|---|
+| 8 pillards, 1 canon | personne | tombe |
+| 16 pillards, 2 canons | personne | tombe, même en forteresse |
+| 16 pillards, 2 canons | 8 mousquetaires | garde 2 400 points sur 3 000 ; 2 800 en forteresse |
+| 16 pillards, 2 canons | 8 arbalétriers | garde 2 400 points sur 3 000 |
+| 16 pillards, 2 canons | 6 chevaliers | garde 2 800 points sur 3 000 |
+| 24 pillards, 3 canons | 12 mousquetaires | la forteresse garde 2 800 points sur 3 000 |
+
+- Un canon a deux grandes roues : il roule, recule tout entier quand il tire, et son servant le pousse puis tient le boutefeu. Chaque coup de mousquet laisse sa fumée.
+- Le mousquetaire porte un feutre à plume et une bandoulière de charges, même sur la cuirasse. À l'Âge V, la cuirasse et le morion remplacent les mailles, et les pillards ont laissé leurs peaux
+  de bêtes.
+- L'arbre a une branche « Armes » de plus, Gestion compte 76 évolutions, l'aide et la fenêtre du passage expliquent les canons des pillards.
+- Sauvegarde au format 18. Une ville d'avant se rouvre ; à l'Âge V, un message y annonce les bastions.
+
+**Corrigé en chemin**
+
+- Un canonnier qui n'avait plus de château à viser restait devant l'hôtel de ville sans rien faire, et le raid ne finissait jamais. Il va maintenant piller, puis repart.
+- Plusieurs canons ou bombardes qui visaient le même mur se mettaient l'un dans l'autre, dès l'Âge IV. Ils se rangent maintenant côte à côte.
+
+Fichiers : `bench/ages/age5.gd` (nombres), `combat.gd` (canons des pillards, balles), `repaire.gd` (bastions), `chateau.gd` (forteresse, ruine), `village.gd`, `camp.gd`, `sauvegarde.gd` (règles),
+`corps.gd`, `dessin.gd`, `dessin_armee.gd`, `commandes.gd`, `hud.gd`, `fenetres.gd`, `passage.gd`, `gens.gd` (écran). Modèles : `outils/blender/ages/age05_armee.py`. Essai :
+`outils/tests/test_armee5.gd`, en huit parties (papiers, ateliers, mousquet, bastions, siege, canons, vue, reprendre).
+
+Vérifié ici, sans carte graphique : la série entière, 4 054 contrôles, sans échec, en 9 min 31 s ; 65 défauts mis exprès dans des copies, 63 vus au premier passage. Pour les deux autres, un
+contrôle trop facile a été durci, et deux lignes de dessin inutiles ont été retirées, leur défaut étant remplacé par un autre : tous sont vus. Non vérifié : la fluidité sur votre PC, et une partie
+jouée à la main du début à la fin de l'âge.
+
+**Pas encore là** : la zone industrielle et sa Grande commande, les contrats de la Bourse, le passage à l'Âge VI.

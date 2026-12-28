@@ -143,7 +143,7 @@ const SOLDATS := {
 	"bombarde": {"nom": "Bombarde", "vie": 120, "degats": 40.0, "coup_s": 5.0, "portee": 2.0, "jet": "boulet", "lieu": "arsenal", "demande": "4C2", "prix": {"bois": 200, "pierre": 100, "or": 150}, "temps": 90.0, "allure": 0.5, "mur": 5.0, "rang": 9, "siege": true, "perce": true, "icone": "bombarde",
 		"sert": "Un gros canon sur roues : il perce les murs de pierre, de loin. Il ne vise que les murs"},
 }
-const SIEGE := ["machine", "bombarde"]   # ne visent que les murs
+const SIEGE := ["machine", "bombarde", "canon"]   # ne visent que les murs ; le canon vient à l'Âge V
 const PROTECTION := 1.5                # Protections défensives : points de vie de qui porte une arme
 const ARMURE := 2.0                    # points de vie d'un pillard en armure, par rapport aux autres
 const EN_ARMURE := 3                   # un pillard sur …

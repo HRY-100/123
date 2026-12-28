@@ -13,9 +13,10 @@ const PILLARD := ["Clic droit sur un pillard", "L'attaquer"]
 const GARDE := ["Combattants : clic droit sur le sol", "Aller garder cet endroit ; ils attaquent d'eux-mêmes les pillards qui approchent"]
 const RAMENER := ["Clic droit, le bâtiment qui forme les soldats choisi", "Là où ils iront"]
 const CHATEAU := ["Clic droit sur le château fort", "S'y abriter ; clic gauche pour sonner l'alarme ou faire sortir tout le monde"]
+const CANONS := ["Canons des pillards", "Ils bombardent le château de plus loin que ses tirs : clic droit sur un canonnier pour l'attaquer. En ruine, il se finit comme un chantier, sans repayer"]
 const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Ranger les combattants choisis (B, puis une lettre) ; elle compte à partir de 5, serrés"],
 	["Clic droit sur le repaire des pillards", "L'assaillir : ouvrir une brèche, puis abattre la maison du chef. Les raids cessent alors"],
-	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort. Contre la pierre, il faut une bombarde"], RAMENER, CHATEAU]]
+	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort. Contre la pierre, il faut une bombarde"], RAMENER, CHATEAU, CANONS]]
 const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; elle se paie au tracé, puis ses bâtiments poussent seuls"],
 	["Travailleurs choisis, clic droit dans une zone", "S'y installer, un par bâtiment vide : chacun vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
 	["Clic droit sur un bâtiment vide", "S'y installer : sans personne, il ne sert à rien"], ["Travailleurs sans ouvrage depuis une minute", "Ils s'installent d'eux-mêmes, s'il en reste plus de 8 à diriger"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ce qui va encore y pousser et ses habitants"],
@@ -63,7 +64,7 @@ static func dire_age(t: String) -> String:
 	if Kit.age > 3:
 		t = t.replace("une poterie ou un tissage", "un atelier ou une imprimerie")
 	if Kit.age > 4:
-		for m in [["Au bâtiment administratif", "À l'hôtel de ville"], ["au bâtiment administratif", "à l'hôtel de ville"], ["e bâtiment administratif", "'hôtel de ville"], ["Grande Halle", "Bourse"], ["le grenier", "la Ferme royale"]]:
+		for m in [["Au bâtiment administratif", "À l'hôtel de ville"], ["au bâtiment administratif", "à l'hôtel de ville"], ["e bâtiment administratif", "'hôtel de ville"], ["Grande Halle", "Bourse"], ["le grenier", "la Ferme royale"], ["il faut une bombarde", "il faut une bombarde ou un canon mobile"], ["le château fort", "le château fort ou la forteresse"]]:
 			t = t.replace(m[0], m[1])
 	return t
 
@@ -90,7 +91,7 @@ class Aide extends Fenetre:
 				continue
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:
-				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE]:
+				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE] or Kit.age < 5 and l == CANONS:
 					continue
 				var r := Kit.rangee(24)
 				var a := Kit.texte(22, Textes.dire_age(l[0]), Kit.TEXTE, true)

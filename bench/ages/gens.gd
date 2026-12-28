@@ -1347,6 +1347,9 @@ func _ecarter(dt: float) -> void:
 		if not combat.siege(a):
 			continue
 		for b in gens:
+			if b != a and combat.en_batterie(a) and combat.en_batterie(b):
+				b.pos = combat.ranger(a, b, dt)
+				continue
 			var d := b.pos - a.pos
 			var loin := MACHINE_R * (2.0 if combat.siege(b) else 1.0)
 			if b == a or b.etat == "travail" or d.length() >= loin or (combat.siege(b) and b.etat == "combat" and b.chemin.is_empty()):
@@ -1401,7 +1404,7 @@ func activite(p: Personne) -> String:
 	if p.ordre.type in Zones.GESTES:
 		return village.zones.activite(p)
 	if p.ordre.type == "abriter":
-		return "À l'abri du château" if p.etat == "travail" else "Court s'abriter au château"
+		return "À l'abri %s" % ("de la forteresse" if village.chateaux.bastionne() else "du château") if p.etat == "travail" else "Court s'abriter " + village.chateaux.au()
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:

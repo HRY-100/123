@@ -237,7 +237,7 @@ func _ready() -> void:
 		hud.accueillir()
 	if perdu:
 		hud.dire("Ce camp n'a pas pu être relu : un nouveau commence. L'ancien fichier est gardé à côté.")
-	elif not _repris.is_empty() and village.age >= 4 and int(_repris.get("version", 0)) < 14 and combat.repaire.debout():
+	elif _fort_ancien() and combat.repaire.debout():
 		hud.evenement("repaire_refait", {})   # pendant qu'on n'y était pas
 	if _repris.is_empty() and (_ville_de_planete() or _auto()):   # la planète montre ce qui y est fondé
 		enregistrer()
@@ -436,7 +436,7 @@ func _peupler() -> void:
 		village.cite.lire((_repris.get("village", {}) as Dictionary).get("cite", {}))
 		village.commerce.lire((_repris.get("village", {}) as Dictionary).get("commerce", {}))
 		gens.lire({"gens": _numeroter(_repris.gens, []), "stock": _repris.stock})
-		if village.age >= 4 and int(_repris.get("version", 0)) < 14:   # partie d'avant l'armée de l'Âge IV
+		if _fort_ancien():
 			combat.repaire.fortifier()
 	if _repris.has("fertiles"):
 		for f in _repris.fertiles:
@@ -445,6 +445,12 @@ func _peupler() -> void:
 		if not _repris.is_empty():
 			monde.peupler_chevres()
 		monde.semer_fertiles()
+
+
+## Partie reprise d'avant l'armée de l'Âge IV, ou d'avant celle de l'Âge V : les pillards ont rebâti entre-temps.
+func _fort_ancien() -> bool:
+	var v := int(_repris.get("version", 0))
+	return not _repris.is_empty() and (village.age >= 4 and v < 14 or village.age >= 5 and v < 18)
 
 
 ## 0 facile, 1 normale, 2 difficile : celle de la partie ouverte à l'écran d'accueil ; normale hors planète.

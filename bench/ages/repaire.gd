@@ -2,12 +2,14 @@ extends RefCounted
 ## Le repaire fortifié des pillards, dès l'Âge III, loin sur la carte : une enceinte carrée, une porte vers la
 ## cité, la maison du chef et ses gardes. Les raids en partent. On ouvre une brèche, puis on abat la maison du
 ## chef : l'enceinte tombe, les pillards s'enfuient, et plus aucun raid ne vient. À l'Âge IV, ils le rebâtissent en
-## pierre, que seule une bombarde entame bien. Sans affichage ; les nombres sont dans age3.gd et age4.gd.
+## pierre, que seule une bombarde entame bien ; à l'Âge V, ils lui donnent des bastions, qui arrêtent les deux tiers d'un
+## boulet, et des arquebuses à ses gardes. Sans affichage ; les nombres sont dans age3.gd, age4.gd et age5.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 
 const RANG := 5                         # l'enceinte passe à tant de mailles du milieu : 11 longueurs de côté
 const MAISON_R := 4.0                   # rayon de la maison du chef (m)
@@ -26,6 +28,7 @@ var sens := Vector2i.DOWN               # côté de la porte
 var pieces := {}                        # n° → {n, type : mur, porte ou maison, pos, tour, vie}
 var detruit := false
 var pierre := false                     # rebâti en pierre, à l'Âge IV
+var bastion := false                    # avec des bastions, à l'Âge V
 var _releve := 0.0
 var _veille := 0.0
 var _alerte := false                    # des combattants sont assez près pour les gardes
@@ -105,10 +108,11 @@ func _dresser() -> void:
 
 
 ## L'Âge IV : ils ont tout rebâti en pierre, au même endroit s'il est resté libre, même si la cité avait détruit leur
-## repaire. Faux si la carte n'a plus de place.
+## repaire ; à l'Âge V, de même, avec des bastions. Faux si la carte n'a plus de place.
 func fortifier() -> bool:
-	var avant := detruit
+	var avant := [detruit, pierre]
 	pierre = true
+	bastion = combat.village.age >= 5
 	if debout():
 		for x in gardes():
 			combat.pillards.erase(x)
@@ -122,9 +126,10 @@ func fortifier() -> bool:
 		combat._dire("repaire_refait")
 	else:
 		detruit = false
-		if not installer(pos if avant else Vector2.INF):
-			detruit = avant
-			pierre = false
+		if not installer(pos if avant[0] else Vector2.INF):
+			detruit = avant[0]
+			pierre = avant[1]
+			bastion = false
 			return false
 	combat.dans = maxf(combat.dans, Age4.REPIT_J * Age.JOUR)
 	return true
@@ -259,9 +264,9 @@ func garder(x, dt: float) -> void:
 			x.fait = "tire"
 			combat._regarder(x, p.pos, dt)
 			x.temps += dt
-			if x.temps >= Age3.GARDE_COUP_S:
-				x.temps -= Age3.GARDE_COUP_S
-				combat.tirs.append({"de": x.pos, "p": p.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(p.pos) / combat.TIR_VITE), "objet": "fleche", "degats": combat.DEGATS, "par": x.n})
+			if x.temps >= coup_s():
+				x.temps -= coup_s()
+				combat.tirer({"de": x.pos, "p": p.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(p.pos) / combat.TIR_VITE), "objet": "balle" if bastion else "fleche", "degats": combat.DEGATS * (Age5.ARQUEBUSE if bastion else 1.0), "par": x.n})
 			return
 	x.cible = 0
 	x.temps = 0.0
@@ -279,6 +284,11 @@ func garder(x, dt: float) -> void:
 			return
 		x.fait = "marche"
 		combat._suivre(x, combat.VITESSE * dt, dt)
+
+
+## Secondes entre deux tirs d'un garde.
+func coup_s() -> float:
+	return Age3.GARDE_COUP_S * (Age5.ARQUEBUSE if bastion else 1.0)
 
 
 func _cible(x):
@@ -387,7 +397,7 @@ func assaut(p, dt: float) -> void:
 			p.temps -= float(a.coup_s)
 			var n: float = float(a.degats) * combat.village.degats() * float(a.get("mur", 1.0)) * combat.elan(p)
 			if loin > 0.0:
-				combat.tirs.append({"de": p.pos, "m": m.n, "t": 0.0, "duree": maxf(0.2, p.pos.distance_to(m.pos) / combat.TIR_VITE), "objet": a.jet, "degats": n * (1.0 if combat.siege(p) else Age3.MUR_JET), "par": p.n, "perce": a.get("perce", false)})
+				combat.tirer({"de": p.pos, "m": m.n, "t": 0.0, "duree": maxf(0.2, p.pos.distance_to(m.pos) / combat.TIR_VITE), "objet": a.jet, "degats": n * (1.0 if combat.siege(p) else Age3.MUR_JET), "par": p.n, "perce": a.get("perce", false)})
 				if combat.siege(p):
 					combat._dire("canon", {"p": p})
 			else:
@@ -435,9 +445,9 @@ func suite(p) -> void:
 		combat.gens._commencer(p, {"type": "assaillir", "m": m.n, "pos": m.pos})
 
 
-## perce : la pierre n'arrête pas ce coup.
+## perce : la pierre n'arrête pas ce coup ; des bastions en arrêtent une partie.
 func frapper(m: Dictionary, n: float, perce := false) -> void:
-	m.vie -= n * (Age4.PIERRE if pierre and not perce else 1.0)
+	m.vie -= n * (Age4.PIERRE if pierre and not perce else (1.0 / Age5.BASTION if bastion else 1.0))
 	combat._dire("coup", {"pos": m.pos})
 	if m.vie > 0.0 or not pieces.has(m.n):
 		return
@@ -465,7 +475,7 @@ func _tomber() -> void:
 # --- Sauvegarde ------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"detruit": detruit, "pierre": pierre, "pos": [pos.x, pos.y], "sens": [sens.x, sens.y], "releve": _releve,
+	return {"detruit": detruit, "pierre": pierre, "bastion": bastion, "pos": [pos.x, pos.y], "sens": [sens.x, sens.y], "releve": _releve,
 		"pieces": pieces.values().map(func(m): return [m.n, m.type, m.pos.x, m.pos.y, m.tour, m.vie])}
 
 
@@ -473,6 +483,7 @@ func ecrire() -> Dictionary:
 func lire(d: Dictionary) -> void:
 	detruit = bool(d.get("detruit", false))
 	pierre = bool(d.get("pierre", false))   # absent avant la version 14
+	bastion = bool(d.get("bastion", false))   # absent avant la version 18
 	var p: Array = d.get("pos", [0.0, 0.0])
 	pos = Vector2(p[0], p[1])
 	var s: Array = d.get("sens", [0, 1])

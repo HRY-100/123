@@ -1,10 +1,12 @@
 extends Node3D
 ## Les machines de siège et le repaire des pillards. Un bélier roule devant celui qui le pousse et balance sa
-## poutre à chaque coup ; une bombarde recule et fume quand elle tire. L'enceinte du repaire penche sous les coups, tombe là où la brèche s'ouvre, et tout
+## poutre à chaque coup ; une bombarde recule et fume quand elle tire, un canon recule tout entier sur ses roues ; les
+## armes à feu laissent leur fumée. L'enceinte du repaire penche sous les coups, tombe là où la brèche s'ouvre, et tout
 ## s'écroule avec la maison du chef. Lit gens.gd et repaire.gd ; n'y change rien.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
+const Combat := preload("res://bench/ages/combat.gd")
 const MODELE := "age_03/AGE03_"
 const ROUE := "age_02/AGE02_ROUE"
 const RAYON_ROUE := 0.55             # rayon du modèle
@@ -19,6 +21,16 @@ const DERRIERE_B := 2.7
 const TUBE := Vector3(0.0, 1.1, 0.2)
 const RECUL := 0.45                  # m
 const BOUCHE := 2.4                  # bout du tube, devant le milieu (m)
+const CANON := "age_05/AGE05_CANON"
+const BASTIONS := "age_05/AGE05_FORT_"    # le repaire de l'Âge V
+const ROUES_C := 0.68                # celles du canon, et leur essieu
+const ESSIEU_C := 0.1
+const TUBE_C := Vector3(0.0, 0.98, 0.12)
+const DERRIERE_C := 2.3
+const RECUL_C := 0.9
+const BOUCHE_C := 2.1
+const LEVE := 0.13                   # la flèche, soulevée pour avancer
+const FUMEES := 24                   # coups de feu fumant en même temps, au plus
 const FUMEE := [Color(0.82, 0.8, 0.76, 0.0), Color(0.8, 0.78, 0.74, 0.65), Color(0.72, 0.71, 0.69, 0.35), Color(0.7, 0.7, 0.7, 0.0)]
 const POUSSIERE := [Color(0.55, 0.48, 0.38, 0.0), Color(0.55, 0.48, 0.38, 0.5), Color(0.6, 0.55, 0.47, 0.25), Color(0.65, 0.62, 0.56, 0.0)]
 const DEMI := 11.0                   # demi-côté de la terre battue du repaire (m)
@@ -28,7 +40,8 @@ const RUINES_S := 14.0               # ce qui est tombé s'enfonce après… (s)
 var camp
 var dessin
 var pret := false                    # les modèles de l'Âge III sont lus
-var _machines := {}                  # personne → {noeud, poutre, roues, pos, tour}
+var _machines := {}                  # personne, ou − pillard → {noeud, poutre, roues, pos, tour}
+var _coups := 0                      # coups de feu qui fument encore
 var _pieces := {}                    # n° → nœud d'un mur, d'une porte ou de la maison du chef
 var _decor: Node3D                   # tentes, feu
 var _sol: MeshInstance3D
@@ -48,6 +61,9 @@ func lire_modeles() -> void:
 	if camp.village.age >= 4:
 		for m in [BOMBARDE, BOMBARDE + "_TUBE", FORT + "MUR", FORT + "PORTE", FORT + "TOUR", FORT + "DONJON"]:
 			dessin._maille(m)
+	if camp.village.age >= 5:
+		for m in [CANON, CANON + "_TUBE", CANON + "_ROUE", BASTIONS + "MUR", BASTIONS + "PORTE", BASTIONS + "TOUR", BASTIONS + "DONJON"]:
+			dessin._maille(m)
 	pret = true
 
 
@@ -66,6 +82,8 @@ func _machine(arme: String) -> Dictionary:
 	var n := Node3D.new()
 	add_child(n)
 	if arme == "bombarde":
+		return _bombarde(n)
+	if arme == "canon":
 		return _canon(n)
 	_piece(MODELE + "BELIER", n)
 	var o := {"noeud": n, "poutre": _piece(MODELE + "BELIER_POUTRE", n, POUTRE), "roues": [], "pos": Vector2.INF, "tour": 0.0}
@@ -78,9 +96,9 @@ func _machine(arme: String) -> Dictionary:
 
 
 ## Une bombarde : l'affût, le tube, ses deux roues.
-func _canon(n: Node3D) -> Dictionary:
+func _bombarde(n: Node3D) -> Dictionary:
 	_piece(BOMBARDE, n)
-	var o := {"noeud": n, "tube": _piece(BOMBARDE + "_TUBE", n, TUBE), "roues": [], "pos": Vector2.INF, "tour": 0.0, "recul": 0.0}
+	var o := {"noeud": n, "tube": _piece(BOMBARDE + "_TUBE", n, TUBE), "roues": [], "pos": Vector2.INF, "tour": 0.0, "recul": 0.0, "bouche": Vector2(BOUCHE, 1.35)}
 	for x in [-0.78, 0.78]:
 		var r := _piece(ROUE, n, Vector3(x, ROUES_B, ESSIEU_B))
 		r.scale = Vector3(1.3, ROUES_B / RAYON_ROUE, ROUES_B / RAYON_ROUE)
@@ -88,14 +106,34 @@ func _canon(n: Node3D) -> Dictionary:
 	return o
 
 
-## Elle tire : le tube recule dans la fumée.
+## Un canon de campagne : l'affût et son tube basculent sur l'essieu, entre deux grandes roues.
+func _canon(n: Node3D) -> Dictionary:
+	var essieu := Vector3(0.0, ROUES_C, ESSIEU_C)
+	var affut := Node3D.new()
+	affut.position = essieu
+	n.add_child(affut)
+	_piece(CANON, affut, -essieu)
+	_piece(CANON + "_TUBE", affut, TUBE_C - essieu)
+	var o := {"noeud": n, "affut": affut, "roues": [], "pos": Vector2.INF, "tour": 0.0, "recul": 0.0, "bouche": Vector2(BOUCHE_C, 1.15)}
+	for x in [-0.72, 0.72]:
+		o.roues.append(_piece(CANON + "_ROUE", n, essieu + Vector3(x, 0.0, 0.0)))
+	return o
+
+
+## Une personne et un pillard peuvent porter le même numéro.
+static func _clef(p) -> int:
+	return -p.n if p is Combat.Pillard else p.n
+
+
+## Elle tire : le tube recule dans la fumée ; un canon, lui, recule tout entier.
 func tirer(p) -> void:
-	if not _machines.has(p.n):
+	if not _machines.has(_clef(p)):
 		return
-	_machines[p.n].recul = 1.0
+	var o: Dictionary = _machines[_clef(p)]
+	o.recul = 1.0
 	var u := Vector2(sin(p.cap), cos(p.cap))
-	var q: Vector2 = p.pos + u * BOUCHE
-	var ici := Vector3(q.x, camp.hauteur(q) + 1.35, q.y)
+	var q: Vector2 = p.pos + u * o.bouche.x
+	var ici := Vector3(q.x, camp.hauteur(q) + o.bouche.y, q.y)
 	_souffler(ici, 0.5, 36, 2.6, 1.6, FUMEE)
 	var l := OmniLight3D.new()   # l'éclair
 	l.light_color = Color(1.0, 0.7, 0.35)
@@ -108,8 +146,19 @@ func tirer(p) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+## La fumée d'un coup de feu, au bout de l'arme.
+func fumer(l: Dictionary) -> void:
+	var vers: Vector2 = camp.combat.but_du_tir(l)
+	if _coups >= FUMEES or vers == Vector2.INF:
+		return
+	var du_haut: bool = l.has("haut")   # d'un bastion : du parapet
+	var q: Vector2 = l.de + (vers - l.de).normalized() * (10.0 if du_haut else 1.25)
+	_coups += 1
+	_souffler(Vector3(q.x, camp.hauteur(q) + float(l.get("haut", 1.4)), q.y), 0.12, 9, 1.3, 0.55, FUMEE).finished.connect(func() -> void: _coups -= 1)
+
+
 ## Un nuage qui s'ouvre d'un coup, puis se perd.
-func _souffler(ou: Vector3, rayon: float, nb: int, duree: float, taille: float, teintes: Array) -> void:
+func _souffler(ou: Vector3, rayon: float, nb: int, duree: float, taille: float, teintes: Array) -> GPUParticles3D:
 	var g: GPUParticles3D = dessin._particules(nb, duree, 1.6, taille, teintes, false)
 	g.preprocess = 0.0
 	g.one_shot = true
@@ -119,26 +168,33 @@ func _souffler(ou: Vector3, rayon: float, nb: int, duree: float, taille: float, 
 	g.visibility_aabb = AABB(Vector3(-14, -2, -14), Vector3(28, 22, 28))
 	add_child(g)
 	g.finished.connect(g.queue_free)
+	return g
 
 
 ## Place la machine de cette personne et rend l'endroit d'où elle la pousse.
 func pousser(p, frappe: bool) -> Vector3:
-	if not _machines.has(p.n):
-		_machines[p.n] = _machine(p.arme)
-	var o: Dictionary = _machines[p.n]
+	if not _machines.has(_clef(p)):
+		_machines[_clef(p)] = _machine("canon" if p is Combat.Pillard else p.arme)
+	var o: Dictionary = _machines[_clef(p)]
 	var u := Vector2(sin(p.cap), cos(p.cap))
 	if o.pos != Vector2.INF:
-		o.tour += (p.pos - o.pos).dot(u) / (ROUES_B if o.has("tube") else ROUES)
+		o.tour += (p.pos - o.pos).dot(u) / (ROUES_B if o.has("tube") else (ROUES_C if o.has("affut") else ROUES))
 	o.pos = p.pos
 	o.noeud.position = Vector3(p.pos.x, camp.hauteur(p.pos), p.pos.y)
 	o.noeud.rotation = Vector3(-atan((camp.hauteur(p.pos + u) - camp.hauteur(p.pos - u)) * 0.5), p.cap, 0.0)
-	for r in o.roues:
-		r.rotation.x = o.tour
-	if o.has("tube"):
+	var arriere := 0.0
+	if o.has("recul"):
 		o.recul = maxf(0.0, o.recul - get_process_delta_time() * 0.9)
-		var x: float = o.recul   # vif en arrière, lent à revenir
-		o.tube.position = TUBE + Vector3(0.0, 0.0, -RECUL * minf((1.0 - x) * 9.0, 1.0) * smoothstep(0.0, 0.75, x))
-		var d: Vector2 = p.pos - u * DERRIERE_B + Vector2(-u.y, u.x) * (0.95 if frappe else 0.0)   # il se met de côté pour tirer
+		arriere = minf((1.0 - float(o.recul)) * 9.0, 1.0) * smoothstep(0.0, 0.75, o.recul)   # vif en arrière, lent à revenir
+	if o.has("affut"):
+		o.noeud.position -= o.noeud.basis.z * arriere * RECUL_C
+		o.affut.rotation.x = lerpf(o.affut.rotation.x, 0.0 if frappe else LEVE, 1.0 - exp(-6.0 * get_process_delta_time()))
+	for r in o.roues:
+		r.rotation.x = o.tour - (arriere * RECUL_C / ROUES_C if o.has("affut") else 0.0)
+	if o.has("recul"):
+		if o.has("tube"):
+			o.tube.position = TUBE + Vector3(0.0, 0.0, -RECUL * arriere)
+		var d: Vector2 = p.pos - u * (DERRIERE_B if o.has("tube") else DERRIERE_C) + Vector2(-u.y, u.x) * (0.95 if frappe else 0.0)   # il se met de côté pour tirer
 		return Vector3(d.x, camp.hauteur(d), d.y)
 	var z := balancer(p.temps / float(camp.combat.arme(p).coup_s)) if frappe else 0.0
 	o.poutre.position = POUTRE + Vector3(0.0, z * z * 0.12, z)
@@ -197,9 +253,11 @@ func _monter(r) -> void:
 		var coin: bool = absi(c.x) == Repaire.RANG and absi(c.y) == Repaire.RANG
 		var modele: String = {"maison": "DONJON" if r.pierre else "MAISON", "porte": "PORTE"}.get(m.type, "TOUR" if coin else "MUR")
 		var tour: float = m.tour
+		if coin and r.bastion:   # la pointe du bastion vers le dehors
+			tour = atan2(c.x, c.y) - PI * 0.25
 		if m.type != "maison" and not coin:   # le côté des pointes vers l'extérieur
 			tour = atan2(float(signi(c.x)) if absi(c.x) == Repaire.RANG else 0.0, float(signi(c.y)) if absi(c.y) == Repaire.RANG else 0.0)
-		_pieces[m.n] = _piece((FORT if r.pierre else MODELE + "REPAIRE_") + modele, self, _au_sol(m.pos), tour)
+		_pieces[m.n] = _piece((BASTIONS if r.bastion else (FORT if r.pierre else MODELE + "REPAIRE_")) + modele, self, _au_sol(m.pos), tour)
 		_pieces[m.n].rotation_order = EULER_ORDER_YXZ
 	_decor = Node3D.new()
 	add_child(_decor)
@@ -235,6 +293,11 @@ func refaire() -> void:
 ## Un boulet frappe la pierre.
 func eclater(ou: Vector2) -> void:
 	_souffler(Vector3(ou.x, camp.hauteur(ou) + 1.8, ou.y), 0.6, 18, 1.6, 1.3, POUSSIERE)
+
+
+## Des murs entiers s'abattent : le château, sous les boulets.
+func effondrer(ou: Vector2) -> void:
+	_souffler(_au_sol(ou) + Vector3.UP * 2.0, 6.0, 90, 4.5, 6.0, POUSSIERE)
 
 
 ## La longueur bascule vers l'intérieur et reste un moment à terre ; un mur de pierre s'effondre sur place.

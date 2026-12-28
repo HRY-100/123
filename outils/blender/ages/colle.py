@@ -40,7 +40,7 @@ TERRAINS = {
     2: {"MAISON_COMMUNAUTAIRE": 9, "ENCLOS_ELEVAGE": 7, "POINT_EAU": 3, "PALISSADE": 0},
     3: {"CENTRE_ADMINISTRATIF": 9, "MARCHE": 7, "CIVIQUE": 7, "TEMPLE": 7, "VILLAGE": 9, "REMPART": 0, "CAMP_MILITAIRE": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
     4: {"BATIMENT_ADMINISTRATIF": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "DOMAINE": 9, "GRANDE_HALLE": 7, "CHANTIER_NAVAL": 7, "UNIVERSITE": 9, "ARSENAL": 7, "CHATEAU_FORT": 11},
-    5: {"HOTEL_DE_VILLE": 9, "BOURSE": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "MANUFACTURE_TISSUS": 7, "INTENDANCE": 7, "ARSENAL_NAVAL": 7},
+    5: {"HOTEL_DE_VILLE": 9, "BOURSE": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "MANUFACTURE_TISSUS": 7, "INTENDANCE": 7, "ARSENAL_NAVAL": 7, "MANUFACTURE_ARMES": 7, "FONDERIE_ARTILLERIE": 7, "FORTERESSE": 11},
 }
 
 CLOS = {1: "branches", 2: "torchis", 3: "muret", 4: "moellons", 5: "pierre"}
@@ -114,7 +114,8 @@ CLOTURES = {
     4: {"MOULIN": _tour(5, -4.9, 1.7), "ATELIER": _tour(5, 1.2), "IMPRIMERIE": _tour(5, 3.3), "CHANTIER_NAVAL": [(-6.9, -6.9, -6.9, 2.9), (6.9, 2.9, 6.9, -6.9)],
         "UNIVERSITE": [(8.9, 2.2, 8.9, -8.9), (8.9, -8.9, 5.2, -8.9)], "ARSENAL": [(-6.9, -0.6, -6.9, -6.9), (-6.9, -6.9, -2.6, -6.9), (0.6, -6.9, 3.6, -6.9), (6.9, -3.6, 6.9, -0.6)]},
     5: {"FERME_ROYALE": _tour(5, 1.6), "FONDERIE": _tour(5, -0.2), "MANUFACTURE": _tour(5, 1.6), "BANQUE": _tour(5, 2.3), "MANUFACTURE_TISSUS": _tour(7, 6.0),
-        "INTENDANCE": [(-6.9, 6.3, -6.9, 6.9), (-6.9, 6.9, 6.9, 6.9), (6.9, 6.9, 6.9, -1.1)], "ARSENAL_NAVAL": [(6.9, 3.4, 6.9, -6.9)]},
+        "INTENDANCE": [(-6.9, 6.3, -6.9, 6.9), (-6.9, 6.9, 6.9, 6.9), (6.9, 6.9, 6.9, -1.1)], "ARSENAL_NAVAL": [(6.9, 3.4, 6.9, -6.9)],
+        "MANUFACTURE_ARMES": [(-6.9, 6.9, 6.9, 6.9), (-6.9, 4.7, -6.9, 6.9), (6.9, 4.7, 6.9, 6.9)], "FONDERIE_ARTILLERIE": [(-6.9, 1.6, -6.9, 6.9), (-6.9, 6.9, 3.6, 6.9), (6.9, 3.5, 6.9, -2.7)]},
 }
 for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B"):
     for _a in (4, 5):

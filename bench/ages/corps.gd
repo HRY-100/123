@@ -24,9 +24,12 @@ const BRONZE := Color(0.62, 0.43, 0.2)
 const FER := Color(0.5, 0.52, 0.55)
 const MAILLES := Color(0.36, 0.38, 0.41)
 ## Ce que porte chaque arme : [bouclier, armure].
-const TENUES := {"defenseur": ["bouclier", ""], "leger": ["rondache", "leger"], "lourd": ["aspis", "lourd"], "machine": ["", "leger"], "arbaletrier": ["", "gambison"], "chevalier": ["ecu", "chevalier"], "bombarde": ["", "gambison"], "pillard": ["", "pillard"]}
+const TENUES := {"defenseur": ["bouclier", ""], "leger": ["rondache", "leger"], "lourd": ["aspis", "lourd"], "machine": ["", "leger"], "arbaletrier": ["", "gambison"], "chevalier": ["ecu", "chevalier"], "bombarde": ["", "gambison"], "mousquetaire": ["", "mousquetaire"], "canon": ["", "canonnier"], "pillard": ["", "pillard"], "pillard_morion": ["", "pillard_morion"]}
 ## Protections défensives : ce que chacun porte alors ; les autres ne changent pas.
-const RENFORTS := {"defenseur": "mailles", "frondeur": "mailles", "archer": "mailles", "leger": "mailles", "lourd": "mailles", "arbaletrier": "mailles_chapel"}
+const RENFORTS := {"defenseur": "mailles", "frondeur": "mailles", "archer": "mailles", "leger": "mailles", "lourd": "mailles", "arbaletrier": "mailles_chapel", "mousquetaire": "mousquetaire_fer"}
+## À la Renaissance, la cuirasse et le morion remplacent les mailles ; le buffle, le gambison.
+const REFAITS := {"gambison": "canonnier", "mailles": "cuirasse", "mailles_chapel": "cuirasse"}
+const DE_BUFFLE := ["mousquetaire", "mousquetaire_fer", "canonnier", "cuirasse", "pillard_morion"]
 ## Au Moyen Âge : [le corps, le casque].
 const HABITS_DE_FER := {"gambison": ["toile", "chapel"], "mailles": ["mailles", "nasal"], "mailles_chapel": ["mailles", "chapel"], "chevalier": ["mailles", "heaume"], "pillard": ["mailles", "nasal"]}
 
@@ -258,7 +261,7 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 		cuir = (LIN if habit == "paysan" else CLAIR)[(k * 5 + int(femme)) % 4]
 	if medieval and habit != "paysan":
 		cuir = (DRAP if habit == "" else FIN)[(k * 5 + int(femme)) % 4]
-	if habit == "arme":                  # sous le haubert : aux couleurs du camp
+	if habit in ["arme", "soldat"]:      # sous le haubert ou le buffle : aux couleurs du camp
 		cuir = OCRE
 	var sombre := Color(0.34, 0.23, 0.15) if tisse else cuir.darkened(0.25)
 	var mollet := peau if tisse else sombre
@@ -365,7 +368,7 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 		m.boule(Vector3(0, 1.621, 0.1), Vector3(0.033, 0.007, 0.011), poil, t, 8, 4)
 		for s in [1.0, -1.0]:
 			m.boule(Vector3(s * 0.069, 1.62, 0.034), Vector3(0.012, 0.034, 0.034), poil, t, 6, 4)
-	if medieval and not renaissance and not femme and habit != "paysan" and k % 2 == 0:   # calotte de drap ; les autres vont tête nue
+	if medieval and not renaissance and not femme and not pillard and habit != "paysan" and k % 2 == 0:   # calotte de drap ; les autres vont tête nue
 		var toque: Color = (DRAP[(k * 7 + 1) % 4] as Color).lightened(0.08)
 		m.tube([[Vector3(0, 1.732, -0.016), 0.099, 0.11, toque.darkened(0.2), t], [Vector3(0, 1.76, -0.016), 0.099, 0.11, toque, t], [Vector3(0, 1.8, -0.02), 0.084, 0.095, toque, t, 0.04],
 			[Vector3(0, 1.83, -0.026), 0.045, 0.054, toque, t, 0.05]], 14)
@@ -411,7 +414,7 @@ static func _a_la_renaissance(m: Mailleur, femme: bool, k: int, habit: String, l
 		m.tube([[Vector3(s * 0.084, 0.9, 0.0), 0.09, 0.1, teinte, [[c, 0.5], [BASSIN, 0.5]]], [Vector3(s * 0.098, 0.8, 0.004), 0.116 * ampleur, 0.128 * ampleur, teinte, [[c, 0.85], [BASSIN, 0.15]], 0.05],
 			[Vector3(s * 0.102, 0.7, 0.006), 0.118 * ampleur, 0.126 * ampleur, teinte, [[c, 1.0]], 0.05], [Vector3(s * 0.1, 0.61, 0.006), 0.09 * ampleur, 0.094 * ampleur, teinte.darkened(0.12), [[c, 1.0]]],
 			[Vector3(s * 0.1, 0.565, 0.006), 0.068, 0.072, teinte.darkened(0.3), [[c, 1.0]]]], 11)
-	if habit != "paysan" and k % 3 != 2:   # béret et sa plume
+	if not habit in ["paysan", "soldat"] and k % 3 != 2:   # béret et sa plume
 		var beret: Color = (DRAP[(k * 5 + 2) % 4] as Color).darkened(0.15)
 		m.tube([[Vector3(0, 1.735, -0.012), 0.097, 0.108, beret.darkened(0.25), t], [Vector3(0, 1.754, -0.016), 0.138, 0.146, beret.darkened(0.1), t, 0.03], [Vector3(0.012, 1.782, -0.02), 0.142, 0.15, beret, t, 0.03],
 			[Vector3(0.012, 1.806, -0.02), 0.075, 0.085, beret, t]], 14)
@@ -427,6 +430,10 @@ static func maille_armure(quoi: String, femme: bool) -> ArrayMesh:
 		return _mailles[cle]
 	var m := Mailleur.new()
 	var l := 0.92 if femme else 1.0
+	if quoi in DE_BUFFLE:
+		_vetir_de_buffle(m, quoi, GUEDE if quoi == "pillard_morion" else OCRE, l)
+		_mailles[cle] = m.finir(matiere_pillards() if quoi == "pillard_morion" else matiere_gens())
+		return _mailles[cle]
 	if HABITS_DE_FER.has(quoi):
 		_vetir_de_fer(m, HABITS_DE_FER[quoi][0], HABITS_DE_FER[quoi][1], GUEDE if quoi == "pillard" else OCRE, l)
 		_mailles[cle] = m.finir(matiere_pillards() if quoi == "pillard" else matiere_gens())
@@ -528,6 +535,79 @@ static func _vetir_de_fer(m: Mailleur, corps: String, casque: String, marque: Co
 			m.tube([[Vector3(0, 1.56, 0.144), 0.011, 0.008, BRONZE, t], [Vector3(0, 1.79, 0.132), 0.011, 0.008, BRONZE, t]], 5)
 			m.tube([[Vector3(-0.09, 1.665, 0.098), 0.009, 0.008, BRONZE, t], [Vector3(0, 1.665, 0.147), 0.009, 0.008, BRONZE, t], [Vector3(0.09, 1.665, 0.098), 0.009, 0.008, BRONZE, t]], 5, Vector3.UP)
 			m.tube([[Vector3(0, 1.868, -0.006), 0.03, 0.03, marque, t], [Vector3(0, 1.93, -0.02), 0.035, 0.045, marque, t, 0.2], [Vector3(0, 1.99, -0.07), 0.022, 0.04, marque, t, 0.2], [Vector3(0, 1.985, -0.13), 0.006, 0.012, marque, t]], 8)   # plumet
+
+
+## Renaissance. Le corps : un buffle sans manches, à longues basques, et l'écharpe aux couleurs du camp ; ou, pour qui est
+## protégé, une cuirasse d'acier et ses tassettes. La tête : grand feutre à plume du mousquetaire et sa bandoulière de
+## charges, bonnet du canonnier, morion à crête.
+static func _vetir_de_buffle(m: Mailleur, quoi: String, marque: Color, l: float) -> void:
+	var fer := quoi in ["mousquetaire_fer", "cuirasse", "pillard_morion"]
+	var buffle := Color(0.72, 0.55, 0.32) if quoi != "canonnier" else Color(0.45, 0.31, 0.19)
+	var acier := FER.lightened(0.1)
+	var t := [[TETE, 1.0]]
+	var pourpoint := [[TORSE, 1.0]]
+	# Les basques, puis le corps du vêtement.
+	m.tube([[Vector3(0, 0.7, 0.004), 0.226, 0.2, buffle.darkened(0.25), _pan.bind(0.75), 0.03], [Vector3(0, 0.725, 0.004), 0.224, 0.198, buffle, _pan.bind(0.75), 0.03], [Vector3(0, 0.86, 0.004), 0.206, 0.18, buffle, _pan.bind(0.5), 0.02],
+		[Vector3(0, 0.98, 0.004), 0.185 * l, 0.148, buffle, [[BASSIN, 0.8], [TORSE, 0.2]]], [Vector3(0, 1.08, 0.006), 0.172 * l, 0.13, buffle, [[TORSE, 0.8], [BASSIN, 0.2]]], [Vector3(0, 1.2, 0.012), 0.186 * l, 0.144, buffle, pourpoint],
+		[Vector3(0, 1.32, 0.014), 0.208 * l, 0.152, buffle, pourpoint], [Vector3(0, 1.41, 0.004), 0.205 * l, 0.136, buffle, pourpoint], [Vector3(0, 1.455, -0.004), 0.15, 0.112, buffle.darkened(0.15), pourpoint]], 16, Vector3.RIGHT, false)
+	for s in [1.0, -1.0]:   # ailerons aux épaules
+		m.boule(Vector3(s * 0.185, 1.405, 0.0), Vector3(0.074, 0.05, 0.08), acier.darkened(0.1) if fer else buffle.darkened(0.08), [[TORSE, 0.5], [BRAS_G if s > 0.0 else BRAS_D, 0.5]], 9, 5)
+	if fer:   # plastron en pointe et dossière, arête au milieu ; tassettes en lames sur les cuisses
+		m.tube([[Vector3(0, 1.0, 0.012), 0.19 * l, 0.158, acier.darkened(0.25), [[TORSE, 0.7], [BASSIN, 0.3]]], [Vector3(0, 1.04, 0.016), 0.184 * l, 0.16, acier, pourpoint], [Vector3(0, 1.13, 0.024), 0.194 * l, 0.166, acier, pourpoint],
+			[Vector3(0, 1.26, 0.022), 0.212 * l, 0.168, acier.lightened(0.06), pourpoint], [Vector3(0, 1.36, 0.012), 0.2 * l, 0.152, acier, pourpoint], [Vector3(0, 1.43, 0.0), 0.15, 0.12, acier.darkened(0.2), pourpoint]], 18, Vector3.RIGHT, false)
+		m.tube([[Vector3(0, 1.02, 0.176), 0.007, 0.008, acier.lightened(0.1), pourpoint], [Vector3(0, 1.13, 0.194), 0.009, 0.01, acier.lightened(0.15), pourpoint], [Vector3(0, 1.27, 0.193), 0.007, 0.008, acier.lightened(0.1), pourpoint], [Vector3(0, 1.38, 0.16), 0.003, 0.004, acier, pourpoint]], 6)
+		for s in [1.0, -1.0]:
+			for k in 4:
+				var y := 0.965 - 0.062 * k
+				m.tube([[Vector3(s * 0.098, y - 0.036, 0.13 + 0.012 * k), 0.082, 0.058, acier.darkened(0.12 + 0.03 * k), _pan.bind(0.35 + 0.12 * k)], [Vector3(s * 0.096, y + 0.034, 0.122 + 0.012 * k), 0.08, 0.054, acier, _pan.bind(0.3 + 0.12 * k)]], 9)
+	else:     # les boutons, et le ceinturon de l'épée
+		for k in 7:
+			m.boule(Vector3(0.0, 1.04 + 0.055 * k, 0.142 + 0.028 * sin(k * 0.45)), Vector3.ONE * 0.009, BRONZE, pourpoint, 5, 3)
+	m.tube([[Vector3(0, 0.985, 0.006), 0.196 * l, 0.168, CUIR[2].darkened(0.3), [[BASSIN, 0.7], [TORSE, 0.3]]], [Vector3(0, 1.02, 0.006), 0.194 * l, 0.166, CUIR[2].darkened(0.3), [[BASSIN, 0.6], [TORSE, 0.4]]]], 16, Vector3.RIGHT, false)
+	# L'écharpe, de l'épaule droite à la hanche gauche.
+	var bande := []
+	for k in 21:
+		var a := TAU * k / 20.0
+		var y := 1.2 + cos(a) * -0.21
+		var large := (0.232 if fer else 0.222) * l
+		bande.append([Vector3(cos(a) * lerpf(large * 0.86, large, sin(PI * k / 20.0)), y, 0.012 + sin(a) * (0.196 if fer else 0.178)), 0.012, 0.034, marque, [[TORSE, 1.0]], 0.05])
+	m.tube(bande, 5, Vector3(0.35, 1.0, 0.0).normalized(), false)
+	m.tube([[Vector3(0.2 * l, 1.0, 0.03), 0.03, 0.035, marque, [[BASSIN, 0.8], [TORSE, 0.2]], 0.1], [Vector3(0.225 * l, 0.9, 0.03), 0.028, 0.05, marque, _pan.bind(0.3), 0.15], [Vector3(0.235 * l, 0.8, 0.03), 0.012, 0.06, marque.darkened(0.15), _pan.bind(0.5), 0.15]], 7)
+	match quoi:
+		"mousquetaire", "mousquetaire_fer":   # le grand feutre à plume, même sur la cuirasse : on le reconnaît de loin
+			for k in 9:   # les charges de poudre, pendues à la bandoulière
+				var a := lerpf(0.35, 2.75, k / 8.0)
+				var q := Vector3(cos(a) * -0.2 * l, 1.21 + cos(a) * -0.17, 0.016 + sin(a) * (0.192 if fer else 0.176))
+				m.tube([[q + Vector3(0, 0.012, 0), 0.006, 0.006, CUIR[2], pourpoint], [q + Vector3(0, -0.012, 0.006), 0.013, 0.013, Color(0.3, 0.2, 0.12), pourpoint], [q + Vector3(0, -0.06, 0.008), 0.013, 0.013, Color(0.3, 0.2, 0.12), pourpoint]], 6)
+			var feutre := Color(0.2, 0.155, 0.12)
+			var bord := []       # le bord, large, relevé d'un côté
+			for r in [[0.0, 0.118], [0.012, 0.19], [0.03, 0.262], [0.036, 0.262], [0.026, 0.19], [0.022, 0.112]]:
+				bord.append([Vector3(-0.008, 1.752 + r[0], -0.012), r[1], float(r[1]) * 1.02, feutre.darkened(0.2) if r[0] < 0.02 else feutre, t, 0.03])
+			m.tube(bord, 18)
+			m.tube([[Vector3(0, 1.76, -0.014), 0.119, 0.133, feutre, t], [Vector3(0, 1.84, -0.018), 0.112, 0.126, feutre, t, 0.02], [Vector3(0, 1.885, -0.02), 0.098, 0.108, feutre.lightened(0.05), t, 0.03], [Vector3(0, 1.895, -0.02), 0.04, 0.045, feutre, t]], 14)
+			m.tube([[Vector3(0, 1.772, -0.014), 0.123, 0.137, marque, t], [Vector3(0, 1.806, -0.016), 0.121, 0.135, marque, t]], 14, Vector3.RIGHT, false)
+			var blanc := ECRU.lightened(0.35)   # la plume, couchée vers l'arrière
+			m.tube([[Vector3(0.125, 1.79, 0.04), 0.008, 0.01, blanc, t], [Vector3(0.155, 1.86, -0.03), 0.018, 0.042, blanc, t, 0.1], [Vector3(0.155, 1.9, -0.14), 0.018, 0.05, blanc, t, 0.12], [Vector3(0.14, 1.88, -0.25), 0.015, 0.046, blanc, t, 0.12],
+				[Vector3(0.12, 1.81, -0.33), 0.006, 0.016, blanc.darkened(0.1), t]], 7)
+		"canonnier":
+			var laine := marque.darkened(0.35)
+			m.tube([[Vector3(0, 1.73, -0.014), 0.104, 0.117, laine.darkened(0.25), t], [Vector3(0, 1.768, -0.014), 0.112, 0.125, laine.darkened(0.12), t, 0.03], [Vector3(0, 1.774, -0.016), 0.101, 0.113, laine, t], [Vector3(0.0, 1.84, -0.026), 0.084, 0.094, laine, t, 0.06],
+				[Vector3(0.03, 1.876, -0.05), 0.05, 0.055, laine, t, 0.08]], 14)
+			m.tube([[Vector3(0, 0.62, 0.17), 0.13, 0.012, buffle.darkened(0.2), _pan.bind(0.8)], [Vector3(0, 0.8, 0.186), 0.15, 0.012, buffle.darkened(0.12), _pan.bind(0.6)], [Vector3(0, 1.0, 0.166), 0.12, 0.012, buffle.darkened(0.12), [[BASSIN, 0.8], [TORSE, 0.2]]]], 8)   # le tablier
+		_:   # le morion : bord en barque, relevé devant et derrière, et sa crête
+			var bord := []
+			for k in 25:
+				var a := TAU * k / 24.0
+				bord.append([Vector3(cos(a) * 0.142, 1.748 + pow(absf(sin(a)), 3.0) * 0.062, -0.012 + sin(a) * 0.205), 0.026, 0.005, FER.darkened(0.1), t])
+			m.tube(bord, 6, Vector3.UP, false)
+			m.tube([[Vector3(0, 1.742, -0.012), 0.121, 0.137, FER, t], [Vector3(0, 1.8, -0.014), 0.112, 0.128, acier, t], [Vector3(0, 1.86, -0.016), 0.082, 0.1, acier, t], [Vector3(0, 1.9, -0.016), 0.03, 0.05, acier, t]], 16)
+			var crete := []
+			for k in 9:
+				var a := lerpf(-1.35, 1.35, k / 8.0)
+				crete.append([Vector3(0, 1.79 + cos(a) * 0.125, -0.016 - sin(a) * 0.13), 0.006, 0.008 + 0.034 * cos(a), acier.lightened(0.08), t])
+			m.tube(crete, 7)
+			for s in [1.0, -1.0]:   # les jugulaires
+				m.tube([[Vector3(s * 0.098, 1.735, 0.01), 0.008, 0.026, CUIR[2], t], [Vector3(s * 0.088, 1.62, 0.03), 0.007, 0.02, CUIR[2], t], [Vector3(s * 0.045, 1.55, 0.07), 0.006, 0.012, CUIR[2], t]], 6)
 
 
 ## Le cheval de guerre : même charpente que le cerf, en plus fort ; housse aux couleurs du camp, selle, bride.
@@ -711,6 +791,19 @@ static func _objet(cle: String) -> ArrayMesh:
 				m.tube([[Vector3(x * 0.035, 0.01, 0.46), 0.006, 0.006, FER, s], [Vector3(x * 0.04, 0.01, 0.53), 0.006, 0.006, FER, s], [Vector3(0, 0.01, 0.56), 0.006, 0.006, FER, s]], 5, Vector3.UP)
 			m.tube([[Vector3(0, 0.036, 0.1), 0.007, 0.007, bois.lightened(0.2), s], [Vector3(0, 0.036, 0.4), 0.006, 0.006, bois.lightened(0.2), s], [Vector3(0, 0.036, 0.47), 0.001, 0.001, FER, s]], 5)
 			m.tube([[Vector3(0, -0.03, 0.0), 0.006, 0.008, FER, s], [Vector3(0, -0.075, -0.13), 0.005, 0.006, FER, s]], 5)
+		"mousquet":   # crosse, fût de noyer, canon de fer, platine à mèche, baguette
+			var noyer := Color(0.36, 0.22, 0.12)
+			m.tube([[Vector3(0, -0.115, -0.44), 0.021, 0.056, noyer.darkened(0.15), s], [Vector3(0, -0.1, -0.4), 0.023, 0.06, noyer, s], [Vector3(0, -0.055, -0.2), 0.021, 0.042, noyer, s], [Vector3(0, -0.022, -0.05), 0.019, 0.026, noyer, s],
+				[Vector3(0, -0.006, 0.08), 0.022, 0.026, noyer, s], [Vector3(0, -0.004, 0.5), 0.02, 0.021, noyer, s], [Vector3(0, 0.0, 0.88), 0.017, 0.017, noyer, s]], 8)
+			m.tube([[Vector3(0, 0.024, -0.02), 0.021, 0.021, FER.darkened(0.2), s], [Vector3(0, 0.024, 0.3), 0.018, 0.018, FER.darkened(0.1), s], [Vector3(0, 0.024, 1.04), 0.0145, 0.0145, FER, s], [Vector3(0, 0.024, 1.06), 0.018, 0.018, FER, s], [Vector3(0, 0.024, 1.08), 0.017, 0.017, FER, s], [Vector3(0, 0.024, 1.081), 0.009, 0.009, Color(0.03, 0.03, 0.03), s]], 8)
+			m.tube([[Vector3(0.026, 0.005, -0.03), 0.006, 0.022, FER, s], [Vector3(0.026, 0.005, 0.1), 0.006, 0.02, FER, s]], 6)
+			m.tube([[Vector3(0.03, 0.01, 0.08), 0.005, 0.006, FER, s], [Vector3(0.03, 0.065, 0.06), 0.005, 0.006, FER, s], [Vector3(0.028, 0.075, 0.03), 0.007, 0.007, Color(1.0, 0.45, 0.1), s]], 5, Vector3.BACK)
+			m.tube([[Vector3(0, -0.03, 0.02), 0.005, 0.007, FER, s], [Vector3(0, -0.075, -0.1), 0.004, 0.006, FER, s]], 5)
+			m.tube([[Vector3(0, -0.026, 0.3), 0.004, 0.004, noyer.lightened(0.2), s], [Vector3(0, -0.02, 1.02), 0.004, 0.004, noyer.lightened(0.2), s]], 5)
+			for z in [0.36, 0.7]:
+				m.tube([[Vector3(0, 0.008, z), 0.024, 0.036, BRONZE, s], [Vector3(0, 0.008, z + 0.025), 0.024, 0.036, BRONZE, s]], 8)
+		"balle":      # on n'en voit que le trait
+			m.tube([[Vector3(0, 0, -0.45), 0.001, 0.001, Color(1.0, 0.85, 0.55), s], [Vector3(0, 0, 0.0), 0.012, 0.012, Color(1.0, 0.82, 0.5), s], [Vector3(0, 0, 0.05), 0.016, 0.016, Color(0.4, 0.38, 0.36), s], [Vector3(0, 0, 0.08), 0.004, 0.004, Color(0.4, 0.38, 0.36), s]], 5)
 		"carreau":
 			m.tube([[Vector3(0, 0, -0.2), 0.009, 0.009, bois, s], [Vector3(0, 0, 0.16), 0.009, 0.009, bois, s]], 5)
 			m.tube([[Vector3(0, 0, 0.15), 0.014, 0.014, FER, s], [Vector3(0, 0, 0.24), 0.002, 0.002, FER, s]], 4)
@@ -803,7 +896,7 @@ class Figure extends Node3D:
 	const COURT := 2.4               # au-delà, elle court (m/s) ; elle marche de nouveau sous MARCHE
 	const MARCHE := 2.0
 	const PAUME := Vector3(0.001, -0.055, 0.014)   # dans la main
-	const HAMPES := ["lance", "pique", "boutefeu"]
+	const HAMPES := ["lance", "pique", "boutefeu", "mousquet"]
 	const SELLE := Vector3(0.0, 1.5, -0.1)   # les hanches du cavalier (m)
 	const EN_SELLE := ["chevalier", "explorateur"]
 	const CHEVAL := 1.18               # taille du cheval, par rapport au modèle
@@ -836,11 +929,13 @@ class Figure extends Node3D:
 	var _hanches := Vector3(0.0, 0.93, 0.0)
 	var _hanches_quittees := _hanches
 	var _hanches_but := _hanches
+	var _pillard := false
 
 	func _init(femme: bool, k: int, age := 1, pillard := false, avec := "") -> void:
 		_femme = femme
 		_k = k
 		_age = age
+		_pillard = pillard
 		habit = avec
 		sk = Corps.squelette(Corps.maille_personne(femme, k, age, pillard, habit), Corps.SQUELETTE)
 		sk.scale = Vector3.ONE * (0.95 if femme else 1.0 + 0.012 * (k % 4))
@@ -877,6 +972,8 @@ class Figure extends Node3D:
 		var quoi: Array = (Corps.TENUES.get(arme, ["", ""]) as Array).duplicate()
 		if mailles:
 			quoi[1] = Corps.RENFORTS.get(arme, quoi[1])
+		if _age > 4:
+			quoi[1] = Corps.REFAITS.get(quoi[1], quoi[1])
 		if (arme in EN_SELLE) != (monture != null):
 			if monture:
 				monture.queue_free()
@@ -885,8 +982,8 @@ class Figure extends Node3D:
 				monture = Cerf.new("cheval", true, int(_phase * 10.0))
 				monture.sk.scale = Vector3.ONE * CHEVAL
 				add_child(monture)
-		if _age > 3:   # sous un haubert, une cotte courte aux couleurs du camp
-			(sk.get_node("Maille") as MeshInstance3D).mesh = Corps.maille_personne(_femme, _k, _age, false, "arme" if (Corps.HABITS_DE_FER.get(quoi[1], [""]) as Array)[0] == "mailles" else habit)
+		if _age > 3 and not _pillard:   # sous un haubert, une cotte courte aux couleurs du camp
+			(sk.get_node("Maille") as MeshInstance3D).mesh = Corps.maille_personne(_femme, _k, _age, false, "arme" if (Corps.HABITS_DE_FER.get(quoi[1], [""]) as Array)[0] == "mailles" else ("soldat" if quoi[1] in Corps.DE_BUFFLE else habit))
 		if _bouclier == null and quoi[0] != "":
 			var bras := BoneAttachment3D.new()
 			sk.add_child(bras)
@@ -965,7 +1062,7 @@ class Figure extends Node3D:
 			"cueillir":   # un genou à terre, les mains à l'ouvrage
 				_changer("genoux")
 				_jouer("genoux", fposmod(c, Corps.geste("genoux").length))
-			"arbalete":   # le coup part, on recharge l'étrier au pied, on vise ; t : part du temps entre deux coups
+			"arbalete", "mousquet":   # le coup part, on recharge (l'étrier au pied, ou la poudre et la balle), on vise ; t : part du temps entre deux coups
 				var f := fposmod(t, 1.0)
 				var nom := "tirer" if f < 0.16 else ("recharger" if f < 0.78 else "viser")
 				_changer(nom)
@@ -1164,6 +1261,8 @@ class Figure extends Node3D:
 		_outil.rotation = Vector3(0.0 if _tenu == "lance" or geste == "frappe" else 0.35, 0.0, 0.0)
 		if _tenu == "arbalete":
 			_outil.rotation.x = PI * 0.5 if geste == "arbalete" else 0.5
+		elif _tenu == "mousquet":   # en joue ; dressé pour le charger ; sinon porté droit, contre l'épaule
+			_outil.rotation.x = PI * 0.5 if geste == "mousquet" and _geste != "recharger" else -0.42
 		elif _tenu == "boutefeu":
 			_outil.rotation.x = 1.2 if _geste == "viser" else -0.3
 		elif _tenu == "arc":

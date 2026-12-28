@@ -1,8 +1,9 @@
 extends RefCounted
 ## Âge V : le passage, la ville refaite rue par rue dans les matières de la Renaissance, puis les évolutions et les
-## bâtiments civils. Noms, conditions, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
-## (outils/tests/test_age5.gd et test_ville5.gd comparent) ; ce qui n'y est pas chiffré est proposé [PI]. L'armée de
-## l'Âge V, la zone industrielle et les contrats de la Bourse viendront ensuite.
+## bâtiments, l'armée comprise. Noms, conditions, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
+## (outils/tests/test_age5.gd, test_ville5.gd et test_armee5.gd comparent). Les nombres du passage et de la ville ont été
+## validés le 28 décembre 2026 ; ceux de l'armée sont proposés [PI]. La zone industrielle et les contrats de la Bourse
+## viendront ensuite.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -10,7 +11,7 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 
 const UNITE := {"or": 300, "pierre": 150}   # le compteur de pierre devient celui du fer
-const BRANCHES := [["A", "Tronc commun"], ["B", "Mers et tissus"], ["C", "Trésor et administration"], ["D", "Navires et maisons"]]
+const BRANCHES := [["A", "Tronc commun"], ["B", "Mers et tissus"], ["C", "Trésor et administration"], ["D", "Navires et maisons"], ["E", "Armes"]]
 
 ## Comme dans age2.gd : code → nom, lieu de recherche, demandes, taille, effet, icône.
 const EVOS := {
@@ -26,10 +27,13 @@ const EVOS := {
 	"5C3": ["Banque et crédit", "banque", [], "moyenne", "Ouvre l'emprunt : 3 mois de revenus disponibles tout de suite", "coffre"],
 	"5D1": ["Navigation", "chantier_naval", ["4C1"], "petite", "Navires 50 % plus rapides", "navire"],
 	"5D2": ["Immeubles de brique", "tente", [], "moyenne", "Habitants par maison + 50 %, l'incendie ne passe plus d'une maison à l'autre", "immeuble"],
+	"5E1": ["Armes à feu", "manufacture_armes", ["4C2"], "moyenne", "Ouvre le mousquetaire : 2 fois les dégâts d'un arbalétrier", "mousquet"],
+	"5E2": ["Artillerie", "arsenal", ["4C2"], "moyenne", "Ouvre le canon mobile, 2 fois plus rapide à déplacer que la bombarde", "canon"],
+	"5E3": ["Fortification bastionnée", "tente", ["5E2"], "grande", "Ouvre la forteresse : 3 fois plus résistante au canon qu'un château", "forteresse"],
 }
 
 const NOTES := {
-	"5A1": "La forge devient Fonderie royale, au même endroit : le minerai rapporté donne deux fois plus de fer. Le charbon attend les mines de l'Âge VI ; on ne bâtit pas dessus. Certaines terres n'en ont pas.",
+	"5A1": "La forge devient Fonderie royale et l'arsenal Fonderie d'artillerie, au même endroit. Le minerai rapporté donne deux fois plus de fer. Le charbon attend les mines de l'Âge VI ; on ne bâtit pas dessus. Certaines terres n'en ont pas.",
 	"5A2": "Vaut pour tout ce qui se fabrique. Avec la Production manufacturière, l'atelier devient Manufacture royale.",
 	"5A3": "Ouvre la manufacture de tissus. Avec les Mécanismes, l'atelier devient Manufacture royale, au même endroit.",
 	"5A4": "Une ferme suffit pour trois maisons au lieu de deux : les nouveaux venus prennent un autre métier.",
@@ -38,17 +42,21 @@ const NOTES := {
 	"5C1": "Dans chaque zone, 3 bâtiments sortent de terre à la fois et 3 rues se refont en même temps.",
 	"5C3": "Un mois dure un jour de jeu. On rend l'emprunt en six jours, un dixième en plus.",
 	"5D2": "Un étage de brique de plus à chaque maison refaite à l'Âge V, tout de suite. Pour l'instant, aucune maison ne brûle.",
+	"5E1": "Comme l'arbalétrier, il frappe encore deux fois plus fort qui porte une armure. Il se forme à la manufacture d'armes.",
+	"5E2": "Même portée et mêmes dégâts que la bombarde. Les bastions du fort des pillards arrêtent les deux tiers d'un boulet.",
+	"5E3": "Le château fort devient Forteresse, au même endroit. Les pillards amènent des canons, qui tirent de plus loin que ses défenseurs.",
 }
 
 ## Les bâtiments neufs. Mêmes champs que dans age1.gd.
 const BATS := {
 	"manufacture_tissus": {"nom": "Manufacture de tissus", "court": "Manufacture\nde tissus", "demande": ["5A3"], "sert": "Fait des tissus à vendre, en grand", "bois": 300, "pierre": 250, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 9.0, "depots": [], "loge": 0, "places": 10, "icone": "tissu", "modele": "age_05/AGE05_MANUFACTURE_TISSUS"},
 	"intendance": {"nom": "Intendance", "court": "Intendance", "demande": ["5C1"], "sert": "Impôts et chantiers", "bois": 200, "pierre": 350, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 10.0, "depots": [], "loge": 0, "icone": "sceau", "modele": "age_05/AGE05_INTENDANCE"},
+	"manufacture_armes": {"nom": "Manufacture d'armes", "court": "Manufacture\nd'armes", "demande": ["5A3"], "sert": "Armes à feu : forme les mousquetaires", "bois": 300, "pierre": 300, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 9.0, "depots": [], "loge": 0, "icone": "mousquet", "modele": "age_05/AGE05_MANUFACTURE_ARMES"},
 	"banque": {"nom": "Banque", "court": "Banque", "demande": [], "sert": "Prêts et trésor", "bois": 150, "pierre": 400, "temps": 120.0, "demi": 5.0, "barre": 3.8, "haut": 10.0, "depots": [], "loge": 0, "icone": "coffre", "modele": "age_05/AGE05_BANQUE"},
 }
 
 ## Menu « Bâtir » de l'Âge V : une page de plus, la première.
-const MENU := [["Manufactures\net finances", ["echoppe", "manufacture_tissus", "banque", "intendance", "chantier_naval"]], ["Ville", ["domaine", "imprimerie", "universite", "arsenal", "chateau"]]] + Age3.MENU
+const MENU := [["Manufactures\net finances", ["echoppe", "manufacture_tissus", "banque", "intendance", "chantier_naval"]], ["Ville", ["domaine", "imprimerie", "universite", "manufacture_armes", "arsenal", "chateau"]]] + Age3.MENU
 
 const UNITES := 8
 const JOURS := 4.0
@@ -63,6 +71,8 @@ const FORMES := {
 	"halle": {"nom": "Bourse", "court": "Bourse", "haut": 10.0, "modele": "age_05/AGE05_BOURSE"},
 	"chantier_naval": {"nom": "Grand arsenal naval", "court": "Grand arsenal\nnaval", "sert": "Grands navires", "bois": 400, "pierre": 250, "temps": 150.0, "haut": 9.0, "icone": "galion", "modele": "age_05/AGE05_ARSENAL_NAVAL"},
 	"metallurgie": {"nom": "Fonderie royale", "court": "Fonderie\nroyale", "demande2": ["5A1"], "sert": "Produit le fer en grand, et garde les recherches de la forge", "haut": 9.0, "icone": "fer", "modele": "age_05/AGE05_FONDERIE", "metier": ["Fondeur", "Fondeuse"]},
+	"arsenal": {"nom": "Fonderie d'artillerie", "court": "Fonderie\nd'artillerie", "demande2": ["5A1"], "demande": ["metallurgie"], "sert": "Canons et mortiers", "bois": 300, "pierre": 350, "temps": 140.0, "haut": 9.0, "icone": "canon", "modele": "age_05/AGE05_FONDERIE_ARTILLERIE", "metier": ["Fondeur", "Fondeuse"]},
+	"chateau": {"nom": "Forteresse bastionnée", "court": "Forteresse\nbastionnée", "demande2": ["5E3"], "sert": "Résiste au canon, tient une région et abrite ses habitants", "bois": 300, "pierre": 1000, "temps": 270.0, "haut": 11.0, "icone": "forteresse", "modele": "age_05/AGE05_FORTERESSE"},
 	"echoppe": {"nom": "Manufacture royale", "court": "Manufacture\nroyale", "demande2": ["5A2", "5A3"], "sert": "Production en grand : des biens à vendre", "bois": 300, "pierre": 300, "temps": 120.0, "haut": 10.0, "icone": "manufacture", "modele": "age_05/AGE05_MANUFACTURE", "metier": ["Ouvrier", "Ouvrière"], "places": 10},
 }
 
@@ -104,8 +114,25 @@ const BIENS := {
 }
 const COMMANDE_LOTS := {"tissu": [1, 3]}
 ## Personnes employées : voir age3.gd.
-const POSTES := {"banque": [4, "Banquier", "Banquière"], "intendance": [4, "Intendant", "Intendante"]}
+const POSTES := {"banque": [4, "Banquier", "Banquière"], "intendance": [4, "Intendant", "Intendante"], "manufacture_armes": [6, "Armurier", "Armurière"]}
 const METIERS := {"manufacture_tissus": ["Tisserand", "Tisserande"]}
+
+# --- L'armée [PI] -----------------------------------------------------------------------
+## Mêmes champs que dans age4.gd.
+const SOLDATS := {
+	"mousquetaire": {"nom": "Mousquetaire", "vie": 40, "degats": 12.0, "coup_s": 2.2, "portee": 1.3, "jet": "balle", "lieu": "manufacture_armes", "demande": "5E1", "prix": {"nourriture": 80, "pierre": 20, "or": 60}, "temps": 30.0, "allure": 1.0, "mur": 1.0, "rang": 3, "armure": 2.0, "icone": "mousquet",
+		"sert": "Deux fois les dégâts d'un arbalétrier ; comme lui, il perce les armures"},
+	"canon": {"nom": "Canon mobile", "vie": 120, "degats": 40.0, "coup_s": 5.0, "portee": 2.0, "jet": "boulet", "lieu": "arsenal", "demande": "5E2", "prix": {"bois": 150, "pierre": 150, "or": 200}, "temps": 75.0, "allure": 1.0, "mur": 5.0, "rang": 9, "siege": true, "perce": true, "icone": "canon",
+		"sert": "La force d'une bombarde, à l'allure d'un marcheur. Il ne vise que les murs"},
+}
+const BASTION := 3.0                   # Fortification bastionnée : un boulet y fait … fois moins de dégâts
+const CHATEAU_VIE := 3000.0            # 15 coups de canon ; relevé à la fin du raid, s'il tient
+const RUINE := 0.5                     # part de l'ouvrage qui reste debout quand il tombe : on finit de le rebâtir
+## Les pillards de l'Âge V : un canon pour … pillards, au moins un, avec la force du vôtre et une portée plus grande
+## que celle des défenseurs du château ; leur fort a des bastions, et ses gardes des arquebuses.
+const CANON_POUR := 8
+const CANON_PORTEE := 50.0             # m
+const ARQUEBUSE := 2.0                 # ses gardes tirent … fois moins souvent qu'à l'arc, et frappent autant de fois plus fort
 
 # --- L'emprunt [PI] ---------------------------------------------------------------------
 const EMPRUNT_J := 3                   # jours de revenus : un mois dure un jour de jeu
@@ -150,6 +177,9 @@ static func _static_init() -> void:
 	Age3.METIERS.merge(METIERS)
 	Age4.BIENS.merge(BIENS)
 	Age4.COMMANDE_LOTS.merge(COMMANDE_LOTS)
+	Age2.COMBATTANTS.merge(SOLDATS)
+	for c in SOLDATS:
+		Age2.COMMANDES[c] = Age2.recrue(c, SOLDATS[c].lieu)
 	Age2.COMMANDES["explorateur"] = {"nom": "Explorateur", "court": "Explorateur", "lieu": "tente", "demande": "5B1", "prix": EXPLORATEUR, "temps": EXPLORATEUR_S, "icone": "boussole",
 		"sert": "Il part à cheval et revient avec la carte d'une région et de son port, un seul à la fois"}
 	for c in LOINTAINES:

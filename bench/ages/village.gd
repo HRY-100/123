@@ -392,6 +392,8 @@ func manque(x: String) -> Array:
 		var ouvre: String = Age2.FORMES.get(e[1], {}).get("demande2", "")
 		if Age2.EVOS.has(x) and ouvre != "" and not sait(ouvre):   # à un champ, pas à des parcelles
 			liste = e[2] + [ouvre]
+		elif Age5.EVOS.has(x):   # à la Fonderie d'artillerie, pas à l'arsenal
+			liste = e[2] + clefs(Age5.FORMES.get(e[1], {})) + [e[1]]
 		return liste.filter(func(d): return not _rempli(d))
 	var l: Array = forme(x).demande.filter(func(d): return not _rempli(d))
 	# À l'Âge II, la nouvelle forme s'ouvre d'un coup : c'est elle que l'on propose de chercher.
@@ -1653,7 +1655,7 @@ func _passer() -> void:
 	gens.generations()
 	if age == 3:
 		gens.combat.repaire.installer()
-	if age == 4:
+	if age in [4, 5]:
 		gens.combat.repaire.fortifier()
 	if age >= 4:
 		rues.commencer()

@@ -136,7 +136,7 @@ func _donnees() -> void:
 	check("une unité : 150 nourriture et 100 pierre", trois.contains("**Unité de coût :** 150 nourriture + 100 pierre.") and Age3.prix_evo("3A4") == {"nourriture": 150, "pierre": 100} and Age3.prix_evo("3A1") == {"nourriture": 300, "pierre": 200}, str(Age3.prix_evo("3A1")))
 	check("les évolutions d'avant gardent leur prix", Age2.prix_evo("A1") == Age.prix_evo("A1") and Age2.prix_evo("2C1") == {"nourriture": 100, "bois": 75})
 	var menu: Array = Age3.MENU[0][1] + Age3.MENU[1][1] + Age3.MENU[2][1]
-	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte", "halle"] + Age3.LOGIS.keys() + Age4.MENU[0][1] + Age5.MENU[0][1])) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
+	check("le menu propose chaque bâtiment une fois", Age2.BATIMENTS.keys().all(func(t): return menu.count(t) == int(not t in ["tente", "abri", "hutte", "halle"] + Age3.LOGIS.keys() + Age4.MENU[0][1] + Age5.MENU[0][1] + Age5.MENU[1][1])) and Age3.MENU.all(func(p): return p[1].size() <= 9), str(menu))
 	check("l'Âge II ne connaît rien de l'Âge III", Age2.EVOS_II.keys().all(func(x): return not x.begins_with("3")) and Age2.EVOS_II.size() == 33 and not Age2.BATS_II.has("marche") and Age2.EVOLUTIONS.size() == 49 + Age4.EVOS.size() + Age5.EVOS.size(), "%d %d" % [Age2.EVOS_II.size(), Age2.EVOLUTIONS.size()])
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
 	var trois_c: Array = Age2.COMMANDES.values().filter(func(x): return x.demande.begins_with("3"))

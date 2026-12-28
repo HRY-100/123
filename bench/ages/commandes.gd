@@ -18,7 +18,7 @@ const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas bes
 const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_effacer": ""}   # ni pour une zone
 const VIE := Color(0.45, 0.85, 0.35)       # sur le paysage, les mêmes à tous les âges
 const ENNEMI := Color(0.97, 0.27, 0.2)
-const CASERNES := ["camp_militaire", "chateau", "arsenal"]   # là où se forment des soldats
+const CASERNES := ["camp_militaire", "chateau", "arsenal", "manufacture_armes"]   # là où se forment des soldats
 const SEUIL := 7.0               # px : au-delà, le clic devient un rectangle
 const DOUBLE_MS := 350
 const BORD := 10.0               # px du bord de l'image où la vue glisse
@@ -257,7 +257,7 @@ func intention() -> String:
 				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser", "echoppe": "Fabriquer des biens", "imprimerie": "Imprimer des livres", "manufacture_tissus": "Travailler à la manufacture"}[b.type if b.type != "echoppe" or not camp.village.grand(b) else "manufacture_tissus"]
 			if b.type == "chateau":
 				var n: int = camp.village.chateaux.places(b)
-				return "S'abriter au château : %s" % ("il est plein" if n == 0 else ("1 place" if n == 1 else "%d places" % n))
+				return "S'abriter %s : %s" % [camp.village.chateaux.au(), "plus de place" if n == 0 else ("1 place" if n == 1 else "%d places" % n)]
 			if b.type == "menuiserie" and (b.chariots > 0 or choix.any(func(p): return p.chariot)):
 				if choix.all(func(p): return p.chariot):
 					return "Rendre le chariot"
@@ -294,7 +294,7 @@ func _dire_assaut(m: Dictionary) -> String:
 		return "Il faut des combattants pour attaquer le repaire"
 	if m.type != "maison":
 		var quoi := "Abattre la porte" if m.type == "porte" else "Abattre ce mur"
-		return quoi + (" : très long sans bombarde" if camp.combat.repaire.pierre and not armes.any(func(p): return Age2.COMBATTANTS[p.arme].get("perce", false)) else "")
+		return quoi + (" : très long sans %s" % ("bombarde" if camp.village.age < 5 else "canon") if camp.combat.repaire.pierre and not armes.any(func(p): return Age2.COMBATTANTS[p.arme].get("perce", false)) else "")
 	return "Abattre la maison du chef" if armes.any(func(p): return camp.combat.repaire.atteint(p, camp.combat.repaire._approche(p, m))) else "Ouvrir une brèche vers la maison du chef"
 
 
@@ -669,7 +669,7 @@ func abriter(b: Dictionary, maj := false) -> void:
 	var qui: Array = ouvriers()
 	var n: int = camp.village.chateaux.places(b) + qui.filter(func(p): return p.ordre.get("type", "") == "abriter" and p.bat() == b.n).size()
 	if qui.size() > n:
-		camp.hud.dire("Le château est plein." if n == 0 else "Le château n'a plus que %d place%s." % [n, "s" if n > 1 else ""])
+		camp.hud.dire(camp.village.chateaux.complet() if n == 0 else "%s n'a plus que %d place%s." % ["La forteresse" if camp.village.chateaux.bastionne() else "Le château", n, "s" if n > 1 else ""])
 	camp.gens.abriter(qui.slice(0, n), b, maj)
 	var armes := choix.filter(func(p): return p.arme != "")
 	if not armes.is_empty():

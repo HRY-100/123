@@ -236,7 +236,7 @@ func _nouveaux() -> void:
 				_anneaux[p.n] = _anneau(0.47, 0.055, CHOIX)
 	for x in camp.combat.pillards:
 		if not _pillards.has(x.n):
-			var f := Corps.Figure.new(false, x.n % 6, 1, true)
+			var f := Corps.Figure.new(false, x.n % 6, 1 if camp.village.age < 5 else 5, true)   # à la Renaissance, ils ont laissé les peaux de bêtes
 			add_child(f)
 			_pillards[x.n] = f
 	while _cerfs.size() < camp.monde.animaux.size():
@@ -984,17 +984,23 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"repaire_refait":
 			armee.refaire()
 		"canon":
-			armee.tirer(d.p)
+			armee.tirer(d.x if d.has("x") else d.p)
+		"coup_de_feu":
+			armee.fumer(d)
+		"chateau_tombe":
+			armee.effondrer(d.b.pos)
 		"boulet":
 			armee.eclater(d.pos)
 		"repaire_detruit":
 			armee.ecrouler()
 		"pillard_tombe":
 			_tomber(_pillards, d.x.n)
+			armee.perdre(-d.x.n, true)
 		"pillard_parti":
 			if _pillards.has(d.x.n):
 				_pillards[d.x.n].queue_free()
 				_pillards.erase(d.x.n)
+			armee.perdre(-d.x.n, false)
 		"pris":
 			if d.g.genre == "arbre" and d.g.reste <= d.g.max - TOMBE_A:
 				_abattre(d.g)
@@ -1120,15 +1126,27 @@ func _pillard(x, dt: float) -> void:
 	for r in x.butin:
 		charge = {"nourriture": "grain", "bois": "bois", "pierre": "pierre"}[r]
 	f.porter(charge)
-	f.equiper("pillard" if x.armure else "")
-	f.tenir("arc" if x.garde and x.etat == "garde" and x.fait != "frappe" else ("massue" if charge == "" and x.fait != "prend" else ""))
+	f.equiper("" if not x.armure else ("pillard" if camp.village.age < 5 else "pillard_morion"))
+	var tire := "mousquet" if camp.combat.repaire.bastion else "arc"
+	var outil: String = tire if x.garde and x.etat == "garde" and x.fait != "frappe" else ("massue" if charge == "" and x.fait != "prend" else "")
+	if x.canon and x.fait != "frappe":
+		if charge != "" or x.fait == "prend":   # les bras chargés, il laisse son canon
+			armee.perdre(-x.n, true)
+		else:
+			f.position = armee.pousser(x, x.fait == "canonne")
+			outil = "boutefeu" if x.fait == "canonne" else "barre"
+	f.tenir(outil)
 	if dt > 0.0:
-		var geste: String = {"frappe": "frappe", "prend": "cueillir", "tire": "arc"}.get(x.fait, "marche" if x.vitesse > 0.4 else "")
+		var geste: String = {"frappe": "frappe", "prend": "cueillir", "tire": tire, "canonne": "canon"}.get(x.fait, "marche" if x.vitesse > 0.4 else "")
 		var t := _t
 		if geste == "frappe":
 			t = x.temps / Combat.COUP_S - f._phase
 		elif geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
 			t = (x.temps / Age3.GARDE_COUP_S + 0.6) / 0.8 - f._phase
+		elif geste == "mousquet":
+			t = x.temps / camp.combat.repaire.coup_s()
+		elif geste == "canon":
+			t = x.temps / float(Age5.SOLDATS.canon.coup_s)
 		f.poser(geste, t, x.vitesse, dt)
 
 
@@ -1148,7 +1166,7 @@ func _personne(p, dt: float) -> void:
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
 	if p.arme != "" and p.bateau == 0:
-		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre", "arbaletrier": "arbalete", "chevalier": "joute", "bombarde": "boutefeu" if p.etat == "combat" and p.vitesse <= 0.4 else "barre"}[p.arme]
+		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre", "arbaletrier": "arbalete", "chevalier": "joute", "mousquetaire": "mousquet"}.get(p.arme, "boutefeu" if p.etat == "combat" and p.vitesse <= 0.4 else "barre")
 	f.equiper(p.arme, camp.village.sait("4E2"))
 	if Combat.siege(p):
 		f.position = armee.pousser(p, p.etat == "combat" and p.vitesse <= 0.4)
@@ -1455,7 +1473,7 @@ func _voler() -> void:
 		var but: Vector2 = camp.combat.but_du_tir(l)
 		if but != Vector2.INF:
 			var x = camp.combat.pillard(l.n) if l.has("n") else null
-			en_l_air.append([l.de, but, l.t / l.duree, l.objet, 1.0 if l.has("haut") or l.objet == "boulet" else (3.2 if l.has("p") or l.has("m") or (x and x.garde) else 0.7), l.get("haut", 1.6)])   # par-dessus l'enceinte
+			en_l_air.append([l.de, but, l.t / l.duree, l.objet, 0.12 if l.objet == "balle" and not l.has("p") and not l.has("m") and not (x and x.garde) else 1.0 if l.has("haut") or l.objet == "boulet" else (3.2 if l.has("p") or l.has("m") or (x and x.garde) else 0.7), l.get("haut", 1.6)])   # par-dessus l'enceinte
 	while _lances.size() < en_l_air.size():
 		var m := MeshInstance3D.new()
 		add_child(m)

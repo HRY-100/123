@@ -1,8 +1,11 @@
 extends RefCounted
 ## Le château fort de l'Âge IV tient une région : ses arbalétriers tirent sur les pillards qui y entrent. Il abrite
-## aussi des habitants, et ceux qui s'y abritent tirent avec eux. Sans affichage ; les nombres sont dans age4.gd.
+## aussi des habitants, et ceux qui s'y abritent tirent avec eux. À l'Âge V, les canons des pillards peuvent l'abattre ;
+## la Fortification bastionnée en fait une forteresse, qui leur résiste mieux. Sans affichage ; les nombres sont dans
+## age4.gd et age5.gd.
 
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const TRAVAUX := ["recolter", "cultiver", "elever", "fabriquer", "batir", "chasser"]   # ce qu'on reprend en sortant
 
 var village                              # village.gd
@@ -46,7 +49,7 @@ func avancer(b: Dictionary, dt: float) -> void:
 	var combat = village.gens.combat
 	for k in tireurs(b):
 		var x = l[k % l.size()]
-		combat.tirs.append({"de": b.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(b.pos) / combat.TIR_VITE), "objet": "carreau", "haut": Age4.CRENEAUX,
+		combat.tirer({"de": b.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(b.pos) / combat.TIR_VITE), "objet": "balle" if bastionne() else "carreau", "haut": Age4.CRENEAUX,
 			"degats": Age4.VOLEE * village.degats() * (Age4.CARREAU if x.armure else 1.0), "par": 0})
 
 
@@ -71,6 +74,53 @@ func sortir(b: Dictionary) -> int:
 	for p in l:
 		village.gens.quitter_l_abri(p)
 	return l.size()
+
+
+# --- Sous le canon, à l'Âge V ---------------------------------------------------------------------------
+
+func bastionne() -> bool:
+	return village.sait("5E3")
+
+
+func le_nom() -> String:
+	return "la forteresse" if bastionne() else "le château"
+
+
+## « s'abriter au château »
+func au() -> String:
+	return "à la forteresse" if bastionne() else "au château"
+
+
+func complet() -> String:
+	return "La forteresse est pleine." if bastionne() else "Le château est plein."
+
+
+## Celui que des canons viseraient d'ici ; vide s'il n'y en a pas debout.
+func vise(q: Vector2) -> Dictionary:
+	var mieux := {}
+	for b in village.finis("chateau"):
+		if mieux.is_empty() or b.pos.distance_squared_to(q) < mieux.pos.distance_squared_to(q):
+			mieux = b
+	return mieux
+
+
+## Un boulet le frappe.
+func subir(b: Dictionary, n: float) -> void:
+	b.pv = float(b.get("pv", Age5.CHATEAU_VIE)) - n / (Age5.BASTION if bastionne() else 1.0)
+	if b.pv <= 0.0:
+		_tomber(b)
+
+
+## Ses murs s'ouvrent : tous en sortent, et il faut finir de le rebâtir pour qu'il serve de nouveau.
+func _tomber(b: Dictionary) -> void:
+	sortir(b)
+	for i in range(b.file.size() - 1, -1, -1):
+		village.annuler(b, i)
+	b.erase("pv")
+	b.fini = false
+	b.fait = Age5.RUINE
+	b.paye = {}   # le démolir alors ne rend rien
+	village._dire("chateau_tombe", {"b": b})
 
 
 ## Le raid est fini : ceux que la cloche avait appelés sortent.

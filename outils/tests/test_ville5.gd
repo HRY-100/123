@@ -5,8 +5,6 @@ extends "res://outils/tests/test_age5.gd"
 ## donnees|fer|ateliers|mers|tresor|immeubles|menus|sauver
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_ville5_*.json.
 
-const A_VENIR := ["E1", "E2", "E3", "Manufacture d'armes", "Fonderie d'artillerie", "Forteresse bastionnée"]   # l'armée
-
 
 func _tout() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -51,7 +49,7 @@ func _donnees() -> void:
 		elif l.begins_with("| ") and e.size() == 4 and e[0] != "Bâtiment":
 			bats[e[0]] = e
 	check("15 évolutions et 10 bâtiments dans le document", evos.size() == 15 and bats.size() == 10, "%d, %d" % [evos.size(), bats.size()])
-	check("toutes les évolutions civiles y sont, et pas une de plus", evos.keys().all(func(x): return Age5.EVOS.has("5" + x) != (x in A_VENIR)) and Age5.EVOS.size() == 12)
+	check("toutes les évolutions y sont, et pas une de plus", evos.keys().all(func(x): return Age5.EVOS.has("5" + x)) and Age5.EVOS.size() == 15)
 	var nom_ := func(type: String) -> String: return Age5.FORMES.get(type, {}).get("nom", Age5.BATS.get(type, {}).get("nom", ""))
 	var faux := []
 	for code in Age5.EVOS:
@@ -63,14 +61,16 @@ func _donnees() -> void:
 			faux.append([code, d, e])
 	check("chaque évolution : nom, lieu, demande, taille, effet", faux.is_empty(), str(faux))
 	faux = []
-	for type in ["tente", "metallurgie", "echoppe", "chantier_naval"] + Age5.BATS.keys():
+	for type in ["tente", "metallurgie", "echoppe", "chantier_naval", "arsenal", "chateau"] + Age5.BATS.keys():
 		var b: Dictionary = Age5.FORMES.get(type, Age5.BATS.get(type, {}))
 		var d: Array = bats.get(b.nom, ["", "", "", ""])
 		var demande := " + ".join((Village.clefs(b) if Age5.FORMES.has(type) else b.demande).map(func(x): return x.substr(1)))
+		if type == "arsenal" and b.demande == ["metallurgie"] and demande == "A1":   # la forge, que les Sciences ont changée
+			demande = Age5.FORMES.metallurgie.nom
 		if d[2] != ("rien" if demande == "" else demande) or not b.sert.begins_with(d[3]) and d[3] != "Tissus à vendre" or (d[1] == "neuf") != Age5.BATS.has(type):
 			faux.append([type, d, demande])
 	check("chaque bâtiment : nom, demande, usage, neuf ou non", faux.is_empty(), str(faux))
-	check("aucun bâtiment civil ne manque", bats.keys().filter(func(n): return not (Age5.FORMES.values() + Age5.BATS.values()).any(func(b): return b.nom == n)) == A_VENIR.slice(3), str(bats.keys()))
+	check("aucun bâtiment ne manque", bats.keys().all(func(n): return (Age5.FORMES.values() + Age5.BATS.values()).any(func(b): return b.nom == n)), str(bats.keys()))
 	check("une unité : 300 pièces et 150 fer ; petite, moyenne et grande en comptent 1, 2 et 4", cinq.contains("**Unité de coût :** 300 pièces + 150 fer.") and Age5.prix_evo("5D1") == {"or": 300, "pierre": 150} and Age5.prix_evo("5A1") == {"or": 600, "pierre": 300} and Age5.prix_evo("5A3") == {"or": 1200, "pierre": 600}, str(Age5.prix_evo("5A3")))
 	check("les évolutions d'avant gardent leur prix", Age3.prix_evo("3A4") == {"nourriture": 150, "pierre": 100} and Age4.prix_evo("4A1") == {"bois": 300, "or": 200})
 	check("un prix et un temps pour chaque bâtiment", Age5.BATS.values().all(func(b): return b.bois > 0 and b.pierre > 0 and b.temps > 0.0 and b.demi >= b.barre))
@@ -455,7 +455,7 @@ func _menus() -> void:
 	c.gestion.ouvrir("evolutions")
 	await images(4)
 	var volet := str(c.gestion.detail())
-	check("Gestion : les évolutions des cinq âges, sur 73", ["acquises sur 73", "Âge V, par branche", "Âge IV, par branche", "Âge I, par branche"].all(func(m): return m in volet), volet.left(300))
+	check("Gestion : les évolutions des cinq âges, sur 76", ["acquises sur 76", "Âge V, par branche", "Âge IV, par branche", "Âge I, par branche"].all(func(m): return m in volet), volet.left(300))
 	c.gestion.choisir("logement")
 	await images(3)
 	check("l'emprunt se lit avec l'impôt", "La banque attend encore" in str(c.gestion.detail()), str(c.gestion.detail()).left(400))
