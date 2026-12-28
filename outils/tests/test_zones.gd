@@ -101,8 +101,8 @@ func _nombres() -> void:
 		var e := Array(x.trim_prefix("|").trim_suffix("|").split("|")).map(func(y): return y.strip_edges())
 		if e.size() == 4:
 			l[e[0]] = e
-	check("agricole : à l'Âge III, avec un grenier", l["Agricole"].slice(1, 3) == ["III", "Grenier"] and Age3.ZONES.agricole.monument == "grenier" and Age3.ZONES.agricole.savoir == "")
-	check("résidentielle : à l'Âge III, avec le centre et l'architecture", l["Résidentielle"].slice(1, 3) == ["III", "Centre administratif + A2"] and Age3.ZONES.residentielle.monument == "tente" and Age3.ZONES.residentielle.savoir == "3A2")
+	check("agricole : à l'Âge III, avec un grenier", l["Agricole"].slice(1, 3) == ["III", "Grenier"] and Age3.ZONES.agricole.monument == "grenier" and Age3.ZONES.agricole.savoirs.is_empty())
+	check("résidentielle : à l'Âge III, avec le centre et l'architecture", l["Résidentielle"].slice(1, 3) == ["III", "Centre administratif + A2"] and Age3.ZONES.residentielle.monument == "tente" and Age3.ZONES.residentielle.savoirs == ["3A2"])
 	check("aucune zone ne demande d'habitants", l.size() == 7 and Age3.ZONES.values().all(func(x): return not x.has("habitants")), str(l.keys()))
 	check("les deux pouvoirs, mot pour mot", tout.contains("| Agricole | Grande moisson | %s |" % Age3.POUVOIRS.moisson.sert) and tout.contains("| Résidentielle | Appel aux familles | %s |" % Age3.POUVOIRS.appel.sert))
 	check("ce que l'appel change est ce qu'il dit", Age3.APPEL == 2.0 and Age3.APPEL_J == 5.0)
@@ -839,7 +839,7 @@ func _ecran() -> void:
 	c.commandes.objet = {"genre": "batiment", "n": chez.n}
 	await images(3)
 	fiche = textes(c.hud._milieu)
-	check("la fiche de la ferme dit qui y vit", h.nom in fiche and "personnes sur 5" in fiche, fiche)
+	check("la fiche de la ferme dit qui y vit", h.nom in fiche and "1 personne sur 5" in fiche, fiche)
 	c.commandes.objet = {"genre": "batiment", "n": chez.champ}
 	await images(3)
 	check("celle du champ, à qui il est", "champ de " + h.nom in textes(c.hud._milieu))

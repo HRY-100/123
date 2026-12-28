@@ -80,12 +80,12 @@ func passer_commande(res: String, lots: int) -> Dictionary:
 func _textes() -> void:
 	var tout := FileAccess.get_file_as_string(ARBRE)
 	var zo: Dictionary = Age3.ZONES.commerciale
-	check("la zone : à l'Âge IV, avec la Grande Halle", tout.contains("| Commerciale | IV | Grande Halle |") and zo.age == 4 and zo.monument == "halle" and zo.savoir == "")
+	check("la zone : à l'Âge IV, avec la Grande Halle", tout.contains("| Commerciale | IV | Grande Halle |") and zo.age == 4 and zo.monument == "halle" and zo.savoirs.is_empty())
 	check("la foire, mot pour mot", tout.contains("| Commerciale | Foire | %s |" % Age3.POUVOIRS.foire.sert))
 	check("ce qu'elle change est ce qu'elle dit", Age4.FOIRE == 2.0 and Age4.FOIRE_J == 5.0)
 	check("les commandes : cinq jours, deux fois le prix", tout.contains("| IV | Grande Halle | Commandes | Un marchand demande par exemple 200 pains en 5 jours | Payé 2 fois le prix |") and Age4.COMMANDE_J == 5.0 and Age4.COMMANDE_FOIS == 2)
 	check("les boutiques étendent l'effet du marché", tout.contains("À partir de l'Âge IV, les boutiques de la zone commerciale étendent cet effet"))
-	check("trois zones, trois maisons, trois pouvoirs", Age3.ZONES.keys() == ["agricole", "residentielle", "commerciale"] and Age3.LOGIS.keys() == ["fermette", "logis", "boutique"] and Age3.POUVOIRS.keys() == ["moisson", "appel", "foire"])
+	check("la troisième zone, sa boutique, son pouvoir", Age3.ZONES.keys()[2] == "commerciale" and Age3.LOGIS.keys()[2] == "boutique" and Age3.POUVOIRS.keys()[2] == "foire")
 	check("on ne cherche que ce qui se vend au marché", Age4.COMMANDE_LOTS.keys().all(func(r): return Cite.RESSOURCES.has(r) or Age4.BIENS.has(r)) and Age4.COMMANDE_LOTS.values().all(func(l): return l[0] >= 1 and l[1] >= l[0]))
 	check("200 unités font partie des commandes possibles", Commerce.combien({"res": "nourriture", "lots": 2}) == 200 and Commerce.combien({"res": "nourriture", "lots": 5}) == 500 and Commerce.combien({"res": "livre", "lots": 1}) == Age4.LOT_BIENS)
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS

@@ -62,7 +62,7 @@ Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
 Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21).
-Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
+Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
@@ -1235,7 +1235,7 @@ contrôles. Pas mesuré : la fluidité sur le PC du propriétaire. La ville d'es
 
 L'armée de l'Âge V est venue ensuite (partie 33).
 
-## 33. L'armée de l'Âge V (commencée à la demande du propriétaire le 28 décembre 2026, à valider)
+## 33. L'armée de l'Âge V (validée par le propriétaire le 28 décembre 2026, avec tous ses nombres)
 
 Les trois dernières évolutions, la manufacture d'armes, la fonderie d'artillerie et la forteresse de `docs/ARBRE_DES_AGES.md`. Ce qui est marqué [PI] n'y était pas chiffré : ce sont mes
 propositions.
@@ -1322,4 +1322,57 @@ Vérifié ici, sans carte graphique : la série entière, 4 054 contrôles, sans
 contrôle trop facile a été durci, et deux lignes de dessin inutiles ont été retirées, leur défaut étant remplacé par un autre : tous sont vus. Non vérifié : la fluidité sur votre PC, et une partie
 jouée à la main du début à la fin de l'âge.
 
-**Pas encore là** : la zone industrielle et sa Grande commande, les contrats de la Bourse, le passage à l'Âge VI.
+La zone industrielle et sa Grande commande sont dans la partie 34. **Pas encore là** : les contrats de la Bourse, le passage à l'Âge VI.
+
+## 34. La zone industrielle de l'Âge V (commencée à la demande du propriétaire le 28 décembre 2026, à valider)
+
+La quatrième zone de `docs/ARBRE_DES_AGES.md`, son monument, la Manufacture royale, et son pouvoir, la Grande commande. Ce qui est marqué [PI] n'y était pas chiffré : ce sont mes propositions.
+
+![Une rue de fabriques](ages/industrie5_rue.jpg)
+![Les fabriques et leur fumée](ages/industrie5_fumee.jpg)
+![La Manufacture royale et la Grande commande](ages/industrie5_commande.jpg)
+![La fiche d'une fabrique](ages/industrie5_fabrique.jpg)
+![Les quatre zones de la cité](ages/industrie5_zones.jpg)
+
+**Ouvrir et tracer** : la zone s'ouvre quand Mécanismes et Production manufacturière sont connues et que la Manufacture royale est en service. On la trace comme les trois autres : outil Zones (V), puis un rectangle le long d'une route. Les fabriques y poussent seules, collées à la route et l'une contre l'autre.
+
+| Fabrique [PI] | |
+|---|---|
+| Prix | 150 bois, 150 fer par parcelle, payés en traçant, un quart de moins avec Outils de construction ; 80 s de travaux |
+| Terrain | 10 × 10 m, deux formes, une cour de travail devant l'atelier |
+| Qui l'habite | un maître et sa famille, au-dessus de l'atelier : dix personnes au plus, quinze avec un aqueduc |
+| Qui y travaille | le maître et deux ouvriers. Les ouvriers habitent les autres zones et touchent un salaire ; ils viennent seuls, en marchant |
+| Ce qu'elle fait | des biens à vendre, les mêmes que ceux des artisans : 12 par personne et par jour avec Mécanismes, 36 pour une équipe au complet |
+| Ses matières | 5 bois et 5 fer par bien, pris dans votre réserve et payés à la caisse au prix normal du marché. Une équipe au complet prend donc 180 bois et 180 fer par jour, et paie 72 pièces |
+| Votre part | 10, 20 ou 30 % des biens, la même que pour les autres zones. Elle va dans la réserve ; si la réserve est pleine, elle est vendue pour vous |
+| Le reste | le maître le vend et en vit, sans salaire |
+| Ce qu'elle vous laisse | elle s'arrête quand il ne reste que 1 000 bois ou 1 000 fer. Réglable à la Manufacture royale : 300, 1 000 ou 3 000 |
+| Sans ouvrage | les travailleurs sans rien à faire en tiennent une pour quatre maisons ou fermes habitées. Vous pouvez aussi y envoyer quelqu'un d'un clic droit |
+| Sans maître | elle est fermée : ses ouvriers cherchent un autre métier |
+
+| Grande commande, à la Manufacture royale | |
+|---|---|
+| Durée | cinq jours, une fois tous les quinze jours, comme le dit l'arbre |
+| Effet | tout ce qui se fabrique va deux fois plus vite : poteries, tissus, biens et livres, dans vos ateliers comme dans les fabriques |
+| Son prix | aucune pièce, mais deux fois plus de matières utilisées par jour, puisque chaque objet garde les siennes |
+| Sans la Manufacture | pas de Grande commande. Une fois lancée, elle va au bout |
+
+- Une fabrique au travail fume : une fumée grise sort de ses cheminées. Elle s'arrête la nuit, sans personne ou sans matières.
+- Les fiches disent tout : ce que la fabrique fait par jour, ce qui lui manque, les biens faits aujourd'hui et hier, votre part.
+- Gestion et le plan de la cité ont la quatrième zone, en violet, pour qu'on la distingue des trois autres. L'aide a une partie « L'industrie ».
+- L'environnement de test prépare des fabriques habitées dans les villes de l'Âge V, et lance une Grande commande à la demande.
+- Sauvegarde au format 19. Une ville d'avant se rouvre ; à l'Âge V, la zone s'y ouvre dès que ses conditions sont remplies.
+
+**Corrigé en chemin**
+
+- Les fiches écrivaient « 1 personnes », « 1 contents ». Elles accordent maintenant.
+- L'environnement de test cherchait les parcelles jusqu'à 60 m et les traçait jusqu'à 34 m : une zone pouvait y rester vide. Les deux distances sont les mêmes.
+
+Fichiers : `bench/ages/age5.gd` (nombres et textes), `industrie.gd` (matières, part, Grande commande), `zones.gd` (zone, maîtres et ouvriers), `village.gd`, `gens.gd`, `sauvegarde.gd` (règles), `dessin_industrie.gd` (fumée),
+`hud.gd`, `ordres.gd`, `commandes.gd`, `fenetres.gd`, `gestion_camp.gd`, `essai.gd` (écran). Modèles : `outils/blender/ages/age05_industrie.py`. Essai : `outils/tests/test_industrie.gd`, en sept parties (papiers,
+ouverture, equipe, matieres, commande, fiches, retour).
+
+Vérifié ici, sans carte graphique : la série entière, 4 171 contrôles, sans échec, en 9 min 49 s ; 68 défauts mis exprès dans des copies, 67 vus au premier passage. Pour le dernier, un contrôle trop facile a été
+durci : tous sont vus. Non vérifié : la fluidité sur votre PC, avec les fumées en plus, et une partie jouée à la main du début à la fin de l'âge.
+
+**Pas encore là** : les paysans en trop qui partent d'eux-mêmes vers la zone la plus récente, les contrats de la Bourse, le passage à l'Âge VI.

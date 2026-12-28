@@ -239,6 +239,8 @@ func done(b: Button) -> void:
 
 const ICON_PATHS := {
 	"engrenage": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2",
+	"fabrique": "M2 21h20 M4 21V11l8-5 8 5v10 M8.500 21v-6l1.500-2.500h4l1.500 2.500v6 M16.500 8.500V3H19v7",
+	"commande": "M5 3h11l3 3v15H5z M8.500 8.500h7 M8.500 12.500h7 M9 17l2 2 4.500-4.500",
 	"manufacture": "M3 21V10l5-4 5 4v11 M13 21V13l4-3 4 3v8 M2 21h20 M6 21v-4h4v4 M6 12h4 M16 17h2 M8 6V3",
 	"boussole": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15.5 8.5l-2 5-5 2 2-5z",
 	"galion": "M3 15h18l-3 6H7z M3 15l-1-4 M21 15l1-5 M9 15V3 M16 15V5 M5 5q5 2 4 6H5 M12 6q5 1 4 5h-3 M9 3l3 1",

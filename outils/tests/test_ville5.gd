@@ -56,8 +56,7 @@ func _donnees() -> void:
 		var e: Array = Age5.EVOS[code]
 		var d: Array = evos.get(code.substr(1), ["", "", "", "", "", "", ""])
 		var demande := ", ".join(e[2].map(func(x): return x.substr(1) if x.begins_with("5") else Age2.EVOLUTIONS[x][0] + " (Âge %s)" % Kit.ROMAINS[int(x[0])]))
-		var gagne: String = d[5].replace("la manufacture et la zone industrielle", "la manufacture")   # la zone viendra avec sa propre étape
-		if d[1] != e[0] or d[2] != nom_.call(e[1]) or d[3] != ("rien" if demande == "" else demande) or d[4] != e[3] or gagne != e[4]:
+		if d[1] != e[0] or d[2] != nom_.call(e[1]) or d[3] != ("rien" if demande == "" else demande) or d[4] != e[3] or d[5] != e[4]:
 			faux.append([code, d, e])
 	check("chaque évolution : nom, lieu, demande, taille, effet", faux.is_empty(), str(faux))
 	faux = []

@@ -15,7 +15,7 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Zones := preload("res://bench/ages/zones.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
-const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_effacer": ""}   # ni pour une zone
+const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_industrielle": "industrielle", "zone_effacer": ""}   # ni pour une zone
 const VIE := Color(0.45, 0.85, 0.35)       # sur le paysage, les mêmes à tous les âges
 const ENNEMI := Color(0.97, 0.27, 0.2)
 const CASERNES := ["camp_militaire", "chateau", "arsenal", "manufacture_armes"]   # là où se forment des soldats

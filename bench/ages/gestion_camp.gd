@@ -480,6 +480,8 @@ func _explication() -> String:
 					l.append("%s faim." % ("1 famille a" if d.affames == 1 else "%d familles ont" % d.affames))
 				if type == "commerciale" and d.maisons > 0:
 					l.append(camp.hud._ventes(v.commerce.par_jour()) + ".")
+				if type == "industrielle" and d.maisons > 0:
+					l.append(camp.hud._biens().replace("\n", ". ") + ".")
 			if v.zones.familles() + camp.gens.chez_eux() > 0:
 				l.append("Le marché a %s nourriture pour eux." % Village.milliers(int(v.zones.vivres)))
 		"betes":

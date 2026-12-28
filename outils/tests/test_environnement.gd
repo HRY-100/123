@@ -105,11 +105,13 @@ func _situations() -> void:
 				"ville":
 					if age >= 4:
 						check(nom + " : le marché est devenu la Grande Halle", v.actifs("halle").size() == 1)
+					if age >= 5:
+						check(nom + " : une Grande commande à la demande", es.provoquer("grande") and v.industrie.grande > 0.0 and not es.provoquer("grande"))
 					check(nom + " : chaque bâtiment et chaque évolution", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
 				"veille":
 					check(nom + " : l'âge suivant peut se rechercher", restent.is_empty() and v.attend_passage() == "", "%s %s" % [restent, v.attend_passage()])
 			if age >= 3 and s[0] != "debut":
-				check(nom + " : les zones sont habitées", v.zones.types().all(func(t): return not v.zones.vides(t).is_empty() or c.gens.chez_eux() > 0) and c.gens.chez_eux() >= 8, str(c.gens.chez_eux()))
+				check(nom + " : les zones sont habitées", v.zones.types().all(func(t): return v.zones.bilan(t).maisons >= 3) and c.gens.chez_eux() >= 8, str(c.gens.chez_eux()))
 			c.avancer(20.0)
 			check(nom + " : la ville vit vingt secondes", mauvais().is_empty(), str(mauvais()))
 
@@ -178,6 +180,7 @@ func _outils() -> void:
 	var cm: int = v.commerce.visiteurs.size()
 	check("Âge IV, une commande à la demande", es.provoquer("marchand") and v.commerce.visiteurs.size() == cm + 1)
 	await ville(Fichier.AGES, "debut")
+	check("Âge V, pas de Grande commande sans la Manufacture royale", not es.provoquer("grande") and "Manufacture royale" in str(es.evenements()), str(es.evenements()))
 	for r in Essai.Age5.LOINTAINES:
 		check("Âge V, la région de %s à la demande" % Essai.Age5.LOINTAINES[r][0], es.provoquer("region") and v.royaume.regions[-1] == r, str(v.royaume.regions))
 	check("et plus aucune ensuite", not es.provoquer("region") and v.royaume.regions.size() == 3)

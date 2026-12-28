@@ -113,7 +113,7 @@ const METIERS := {"echoppe": ["Artisan", "Artisane"], "imprimerie": ["Imprimeur"
 # --- La zone commerciale, les commandes, la foire [PI] ------------------------------------------
 ## Voir age3.gd.
 const ZONES := {
-	"commerciale": {"nom": "Zone commerciale", "court": "Zone\ncommerciale", "age": 4, "monument": "halle", "savoir": "", "bat": "boutique", "icone": "shop", "couleur": Color(0.95, 0.42, 0.74), "sert": "Des boutiques y poussent ; un marchand s'y installe et vit au-dessus avec sa famille"},
+	"commerciale": {"nom": "Zone commerciale", "court": "Zone\ncommerciale", "age": 4, "monument": "halle", "savoirs": [], "bat": "boutique", "icone": "shop", "couleur": Color(0.95, 0.42, 0.74), "sert": "Des boutiques y poussent ; un marchand s'y installe et vit au-dessus avec sa famille"},
 }
 const LOGIS := {
 	"boutique": {"nom": "Boutique", "court": "Boutique", "demande": [], "sert": "Un marchand vend au rez-de-chaussée et vit au-dessus avec sa famille", "bois": 100, "pierre": 60, "temps": 60.0, "demi": 5.0, "barre": 3.6, "haut": 7.6, "depots": [], "loge": 0, "famille": 10, "icone": "shop", "modele": "age_04/AGE04_BOUTIQUE", "varie": true},

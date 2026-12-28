@@ -286,6 +286,8 @@ func parcourir() -> void:
 				t += 0.25
 		if essai.provoquer("foire"):
 			await _jours(1.0)
+		if essai.provoquer("grande"):
+			await _jours(1.0)
 		if not _en_route or tour != _tour:
 			break
 		var manque := essai.remplir()

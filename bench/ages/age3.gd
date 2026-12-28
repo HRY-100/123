@@ -148,11 +148,11 @@ const GARDE_ABRI := 0.5                # ce qui le touche d'un trait passé par-
 const RELEVE_J := 1.0                  # jours pour qu'un garde tombé soit remplacé
 
 # --- Les zones [PI] -------------------------------------------------------------------------
-## Type → nom, monument (type de bâtiment) et évolution qu'elle demande, ce qui y pousse ; age :
-## celui qui l'ouvre, s'il vient après. age4.gd ajoute la sienne, comme pour les maisons et les pouvoirs.
+## Type → nom, monument (type de bâtiment, et sa forme si c'est l'une d'elles) et évolutions qu'elle demande, ce qui y
+## pousse ; age : celui qui l'ouvre, s'il vient après. age4.gd et age5.gd ajoutent la leur, comme pour les maisons et les pouvoirs.
 static var ZONES := {
-	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "savoir": "", "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Des fermes y poussent, chacune avec son champ ; quelqu'un s'y installe et le cultive"},
-	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "savoir": "3A2", "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Des maisons y poussent ; qui s'y installe travaille ailleurs dans la cité"},
+	"agricole": {"nom": "Zone agricole", "court": "Zone\nagricole", "monument": "grenier", "savoirs": [], "bat": "fermette", "icone": "epi", "couleur": Color(0.95, 0.74, 0.2), "sert": "Des fermes y poussent, chacune avec son champ ; quelqu'un s'y installe et le cultive"},
+	"residentielle": {"nom": "Zone résidentielle", "court": "Zone\nrésidentielle", "monument": "tente", "savoirs": ["3A2"], "bat": "logis", "icone": "home", "couleur": Color(0.35, 0.66, 0.96), "sert": "Des maisons y poussent ; qui s'y installe travaille ailleurs dans la cité"},
 }
 ## Ce qui se bâtit dans les zones, jamais à la main. Mêmes champs que BATS ; famille : personnes par logis ;
 ## varie : un second modèle, « _B », en alterne ; front : demi-longueur du terrain sur la rue, quand il n'est pas carré.

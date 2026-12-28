@@ -24,8 +24,9 @@ Bouton en bas à droite de l'accueil, ou F9.
 Vingt et unième, validée le 28 décembre 2026 : le passage à l'Âge V ; l'hôtel de ville, la Ferme royale et la Bourse, et la ville refaite rue par rue aux couleurs de la Renaissance.
 Vingt-deuxième, validée le 28 décembre 2026 : la ville de l'Âge V, douze évolutions ; le fer remplace la pierre, la Fonderie royale, les manufactures, l'explorateur et les galions, l'intendance, la banque et son
 emprunt, les immeubles de brique.
-Vingt-troisième, à valider : l'armée de l'Âge V, le mousquetaire et le canon mobile, la forteresse bastionnée, les canons des pillards et leur fort à bastions.
-La zone industrielle et les contrats de la Bourse, puis les Âges VI à XII, ne sont pas encore là.
+Vingt-troisième, validée le 28 décembre 2026 : l'armée de l'Âge V, le mousquetaire et le canon mobile, la forteresse bastionnée, les canons des pillards et leur fort à bastions.
+Vingt-quatrième, à valider : la zone industrielle de l'Âge V, ses fabriques qui fument, leurs maîtres et leurs ouvriers, et la Grande commande de la Manufacture royale.
+Les contrats de la Bourse, puis les Âges VI à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

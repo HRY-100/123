@@ -3,7 +3,7 @@ extends RefCounted
 ## élevage, champs, pièges, ateliers, bateaux, chariots, palissade, et le passage à l'âge suivant.
 ## Dès l'Âge I, un bâtiment qu'aucune route ne relie à la grande tente est inactif : il ne loge, ne reçoit et ne produit rien.
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, le commerce, l'impôt et les voisins de l'Âge III
-## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les zones et leurs habitants dans
+## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les fabriques dans industrie.gd, les zones et leurs habitants dans
 ## zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville refaite rue par rue dans rues.gd, le château
 ## fort dans chateau.gd, le charbon, les régions lointaines et l'emprunt de l'Âge V dans royaume.gd, les textes et les
 ## nombres dans age1.gd à age5.gd.
@@ -22,6 +22,7 @@ const Rues := preload("res://bench/ages/rues.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
 const Chateau := preload("res://bench/ages/chateau.gd")
 const Royaume := preload("res://bench/ages/royaume.gd")
+const Industrie := preload("res://bench/ages/industrie.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
 const AU_MUR := 0.6                    # du mur d'un bâtiment à qui se tient contre lui (m)
@@ -43,6 +44,7 @@ var monde: Monde:
 		chateaux.village = self
 		commerce.village = self
 		royaume.village = self
+		industrie.village = self
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
@@ -52,6 +54,7 @@ var crise := Crise.new()
 var rues := Rues.new()
 var chateaux := Chateau.new()
 var royaume := Royaume.new()
+var industrie := Industrie.new()
 static var monnaie := false            # l'or se compte en pièces : la Monnaie est connue
 static var fer := false                # la pierre se compte en fer : l'Âge V est là
 var age := 1
@@ -102,7 +105,7 @@ func _neuf(n: int, type: String, pos: Vector2, tour: float) -> Dictionary:
 		"camp_peche": b.merge({"bateaux": 0})
 		"menuiserie": b.merge({"chariots": 0})     # rangés ici
 		"bourg": b.merge({"habitants": 0.0})       # qui vivent de leur domaine
-		"fermette", "logis", "boutique":   # la personne qui l'a bâtie, son champ, sa famille avec elle, le temps et la part de leur dernier repas
+		"fermette", "logis", "boutique", "fabrique":   # la personne qui l'a bâtie, son champ, sa famille avec elle, le temps et la part de leur dernier repas
 			b.merge({"habitant": 0, "champ": 0, "membres": 0.0, "jeune": 0.0, "nourri": 1.0, "deuil": 0.0})
 	return b
 
@@ -780,7 +783,7 @@ func retirer(b: Dictionary) -> void:
 	match b.type:
 		"camp_peche": gens.sans_bateau(b.n)
 		"marche": _elever_la_halle()
-		"fermette", "logis", "boutique":
+		"fermette", "logis", "boutique", "fabrique":
 			zones.deloger(b)
 			if batiments.has(b.champ) and b.champ > 0:
 				var champ: Dictionary = batiments[b.champ]
@@ -1156,6 +1159,7 @@ func avancer(dt: float) -> void:
 		commerce.avancer(dt)
 	if age >= 5:
 		royaume.avancer(dt)
+		industrie.avancer(dt)
 	if sait("2A2"):
 		laine = minf(Age2.LAINE_MAX, laine + tondues() * Age2.LAINE_MIN * dt / 60.0)
 
@@ -1169,7 +1173,7 @@ func tondues() -> int:
 
 ## Ce que l'on fabrique ici : « poterie », « tissu », « bien », « livre », ou rien.
 static func objet_de(type: String) -> String:
-	return {"poterie": "poterie", "tissage": "tissu", "echoppe": "bien", "imprimerie": "livre", "manufacture_tissus": "tissu"}.get(type, "")
+	return {"poterie": "poterie", "tissage": "tissu", "echoppe": "bien", "imprimerie": "livre", "manufacture_tissus": "tissu", "fabrique": "bien"}.get(type, "")
 
 
 ## Ce que coûte un des objets que l'on fait ici ; au tissage, c'est la laine de vos bêtes.
@@ -1184,12 +1188,12 @@ func grand(b: Dictionary) -> bool:
 
 ## Personnes qui y fabriquent, au plus.
 func par_atelier(b: Dictionary) -> int:
-	return infos(b).get("places", Age2.PAR_ATELIER)
+	return infos(b).get("places", infos(b).get("equipe", Age2.PAR_ATELIER))
 
 
 ## Ce que chacun y fait, par rapport à un artisan de l'Âge IV.
 func rendement(b: Dictionary) -> float:
-	return (Age5.MECANISMES if sait("5A2") else 1.0) * (Age5.MANUFACTURE if grand(b) else 1.0) * (Age5.TISSER if sait("5B3") and objet_de(b.type) == "tissu" else 1.0)
+	return (Age5.MECANISMES if sait("5A2") else 1.0) * (Age5.MANUFACTURE if grand(b) else 1.0) * (Age5.TISSER if sait("5B3") and objet_de(b.type) == "tissu" else 1.0) * industrie.elan()
 
 
 ## Combien l'on garde de cet objet, au plus.
@@ -1203,6 +1207,8 @@ func garde(objet: String) -> int:
 
 ## Ce qui manque pour en fabriquer un de plus ; vide si l'on peut.
 func manque_atelier(b: Dictionary) -> String:
+	if b.type == "fabrique":
+		return industrie.manque()
 	var objet := objet_de(b.type)
 	if gens.stock[objet] >= garde(objet):
 		return "de la place"
@@ -1216,6 +1222,8 @@ func manque_atelier(b: Dictionary) -> String:
 
 
 func fabriquer(b: Dictionary) -> bool:
+	if b.type == "fabrique":
+		return industrie.fabriquer(b)
 	if manque_atelier(b) != "":
 		return false
 	var objet := objet_de(b.type)
@@ -1673,7 +1681,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(),
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(),
 		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 
@@ -1688,6 +1696,7 @@ func lire(d: Dictionary) -> void:
 		charrette.pos = Vector2(charrette.pos[0], charrette.pos[1])
 		charrette.par = int(charrette.par)
 	royaume.lire(d.get("royaume", {}))   # absent avant la version 17
+	industrie.lire(d.get("industrie", {}))   # absente avant la version 19
 	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	routes.lire_ponts(d.get("ponts", []))
 	for c in d.acquis:

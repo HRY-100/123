@@ -28,7 +28,7 @@ const SOUCIS := ["impossible", "epuise", "complet", "plein", "inactif"]
 const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer", "manufacture_tissus": "fabriquer"}   # ce que l'on fait à ce bâtiment
 const OUVRAGES := {"poterie": ["Va à la poterie", "Façonne une poterie"], "tissage": ["Va tisser", "Tisse"],   # en y allant, puis en y travaillant
 	"echoppe": ["Va à l'atelier", "Travaille le bois et la pierre"], "imprimerie": ["Va à l'imprimerie", "Imprime un livre"],
-	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"]}
+	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"], "fabrique": ["Va à la fabrique", "Fait des biens à vendre"]}
 
 
 class Personne extends RefCounted:
@@ -645,7 +645,7 @@ func _approcher_batiment(p: Personne, b: Dictionary) -> void:
 	var type: String = p.ordre.type
 	var autres := _attaches(b, type, p)
 	var q := Vector2.INF
-	var dedans: bool = type == "abriter" or (type == "fabriquer" and village.grand(b))
+	var dedans: bool = type == "abriter" or (type == "fabriquer" and (village.grand(b) or b.type == "fabrique" and b.habitant != p.n))   # le maître, lui, travaille devant sa porte
 	if type == "fabriquer":
 		p.ordre.dedans = dedans
 	if autres.size() < _places_max(type, b) and dedans:

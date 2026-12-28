@@ -122,6 +122,7 @@ for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B"):
         CLOTURES[_a][_n] = _tour(5, 0.6)
         CLOTURES[_a][_n.replace("_B", "_ETAGE_B") if _n.endswith("_B") else _n + "_ETAGE"] = _tour(5, 0.6)
     CLOTURES[5][_n.replace("_B", "_IMMEUBLE_B") if _n.endswith("_B") else _n + "_IMMEUBLE"] = _tour(5, 1.2)
+CLOTURES[5].update({"FABRIQUE": _tour(5, 1.0), "FABRIQUE_B": _tour(5, 1.0)})
 
 
 def terrain(age, nom):

@@ -1,9 +1,9 @@
 extends RefCounted
 ## Âge V : le passage, la ville refaite rue par rue dans les matières de la Renaissance, puis les évolutions et les
 ## bâtiments, l'armée comprise. Noms, conditions, lieux, demandes, tailles et effets sont ceux de docs/ARBRE_DES_AGES.md
-## (outils/tests/test_age5.gd, test_ville5.gd et test_armee5.gd comparent). Les nombres du passage et de la ville ont été
-## validés le 28 décembre 2026 ; ceux de l'armée sont proposés [PI]. La zone industrielle et les contrats de la Bourse
-## viendront ensuite.
+## (outils/tests/test_age5.gd, test_ville5.gd et test_armee5.gd comparent). Les nombres du passage, de la ville
+## et de l'armée ont été validés le 28 décembre 2026 ; ceux de la zone industrielle sont proposés [PI]. Les contrats de la
+## Bourse viendront ensuite.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -17,7 +17,7 @@ const BRANCHES := [["A", "Tronc commun"], ["B", "Mers et tissus"], ["C", "Tréso
 const EVOS := {
 	"5A1": ["Sciences", "tente", [], "moyenne", "Gisements de charbon marqués sur la carte ; ouvre la fonderie : production de fer × 2", "bulb"],
 	"5A2": ["Mécanismes", "tente", [], "moyenne", "Production des ateliers + 50 %", "engrenage"],
-	"5A3": ["Production manufacturière", "tente", [], "grande", "Ouvre la manufacture : 10 ouvriers produisent comme 20 artisans", "manufacture"],
+	"5A3": ["Production manufacturière", "tente", [], "grande", "Ouvre la manufacture et la zone industrielle : 10 ouvriers produisent comme 20 artisans", "manufacture"],
 	"5A4": ["Rotation des cultures", "tente", [], "moyenne", "Plus de jachère : récolte + 25 % sur la même terre, des paysans peuvent changer de métier", "epi"],
 	"5B1": ["Cartographie", "tente", [], "moyenne", "Ouvre l'explorateur : il révèle des régions entières et leurs ports", "boussole"],
 	"5B2": ["Construction navale", "chantier_naval", ["5B1", "4C1"], "grande", "Ouvre le galion : charge × 3 et commerce lointain", "galion"],
@@ -73,7 +73,7 @@ const FORMES := {
 	"metallurgie": {"nom": "Fonderie royale", "court": "Fonderie\nroyale", "demande2": ["5A1"], "sert": "Produit le fer en grand, et garde les recherches de la forge", "haut": 9.0, "icone": "fer", "modele": "age_05/AGE05_FONDERIE", "metier": ["Fondeur", "Fondeuse"]},
 	"arsenal": {"nom": "Fonderie d'artillerie", "court": "Fonderie\nd'artillerie", "demande2": ["5A1"], "demande": ["metallurgie"], "sert": "Canons et mortiers", "bois": 300, "pierre": 350, "temps": 140.0, "haut": 9.0, "icone": "canon", "modele": "age_05/AGE05_FONDERIE_ARTILLERIE", "metier": ["Fondeur", "Fondeuse"]},
 	"chateau": {"nom": "Forteresse bastionnée", "court": "Forteresse\nbastionnée", "demande2": ["5E3"], "sert": "Résiste au canon, tient une région et abrite ses habitants", "bois": 300, "pierre": 1000, "temps": 270.0, "haut": 11.0, "icone": "forteresse", "modele": "age_05/AGE05_FORTERESSE"},
-	"echoppe": {"nom": "Manufacture royale", "court": "Manufacture\nroyale", "demande2": ["5A2", "5A3"], "sert": "Production en grand : des biens à vendre", "bois": 300, "pierre": 300, "temps": 120.0, "haut": 10.0, "icone": "manufacture", "modele": "age_05/AGE05_MANUFACTURE", "metier": ["Ouvrier", "Ouvrière"], "places": 10},
+	"echoppe": {"nom": "Manufacture royale", "court": "Manufacture\nroyale", "demande2": ["5A2", "5A3"], "sert": "Production en grand ; monument de la zone industrielle", "bois": 300, "pierre": 300, "temps": 120.0, "haut": 10.0, "icone": "manufacture", "modele": "age_05/AGE05_MANUFACTURE", "metier": ["Ouvrier", "Ouvrière"], "places": 10},
 }
 
 ## Ce qui se refait rue par rue, et ce que l'on bâtit ensuite : l'aspect seul change. ETAGES : avec les Techniques
@@ -115,9 +115,27 @@ const BIENS := {
 const COMMANDE_LOTS := {"tissu": [1, 3]}
 ## Personnes employées : voir age3.gd.
 const POSTES := {"banque": [4, "Banquier", "Banquière"], "intendance": [4, "Intendant", "Intendante"], "manufacture_armes": [6, "Armurier", "Armurière"]}
-const METIERS := {"manufacture_tissus": ["Tisserand", "Tisserande"]}
+const METIERS := {"manufacture_tissus": ["Tisserand", "Tisserande"], "fabrique": ["Ouvrier", "Ouvrière"]}
 
-# --- L'armée [PI] -----------------------------------------------------------------------
+# --- La zone industrielle [PI] --------------------------------------------------------------
+## Voir age3.gd. Une fabrique occupe un maître, qui habite au-dessus, et des ouvriers venus des autres quartiers.
+const ZONES := {
+	"industrielle": {"nom": "Zone industrielle", "court": "Zone\nindustrielle", "age": 5, "monument": "echoppe", "forme": "Manufacture royale", "savoirs": ["5A2", "5A3"], "bat": "fabrique", "icone": "fabrique", "couleur": Color(0.48, 0.27, 0.88), "sert": "Des fabriques y poussent ; un maître s'y installe avec sa famille, et deux ouvriers des quartiers y travaillent"},
+}
+const LOGIS := {
+	"fabrique": {"nom": "Fabrique", "court": "Fabrique", "demande": [], "sert": "Un maître et ses ouvriers y font des biens à vendre ; il vit au-dessus avec sa famille", "bois": 150, "pierre": 150, "temps": 80.0, "demi": 5.0, "barre": 3.6, "haut": 10.4, "depots": [], "loge": 0, "famille": 10, "equipe": 3, "icone": "fabrique", "modele": "age_05/AGE05_FABRIQUE", "varie": true},
+}
+const POUVOIRS := {
+	"commande": {"nom": "Grande commande", "zone": "industrielle", "icone": "commande", "sert": "Production × 2 pendant 5 jours, mais 2 fois plus de matières utilisées"},
+}
+const GRANDE_J := 5.0
+const GRANDE := 2.0
+const MAITRE := ["Fabricant", "Fabricante"]
+const FABRIQUE_POUR := 4               # maisons et fermes habitées : une fabrique de plus, et l'on s'y installe seul
+const RESERVES := [300, 1000, 3000]    # bois et fer que les fabriques vous laissent, au choix
+const RESERVE := 1000
+
+# --- L'armée -----------------------------------------------------------------------
 ## Mêmes champs que dans age4.gd.
 const SOLDATS := {
 	"mousquetaire": {"nom": "Mousquetaire", "vie": 40, "degats": 12.0, "coup_s": 2.2, "portee": 1.3, "jet": "balle", "lieu": "manufacture_armes", "demande": "5E1", "prix": {"nourriture": 80, "pierre": 20, "or": 60}, "temps": 30.0, "allure": 1.0, "mur": 1.0, "rang": 3, "armure": 2.0, "icone": "mousquet",
@@ -173,6 +191,10 @@ const FINS := [["ine", "in"], ["ette", "et"], ["iane", "ian"], ["ence", "ent"], 
 static func _static_init() -> void:
 	Age2.EVOLUTIONS.merge(EVOS)
 	Age2.BATIMENTS.merge(BATS)
+	Age2.BATIMENTS.merge(LOGIS)
+	Age3.ZONES.merge(ZONES)
+	Age3.LOGIS.merge(LOGIS)
+	Age3.POUVOIRS.merge(POUVOIRS)
 	Age3.POSTES.merge(POSTES)
 	Age3.METIERS.merge(METIERS)
 	Age4.BIENS.merge(BIENS)

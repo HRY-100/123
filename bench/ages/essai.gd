@@ -21,7 +21,8 @@ const VITESSES := [1.0, 2.0, 4.0, 10.0, 20.0, 40.0]
 # Réglages proposés [PI]
 const PEUPLE := [12, 20, 28, 40, 40]      # personnes que l'on dirige dans une ville complète, par âge
 const SOLDATS := 6
-const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5}   # parcelles de chaque rue
+const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5, "industrielle": 4}   # parcelles de chaque rue
+const COTE := 34.0                      # m, du milieu de la rue au bord de la zone
 const REMPART := 12                     # longueurs
 const RESERVE := 9000                   # de chaque ressource
 const PART_IMAGE := 0.025               # s de calcul par image, au plus, en temps accéléré : l'écran répond toujours
@@ -115,7 +116,7 @@ func completer() -> void:
 	if not v.monte():
 		_dresser()
 	apprendre(v.evos().keys())
-	for type in v.zones.types() if v.age >= 3 else []:
+	for type in v.zones.types() if v.age >= 3 else []:   # les zones d'abord : il leur faut de la place
 		if v.zones.libres(type).is_empty() and v.zones.vides(type).is_empty():
 			peupler_zone(type)
 	var l: Array = v.types().filter(func(t): return not t in ["tente", "palissade", "piege"])
@@ -231,8 +232,8 @@ func remparer(n: int) -> Array:
 	return l
 
 
-## Une longue rue depuis le centre, là où la zone aurait au moins ce nombre de parcelles. Rend son milieu.
-func rue(type := "agricole", lots := 6, n := 40) -> Vector2:
+## Une longue rue depuis le centre, là où la zone aurait au moins ce nombre de parcelles à moins de r m. Rend son milieu.
+func rue(type := "agricole", lots := 6, n := 40, r := 60.0) -> Vector2:
 	var s: Vector2 = monde.site
 	for k in 16:
 		var u := Vector2.from_angle(TAU * k / 16.0)
@@ -243,7 +244,7 @@ func rue(type := "agricole", lots := 6, n := 40) -> Vector2:
 		v.routes.poser(l)
 		v.routes.poser(v.routes.trace(s + Vector2(0.0, 12.0), s + u * 14.0))
 		var milieu := s + u * (14.0 + n)
-		if v.zones.tiendraient(type, v.zones.rectangle(milieu - Vector2.ONE * 60.0, milieu + Vector2.ONE * 60.0)).size() >= lots:
+		if v.zones.tiendraient(type, v.zones.rectangle(milieu - Vector2.ONE * r, milieu + Vector2.ONE * r)).size() >= lots:
 			axe = u
 			return milieu
 		v.routes.effacer(v.routes.mailles.keys().filter(func(m): return not avant_.has(m)))
@@ -264,9 +265,9 @@ func peupler_zone(type: String) -> void:
 	v.zones.ouvertes[type] = true
 	for part in [1.0, 0.75, 0.5]:       # la place manque : une rue plus courte
 		var lots := ceili(LOTS.get(type, 6) * part)
-		var q := rue(type, lots, int(lerpf(20.0, 40.0, part)))
+		var q := rue(type, lots, int(lerpf(20.0, 40.0, part)), COTE)
 		if q != Vector2.INF:
-			peindre(type, q, 34.0)
+			peindre(type, q, COTE)
 			for _k in lots:
 				v.zones._pousser(type)
 			finir_les_chantiers()
@@ -385,6 +386,7 @@ func evenements() -> Array:
 		l.append(["marchand", "Commande d'un marchand", "echange", halle])
 	if v.age >= 5:
 		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
+		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut la Manufacture royale en service")])
 	l.append(["famille", "5 personnes de plus", "groupe", ""])
 	l.append(["soldats", "6 soldats de plus", "epee", "" if v.age >= 2 else "Dès l'Âge II"])
 	return l
@@ -398,6 +400,7 @@ func provoquer(quoi: String) -> bool:
 		"raid": return camp.combat.attaquer()
 		"grand_raid": return camp.combat.attaquer(Age4.PILLARDS)
 		"foire": v.commerce.ouvrir_foire()
+		"grande": v.industrie.ouvrir()
 		"marchand":
 			var n: int = v.commerce.visiteurs.size()
 			v.commerce._inviter()

@@ -7,7 +7,7 @@
 # la bombarde et le fort des pillards (age04_armee.py). Âge V (--age 5) : l'hôtel de ville, la Bourse, la ferme royale, et les
 # fermes, maisons et boutiques refaites (age05_ville.py) ; la fonderie, les manufactures, l'arsenal naval, l'intendance, la banque, les immeubles, le
 # galion, le minerai et le charbon (age05_batir.py) ; la manufacture d'armes, la fonderie d'artillerie, la forteresse, le
-# canon et le fort bastionné des pillards (age05_armee.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# canon et le fort bastionné des pillards (age05_armee.py) ; les fabriques de la zone industrielle (age05_industrie.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2 à 5] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
@@ -64,6 +64,7 @@ import age04_ville as ville  # noqa: E402
 import age05_ville as renaissance  # noqa: E402
 import age05_batir as royaume  # noqa: E402
 import age05_armee as poudre  # noqa: E402
+import age05_industrie as industrie  # noqa: E402
 import age04_batir as bourg  # noqa: E402
 import age04_armee as siege  # noqa: E402
 import age04_commerce as negoce  # noqa: E402
@@ -429,7 +430,8 @@ if AGE == 5:
                  ("ARSENAL_NAVAL", royaume.arsenal_naval), ("INTENDANCE", royaume.intendance), ("BANQUE", royaume.banque),
                  ("MANUFACTURE_ARMES", poudre.manufacture_armes), ("FONDERIE_ARTILLERIE", poudre.fonderie_artillerie), ("FORTERESSE", poudre.forteresse),
                  ("LOGIS_IMMEUBLE", royaume.logis_immeuble), ("LOGIS_IMMEUBLE_B", royaume.logis_b_immeuble), ("MAISON_IMMEUBLE", royaume.maison_immeuble),
-                 ("BOUTIQUE_IMMEUBLE", royaume.boutique_immeuble), ("BOUTIQUE_IMMEUBLE_B", royaume.boutique_b_immeuble)]
+                 ("BOUTIQUE_IMMEUBLE", royaume.boutique_immeuble), ("BOUTIQUE_IMMEUBLE_B", royaume.boutique_b_immeuble),
+                 ("FABRIQUE", industrie.fabrique), ("FABRIQUE_B", industrie.fabrique_b)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "bois_taille", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre

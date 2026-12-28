@@ -194,7 +194,7 @@ static func _vers_la_renaissance(village, gens: Array) -> Array:
 	o.append_array(_rues(village))
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
-	o.append(["evolutions", "%d évolutions à chercher" % Age5.EVOS.size(), "Les Sciences ouvrent la Fonderie royale, les Mécanismes et la Production manufacturière les manufactures, la Cartographie l'explorateur, l'Administration l'intendance. La banque se bâtit tout de suite. La Manufacture d'armes et la Fonderie d'artillerie cherchent ce qui touche à l'armée."])
+	o.append(["evolutions", "%d évolutions à chercher" % Age5.EVOS.size(), "Les Sciences ouvrent la Fonderie royale, les Mécanismes et la Production manufacturière les manufactures et la zone industrielle, la Cartographie l'explorateur, l'Administration l'intendance. La banque se bâtit tout de suite. La Manufacture d'armes et la Fonderie d'artillerie cherchent ce qui touche à l'armée."])
 	return o
 
 

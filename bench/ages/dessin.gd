@@ -17,6 +17,7 @@ const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
 const Zones := preload("res://bench/ages/dessin_zones.gd")
 const Foire := preload("res://bench/ages/dessin_foire.gd")
+const Industrie := preload("res://bench/ages/dessin_industrie.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
@@ -112,6 +113,7 @@ var routes: Chemins                  # les routes, sur le sol
 var armee: Armee                     # machines de siège et repaire des pillards
 var zones: Zones                     # les zones, sur le sol
 var foire: Foire                     # les étals autour de la Grande Halle
+var industrie: Industrie             # la fumée des fabriques
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -169,6 +171,9 @@ func preparer(c) -> void:
 	foire = Foire.new()
 	add_child(foire)
 	foire.preparer(self)
+	industrie = Industrie.new()
+	add_child(industrie)
+	industrie.preparer(self)
 	await camp._souffler()
 	if camp.village.monte():
 		_camp()
@@ -328,6 +333,11 @@ func _camp() -> void:
 	f.add_child(_feu)
 
 
+## Modèle de ce bâtiment : une sur deux de celles qui varient prend l'autre façade.
+func _modele(info: Dictionary, b: Dictionary) -> String:
+	return info.modele + ("_B" if info.get("varie", false) and hash(Vector2i(b.pos)) % 2 == 1 else "")
+
+
 func _particules(nb: int, duree: float, vitesse: float, taille: float, couleurs: Array, flamme: bool) -> GPUParticles3D:
 	var g := GPUParticles3D.new()
 	g.amount = nb
@@ -414,7 +424,7 @@ func _edifier(b: Dictionary) -> void:
 		c.queue_free()
 	v.erase("pousse")
 	v.erase("ailes")
-	var nom: String = info.modele + ("_B" if info.get("varie", false) and hash(Vector2i(b.pos)) % 2 == 1 else "")
+	var nom := _modele(info, b)
 	var mi := MeshInstance3D.new()
 	if v.etape == 0 and b.type != "piege":
 		mi.mesh = _maille("CHANTIER")
@@ -1328,6 +1338,7 @@ func _caravanes(dt: float) -> void:
 				x.queue_free()
 			_convois.erase(n)
 	foire.montrer()
+	industrie.montrer(dt)
 	for c in camp.village.convois():
 		if c.navire:
 			_voguer(c, dt)

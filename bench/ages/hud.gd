@@ -36,6 +36,7 @@ const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture",
 const COMPTEUR_FER := [Monde.RES_PIERRE, "fer", "Fer", "Matériaux : le fer", "Le minerai des affleurements ; une Fonderie royale en tire deux fois plus de fer"]   # dès l'Âge V, à la place de la pierre
 const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus. La Monnaie, à l'Âge III, en fera des pièces"]
 const PIECES := "Pièces\nPar la vente au marché, l'impôt, les caravanes et, dès l'Âge IV, les boutiques"
+const PIECES_V := ". À l'Âge V, les fabriques vous paient leur bois et leur fer"
 
 var camp
 var fx
@@ -504,7 +505,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Le coup de main est fini : %s chez %s." % [_pluriel(d.nb, "habitant") + (" rentrent" if d.nb > 1 else " rentre"), "eux" if d.nb > 1 else "soi"])
 			_montre = REFAIRE
 		"pouvoir":
-			dire(("Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J)) if d.quoi == "appel" else ("La foire est ouverte pour %d jours : chaque vente rapporte deux fois plus.\nUne caravane de chaque cité connue est en route." % int(Age4.FOIRE_J)) if d.quoi == "foire" else "Grande moisson : %s, + %d dans la réserve." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), d.garde], 5.0)
+			dire(("Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J)) if d.quoi == "appel" else ("La foire est ouverte pour %d jours : chaque vente rapporte deux fois plus.\nUne caravane de chaque cité connue est en route." % int(Age4.FOIRE_J)) if d.quoi == "foire" else ("Grande commande : pendant %d jours, tout ce qui se fabrique se fait deux fois plus vite,\net prend deux fois plus de matières." % int(Age5.GRANDE_J)) if d.quoi == "commande" else "Grande moisson : %s, + %d dans la réserve." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), d.garde], 5.0)
 			_montre = REFAIRE
 		"route":
 			if not d.perdus.is_empty():
@@ -545,6 +546,9 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_dire_une_fois("Plus de quai : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont.")
 		"halle":
 			dire("Le marché devient %s, le monument du commerce." % camp.village.la_halle(), 5.0)
+			_montre = REFAIRE
+		"grande_finie":
+			dire("La Grande commande est livrée : les ateliers reprennent leur rythme ordinaire.")
 			_montre = REFAIRE
 		"foire_finie":
 			dire("La foire est finie : les prix redeviennent ordinaires.")
@@ -880,7 +884,7 @@ func _vie_de(p) -> String:
 		l[0] += "  ·  travaille : " + str(camp.village.infos(camp.village.batiments[p.poste]).nom).to_lower()
 	l.append(("Famille " if b.membres >= 2.0 else "Humeur : ") + str(z.dire_humeur(b)).to_lower())
 	if camp.village.sait("3A4"):
-		l.append(("%s : %d pièces par jour" % ["Ses ventes" if b.champ > 0 or b.type == "boutique" else "Son salaire", roundi(p.salaire)]) if p.salaire > 0.0 else "Sa première journée n'est pas finie")
+		l.append(("%s : %d pièces par jour" % ["Ses ventes" if b.champ > 0 or b.type in camp.village.zones.CHEZ_SOI else "Son salaire", roundi(p.salaire)]) if p.salaire > 0.0 else "Sa première journée n'est pas finie")
 	if p.prete > 0.0:
 		l.append("Donne un coup de main : encore %s" % z.jours(p.prete))
 	return "\n".join(l)
@@ -1003,6 +1007,8 @@ func _chose(o: Dictionary) -> void:
 	_contenu.add_child(r)
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "marche" and camp.village.batiments[o.n].fini and camp.village.age > 2:
 		_contenu.add_child(_part())
+	if o.genre == "batiment" and camp.village.batiments[o.n].type == "echoppe" and camp.village.batiments[o.n].fini and camp.village.zones.ouvertes.has("industrielle"):
+		_contenu.add_child(_reserve_gardee())
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "chateau" and camp.village.batiments[o.n].fini:
 		_contenu.add_child(_cloche(camp.village.batiments[o.n]))
 	if o.genre in ["tente", "batiment"] and not camp.village.batiments[o.n].file.is_empty():
@@ -1011,19 +1017,32 @@ func _chose(o: Dictionary) -> void:
 
 ## La part des récoltes que le joueur garde.
 func _part() -> Control:
+	return _choix(["Votre part des récoltes des paysans", "Votre part des récoltes des paysans et des ventes des boutiques", "Votre part des récoltes, des ventes des boutiques et des biens des fabriques"][mini(camp.village.age, 5) - 3],
+		Age3.PARTS, "%d %%", camp.village.zones.part, ["Les habitants installés sont plus contents : davantage de familles arrivent", "Ni l'un ni l'autre", "Les habitants installés sont mécontents : moins de familles arrivent"],
+		func(n: int): camp.village.zones.part = n)
+
+
+## Le bois et le fer que les fabriques ne prennent pas.
+func _reserve_gardee() -> Control:
+	return _choix("Bois et fer que les fabriques vous laissent", Age5.RESERVES, "%s", camp.village.industrie.garde,
+		["Elles achètent presque tout : beaucoup de biens, peu de matières pour bâtir", "De quoi bâtir et fabriquer", "Elles n'achètent que le surplus d'une grosse réserve"],
+		func(n: int): camp.village.industrie.garde = n)
+
+
+## Une ligne, et ses boutons : un seul est choisi.
+func _choix(texte: String, valeurs: Array, forme: String, choisi: int, aides: Array, action: Callable) -> Control:
 	var v := Kit.pile(6)
-	v.add_child(_ligne(14.0, "Votre part des récoltes des paysans" + (" et des ventes des boutiques" if camp.village.age > 3 else ""), Kit.DISCRET))
+	v.add_child(_ligne(14.0, texte, Kit.DISCRET))
 	var r := Kit.rangee(8)
 	v.add_child(r)
-	for i in Age3.PARTS.size():
-		var n: int = Age3.PARTS[i]
-		var b := Kit.bouton("%d %%" % n, func():
-			camp.village.zones.part = n, 74.0 * cadran.e, 36.0 * cadran.e)
+	for i in valeurs.size():
+		var n: int = valeurs[i]
+		var b := Kit.bouton(forme % (Village.milliers(n) if forme == "%s" else n), action.bind(n), 74.0 * cadran.e, 36.0 * cadran.e)
 		b.focus_mode = Control.FOCUS_NONE
 		b.toggle_mode = true
-		b.set_pressed_no_signal(camp.village.zones.part == n)
+		b.set_pressed_no_signal(choisi == n)
 		b.add_theme_font_size_override("font_size", roundi(15.0 * cadran.e))
-		b.tooltip_text = ["Les habitants installés sont plus contents : davantage de familles arrivent", "Ni l'un ni l'autre", "Les habitants installés sont mécontents : moins de familles arrivent"][i]
+		b.tooltip_text = aides[i]
 		r.add_child(b)
 	return v
 
@@ -1053,15 +1072,17 @@ func _etat_zone(type: String) -> String:
 	var d: Dictionary = z.bilan(type)
 	if z.attend(type) != "":
 		return z.attend(type)
-	var nom: String = {"agricole": "ferme", "commerciale": "boutique"}.get(type, "maison")
+	var nom: String = {"agricole": "ferme", "commerciale": "boutique", "industrielle": "fabrique"}.get(type, "maison")
 	var l := [("1 %s habitée" % nom if d.maisons == 1 else "%d %ss habitées" % [d.maisons, nom]) + (", %d en chantier" % d.chantiers if d.chantiers > 0 else "") + (", %d vide%s" % [d.vides, "s" if d.vides > 1 else ""] if d.vides > 0 else ""),
 		"Plus de place : agrandissez la zone le long d'une route" if d.libres == 0 else ("1 bâtiment va encore y pousser" if d.libres == 1 else "%d bâtiments vont encore y pousser" % d.libres)]
 	if d.attendent > 0:
 		l.append("%s quelqu'un : une personne sans ouvrage, ou celle que vous y envoyez" % ("1 bâtiment attend" if d.attendent == 1 else "%d bâtiments attendent" % d.attendent))
 	if d.habitants > 0:
-		l.append("%s : %d contents, %d mécontents" % [_pluriel(d.habitants, "habitant"), d.humeurs[2], d.humeurs[0]])
+		l.append("%s : %s, %s" % [_pluriel(d.habitants, "habitant"), _pluriel(d.humeurs[2], "content"), _pluriel(d.humeurs[0], "mécontent")])
 	if type == "commerciale" and d.maisons > 0:
 		l.append(_ventes(camp.village.commerce.par_jour()))
+	if type == "industrielle" and d.maisons > 0:
+		l.append(_biens())
 	if d.affames > 0:
 		l.append("%s : il manque un marché, ou des fermes" % ("1 famille a faim" if d.affames == 1 else "%d familles ont faim" % d.affames))
 	elif d.habitants > 0 and camp.village.actifs("marche").is_empty():
@@ -1078,17 +1099,44 @@ func _etat_halle() -> String:
 	return t
 
 
-## Une ferme, une maison ou une boutique : qui y vit, et comment.
+## « Aujourd'hui : 38 biens, dont 8 pour vous ; hier : 52 », et ce qui les arrête ou les presse.
+func _biens() -> String:
+	var ind = camp.village.industrie
+	var n: int = ind.faits[-1]
+	return "Aujourd'hui : %s, dont %d pour vous" % [_pluriel(n, "bien"), roundi(n * camp.village.zones.part / 100.0)] + (" ; hier : %d" % ind.faits[0] if ind.faits.size() > 1 else "") + _allure()
+
+
+## Ce qui presse les fabriques, ou les arrête.
+func _allure() -> String:
+	var ind = camp.village.industrie
+	return ("\nIl manque %s : elles vous en laissent %s" % [ind.manque(), Village.milliers(ind.garde)] if ind.manque() != "" else "") + _grande()
+
+
+func _grande() -> String:
+	var ind = camp.village.industrie
+	return "\nGrande commande : production × 2, encore " + camp.village.zones.jours(ind.grande) if ind.grande > 0.0 else ""
+
+
+## Une fabrique : son maître, son équipe, ce qu'elle fait.
+func _etat_fabrique(b: Dictionary, p) -> String:
+	var v = camp.village
+	if p.prete > 0.0:
+		return "\nFermée : son maître donne un coup de main"
+	var n: int = camp.gens.occupes(b.n, "fabriquer")
+	return "\n%d sur %d au travail  ·  %s par jour\nChaque bien prend %s" % [n, v.par_atelier(b), _pluriel(roundi(v.industrie.par_jour(b, n)), "bien"), Ordres.prix_texte(v.matieres(b.type))] + _allure()
+
+
+## Une ferme, une maison, une boutique ou une fabrique : qui y vit, et comment.
 func _etat_logis(b: Dictionary) -> String:
 	var z = camp.village.zones
 	var vend: bool = b.type == "boutique"
 	if b.habitant == 0:
-		return "%s vide : elle ne sert à rien\nUne personne sans ouvrage y viendra. Travailleur choisi, clic droit ici : il s'y installe" % {"boutique": "Boutique", "fermette": "Ferme"}.get(b.type, "Maison") if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
+		return "%s vide : elle ne sert à rien\nUne personne sans ouvrage y viendra. Travailleur choisi, clic droit ici : il s'y installe" % {"boutique": "Boutique", "fermette": "Ferme", "fabrique": "Fabrique"}.get(b.type, "Maison") if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
 	var p = camp.gens.personne(b.habitant)
 	var clients: int = camp.village.commerce.clients.get(b.n, 0)
-	return "%s, %s  ·  %d personnes sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), int(b.membres), z.famille_max(b), z.dire_humeur(b)] \
+	return "%s, %s  ·  %s sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), _pluriel(int(b.membres), "personne"), z.famille_max(b), z.dire_humeur(b)] \
 		+ (("\nFermée : son marchand donne un coup de main" if p.prete > 0.0 else "\n%s%s\n%s" % [_pluriel(clients, "client") if clients > 0 else "Aucun client à moins de %d m" % int(Age3.MARCHE_PRES),
-			", %d servis au plus" % Age4.CLIENTS if clients > Age4.CLIENTS else "", _ventes(camp.village.commerce.recette(b))]) if vend else "")
+			", %d servis au plus" % Age4.CLIENTS if clients > Age4.CLIENTS else "", _ventes(camp.village.commerce.recette(b))]) if vend else "") + (_etat_fabrique(b, p) if b.type == "fabrique" else "")
 
 
 ## « Ventes : 23 pièces par jour, dont 6 pour vous »
@@ -1148,7 +1196,7 @@ func _etat_batiment(b: Dictionary) -> String:
 	if b.has("pv"):
 		return "Les pillards l'abattent : %d %% tient encore" % ceili(b.pv / camp.combat.mur_plein(b) * 100.0)
 	match b.type:
-		"fermette", "logis", "boutique": return _etat_logis(b)
+		"fermette", "logis", "boutique", "fabrique": return _etat_logis(b)
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage", "echoppe", "imprimerie", "manufacture_tissus":
 			var objet: String = v.objet_de(b.type)
@@ -1156,7 +1204,7 @@ func _etat_batiment(b: Dictionary) -> String:
 			var n: int = camp.gens.occupes(b.n, "fabriquer")
 			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, v.par_atelier(b),
 				"\n%s par %s" % [Ordres.prix_texte(v.matieres(b.type)), objet] if b.type != "tissage" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
-				"\nAttend %s" % attend if attend != "" and n > 0 else ""]
+				"\nAttend %s" % attend if attend != "" and n > 0 else ""] + _grande()
 		"camp_militaire":
 			var l := []
 			for a in Age3.SOLDATS:
@@ -1290,7 +1338,7 @@ func _remplir_vite(dt: float) -> void:
 	var qui: Dictionary = camp.gens.a_la_tache()
 	if camp.village.monnaie and _actifs.has("or") and _actifs["or"][1] == "Or":
 		_actifs["or"][1] = "Pièces"
-		_bulle_or.tooltip_text = PIECES
+		_bulle_or.tooltip_text = PIECES + (PIECES_V if camp.village.age >= 5 else "")
 	for r in _nombres:
 		_nombres[r].text = Kit.nombre(camp.gens.stock[r])
 		_actifs[r][0].text = "%s · %d" % [_actifs[r][1], qui[r]] if int(qui.get(r, 0)) > 0 else _actifs[r][1]

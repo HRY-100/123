@@ -319,7 +319,7 @@ func _refaire(cle: String) -> void:
 	if camp.village.age > 2:
 		var est_halle: bool = b.get("halle", false)
 		for p in Age3.POUVOIRS:
-			if Age3.ZONES[Age3.POUVOIRS[p].zone].monument == ("halle" if est_halle else b.type):
+			if Age3.POUVOIRS[p].zone in camp.village.zones.types() and Age3.ZONES[Age3.POUVOIRS[p].zone].monument == ("halle" if est_halle else b.type):
 				_pouvoir(p, pages.size() - 1 if est_halle else 0)
 	if b.type == "banque":
 		_preter(b)
