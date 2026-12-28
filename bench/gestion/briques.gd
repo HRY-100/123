@@ -164,10 +164,13 @@ class Ligne extends Button:
 	var _v := NAN           # valeur affichée
 	var _p := 0.0           # barre affichée
 	var _nom := TextLine.new()
+	var _dessous := TextParagraph.new()   # la note d'un effet, sur autant de lignes qu'il en faut
 	var _action := Callable()
 
 	func _init(g: String) -> void:
 		genre = g
+		if g == "effet":
+			resized.connect(_mesurer)
 		custom_minimum_size.y = Ici.t(HAUT[g])
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		focus_mode = Control.FOCUS_NONE
@@ -196,7 +199,12 @@ class Ligne extends Button:
 		if n.nom != d.get("nom", "") or _nom.get_size().x < 1.0:
 			_nom.clear()
 			_nom.add_string(n.nom, Kit.police("texte"), Ici.t(15.5))
+		var autre: bool = n.get("note", "") != d.get("note", "")
 		d = n
+		if autre and genre == "effet":
+			_dessous.clear()
+			_dessous.add_string(d.note, Kit.police("texte"), Ici.t(13.5))
+			_mesurer()
 		if is_nan(de):   # première fois : la barre pousse, les lignes l'une après l'autre
 			_v = vers
 			if part != 0.0:
@@ -205,6 +213,13 @@ class Ligne extends Button:
 				_p = 0.0
 		elif de != vers or dp != part:
 			Ici.glisser(self, "fx_ligne", func(x): _v = lerpf(de, vers, x); _p = lerpf(dp, part, x); queue_redraw(), 0.6)
+		queue_redraw()
+
+	## Une phrase plus large que la ligne passe dessous au lieu d'être coupée : la ligne grandit d'autant.
+	func _mesurer() -> void:
+		_dessous.width = maxf(40.0, size.x - Ici.t((31 if d.has("ic") else 0) + (10 if d.has("choisie") else 0)))
+		var de_plus: float = maxf(0.0, _dessous.get_size().y - _dessous.get_line_size(0).y) if _dessous.get_line_count() > 1 else 0.0
+		custom_minimum_size.y = Ici.t(HAUT.effet) + de_plus
 		queue_redraw()
 
 	func _droite(texte: String, x: float, y: float, px: float, c: Color, fort := true) -> float:
@@ -236,7 +251,7 @@ class Ligne extends Button:
 			draw_style_box(Kit.cadre(Kit.CHOISI, Ici.t(8), Kit.RIEN if genre == "info" else Kit.LIMBE, 0), Rect2(0, 0, w, h))
 			if genre == "info":
 				draw_style_box(_boite(Kit.LIMBE), Rect2(0, Ici.t(5), Ici.t(3), h - Ici.t(10)))
-		var haut: float = {"barre": h * 0.38, "reseau": h * 0.26, "effet": h * 0.34}.get(genre, h * 0.5)
+		var haut: float = {"barre": h * 0.38, "reseau": h * 0.26, "effet": Ici.t(HAUT.effet) * 0.34}.get(genre, h * 0.5)
 		var base := haut + Ici.t(5.5)
 		var x := 0.0
 		if d.has("choisie"):
@@ -283,7 +298,9 @@ class Ligne extends Button:
 		_nom.draw(get_canvas_item(), Vector2(x, base - _nom.get_line_ascent()), Kit.TEXTE)
 		if genre == "barre" or genre == "reseau":
 			_barre(x, haut + Ici.t(15), w - x, d.get("coul", SERIES[0]))
-		if d.has("note"):
+		if d.has("note") and genre == "effet":
+			_dessous.draw(get_canvas_item(), Vector2(x, haut + Ici.t(25) - _dessous.get_line_ascent(0)), Kit.DISCRET)
+		elif d.has("note"):
 			draw_string(Kit.police("texte"), Vector2(x, haut + Ici.t(39 if genre == "reseau" else 25)), d.note, HORIZONTAL_ALIGNMENT_LEFT, w - x, Ici.t(13.5), Kit.DISCRET)
 		if genre == "aller":
 			_img("chev_droite", w - Ici.t(20), haut, 18, Kit.DISCRET)

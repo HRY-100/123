@@ -4,13 +4,14 @@
 # que l'on ajoute, le rempart, sa porte et les ponts (age03_batir.py), l'armée et le repaire (age03_armee.py), les fermes et
 # les maisons des zones (age03_zones.py). Âge IV (--age 4) : le bâtiment administratif, les fermes et les maisons
 # (age04_ville.py), ceux que la ville ajoute, le moulin et le navire marchand (age04_batir.py), l'arsenal, le château,
-# la bombarde et le fort des pillards (age04_armee.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# la bombarde et le fort des pillards (age04_armee.py). Âge V (--age 5) : l'hôtel de ville, la Bourse, la ferme royale, et les
+# fermes, maisons et boutiques refaites (age05_ville.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
-#   python outils/blender/ages/camp_jeu.py -- [--age 2, 3 ou 4] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
-#   python outils/blender/ages/camp_jeu.py --images [--age 2, 3 ou 4] [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
+#   python outils/blender/ages/camp_jeu.py -- [--age 2 à 5] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
+#   python outils/blender/ages/camp_jeu.py --images [--age 2 à 5] [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
 #
-# Sortie par défaut : modeles/age_01 à age_04 (versionnés : le jeu en a besoin). La seconde commande passe les
+# Sortie par défaut : modeles/age_01 à age_05 (versionnés : le jeu en a besoin). La seconde commande passe les
 # images en JPEG, quatre fois plus légères, et corrige les fichiers .gltf.
 
 import glob
@@ -58,6 +59,7 @@ import age03_batir as neuf  # noqa: E402
 import age03_armee as armee  # noqa: E402
 import age03_zones as zones  # noqa: E402
 import age04_ville as ville  # noqa: E402
+import age05_ville as renaissance  # noqa: E402
 import age04_batir as bourg  # noqa: E402
 import age04_armee as siege  # noqa: E402
 import age04_commerce as negoce  # noqa: E402
@@ -411,9 +413,16 @@ if AGE == 4:
                  ("CHANTIER_NAVAL", bourg.chantier_naval), ("UNIVERSITE", bourg.universite), ("ARSENAL", siege.arsenal), ("CHATEAU_FORT", siege.chateau_fort),
                  ("BOUTIQUE", negoce.drapier), ("BOUTIQUE_B", negoce.boulanger), ("BOUTIQUE_ETAGE", negoce.drapier_etage), ("BOUTIQUE_ETAGE_B", negoce.boulanger_etage)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "sol", "terre_battue", "herbe"}
+if AGE == 5:
+    SIMPLES = [("HOTEL_DE_VILLE", renaissance.hotel_de_ville)]
+    BATIMENTS = [("FERME_ROYALE", renaissance.ferme_royale), ("BOURSE", renaissance.bourse), ("FERMETTE", renaissance.fermette), ("FERMETTE_B", renaissance.fermette_b),
+                 ("LOGIS", renaissance.logis), ("LOGIS_B", renaissance.logis_b), ("LOGIS_ETAGE", renaissance.logis_etage), ("LOGIS_ETAGE_B", renaissance.logis_b_etage),
+                 ("MAISON", renaissance.maison), ("MAISON_ETAGE", renaissance.maison_etage), ("BOUTIQUE", renaissance.drapier), ("BOUTIQUE_B", renaissance.apothicaire),
+                 ("BOUTIQUE_ETAGE", renaissance.drapier_etage), ("BOUTIQUE_ETAGE_B", renaissance.apothicaire_etage)]
+    CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "bois_taille", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
-COLLES = {nom for (nom, _fab) in BATIMENTS} | {"GRANDE_TENTE", "MAISON_COMMUNAUTAIRE", "CENTRE_ADMINISTRATIF", "BATIMENT_ADMINISTRATIF", "CHAMP", "CHANTIER"}
+COLLES = {nom for (nom, _fab) in BATIMENTS} | {"GRANDE_TENTE", "MAISON_COMMUNAUTAIRE", "CENTRE_ADMINISTRATIF", "BATIMENT_ADMINISTRATIF", "HOTEL_DE_VILLE", "CHAMP", "CHANTIER"}
 if AGE == 1:                        # la grande tente se bâtit, comme les autres
     MODELES.append(("GRANDE_TENTE_OS", grande_tente_os, True))
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER

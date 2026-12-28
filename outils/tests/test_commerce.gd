@@ -609,7 +609,7 @@ func _garder() -> void:
 	check("de quoi garder : deux commandes, une foire, des caravanes en route et arrivées", avant.commandes.size() == 2 and avant.foire > 0 and avant.visiteurs.size() == 5 and avant.boutiques.size() == 2 and avant.zones > 50, str(avant).left(400))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version 15", int(d.version) == 15, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_reprendre()

@@ -1108,4 +1108,60 @@ Sans ouvrir le jeu : `godot --headless --path . -s res://outils/tests/lancer_ser
 Fichiers : `bench/ages/essai.gd` (règles), `essai_panneau.gd` (panneau), `bench/ui/essais.gd` (fenêtre), `outils/tests/serie.gd` et `lancer_serie.gd` (série).
 Essai : `outils/tests/test_environnement.gd`, en six parties (situations, outils, controles, fenetre, panneau, parcours).
 
-**Pas encore là** : les Âges V à XII, qui s'ajouteront à la fenêtre en arrivant dans le jeu. La durée de la série et la fluidité n'ont pas été mesurées sur le PC du propriétaire.
+**Pas encore là** : les Âges VI à XII, qui s'ajouteront à la fenêtre en arrivant dans le jeu. La durée de la série et la fluidité n'ont pas été mesurées sur le PC du propriétaire.
+
+## 31. Le passage à l'Âge V (commencé à la demande du propriétaire le 27 décembre 2026)
+
+Les conditions, la recherche, les trois monuments et la transformation rue par rue sont ceux que le propriétaire a validés (`docs/ARBRE_DES_AGES.md`).
+Ce qui suit marqué [PI] n'y était pas chiffré.
+
+![La ville de l'Âge V](ages/age5_ville.jpg)
+![L'hôtel de ville](ages/age5_hotel.jpg)
+![La Bourse](ages/age5_bourse.jpg)
+![Une rue de fermes refaite](ages/age5_fermes.jpg)
+![Les habits de la Renaissance](ages/age5_gens.jpg)
+![Ce que l'Âge V demande](ages/age5_conditions.jpg)
+![Une fenêtre dit ce qui a changé](ages/age5_annonce.jpg)
+![L'accueil à l'Âge V](ages/age5_accueil.jpg)
+
+| Condition | Remplie quand |
+|---|---|
+| Savoirs de la ville | Artisanat urbain, Réseaux marchands et Métallurgie connus |
+| Monuments | la Grande Halle et le bâtiment administratif en service |
+| Commerce | sur les 5 derniers jours [PI], celui-ci compris, il est entré plus de pièces qu'il n'en est sorti |
+| Deux au choix sur quatre | Imprimerie ; Navigation et un chantier naval en service ; Poudre et artillerie ; un moulin en service |
+
+La recherche se lance au bâtiment administratif : 1 200 bois, 800 pièces, 4 jours, un quart de moins avec l'Écriture, et moins encore avec l'Imprimerie. Ni crise,
+ni nombre d'habitants à atteindre. Si une condition se perd en route, la recherche attend et dit laquelle.
+
+- **Ce que compte le commerce** : les ventes et les achats au marché, les commandes livrées, les caravanes et les navires rentrés, votre part des boutiques. Bâtir, former ou
+  chercher n'y entre pas. Le compte se lit dans la condition elle-même : « + 21 pièces ».
+
+| Ce qui change à l'Âge V | |
+|---|---|
+| Le bâtiment administratif | devient l'hôtel de ville, au même endroit |
+| Le grenier, ou le moulin | devient la Ferme royale : même réserve, même mouture, Grande moisson |
+| La Grande Halle | devient la Bourse : achats, ventes, caravanes, commandes et foires comme avant |
+| La ville | se refait rue par rue, comme à l'Âge IV : 5 pierres par maison, charpente, pause d'un clic sur le bandeau. Fermes, maisons, boutiques |
+| Une rue déjà payée quand l'âge passe | est remboursée, puis refaite directement dans les matières de l'Âge V |
+| Les habitants | gardent maison et travail ; leurs descendants portent un prénom et des habits de la Renaissance |
+
+- Tout le reste demeure : réserves, bâtiments, routes, zones, évolutions, soldats. Les évolutions des âges d'avant se cherchent encore.
+- L'accueil prend le décor de la Renaissance de la maquette du propriétaire : la table du cartographe, un port par choix, une gravure sous la loupe, le port au crépuscule.
+- L'environnement de test propose l'Âge V, et l'Âge IV y gagne « Prêt à passer ».
+- Sauvegarde au format 16. Une ville d'avant se rouvre à l'Âge IV, ses maisons comme elle les avait, ses comptes à zéro.
+
+**Corrigé en chemin, pour tous les âges**
+
+- Les pierres, les tuiles et les bois des bâtiments grésillaient de loin : leurs 244 images n'avaient pas de versions réduites. Elles en ont. Cela prend un tiers de mémoire
+  de plus pour ces images ; l'effet sur la carte graphique du propriétaire n'est pas mesuré.
+- Gestion : les longues phrases des conditions étaient coupées au bord ; elles passent à la ligne.
+- Gestion : les soldats au repos étaient comptés parmi les personnes sans ouvrage sur la carte et sous « Où elles attendent » ; ils ne le sont plus.
+
+Fichiers : `bench/ages/age5.gd` (nombres), `village.gd`, `commerce.gd` (comptes), `rues.gd`, `passage.gd`, `corps.gd`. Modèles : `outils/blender/ages/age05_ville.py`. Accueil :
+`bench/accueil/ages/decor_05.gd`. Essai : `outils/tests/test_age5.gd`, en huit parties (texte, conditions, comptes, passer, rues, ecran, garder, accueil).
+
+Vérifié ici, sans carte graphique : la série entière, 3 761 contrôles, sans échec, en 8 min 56 s ; 57 défauts mis exprès dans des copies, tous vus par le nouvel essai.
+
+**Pas encore là** : les évolutions et les bâtiments propres à l'Âge V, les contrats de la Bourse, la zone industrielle, l'armée de l'Âge V, l'Âge VI. La ville d'essai a été bâtie par un
+programme : personne n'a encore joué cet âge à la main du début à la fin.

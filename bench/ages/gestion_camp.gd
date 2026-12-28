@@ -243,7 +243,7 @@ func par_lieu() -> Dictionary:
 	var combien := {}
 	for p in camp.gens.gens:
 		plus.call("gens", p.pos, 1.0)
-		if p.etat == "repos" and p.obeit():
+		if camp.gens.attend(p):
 			plus.call("ouvrage", p.pos, 1.0)
 		var l := trajet(p)
 		if not l.is_empty():
@@ -611,7 +611,7 @@ func _lieu() -> Array:
 			"note": camp.hud._etat_batiment(b).get_slice("\n", 0), "a": voir_objet.bind(b.n)})}])
 	var qui: Array = camp.gens.gens.filter(func(p): return pl.quartier_en(p.pos) == quartier)
 	if not qui.is_empty():
-		o.append_array([_titre("Personnes"), {"t": "lignes", "genre": "effet", "forme": "p", "l": qui.map(func(p): return {"k": p.n, "nom": p.nom, "ic": "oisif" if p.etat == "repos" else "walk",
+		o.append_array([_titre("Personnes"), {"t": "lignes", "genre": "effet", "forme": "p", "l": qui.map(func(p): return {"k": p.n, "nom": p.nom, "ic": "oisif" if camp.gens.attend(p) else ("walk" if p.arme == "" else "bouclier"),
 			"note": camp.gens.activite(p), "a": voir_objet.bind(PlanCamp.PERSONNE + p.n)})}])
 	o.append({"t": "faire", "x": "", "l": [["Aller voir ce lieu", "", "target", _aller_voir.bind(milieu)]]})
 	return o

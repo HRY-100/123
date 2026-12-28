@@ -18,7 +18,7 @@ const SITUATIONS := [["debut", "Début de l'âge", "L'âge vient de s'ouvrir."],
 	["veille", "Prêt à passer", "La ville complète, et tout ce que demande l'âge suivant."]]
 const VITESSES := [1.0, 2.0, 4.0, 10.0, 20.0, 40.0]
 # Réglages proposés [PI]
-const PEUPLE := [12, 20, 28, 40]        # personnes que l'on dirige dans une ville complète, par âge
+const PEUPLE := [12, 20, 28, 40, 40]      # personnes que l'on dirige dans une ville complète, par âge
 const SOLDATS := 6
 const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5}   # parcelles de chaque rue
 const REMPART := 12                     # longueurs
@@ -146,6 +146,10 @@ func remplir() -> String:
 			if b.is_empty():
 				break
 			b.habitants = float(Age3.DOMAINE)
+	if v.age == 4:                      # un commerce qui rapporte : on vend au marché, comme le ferait le joueur
+		for _lot in 10:
+			if v.commerce.benefice() > 0 or v.actifs("halle").is_empty() or not v.cite.echanger(v.actifs("halle")[0], "bois", false):
+				break
 	return v.attend_passage()
 
 

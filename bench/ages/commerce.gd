@@ -6,6 +6,7 @@ extends RefCounted
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const PAUSE := 0.5                     # s, comme dans zones.gd
 const COMPTE_S := 5.0                  # entre deux comptes des clients
 const CERCLE := 6                      # places autour de la halle
@@ -21,6 +22,8 @@ var _prochain := Age4.COMMANDE_REPIT_J * Age.JOUR   # s avant le prochain marcha
 var _t := 0.0
 var _compte := 0.0
 var _du := 0.0                         # part de pièce déjà due à la caisse
+var _comptes := [0]                    # pièces gagnées moins dépensées au commerce, un nombre par jour ; aujourd'hui en dernier
+var _midi := 0.0                       # s passées de ce jour de comptes
 
 
 func avancer(dt: float) -> void:
@@ -31,6 +34,7 @@ func avancer(dt: float) -> void:
 		return
 	var t := _t
 	_t = 0.0
+	_compter_le_jour(t)
 	_vendre(t)
 	if village.finis("halle").is_empty():
 		_fermer()
@@ -94,8 +98,30 @@ func _vendre(t: float) -> void:
 			_du += x * village.zones.part / 100.0
 			if p != null:
 				p.gagne += x * (100 - village.zones.part) / 100.0
-	village.gens.stock["or"] += int(_du)
+	encaisser(int(_du))
 	_du -= int(_du)
+
+
+# --- Les comptes --------------------------------------------------------------------------------------------
+
+## Des pièces entrent par le commerce, ou en sortent : la caisse, et les comptes des derniers jours.
+func encaisser(n: int) -> void:
+	village.gens.stock["or"] += n
+	_comptes[-1] += n
+
+
+## Ce que le commerce a rapporté ces derniers jours, achats retirés.
+func benefice() -> int:
+	return _comptes.reduce(func(a, b): return a + b, 0)
+
+
+func _compter_le_jour(t: float) -> void:
+	_midi += t
+	while _midi >= Age.JOUR:
+		_midi -= Age.JOUR
+		_comptes.append(0)
+		if _comptes.size() > Age5.COMPTES_J:
+			_comptes.pop_front()
 
 
 # --- La foire ----------------------------------------------------------------------------------------------
@@ -143,7 +169,7 @@ static func combien(o: Dictionary) -> int:
 ## Pourquoi on ne peut pas livrer cette commande ; vide si c'est possible.
 func refuse(o: Dictionary) -> String:
 	if village.actifs("halle").is_empty():
-		return "La Grande Halle est inactive : " + village.defaut(village.finis("halle")[0])
+		return "%s est inactive : %s" % ["L" + village.la_halle().substr(1), village.defaut(village.finis("halle")[0])]
 	return village.manque_pour({o.res: combien(o)})
 
 
@@ -151,7 +177,7 @@ func livrer(o: Dictionary) -> bool:
 	if not o in commandes or refuse(o) != "":
 		return false
 	village._payer({o.res: combien(o)})
-	village.gens.stock["or"] += int(o.prix)
+	encaisser(int(o.prix))
 	for c in visiteurs.filter(func(x): return x.n == o.n):
 		c.plein = true
 	_oublier(o)
@@ -214,7 +240,7 @@ func _mener(c: Dictionary, dt: float) -> void:
 func _arriver(c: Dictionary) -> void:
 	if c.foire:
 		var n: int = village.cite.gain(c.vers)
-		village.gens.stock["or"] += n
+		encaisser(n)
 		village._dire("caravane_foire", {"c": c, "or": n})
 		if foire == 0.0:
 			_repartir(c)
@@ -243,7 +269,7 @@ func _fermer() -> void:
 # --- Sauvegarde ----------------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"foire": foire, "prochain": _prochain, "du": _du, "commandes": commandes.duplicate(true),
+	return {"foire": foire, "prochain": _prochain, "du": _du, "comptes": _comptes.duplicate(), "midi": _midi, "commandes": commandes.duplicate(true),
 		"visiteurs": visiteurs.map(func(c): return {"n": c.n, "m": c.m, "vers": c.vers, "plein": c.plein, "veut": c.veut, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "but": [c.but.x, c.but.y], "cap": c.cap})}
 
 
@@ -252,6 +278,8 @@ func lire(d: Dictionary) -> void:
 	foire = float(d.get("foire", 0.0))
 	_prochain = float(d.get("prochain", _prochain))
 	_du = float(d.get("du", 0.0))
+	_comptes = d.get("comptes", [0]).map(func(x): return int(x))   # absents avant la version 16
+	_midi = float(d.get("midi", 0.0))
 	var numeros := {}
 	for e in d.get("visiteurs", []):
 		var c := {"n": village.cite.numero(), "m": int(e.m), "vers": str(e.vers), "navire": false, "foire": str(e.vers) != "", "plein": bool(e.plein), "veut": _commande(e.veut), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]),

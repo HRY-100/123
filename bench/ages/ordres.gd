@@ -606,7 +606,7 @@ func _aide(b: Dictionary, quoi: String) -> String:
 		if not Village.SUIVANT.has(camp.village.age):   # le passage vient d'avoir lieu, l'écran n'est pas encore refait
 			return ""
 		t = "Passer à l'Âge %s · %s\nDes générations passent : %s et chacun laisse sa place\nà quelqu'un de sa famille. Rien n'est perdu, et l'on ne revient pas en arrière.\n%s · %s" % [Kit.ROMAINS[camp.village.age + 1], Kit.NOMS[camp.village.age + 1],
-			["vos bâtiments changent de forme", "vos bâtiments principaux changent de forme", "la ville se refait rue par rue"][camp.village.age - 1], prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
+			["vos bâtiments changent de forme", "vos bâtiments principaux changent de forme", "la ville se refait rue par rue", "la ville se refait rue par rue"][camp.village.age - 1], prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
 		if camp.village.age == 3:
 			t += "\nUne crise commence aussitôt, tirée au sort. Prévoyez de quoi tenir :"
 			for x in camp.village.crise.preparatifs():

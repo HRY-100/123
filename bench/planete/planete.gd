@@ -1955,7 +1955,7 @@ func choisir(ad: Vector3i) -> void:
 	_p_nom.placeholder_text = "Nom du camp" if ages else "Nom de la ville"
 	_b_fonder.text = "Installer le camp ici" if ages else "Fonder une ville ici"
 	_b_fonder.visible = _p_ville.is_empty()
-	_b_entrer.text = "Entrer : %s" % Parties.LIEUX[clampi(int(_p_ville.get("age", 1)), 1, 4)] if _p_ville.get("camp", false) else "Entrer dans la ville"
+	_b_entrer.text = "Entrer : %s" % Parties.LIEUX[clampi(int(_p_ville.get("age", 1)), 1, Parties.LIEUX.size() - 1)] if _p_ville.get("camp", false) else "Entrer dans la ville"
 	_b_entrer.visible = not _p_ville.is_empty()
 	_b_relier.visible = not _p_ville.is_empty() and _nb_villes > 1 and not ages
 	_b_route.visible = false

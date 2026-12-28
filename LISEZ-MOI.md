@@ -21,7 +21,8 @@ Dix-huitième, validée le 27 décembre 2026 : des terrains carrés, des bâtime
 Dix-neuvième, demandée le 27 décembre 2026 : plus aucun objectif de population, ni pour changer d'âge, ni pour ouvrir une zone.
 Vingtième, demandée le 27 décembre 2026 : un environnement de test ; une ville toute prête à chaque âge, le temps accéléré, les raids à la demande, et tous les essais automatiques d'un clic.
 Bouton en bas à droite de l'accueil, ou F9.
-Les Âges V à XII ne sont pas encore là.
+Vingt et unième, demandée le 27 décembre 2026 : le passage à l'Âge V ; l'hôtel de ville, la Ferme royale et la Bourse, et la ville refaite rue par rue aux couleurs de la Renaissance.
+Les évolutions et les bâtiments propres à l'Âge V, puis les Âges VI à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

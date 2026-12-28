@@ -169,7 +169,7 @@ func _ready() -> void:
 	await _generate_terrain()
 	if not is_inside_tree():
 		return
-	_loading.step("Installation %s…" % ["", "du camp", "du village", "de la cité", "de la ville"][age], 0.96)
+	_loading.step("Installation %s…" % ["", "du camp", "du village", "de la cité", "de la ville"][mini(age, 4)], 0.96)
 	await _peupler()
 	if not is_inside_tree():
 		return

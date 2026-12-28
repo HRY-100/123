@@ -40,9 +40,10 @@ TERRAINS = {
     2: {"MAISON_COMMUNAUTAIRE": 9, "ENCLOS_ELEVAGE": 7, "POINT_EAU": 3, "PALISSADE": 0},
     3: {"CENTRE_ADMINISTRATIF": 9, "MARCHE": 7, "CIVIQUE": 7, "TEMPLE": 7, "VILLAGE": 9, "REMPART": 0, "CAMP_MILITAIRE": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
     4: {"BATIMENT_ADMINISTRATIF": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "DOMAINE": 9, "GRANDE_HALLE": 7, "CHANTIER_NAVAL": 7, "UNIVERSITE": 9, "ARSENAL": 7, "CHATEAU_FORT": 11},
+    5: {"HOTEL_DE_VILLE": 9, "BOURSE": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
 }
 
-CLOS = {1: "branches", 2: "torchis", 3: "muret", 4: "moellons"}
+CLOS = {1: "branches", 2: "torchis", 3: "muret", 4: "moellons", 5: "pierre"}
 
 REGLES = {
     1: {
@@ -101,6 +102,7 @@ REGLES = {
         "CHATEAU_FORT": [],
         "DOMAINE": [E((-7.1, 1.6, 1.2, 6.8), (-8.95, 1.5, 1.4, 8.95), 1.06), E((-8.1, 8.6, -7.4, 7.6), (-8.95, 8.95, -8.95, 8.95))],
     },
+    5: {},                       # dessinés d'emblée d'un bord à l'autre
 }
 
 CLOTURES = {
@@ -111,10 +113,12 @@ CLOTURES = {
         "MARCHE": [(-6.9, 2.6, -6.9, -6.9), (6.9, 2.6, 6.9, -6.9), (-6.9, -6.9, -4.6, -6.9), (4.6, -6.9, 6.9, -6.9)], "TEMPLE": _tour(7, -6.9, 3.2), "AQUEDUC": _tour(5, -4.9, 2.4), "VILLAGE": _tour(9, -4.6)},
     4: {"MOULIN": _tour(5, -4.9, 1.7), "ATELIER": _tour(5, 1.2), "IMPRIMERIE": _tour(5, 3.3), "CHANTIER_NAVAL": [(-6.9, -6.9, -6.9, 2.9), (6.9, 2.9, 6.9, -6.9)],
         "UNIVERSITE": [(8.9, 2.2, 8.9, -8.9), (8.9, -8.9, 5.2, -8.9)], "ARSENAL": [(-6.9, -0.6, -6.9, -6.9), (-6.9, -6.9, -2.6, -6.9), (0.6, -6.9, 3.6, -6.9), (6.9, -3.6, 6.9, -0.6)]},
+    5: {"FERME_ROYALE": _tour(5, 1.6)},
 }
 for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B"):
-    CLOTURES[4][_n] = _tour(5, 0.6)
-    CLOTURES[4][_n.replace("_B", "_ETAGE_B") if _n.endswith("_B") else _n + "_ETAGE"] = _tour(5, 0.6)
+    for _a in (4, 5):
+        CLOTURES[_a][_n] = _tour(5, 0.6)
+        CLOTURES[_a][_n.replace("_B", "_ETAGE_B") if _n.endswith("_B") else _n + "_ETAGE"] = _tour(5, 0.6)
 
 
 def terrain(age, nom):
@@ -203,8 +207,10 @@ def clore(m, r, age, segments):
             _mur(m, a, b, 1.15, 0.2, "torchis", "chaume", "roche")
         elif CLOS[age] == "muret":
             _mur(m, a, b, 1.1, 0.2, "enduit_ocre", "tuile_ocre", "pierre_taille")
-        else:
+        elif CLOS[age] == "moellons":
             _mur(m, a, b, 1.15, 0.2, "moellons", "tuile_ocre")
+        else:
+            _mur(m, a, b, 1.2, 0.2, "enduit_chaux", "pierre_taille", "pierre_taille")
 
 
 def coller(m, age, nom):

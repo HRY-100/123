@@ -1,7 +1,7 @@
 extends RefCounted
 ## À partir de l'Âge IV, la ville se refait rue par rue à chaque passage d'âge : dans chaque zone, du monument
 ## vers le bord, en quatre jours, contre un peu de pierre. Les habitants y restent chez eux et gardent leur
-## travail ; l'aspect seul change. Une maison posée à la main change avec la rue si elle est prise dans une
+## travail ; l'aspect seul change. Une rue en retard d'un âge passe tout de suite au plus récent. Une maison posée à la main change avec la rue si elle est prise dans une
 ## zone. Le joueur peut mettre en pause. Sans affichage. Les nombres sont dans age4.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
@@ -20,6 +20,8 @@ var _t := {}                           # zone → secondes passées sur sa premi
 
 ## Un âge vient de passer : la ville est à refaire.
 func commencer() -> void:
+	for type in _t:   # une rue payée et pas finie : son prix est rendu, elle est à refaire autrement
+		village._payer(_prix(reste[type][0]), 1)
 	reste = {}
 	pas = {}
 	_t = {}
@@ -94,7 +96,7 @@ func avancer(dt: float) -> void:
 		var l := []
 		for n in rue:
 			if village.batiments.has(n):
-				village.batiments[n].refait = true
+				village.batiments[n].refait = village.age
 				l.append(village.batiments[n])
 		village._dire("rue_refaite", {"type": type, "bats": l, "reste": total - faites})
 
@@ -110,7 +112,7 @@ func decouper(type: String) -> Array:
 	var troncons := _troncons()
 	var groupes := {}
 	for b in village.batiments.values():
-		if not Age4.REFAITS.has(b.type) or b.get("refait", false):
+		if not Age4.REFAITS.has(b.type) or b.get("refait", 0) >= village.age:
 			continue
 		if b.type != Age3.ZONES[type].bat and (b.type != "maison" or zones.en(b.pos) != type):
 			continue

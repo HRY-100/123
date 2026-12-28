@@ -24,7 +24,9 @@ const CAMP := "res://bench/ages/camp.tscn"
 ## Mise en place par âge, en px à 1080 : [titre, bouton, pas des boutons, marge, haut du titre,
 ## haut de la liste en part de la hauteur (0 : la liste est posée sur la ligne du bas)].
 const PLACES := {1: [66, 30, 68, 88, 58, 0.36], 2: [66, 32, 66, 104, 64, 0.29],
-	3: [58, 29, 66, 48, 56, 0.33], 4: [66, 40, 104, 108, 40, 0.0], 9: [54, 40, 68, 56, 36, 0.0]}
+	3: [58, 29, 66, 48, 56, 0.33], 4: [66, 40, 104, 108, 40, 0.0], 5: [60, 38, 108, 0, 74, 0.0], 9: [54, 40, 68, 56, 36, 0.0]}
+
+const RETRAITS := [2.6, 3.7, 2.3, 3.9, 2.9, 4.1]   # Âge V : les noms suivent la côte ; en tailles de lettre
 
 signal depart                        # une partie s'ouvre : l'accueil va disparaître
 signal vise_change(i: int)           # le bouton visé
@@ -50,6 +52,7 @@ var _devise: Label
 var _info: Label                     # ce que « Continuer » reprend
 var _liste: VBoxContainer
 var _version: Label
+var _essais: Button                  # ouvre l'environnement de test
 var _large: FontVariation            # lettres espacées des mots gravés
 var _noir: ColorRect
 var _attente: Label
@@ -125,6 +128,7 @@ func _ready() -> void:
 	be.offset_top -= 34.0
 	be.offset_bottom -= 34.0
 	add_child(be)
+	_essais = be
 	for f in _fenetres():
 		f.fx = fx
 		add_child(f)
@@ -160,7 +164,7 @@ func _bouton(nom: String, action: Callable) -> Button:
 	b.focus_mode = Control.FOCUS_ALL
 	for st in ["normal", "hover", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, Kit.cadre(Kit.RIEN, 10, Kit.RIEN, 6))
-	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 5 else "texte"))
+	b.add_theme_font_override("font", Kit.police("titre" if Kit.age < 6 else "texte"))
 	b.size_flags_horizontal = Control.SIZE_FILL if capitales else Control.SIZE_SHRINK_BEGIN
 	b.offset_transform_pivot_ratio = Vector2(0.0, 0.5)
 	b.mouse_entered.connect(_viser.bind(b))
@@ -229,7 +233,12 @@ func mur() -> float:
 
 func mot(i: int) -> Rect2:
 	var r := place(i)
-	var t := _taille(_liste.get_child(i))
+	var b: Button = _liste.get_child(i)
+	if not capitales:
+		var corps := b.get_theme_font_size("font_size")
+		var l := Vector2(b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x, corps * 1.24)
+		return Rect2(r.position.x + b.get_theme_stylebox("normal").content_margin_left, r.get_center().y - l.y * 0.5, l.x, l.y)
+	var t := _taille(b)
 	return Rect2(r.get_center() - t * 0.5, t)
 
 
@@ -254,6 +263,11 @@ func entete() -> Rect2:
 
 func pied() -> Rect2:
 	return Rect2(_info.position, Vector2(minf(_info.size.x, 620.0), _info.size.y))
+
+
+## Place de la version et du bouton des essais, dans leur coin.
+func coin() -> Rect2:
+	return Rect2(_version.position, _version.size).merge(Rect2(_essais.position, _essais.size))
 
 
 ## Place de la fenêtre ouverte, ou rien.
@@ -333,7 +347,8 @@ func _adapter() -> void:
 		return
 	var p: Array = PLACES.get(Kit.age, PLACES[9])
 	var k := clampf(vu.y / 1080.0, 0.5, 1.3)
-	var x: float = p[3] * minf(k, vu.x / 1300.0)
+	var carte := Kit.age == 5            # Renaissance : le menu est une carte posée à droite de la fenêtre
+	var x: float = vu.x * 0.345 if carte else p[3] * minf(k, vu.x / 1300.0)
 	_titre.add_theme_font_size_override("font_size", int(p[0] * k))
 	_devise.add_theme_font_size_override("font_size", int(26 * maxf(k, 0.7)))
 	_info.add_theme_font_size_override("font_size", int(24 * maxf(k, 0.75)))
@@ -345,11 +360,20 @@ func _adapter() -> void:
 	_devise.reset_size()
 	_titre.position = Vector2(x, p[4] * k)
 	_devise.position = Vector2(x, _titre.position.y + _titre.size.y - 4.0 * k)
-	var info_y := vu.y - 34.0 * k - _info.get_combined_minimum_size().y
+	var info_y := vu.y - (88.0 if carte else 34.0) * k - _info.get_combined_minimum_size().y
 	_info.position = Vector2(x, info_y)
-	_info.size.x = vu.x * 0.5 - x
+	_info.size.x = vu.x * (0.7 if carte else 0.5) - x
+	if carte:
+		_devise.position.x += (_titre.size.x - _devise.size.x) * 0.5
+		for i in combien():
+			var b: Button = _liste.get_child(i)
+			for st in ["normal", "hover", "pressed", "disabled"]:
+				b.get_theme_stylebox(st).content_margin_left = RETRAITS[i] * b.get_theme_font_size("font_size")
+		for c: Control in [_version, _essais]:   # sur la feuille, à l'intérieur du cadre
+			c.offset_right = -vu.x * 0.026 - 34.0 * k
+			c.offset_bottom = -vu.y * 0.045 - (34.0 * k if c == _version else 34.0 * k + 32.0)
 	var h: float = p[2] * k * boutons.size()
-	var bas := info_y - 14.0 * k
+	var bas := info_y - (30.0 if carte else 14.0) * k
 	_liste.position = Vector2(x - 6.0, minf(vu.y * p[5], bas - h) if p[5] > 0.0 else bas - h)
 	_liste.size = Vector2(vu.x * 0.42, h)
 	if capitales:

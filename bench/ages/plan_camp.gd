@@ -319,7 +319,7 @@ func _dessiner_plus() -> void:
 		var o := _ecran(p.pos.x, p.pos.y, 1.0)
 		var c := Kit.TEXTE
 		if calque == "ouvrage":
-			c = _muet() if not p.obeit() else (NON if p.etat == "repos" else OUI)
+			c = NON if camp.gens.attend(p) else (OUI if p.obeit() else _muet())
 		elif calque == "zones":
 			c = OUI if p.habitant > 0 else _muet()
 		elif calque == "distance":

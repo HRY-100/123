@@ -396,7 +396,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s : il n'y a plus de place pour y travailler." % camp.village.infos(d.b).nom)
 		"plein":
 			var v = camp.village
-			var conseil := "Bâtissez un grenier." if v.finis("grenier").is_empty() else "Menez une route au grenier." if v.actifs("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
+			var conseil := "Bâtissez %s." % v.un_grenier() if v.finis("grenier").is_empty() else "Menez une route %s." % v.au_grenier() if v.actifs("grenier").is_empty() else ("Cherchez les techniques de stockage." if v.age > 1 and not v.sait("2A3") else "Le reste est perdu.")
 			_dire_une_fois("%s ne sait garder que %s de nourriture. %s" % [_maj(v.le_lieu()), Kit.nombre(v.plafond()), conseil])
 		"sans_enclos":
 			dire("Il n'y a plus de place dans un enclos.")
@@ -513,7 +513,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"caravane_partie":
 			_dire_une_fois("Plus de chantier naval : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont.")
 		"halle":
-			dire("Le marché devient la Grande Halle, le monument du commerce.", 5.0)
+			dire("Le marché devient %s, le monument du commerce." % camp.village.la_halle(), 5.0)
 			_montre = REFAIRE
 		"foire_finie":
 			dire("La foire est finie : les prix redeviennent ordinaires.")
@@ -522,7 +522,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
 			dire("La caravane de %s arrive à la foire : elle achète pour %d pièces." % [_cite(d.c.vers), d["or"]])
 		"commande":
-			dire("Un marchand de passage attend devant la Grande Halle.\nIl cherche %s et en donne %s pièces, %d fois le prix du marché. Il attend %d jours." % [_demande(d.o), Village.milliers(d.o.prix), Age4.COMMANDE_FOIS, int(Age4.COMMANDE_J)], 8.0)
+			dire("Un marchand de passage attend devant %s.\nIl cherche %s et en donne %s pièces, %d fois le prix du marché. Il attend %d jours." % [camp.village.la_halle(), _demande(d.o), Village.milliers(d.o.prix), Age4.COMMANDE_FOIS, int(Age4.COMMANDE_J)], 8.0)
 		"commande_livree":
 			_flottants.append({"combien": int(d.o.prix), "res": "or", "t": 0.0, "pos": camp.village.finis("halle")[0].pos})
 			dire("Commande livrée : %s, contre %s pièces." % [_demande(d.o), Village.milliers(d.o.prix)])
@@ -1261,7 +1261,7 @@ func _remplir_vite(dt: float) -> void:
 		_bulle_population.tooltip_text += "\nEt %d habitants qui vivent seuls dans les villages" % camp.village.cite.domaines()
 	_entrees[-1][4].text = "Personnes" if chez_eux + camp.village.cite.domaines() == 0 else "sur %s hab." % Kit.nombre(camp.village.habitants())
 	var plein: int = camp.village.plafond()
-	var mieux: String = " ; %s avec un grenier" % ("le double" if camp.village.age < 3 else "%d fois plus" % (2 * Age3.GRENIER)) if camp.village.actifs("grenier").is_empty() else ""
+	var mieux: String = " ; %s avec %s" % ["le double" if camp.village.age < 3 else "%d fois plus" % (2 * Age3.GRENIER), camp.village.un_grenier()] if camp.village.actifs("grenier").is_empty() else ""
 	if camp.village.age > 1 and not camp.village.sait("2A3"):
 		mieux += " ; 3 fois plus avec les techniques de stockage"
 	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\n%s sait en garder %d%s" % [_maj(camp.village.le_lieu()), plein, mieux]

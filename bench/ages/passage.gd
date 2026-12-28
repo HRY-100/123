@@ -7,6 +7,7 @@ const Kit := preload("res://bench/ui/kit.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const VITE := 8.0                    # un clic : le temps qui reste passe … fois plus vite
 const CERNES := """
@@ -136,7 +137,7 @@ func _page(lignes: Array) -> VBoxContainer:
 ## Ce que le passage a changé, pour la fenêtre qui suit : [icône, titre, phrase].
 static func changements(village, gens: Array) -> Array:
 	if village.age > 2:
-		return _vers_la_cite(village, gens) if village.age == 3 else _vers_la_ville(village, gens)
+		return [_vers_la_cite, _vers_la_ville, _vers_la_renaissance][village.age - 3].call(village, gens)
 	var o := [["home", "La maison communautaire", "Elle a remplacé la grande tente, au même endroit : le village se dirige d'ici."]]
 	if village.sait("2A1"):
 		var n: int = village.finis("parcelles").size()
@@ -169,15 +170,34 @@ static func _vers_la_cite(village, gens: Array) -> Array:
 
 static func _vers_la_ville(village, gens: Array) -> Array:
 	var o := [["home", "Le bâtiment administratif", "Il a remplacé le centre administratif, au même endroit : la ville se dirige d'ici."]]
-	if village.rues.en_cours():
-		var n: int = village.rues.total
-		o.append(["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d pierres par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE]])
+	o.append_array(_rues(village))
 	if village.gens.combat.repaire.debout():
 		o.append(["repaire", "Le fort des pillards", "Ils ont rebâti leur repaire en pierre, %s, et portent des armures. Seule la bombarde, que forme l'arsenal, perce ces murs. Ils reviendront dans %d jours au plus tôt." % [village.gens.combat.du_cote(village.gens.combat.repaire.pos), int(Age4.REPIT_J)]])
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	o.append(["evolutions", "%d évolutions à chercher" % Age4.EVOS.size(), "L'Artisanat urbain ouvre l'atelier, les Réseaux marchands la Grande Halle, les Techniques de construction les maisons à étages, le chantier naval et l'université. Le Domaine seigneurial cherche tout ce qui touche aux champs, l'Arsenal et le Château fort tout ce qui touche à l'armée."])
 	return o
+
+
+static func _vers_la_renaissance(village, gens: Array) -> Array:
+	var o := [["home", "L'hôtel de ville", "Il a remplacé le bâtiment administratif, au même endroit : la ville se dirige d'ici."]]
+	var n: int = village.finis("grenier").size()
+	if n > 0:
+		o.append(["domaine", "La Ferme royale" if n == 1 else "Les Fermes royales", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % (("Elle a remplacé le moulin" if n == 1 else "Elles ont remplacé les moulins") if village.sait("4B2") else ("Elle a remplacé le grenier" if n == 1 else "Elles ont remplacé les greniers"))])
+	if not village.finis("halle").is_empty():
+		o.append(["halle", "La Bourse", "Elle a remplacé la Grande Halle : les foires et les commandes s'y tiennent maintenant."])
+	o.append_array(_rues(village))
+	o.append(_descendants(gens))
+	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	return o
+
+
+## La ville que l'on refait, s'il y a des maisons à refaire.
+static func _rues(village) -> Array:
+	if not village.rues.en_cours():
+		return []
+	var n: int = village.rues.total
+	return [["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d pierres par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE]]]
 
 
 static func _descendants(gens: Array) -> Array:

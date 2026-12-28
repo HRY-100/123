@@ -808,7 +808,7 @@ func refuse(quoi: String) -> String:
 	if quoi == "moisson" and _prets().is_empty():
 		return "Aucun champ n'a de grain en ce moment"
 	if quoi == "foire" and village.actifs("halle").is_empty():
-		return "La Grande Halle n'est pas en service"
+		return "L%s n'est pas en service" % village.la_halle().substr(1)
 	return ""
 
 

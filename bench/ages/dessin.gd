@@ -11,6 +11,7 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
 const Zones := preload("res://bench/ages/dessin_zones.gd")
@@ -179,7 +180,7 @@ func preparer(c) -> void:
 	_cible_formes = [_cible.mesh, _cadre(0.05, CHOIX)]
 
 
-## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux des Âges III et IV
+## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux des Âges III à V
 ## attendent d'y être.
 func _lire_modeles() -> void:
 	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
@@ -187,9 +188,12 @@ func _lire_modeles() -> void:
 		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + camp.village.zones.types().map(func(z): return Age3.LOGIS[Age3.ZONES[z].bat])
 		armee.lire_modeles()
 	if camp.village.age >= 4:
-		l += Age4.BATS.values() + Age4.FORMES.values() + Age4.REFAITS.keys().map(camp.village.refait)
-		for t in Age4.ETAGES:
-			l.append(camp.village.refait(t).merged(Age4.ETAGES[t], true))
+		l += Age4.BATS.values() + Age4.FORMES.values() + (Age5.FORMES.values() if camp.village.age >= 5 else [])
+		for x in [[4, Age4], [5, Age5]].filter(func(a): return a[0] <= camp.village.age):
+			for t in x[1].REFAITS:
+				l.append(camp.village.refait(t, x[0]))
+				if x[1].ETAGES.has(t):
+					l.append(camp.village.refait(t, x[0]).merged(x[1].ETAGES[t], true))
 		for nom in [NAVIRE, VOILURE, AILES] + Foire.modeles():
 			_maille(nom)
 	for info in l:
@@ -246,7 +250,7 @@ func changer_d_age() -> void:
 	_lire_modeles()
 	_nouveaux()
 	for b in camp.village.batiments.values():
-		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type) or Age4.FORMES.has(b.type):
+		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type) or Age4.FORMES.has(b.type) or b.get("halle", false):
 			_batis[b.n].etape = -1
 			_edifier(b)
 	_projet_type = ""
@@ -913,7 +917,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
 			for b in camp.village.batiments.values():
 				if (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES].any(func(f): return f.get(b.type, {}).get("demande2", "") == d.code) \
-						or d.code == "4A4" and b.get("refait", false) and Age4.ETAGES.has(b.type):
+						or d.code == "4A4" and b.get("refait", 0) > 0 and Age4.ETAGES.has(b.type):
 					_batis[b.n].etape = -1
 					_edifier(b)
 			_projet_type = ""

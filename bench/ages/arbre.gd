@@ -1,12 +1,13 @@
 extends "res://bench/ui/fenetre.gd"
 ## L'arbre des évolutions : celles de l'âge en cours par branche et ses bâtiments, puis celles des âges
 ## d'avant, et où en est le passage à l'âge suivant. Se consulte, comme l'arbre des technologies d'Age
-## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd à age4.gd.
+## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd à age5.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Ordres := preload("res://bench/ages/ordres.gd")
 const Village := preload("res://bench/ages/village.gd")
@@ -16,7 +17,7 @@ var camp
 
 func _init() -> void:
 	super(1500.0, 900.0)
-	titrer(Fenetres.dire_age("Arbre de l'Âge I"), ["", Kit.NOMS[1], "Âge II, puis Âge I", "Âge III, puis Âges II et I", "Âge IV, puis Âges III, II et I"][Kit.age])
+	titrer(Fenetres.dire_age("Arbre de l'Âge I"), ["", Kit.NOMS[1], "Âge II, puis Âge I", "Âge III, puis Âges II et I", "Âge IV, puis Âges III, II et I", "Âge V, puis Âges IV, III, II et I"][Kit.age])
 	pied.add_child(Kit.vide_extensible())
 	pied.add_child(Kit.principal(Kit.bouton("Fermer", fermer, 220.0, 66.0)))
 
@@ -24,13 +25,16 @@ func _init() -> void:
 func montrer() -> void:
 	Kit.vider(corps)
 	var v = camp.village
+	var derniers: Array = Age5.FORMES.keys() if v.age > 4 else []
 	var neufs: Array = Age4.FORMES.keys().filter(func(x): return v.forme(x).modele == Age4.FORMES[x].modele) if v.age > 3 else []   # de même pour l'Âge IV
 	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
+	if v.age > 4:
+		_age(5, "Âge V · ", [], [], derniers)
 	if v.age > 3:
-		_age(4, "Âge IV · ", Age4.BRANCHES, Age4.EVOS.keys(), neufs + Age4.BATS.keys())
+		_age(4, "Âge IV · ", Age4.BRANCHES, Age4.EVOS.keys(), neufs + Age4.BATS.keys().filter(func(x): return not x in derniers))
 	if v.age > 2:
 		_age(3, "Âge III · ", Age3.BRANCHES, Age3.EVOS.keys(), changes + Age3.BATS.keys())
-	changes += neufs
+	changes += neufs + derniers
 	if v.age > 1:
 		var bats: Array = Age2.FORMES.keys() + Age2.BATS.keys().filter(func(x): return not Age2.FORMES.has(x))
 		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), bats.filter(func(x): return not x in changes))

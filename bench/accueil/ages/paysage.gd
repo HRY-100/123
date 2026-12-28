@@ -8,6 +8,7 @@ const PLANCHES := {   # âge → [soleil ou lune, ciel, feux, profondeur, lutins
 	2: ["m2a.webp", "m2b.webp", "", "m2d.jpg", "l2.webp"],
 	3: ["m3a.webp", "m3b.webp", "", "m3d.jpg", "l3.webp"],
 	4: ["m4a.webp", "m4b.webp", "m4c.webp", "m4d.jpg", ""],
+	5: ["m5a.webp", "m5b.webp", "m5c.webp", "m5d.jpg", "l5.webp"],
 	9: ["m9a.webp", "m9b.webp", "m9c.webp", "m9d.jpg", ""],
 }
 

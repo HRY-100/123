@@ -32,7 +32,7 @@ const NOTES := {
 	"4A3": "Le fer se compte avec la pierre, rapportée moitié plus vite.",
 	"4A4": "Un étage de plus à chaque maison déjà refaite ou neuve. Ouvre aussi le chantier naval, l'université et, avec la Métallurgie, le château fort.",
 	"4B1": "Les terres pauvres sont des terres lourdes : elles donnent maintenant autant que les fertiles.",
-	"4B2": "Le grenier devient moulin, au même endroit, et garde sa réserve.",
+	"4B2": "Le grenier devient moulin, au même endroit, et garde sa réserve. À l'Âge V, la Ferme royale moud aussi.",
 	"4C2": "La bombarde tire de plus loin que les gardes du fort. Elle ne vise que les murs, et le reste de l'armée n'entame presque pas la pierre.",
 	"4E1": "Un pillard sur trois porte une armure, et tous les gardes du fort.",
 	"4E2": "Vaut pour tous ceux qui portent une arme, tout de suite ; pas pour les engins de siège.",

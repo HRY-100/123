@@ -18,6 +18,7 @@ const ESSAIS := {
 	"test_age2": ["texte", "recherche", "voies", "ecran", "garder"],
 	"test_age3": ["texte", "recherche", "voies", "ecran", "garder"],
 	"test_age4": ["texte", "conditions", "recolte", "commerce", "raid", "defense", "passer", "rues", "ecran", "garder", "accueil"],
+	"test_age5": ["texte", "conditions", "comptes", "passer", "rues", "ecran", "garder", "accueil"],
 	"test_depart": ["arrivee", "tente", "garder", "loin", "souris"],
 	"test_route": ["inactif", "trace", "neolithique", "reprise"],
 	"test_village": ["donnees", "effets", "ateliers", "bateaux", "chariots", "palissade", "menus", "sauver"],

@@ -78,12 +78,12 @@ func echanger(b: Dictionary, res: String, achat: bool) -> bool:
 		return false
 	var stock: Dictionary = village.gens.stock
 	if achat:
-		stock["or"] -= prix_achat(res)
+		village.commerce.encaisser(-prix_achat(res))
 		stock[res] += Age3.LOT
 		cours[res] = minf(Age3.COURS_MAX, cours[res] * (1.0 + Age3.BOUGE))
 		achetes[res] = int(achetes.get(res, 0)) + 1
 	else:
-		stock["or"] += prix_vente(res)
+		village.commerce.encaisser(prix_vente(res))
 		stock[res] -= lot(res)
 		cours[res] = maxf(Age3.COURS_MIN, cours[res] * (1.0 - Age3.BOUGE))
 		if achetes.has(res):
@@ -236,7 +236,7 @@ func _mener(c: Dictionary, dt: float) -> void:
 					_reprendre(c)
 			elif _suivre(c, dt):
 				var n := gain(c.vers, c.navire)
-				village.gens.stock["or"] += n
+				village.commerce.encaisser(n)
 				c.etat = "charge"
 				c.t = 0.0
 				village.crise.circule()

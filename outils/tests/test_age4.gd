@@ -556,7 +556,7 @@ func _passer() -> void:
 	check("chacun a un descendant, au même endroit, dans la même maison, avec le même travail", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4]))
 	check("des prénoms du Moyen Âge, tous différents", g.all(func(p): return Age4.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g))
 	check("même charge, même arme", g[7].charge == 7 and g[6].arme == "defenseur")
-	check("pas d'âge suivant pour l'instant", v.conditions().is_empty() and v.empeche(t, Age2.PASSAGE) == "L'âge suivant n'est pas encore dans le jeu", v.empeche(t, Age2.PASSAGE))
+	check("l'Âge V a ses conditions, et la recherche se refuse", v.conditions().size() == 7 and v.empeche(t, Age2.PASSAGE).begins_with("Il manque : "), v.empeche(t, Age2.PASSAGE))
 	check("les évolutions de l'Âge III qui manquent se cherchent encore", v.empeche(t, "3D1") == "" and v.lancer(t, "3D1"), v.empeche(t, "3D1"))
 	await laisser_passer()
 	c.hud.nouvel_age.fermer()
@@ -760,7 +760,7 @@ func _ecran() -> void:
 	grossir(1010)
 	c.gens.stock.pierre = 0   # les travaux attendront
 	c.avancer(3.0)
-	check("la case du passage n'a plus rien à dire", v.age == 4 and str(c.hud.ordres._aide(t, Age2.PASSAGE)) == "")
+	check("la case du passage parle maintenant de l'Âge V", v.age == 4 and "l'Âge V" in str(c.hud.ordres._aide(t, Age2.PASSAGE)) and not "crise" in str(c.hud.ordres._aide(t, Age2.PASSAGE)), str(c.hud.ordres._aide(t, Age2.PASSAGE)))
 	c.pause = false
 	c._fx.reduce = false
 	await images(4)
@@ -812,14 +812,14 @@ func _ecran() -> void:
 			c.gestion.choisir(page)
 		await images(2)
 	var g_ := textes(c.gestion)
-	check("Gestion s'ouvre page par page, aux mots de la ville", c.gestion.ouverte() and c.gestion.entete().nom == "La ville" and not " camp" in str(c.gestion.ch.F).replace("camp de pêche", "").replace("camp militaire", "") and c.gestion.groupes()[-1][1] == ["evolutions"], g_.left(300))
+	check("Gestion s'ouvre page par page, aux mots de la ville", c.gestion.ouverte() and c.gestion.entete().nom == "La ville" and not " camp" in str(c.gestion.ch.F).replace("camp de pêche", "").replace("camp militaire", "") and c.gestion.groupes()[-1][1] == ["evolutions", "passage"], str(c.gestion.groupes()[-1]) + g_.left(300))
 	c.gestion.voir_objet(0)
 	await images(2)
 	c.gestion.fermer()
 	await images(2)
 	await touche(KEY_H)
 	await images(3)
-	check("le bâtiment administratif : arrivées et recherches, sans passage", c.hud._titre.text == "Bâtiment administratif" and not c.hud.ordres._toutes.any(func(e): return e.code == Age2.PASSAGE) and case_de("famille") != null and case_de("3D1") != null, c.hud._titre.text)
+	check("le bâtiment administratif : arrivées, recherches et passage", c.hud._titre.text == "Bâtiment administratif" and case_de(Age2.PASSAGE).text.begins_with("Passer à\nl'Âge V") and case_de("famille") != null and case_de("3D1") != null, c.hud._titre.text)
 	c.commandes.choisir([g[7]])
 	await images(3)
 	check("la fiche dit de qui l'on descend", ("Descend " + Passage.de(g[7].ancetre)) in textes(c.hud._contenu))
@@ -859,7 +859,7 @@ func _garder() -> void:
 	choisir4()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.AGES == 4)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.AGES >= 4)
 	# En pleine crise.
 	for quoi in ["recolte", "commerce"]:
 		lancer_avec(quoi)
