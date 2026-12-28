@@ -142,8 +142,7 @@ func _livrer(c: Dictionary) -> void:
 
 
 func _inactive() -> String:
-	var l: Array = village.finis("halle")
-	return "la Bourse est inactive : " + village.defaut(l[0]) if not l.is_empty() else "il faut la Bourse"
+	return village.halle_inactive()
 
 
 # --- Sauvegarde --------------------------------------------------------------------------------------------------

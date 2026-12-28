@@ -8,6 +8,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const Combat := preload("res://bench/ages/combat.gd")
 const VITE := 8.0                    # un clic : le temps qui reste passe … fois plus vite
 const CERNES := """
@@ -137,7 +138,7 @@ func _page(lignes: Array) -> VBoxContainer:
 ## Ce que le passage a changé, pour la fenêtre qui suit : [icône, titre, phrase].
 static func changements(village, gens: Array) -> Array:
 	if village.age > 2:
-		return [_vers_la_cite, _vers_la_ville, _vers_la_renaissance][village.age - 3].call(village, gens)
+		return [_vers_la_cite, _vers_la_ville, _vers_la_renaissance, _vers_l_industrie][village.age - 3].call(village, gens)
 	var o := [["home", "La maison communautaire", "Elle a remplacé la grande tente, au même endroit : le village se dirige d'ici."]]
 	if village.sait("2A1"):
 		var n: int = village.finis("parcelles").size()
@@ -195,6 +196,19 @@ static func _vers_la_renaissance(village, gens: Array) -> Array:
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	o.append(["evolutions", "%d évolutions à chercher" % Age5.EVOS.size(), "Les Sciences ouvrent la Fonderie royale, les Mécanismes et la Production manufacturière les manufactures et la zone industrielle, la Cartographie l'explorateur, l'Administration l'intendance. La banque se bâtit tout de suite. La Manufacture d'armes et la Fonderie d'artillerie cherchent ce qui touche à l'armée."])
+	return o
+
+
+static func _vers_l_industrie(village, gens: Array) -> Array:
+	var o := [["home", "La préfecture", "Elle a remplacé l'hôtel de ville, au même endroit : la ville se dirige d'ici."]]
+	var n: int = village.finis("grenier").size()
+	if n > 0:
+		o.append(["domaine", "La Halle aux grains" if n == 1 else "Les Halles aux grains", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % ("Elle a remplacé la Ferme royale" if n == 1 else "Elles ont remplacé les Fermes royales")])
+	if not village.finis("halle").is_empty():
+		o.append(["halle", "Le Grand magasin", "Il a remplacé la Bourse : les foires, les commandes et les contrats s'y tiennent maintenant, aux mêmes prix."])
+	o.append_array(_rues(village))
+	o.append(_descendants(gens))
+	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones, votre armée et vos %d évolutions sont toujours là." % village.combien_acquises()])
 	return o
 
 

@@ -469,7 +469,7 @@ func _explication() -> String:
 			if v.cite.percoit():
 				l.append("L'impôt rapporte %d pièces par jour." % roundi(v.cite.impots()))
 			if v.contrats.par_jour() > 0:
-				l.append("Les contrats de la Bourse coûtent %s pièces par jour." % Village.milliers(v.contrats.par_jour()))
+				l.append("Les contrats %s coûtent %s pièces par jour." % [v.de_la_halle(), Village.milliers(v.contrats.par_jour())])
 			if v.royaume.du > 0:
 				l.append("La banque attend encore %s pièces, %d par jour." % [Village.milliers(v.royaume.du), v.royaume.par_jour()])
 		"zones":
@@ -697,7 +697,7 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I"][mini(v.age, 5) - 1]},
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I", "Celles des Âges V à I"][v.age - 1]},
 		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():

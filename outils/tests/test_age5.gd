@@ -301,7 +301,7 @@ func _passer() -> void:
 	check("la Ferme royale moud toujours, la Bourse tient toujours les foires", v.sait("4B2") and z.refuse("foire") == "" and v.actifs("grenier").size() > 0 and v.actifs("halle").size() == 1, z.refuse("foire"))
 	check("chacun a un descendant, au même endroit, dans la même maison, au même travail, avec la même arme", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4] and g[i].arme == qui[i][5]))
 	check("des prénoms de la Renaissance, tous différents", g.all(func(p): return Age5.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g).left(300))
-	check("pas d'âge suivant pour l'instant", v.conditions().is_empty() and v.empeche(t, Age2.PASSAGE) == "L'âge suivant n'est pas encore dans le jeu" and es.dernier_age(), v.empeche(t, Age2.PASSAGE))
+	check("l'âge suivant demande déjà ses conditions", v.conditions().size() == 7 and v.empeche(t, Age2.PASSAGE).begins_with("Il manque : ") and not es.dernier_age(), v.empeche(t, Age2.PASSAGE))
 	await laisser_passer()
 	c.hud.nouvel_age.fermer()
 	garnir()
@@ -449,7 +449,7 @@ func _ecran() -> void:
 	c.commandes.choisir([])
 	await touche(KEY_H)
 	await images(3)
-	check("l'hôtel de ville : arrivées, sans passage", c.hud._titre.text == "Hôtel de ville" and not c.hud.ordres._toutes.any(func(e): return e.code == Age2.PASSAGE) and case_de("famille") != null, c.hud._titre.text)
+	check("l'hôtel de ville : arrivées, et le passage suivant", c.hud._titre.text == "Hôtel de ville" and c.hud.ordres._toutes.any(func(e): return e.code == Age2.PASSAGE) and case_de("famille") != null, c.hud._titre.text)
 	for x in [["halle", "Bourse"], ["grenier", "Ferme royale"]]:
 		c.commandes.objet = {"genre": "batiment", "n": v.actifs(x[0])[0].n}
 		await images(3)
@@ -476,7 +476,7 @@ func _ecran() -> void:
 		else:
 			c.gestion.choisir(page)
 		await images(2)
-	check("Gestion s'ouvre page par page, sans « Vers l'âge suivant »", c.gestion.ouverte() and c.gestion.entete().nom == "La ville" and c.gestion.groupes()[-1][1] == ["evolutions"], str(c.gestion.groupes()[-1]))
+	check("Gestion s'ouvre page par page, avec « Vers l'Âge VI »", c.gestion.ouverte() and c.gestion.entete().nom == "La ville" and c.gestion.groupes()[-1][1] == ["evolutions", "passage"], str(c.gestion.groupes()[-1]))
 	c.gestion.fermer()
 	c._parti = true
 
@@ -513,7 +513,7 @@ func _garder() -> void:
 	garnir()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 20 and Fichier.AGES == 5 and Fichier.age(Fichier.lire()) == 5)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 21 and Fichier.AGES == 6 and Fichier.age(Fichier.lire()) == 5)
 	attendre(func(): return v.rues.faites >= 1, JOUR * 5.0, 1.0)   # la première rue de fermes, avant les autres zones
 	c.avancer(10.0)
 	v.rues.pause = true

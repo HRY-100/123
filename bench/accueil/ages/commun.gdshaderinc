@@ -11,12 +11,23 @@ float h2(vec2 p) {
 	return float(n) * 2.3283064e-10;
 }
 
+#ifdef BRUIT_IMAGE   // lu dans une image de 256 × 256 : plus rapide pour ce qui se redessine à chaque image
+uniform sampler2D tN : filter_linear, repeat_enable;
+
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return textureLod(tN, (i + f + 0.5) / 256.0, 0.0).r;
+}
+#else
 float vn(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
 	return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0)), f.x), f.y);
 }
+#endif
 
 // Bruit par octaves ; tourne et grossit à chaque octave.
 float fb(vec2 p, int o) {

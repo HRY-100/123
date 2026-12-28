@@ -11,6 +11,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 
 const DOSSIER := "user://essais/"
 const GRAINE := 4242                    # la même carte à chaque fois : deux essais se comparent
@@ -19,7 +20,7 @@ const SITUATIONS := [["debut", "Début de l'âge", "L'âge vient de s'ouvrir."],
 	["veille", "Prêt à passer", "La ville complète, et tout ce que demande l'âge suivant."]]
 const VITESSES := [1.0, 2.0, 4.0, 10.0, 20.0, 40.0]
 # Réglages proposés [PI]
-const PEUPLE := [12, 20, 28, 40, 40]      # personnes que l'on dirige dans une ville complète, par âge
+const PEUPLE := [12, 20, 28, 40, 40, 40]      # personnes que l'on dirige dans une ville complète, par âge
 const SOLDATS := 6
 const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5, "industrielle": 4}   # parcelles de chaque rue
 const COTE := 34.0                      # m, du milieu de la rue au bord de la zone
@@ -152,6 +153,15 @@ func remplir() -> String:
 		for _lot in 10:
 			if v.commerce.benefice() > 0 or v.actifs("halle").is_empty() or not v.cite.echanger(v.actifs("halle")[0], "bois", false):
 				break
+	if v.age == 5:                      # du charbon, un galion au loin, trois jours de tissus
+		if not v.contrats.assure("charbon"):
+			v.contrats.signer("charbon")
+		var ports: Array = v.actifs("chantier_naval")
+		if not ports.is_empty() and v.cite.flotte(ports[0].n, "galion").is_empty() and v.sait("5B2"):
+			if v.royaume.regions.is_empty():
+				v.royaume.decouvrir(Age5.LOINTAINES.keys()[0])
+			v.cite.atteler(ports[0], v.royaume.regions[0], true, "galion")
+		v.industrie.tissus = [Age6.TISSUS, Age6.TISSUS, Age6.TISSUS, 0]
 	return v.attend_passage()
 
 
@@ -381,11 +391,11 @@ func evenements() -> Array:
 			l.append(["crise>" + q, "Crise : " + str(Age4.CRISES[q].nom).to_lower(), Age4.CRISES[q].icone,
 				"Une crise est déjà là" if v.crise.en_cours() else ("" if q in v.crise.possibles() else "Le repaire des pillards est détruit")])
 	if v.age >= 4:
-		var halle: String = "Il faut la Grande Halle en service" if v.actifs("halle").is_empty() else ""
+		var halle: String = "Il faut %s en service" % v.la_halle() if v.actifs("halle").is_empty() else ""
 		l.append(["foire", "Foire", "bien", "Une foire est déjà ouverte" if v.commerce.foire > 0.0 else halle])
 		l.append(["marchand", "Commande d'un marchand", "echange", halle])
 	if v.age >= 5:
-		l.append(["convoi", "Convoi d'un contrat", "charbon", "Il faut la Bourse en service" if v.actifs("halle").is_empty() else ""])
+		l.append(["convoi", "Convoi d'un contrat", "charbon", "Il faut %s en service" % v.la_halle() if v.actifs("halle").is_empty() else ""])
 		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
 		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut la Manufacture royale en service")])
 		l.append(["paysan", "Un paysan change de zone", "fabrique", "" if _place_en_zone() else v.zones.retient(false)])

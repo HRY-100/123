@@ -659,6 +659,11 @@ func places_aux_champs(poste: int) -> bool:
 	return str(_bat(poste).get("type", "")) in ["parcelles", "ferme", "prairie"]
 
 
+## Il cultive ou il élève : chez lui, à son poste, ou parce qu'on le lui a demandé.
+func aux_champs(p) -> bool:
+	return maison(p).get("champ", 0) > 0 or places_aux_champs(p.poste) or p.poste == 0 and p.etat != "repos" and places_aux_champs(p.bat())
+
+
 ## « Contente : le marché est tout près »
 func dire_humeur(b: Dictionary) -> String:
 	var h := humeur(b)

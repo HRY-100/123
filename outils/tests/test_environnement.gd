@@ -101,7 +101,10 @@ func _situations() -> void:
 			var ignores: Array = v.evos().keys().filter(func(e): return not v.sait(e))
 			match s[0]:
 				"debut":
-					check(nom + " : tout reste à faire", not restent.is_empty() and not ignores.is_empty() and (v.attend_passage() != "" or es.dernier_age()), "%d %d" % [restent.size(), ignores.size()])
+					if es.dernier_age():      # le passage à l'Âge VI ne donne encore ni bâtiment ni évolution
+						check(nom + " : rien de plus à faire", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
+					else:
+						check(nom + " : tout reste à faire", not restent.is_empty() and not ignores.is_empty() and v.attend_passage() != "", "%d %d" % [restent.size(), ignores.size()])
 				"ville":
 					if age >= 4:
 						check(nom + " : le marché est devenu la Grande Halle", v.actifs("halle").size() == 1)
@@ -115,7 +118,7 @@ func _situations() -> void:
 						c.avancer(1.0)
 						check(nom + " : un second convoi sans attendre", signe and livrent.call() == 2, str(livrent.call()))
 						var au_champ: int = v.zones._habites("agricole").size()
-						var fabriques: int = v.zones._habites("industrielle").size()
+						var fabriques: int = v.zones._habites("industrielle").size() + int(not v.zones.libres("industrielle").is_empty())   # une de plus, s'il reste une parcelle libre
 						check(nom + " : un paysan change de zone à la demande", es.provoquer("paysan") and v.zones._habites("agricole").size() == au_champ - 1 and v.zones._habites("industrielle").size() == fabriques and v.zones.vides("industrielle").is_empty(), str(es.evenements()).right(300))
 					check(nom + " : chaque bâtiment et chaque évolution", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
 				"veille":
@@ -189,7 +192,7 @@ func _outils() -> void:
 	check("Âge IV, une foire à la demande", es.provoquer("foire") and v.commerce.foire > 0.0 and not es.provoquer("foire"))
 	var cm: int = v.commerce.visiteurs.size()
 	check("Âge IV, une commande à la demande", es.provoquer("marchand") and v.commerce.visiteurs.size() == cm + 1)
-	await ville(Fichier.AGES, "debut")
+	await ville(5, "debut")
 	check("Âge V, pas de Grande commande sans la Manufacture royale", not es.provoquer("grande") and "Manufacture royale" in str(es.evenements()), str(es.evenements()))
 	v.retirer(v.finis("halle")[0])
 	check("Âge V, pas de convoi sans la Bourse", not es.provoquer("convoi") and "Il faut la Bourse" in str(es.evenements()) and v.contrats.signes.is_empty())
@@ -197,6 +200,7 @@ func _outils() -> void:
 		check("Âge V, la région de %s à la demande" % Essai.Age5.LOINTAINES[r][0], es.provoquer("region") and v.royaume.regions[-1] == r, str(v.royaume.regions))
 	check("et plus aucune ensuite", not es.provoquer("region") and v.royaume.regions.size() == 3)
 	check("Âge V, avant les fabriques, un paysan va tenir une boutique à la demande", v.zones.recente() == "commerciale" and es.provoquer("paysan") and v.zones.vides("agricole").size() == 1, str(es.evenements()).right(500))
+	await ville(Fichier.AGES, "debut")
 	check("dernier âge : on ne passe pas au suivant", es.dernier_age() and not es.passer() and c.passage == null)
 
 

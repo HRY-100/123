@@ -14,6 +14,9 @@ const CLAIR := [Color(0.85, 0.82, 0.75), Color(0.78, 0.74, 0.66), Color(0.86, 0.
 const TEINTES := [Color(0.3, 0.16, 0.36), Color(0.14, 0.32, 0.4), Color(0.62, 0.38, 0.1)]   # pourpre, pastel, safran
 const DRAP := [Color(0.34, 0.22, 0.13), Color(0.2, 0.29, 0.38), Color(0.42, 0.4, 0.2), Color(0.46, 0.2, 0.15)]   # Moyen Âge : brun, guède, gaude, garance
 const FIN := [Color(0.16, 0.25, 0.42), Color(0.5, 0.13, 0.12), Color(0.17, 0.33, 0.22), Color(0.55, 0.4, 0.14)]   # drap fin des citadins
+const ROBE := [Color(0.36, 0.13, 0.19), Color(0.16, 0.25, 0.37), Color(0.27, 0.33, 0.22), Color(0.4, 0.32, 0.4)]   # XIXe siècle : lie-de-vin, bleu, vert, mauve
+const REDINGOTE := [Color(0.13, 0.14, 0.18), Color(0.22, 0.16, 0.13), Color(0.15, 0.2, 0.17), Color(0.25, 0.24, 0.25)]
+const BLOUSE := [Color(0.26, 0.36, 0.5), Color(0.72, 0.69, 0.62), Color(0.33, 0.4, 0.47), Color(0.5, 0.44, 0.36)]   # toile bleue, écrue, grise, bise
 const ECRU := Color(0.86, 0.82, 0.73)       # coiffes et guimpes
 const PAILLE := Color(0.76, 0.6, 0.3)
 const OCRE := Color(0.62, 0.16, 0.09)       # la marque du joueur
@@ -255,7 +258,8 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 	var tisse := age > 1                 # Néolithique : longue tunique, sandales, châle de laine pour certains
 	var antique := age > 2               # Antiquité : tunique courte pour les hommes, longue pour les femmes, manteau drapé
 	var medieval := age > 3              # Moyen Âge : cotte à manches longues, chausses, robe jusqu'aux pieds, tête couverte
-	var renaissance := age > 4 and habit != "arme" and not pillard   # Renaissance : pourpoint et haut-de-chausses, robe ample, fraise, béret à plume
+	var industriel := age > 5 and not habit in ["arme", "soldat"] and not pillard   # XIXe siècle : pantalon, redingote ou blouse, robe à tournure, chapeau ou casquette
+	var renaissance := age > 4 and habit != "arme" and not pillard and not industriel   # Renaissance : pourpoint et haut-de-chausses, robe ample, fraise, béret à plume
 	var cuir: Color = (TOILE if antique else (LIN if tisse else CUIR))[(k * 5 + int(femme)) % CUIR.size()]
 	if habit != "":
 		cuir = (LIN if habit == "paysan" else CLAIR)[(k * 5 + int(femme)) % 4]
@@ -263,12 +267,15 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 		cuir = (DRAP if habit == "" else FIN)[(k * 5 + int(femme)) % 4]
 	if habit in ["arme", "soldat"]:      # sous le haubert ou le buffle : aux couleurs du camp
 		cuir = OCRE
+	if industriel:
+		cuir = (ROBE if femme else (REDINGOTE if habit == "citadin" else BLOUSE))[(k * 5 + int(femme)) % 4]
 	var sombre := Color(0.34, 0.23, 0.15) if tisse else cuir.darkened(0.25)
 	var mollet := peau if tisse else sombre
 	var chausse := (DRAP[(k * 3 + 2) % 4] as Color).darkened(0.25) if medieval else peau
 	if medieval:
 		mollet = chausse
 	var manche := cuir.darkened(0.08) if medieval else peau
+	var poignet := manche.darkened(0.15) if industriel else sombre
 	var pli := 0.0 if tisse else 1.0
 	var l := 0.92 if femme else 1.0      # carrure
 	# Jambes, guêtres de cuir, pieds.
@@ -298,10 +305,14 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 		bas = 0.14 if femme and habit != "arme" else (0.52 if habit == "paysan" else 0.44)
 	if renaissance:
 		bas = 0.1 if femme else (0.62 if habit == "paysan" else 0.76)
+	if industriel:
+		bas = 0.07 if femme else (0.6 if habit == "citadin" else 0.78)
 	var jupe := []
 	var ourlet := 0.25 if antique and femme else 0.215
 	if renaissance:
 		ourlet = 0.31 if femme else 0.205
+	if industriel:
+		ourlet = 0.3 if femme else 0.2
 	for a in ([[bas, ourlet, 0.8], [0.36, lerpf(ourlet, 0.19, 0.3), 0.85], [0.52, lerpf(ourlet, 0.19, 0.55), 0.9]] if bas < 0.3 else
 			[[bas, ourlet, 0.8], [lerpf(bas, 0.82, 0.5), lerpf(ourlet, 0.19, 0.55), 0.85]]) + [[0.82, 0.19, 0.75], [0.92, 0.175, 0.3], [1.0, 0.158 * l, 0.0]]:   # hauteur, largeur, part des cuisses
 		jupe.append([Vector3(0, a[0], 0.004), a[1], a[1] * 0.86, cuir if a[0] > bas else cuir.darkened(0.15), _pan.bind(float(a[2])), 0.16 if a[0] == bas and not antique else 0.04])
@@ -313,6 +324,8 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 	m.tube([[Vector3(0, 1.0, 0.004), 0.164 * l, 0.118, marque, [[BASSIN, 0.7], [TORSE, 0.3]]], [Vector3(0, 1.035, 0.004), 0.166 * l, 0.12, marque, [[BASSIN, 0.6], [TORSE, 0.4]]]], 14, Vector3.RIGHT, false)
 	if renaissance:
 		_a_la_renaissance(m, femme, k, habit, l)
+	elif industriel:
+		_a_l_industrie(m, femme, k, habit, l, cuir)
 	elif medieval:
 		if habit != "paysan" and k % 3 != 1:   # chaperon : la pèlerine sur les épaules, teinte à part
 			var cape: Color = (DRAP[(k * 7 + 1) % 4] as Color).lightened(0.08)
@@ -336,8 +349,8 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 		var h := MAIN_G if s > 0.0 else MAIN_D
 		m.tube([[Vector3(s * 0.165, 1.42, 0), 0.05, 0.055, manche, [[TORSE, 0.6], [b, 0.4]]], [Vector3(s * 0.19, 1.37, 0), 0.056 * l, 0.06, manche, [[b, 1.0]]],
 			[Vector3(s * 0.2, 1.26, 0), 0.048 * l, 0.053, manche, [[b, 1.0]]], [Vector3(s * 0.21, 1.13, 0), 0.038, 0.04, manche, [[b, 0.5], [a, 0.5]]],
-			[Vector3(s * 0.213, 1.05, 0.004), 0.041 * l, 0.043, manche, [[a, 1.0]]], [Vector3(s * 0.216, 0.95, 0.006), 0.036, 0.037, sombre, [[a, 1.0]], 0.06],
-			[Vector3(s * 0.216, 0.9, 0.006), 0.03, 0.032, sombre, [[a, 0.5], [h, 0.5]], 0.06]], 8)
+			[Vector3(s * 0.213, 1.05, 0.004), 0.041 * l, 0.043, manche, [[a, 1.0]]], [Vector3(s * 0.216, 0.95, 0.006), 0.036, 0.037, poignet, [[a, 1.0]], 0.06],
+			[Vector3(s * 0.216, 0.9, 0.006), 0.03, 0.032, poignet, [[a, 0.5], [h, 0.5]], 0.06]], 8)
 		m.boule(Vector3(s * 0.216, 0.845, 0.01), Vector3(0.026, 0.062, 0.042), peau, [[h, 1.0]], 7, 5)
 		m.boule(Vector3(s * 0.2, 0.858, 0.046), Vector3(0.013, 0.034, 0.015), peau, [[h, 1.0]], 6, 4)   # le pouce
 	# Tête.
@@ -354,21 +367,23 @@ static func maille_personne(femme: bool, k: int, age := 1, pillard := false, hab
 	# Cheveux, barbe.
 	m.tube([[Vector3(0, 1.8, -0.01), 0.045, 0.055, poil, t, 0.1], [Vector3(0, 1.775, -0.014), 0.075, 0.092, poil, t, 0.1], [Vector3(0, 1.735, -0.02), 0.09, 0.1, poil, t, 0.1],
 		[Vector3(0, 1.68, -0.034), 0.092, 0.088, poil, t, 0.12], [Vector3(0, 1.62, -0.044), 0.086, 0.07, poil, t, 0.14], [Vector3(0, 1.55, -0.05), 0.07, 0.05, poil, t, 0.2]], 12)
-	if medieval and femme and not renaissance:   # guimpe de lin : elle couvre les cheveux et tombe sur la nuque
+	if medieval and femme and not renaissance and not industriel:   # guimpe de lin : elle couvre les cheveux et tombe sur la nuque
 		m.tube([[Vector3(0, 1.822, -0.012), 0.002, 0.002, ECRU, t], [Vector3(0, 1.812, -0.012), 0.046, 0.056, ECRU, t], [Vector3(0, 1.786, -0.018), 0.082, 0.098, ECRU, t], [Vector3(0, 1.74, -0.026), 0.097, 0.104, ECRU, t],
 			[Vector3(0, 1.68, -0.044), 0.101, 0.088, ECRU, t], [Vector3(0, 1.61, -0.058), 0.099, 0.072, ECRU, t], [Vector3(0, 1.53, -0.066), 0.1, 0.066, ECRU.darkened(0.06), [[TETE, 0.6], [TORSE, 0.4]], 0.06],
 			[Vector3(0, 1.42, -0.09), 0.125, 0.062, ECRU.darkened(0.1), [[TORSE, 1.0]], 0.08]], 14, Vector3.RIGHT, false)
+	elif femme and industriel:   # chignon
+		m.boule(Vector3(0, 1.73, -0.115), Vector3(0.056, 0.052, 0.05), poil, t, 9, 6)
 	elif femme:
 		m.tube([[Vector3(0, 1.62, -0.08), 0.062, 0.035, poil, t, 0.15], [Vector3(0, 1.5, -0.105), 0.06, 0.034, poil, [[TETE, 0.6], [TORSE, 0.4]], 0.15],
 			[Vector3(0, 1.38, -0.15), 0.05, 0.03, poil, [[TORSE, 1.0]], 0.15], [Vector3(0, 1.24, -0.155), 0.03, 0.022, poil, [[TORSE, 1.0]], 0.2]], 8)
-	elif not antique or k % 4 == 0 or (renaissance and k % 2 == 1):   # la plupart se rasent à l'Antiquité
+	elif not antique or k % 4 == 0 or ((renaissance or industriel) and k % 2 == 1):   # la plupart se rasent à l'Antiquité
 		# La barbe commence sous la bouche ; une moustache au-dessus.
 		m.tube([[Vector3(0, 1.594, 0.046), 0.069, 0.064, poil, t, 0.1], [Vector3(0, 1.57, 0.054), 0.06, 0.06, poil, t, 0.12], [Vector3(0, 1.54, 0.06), 0.042, 0.046, poil, t, 0.16],
 			[Vector3(0, 1.51 - 0.018 * (k % 3), 0.068), 0.016, 0.02, poil, t, 0.2]], 10)
 		m.boule(Vector3(0, 1.621, 0.1), Vector3(0.033, 0.007, 0.011), poil, t, 8, 4)
 		for s in [1.0, -1.0]:
 			m.boule(Vector3(s * 0.069, 1.62, 0.034), Vector3(0.012, 0.034, 0.034), poil, t, 6, 4)
-	if medieval and not renaissance and not femme and not pillard and habit != "paysan" and k % 2 == 0:   # calotte de drap ; les autres vont tête nue
+	if medieval and not renaissance and not industriel and not femme and not pillard and habit != "paysan" and k % 2 == 0:   # calotte de drap ; les autres vont tête nue
 		var toque: Color = (DRAP[(k * 7 + 1) % 4] as Color).lightened(0.08)
 		m.tube([[Vector3(0, 1.732, -0.016), 0.099, 0.11, toque.darkened(0.2), t], [Vector3(0, 1.76, -0.016), 0.099, 0.11, toque, t], [Vector3(0, 1.8, -0.02), 0.084, 0.095, toque, t, 0.04],
 			[Vector3(0, 1.83, -0.026), 0.045, 0.054, toque, t, 0.05]], 14)
@@ -420,6 +435,58 @@ static func _a_la_renaissance(m: Mailleur, femme: bool, k: int, habit: String, l
 			[Vector3(0.012, 1.806, -0.02), 0.075, 0.085, beret, t]], 14)
 		m.tube([[Vector3(0.118, 1.765, 0.02), 0.01, 0.012, blanc, t], [Vector3(0.14, 1.815, -0.05), 0.013, 0.034, blanc, t], [Vector3(0.138, 1.84, -0.13), 0.011, 0.034, blanc, t],
 			[Vector3(0.12, 1.822, -0.2), 0.005, 0.014, blanc.darkened(0.1), t]], 6)
+
+
+## XIXe siècle. Les hommes : pantalon, gilet et cravate sous la redingote, haut-de-forme ; ceux que l'on dirige, en
+## blouse et en casquette. Les femmes : robe à tournure, châle et capote ; ou tablier. Aux champs : le chapeau de paille.
+static func _a_l_industrie(m: Mailleur, femme: bool, k: int, habit: String, l: float, tissu: Color) -> void:
+	var t := [[TETE, 1.0]]
+	var blanc := ECRU.lightened(0.35)
+	var autre: Color = (ROBE[(k * 7 + 1) % 4] as Color).lightened(0.12)
+	var cou := [[TORSE, 0.5], [TETE, 0.5]]
+	m.tube([[Vector3(0, 1.45, 0.0), 0.088, 0.086, blanc.darkened(0.06), [[TORSE, 1.0]]], [Vector3(0, 1.49, 0.004), 0.066, 0.07, blanc, cou], [Vector3(0, 1.522, 0.004), 0.062, 0.067, blanc, cou]], 14, Vector3.RIGHT, false)
+	if femme:
+		# La tournure : la robe se relève derrière la taille, puis retombe.
+		m.tube([[Vector3(0, 1.02, -0.09), 0.1, 0.03, tissu, [[BASSIN, 1.0]]], [Vector3(0, 0.95, -0.13), 0.15, 0.085, tissu.lightened(0.05), [[BASSIN, 1.0]]], [Vector3(0, 0.84, -0.145), 0.17, 0.09, tissu.lightened(0.03), _pan.bind(0.55)],
+			[Vector3(0, 0.55, -0.15), 0.2, 0.1, tissu, _pan.bind(0.88)], [Vector3(0, 0.3, -0.17), 0.23, 0.1, tissu, _pan.bind(0.84)], [Vector3(0, 0.06, -0.18), 0.26, 0.11, tissu.darkened(0.12), _pan.bind(0.8)]], 12)
+		if habit == "citadin":
+			if k % 3 != 1:   # le châle
+				m.tube([[Vector3(0, 1.47, -0.02), 0.1, 0.088, autre, [[TORSE, 1.0]], 0.03], [Vector3(0, 1.41, -0.008), 0.2 * l, 0.13, autre, [[TORSE, 1.0]], 0.03], [Vector3(0, 1.28, -0.012), 0.232 * l, 0.152, autre.darkened(0.08), [[TORSE, 1.0]], 0.04],
+					[Vector3(0, 1.19, -0.03), 0.236 * l, 0.15, autre.darkened(0.2), [[TORSE, 1.0]], 0.05]], 16, Vector3.RIGHT, false)
+			m.tube([[Vector3(0, 1.72, -0.135), 0.03, 0.05, autre, t], [Vector3(0, 1.72, -0.12), 0.08, 0.085, autre, t], [Vector3(0, 1.725, -0.05), 0.104, 0.112, autre, t], [Vector3(0, 1.73, 0.03), 0.112, 0.118, autre.lightened(0.1), t],
+				[Vector3(0, 1.75, 0.075), 0.12, 0.112, blanc, t]], 14, Vector3.RIGHT, false)   # la capote, ouverte sur le visage
+			m.boule(Vector3(0, 1.54, 0.075), Vector3(0.036, 0.02, 0.014), autre, t, 7, 4)
+		else:   # le tablier et, pour qui ne porte pas de chapeau, un fichu
+			m.tube([[Vector3(0, 1.03, 0.112), 0.1, 0.022, blanc, [[BASSIN, 0.6], [TORSE, 0.4]]], [Vector3(0, 0.92, 0.136), 0.112, 0.03, blanc, _pan.bind(0.3)], [Vector3(0, 0.82, 0.152), 0.12, 0.032, blanc, _pan.bind(0.75)],
+				[Vector3(0, 0.52, 0.19), 0.13, 0.044, blanc, _pan.bind(0.9)], [Vector3(0, 0.3, 0.218), 0.135, 0.046, blanc.darkened(0.08), _pan.bind(0.84)]], 12)
+			if habit == "" and k % 2 == 0:
+				m.tube([[Vector3(0, 1.822, -0.012), 0.002, 0.002, autre, t], [Vector3(0, 1.81, -0.014), 0.05, 0.06, autre, t], [Vector3(0, 1.782, -0.02), 0.086, 0.1, autre, t], [Vector3(0, 1.735, -0.032), 0.1, 0.104, autre, t],
+					[Vector3(0, 1.66, -0.06), 0.1, 0.078, autre.darkened(0.08), t], [Vector3(0, 1.58, -0.085), 0.07, 0.045, autre.darkened(0.15), t]], 14, Vector3.RIGHT, false)
+		return
+	var drap: Color = (REDINGOTE[(k * 3 + 1) % 4] as Color).lightened(0.05 if habit == "citadin" else 0.14)
+	for s in [1.0, -1.0]:   # le pantalon, droit jusqu'au soulier
+		var c := CUISSE_G if s > 0.0 else CUISSE_D
+		var j := c + 1
+		m.tube([[Vector3(s * 0.084, 0.93, 0.0), 0.084, 0.094, drap, [[c, 0.5], [BASSIN, 0.5]]], [Vector3(s * 0.096, 0.78, 0.005), 0.092, 0.099, drap, [[c, 1.0]]], [Vector3(s * 0.1, 0.52, 0.006), 0.072, 0.077, drap, [[c, 0.6], [j, 0.4]]],
+			[Vector3(s * 0.1, 0.44, 0.0), 0.072, 0.077, drap, [[c, 0.3], [j, 0.7]]], [Vector3(s * 0.1, 0.25, -0.006), 0.07, 0.076, drap, [[j, 1.0]]], [Vector3(s * 0.1, 0.085, 0.004), 0.066, 0.076, drap.darkened(0.15), [[j, 1.0]]]], 10, Vector3.RIGHT, false)
+	if habit == "paysan":
+		return
+	var gilet: Color = autre if habit == "citadin" else tissu.darkened(0.35)
+	m.tube([[Vector3(0, 1.02, 0.1), 0.05, 0.022, gilet, [[TORSE, 0.7], [BASSIN, 0.3]]], [Vector3(0, 1.14, 0.09), 0.058, 0.026, gilet, [[TORSE, 1.0]]], [Vector3(0, 1.28, 0.115), 0.056, 0.036, gilet, [[TORSE, 1.0]]],
+		[Vector3(0, 1.4, 0.088), 0.046, 0.034, blanc, [[TORSE, 1.0]]], [Vector3(0, 1.45, 0.07), 0.03, 0.022, blanc, [[TORSE, 1.0]]]], 10)
+	if habit == "citadin":
+		for s in [1.0, -1.0]:   # les revers de la redingote, et le nœud de la cravate
+			m.tube([[Vector3(s * 0.045, 1.13, 0.114), 0.012, 0.01, tissu.lightened(0.08), [[TORSE, 1.0]]], [Vector3(s * 0.068, 1.3, 0.142), 0.03, 0.01, tissu.lightened(0.08), [[TORSE, 1.0]]], [Vector3(s * 0.076, 1.42, 0.098), 0.022, 0.014, tissu.lightened(0.08), [[TORSE, 1.0]]]], 6)
+		m.boule(Vector3(0, 1.468, 0.078), Vector3(0.034, 0.016, 0.014), Color(0.12, 0.1, 0.11), cou, 7, 4)
+		if k % 3 != 2:   # haut-de-forme
+			var soie := Color(0.1, 0.1, 0.12) if k % 2 == 0 else Color(0.2, 0.16, 0.14)
+			m.tube([[Vector3(0, 1.744, -0.012), 0.094, 0.108, soie, t], [Vector3(0, 1.75, -0.012), 0.142, 0.158, soie, t], [Vector3(0, 1.764, -0.012), 0.14, 0.156, soie.lightened(0.06), t], [Vector3(0, 1.768, -0.012), 0.095, 0.108, soie, t],
+				[Vector3(0, 1.86, -0.014), 0.09, 0.103, soie, t], [Vector3(0, 1.945, -0.016), 0.099, 0.113, soie, t], [Vector3(0, 1.952, -0.016), 0.09, 0.103, soie.lightened(0.05), t]], 18)
+			m.tube([[Vector3(0, 1.772, -0.012), 0.0975, 0.1105, soie.lightened(0.18), t], [Vector3(0, 1.796, -0.012), 0.0965, 0.1095, soie.lightened(0.18), t]], 16, Vector3.RIGHT, false)
+	elif k % 4 != 3:   # casquette
+		var drap_ := drap.lightened(0.1)
+		m.tube([[Vector3(0, 1.738, -0.012), 0.096, 0.109, drap_.darkened(0.25), t], [Vector3(0, 1.762, -0.014), 0.1, 0.113, drap_.darkened(0.1), t], [Vector3(0, 1.79, -0.018), 0.116, 0.126, drap_, t, 0.02], [Vector3(0, 1.815, -0.024), 0.085, 0.095, drap_, t, 0.02]], 14)
+		m.tube([[Vector3(0, 1.75, 0.075), 0.078, 0.02, Color(0.1, 0.09, 0.09), t], [Vector3(0, 1.744, 0.115), 0.066, 0.03, Color(0.1, 0.09, 0.09), t], [Vector3(0, 1.734, 0.15), 0.03, 0.01, Color(0.1, 0.09, 0.09), t]], 8, Vector3.RIGHT)
 
 
 ## Ce qui se porte par-dessus la tunique. Léger : calotte de bronze et plastron de lin. Lourd : casque à joues et à

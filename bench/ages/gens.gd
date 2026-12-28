@@ -14,6 +14,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 
 const VITESSE := 3.0          # m/s [PI] : 20 par minute quand la ressource est à 30 m (règle de l'arbre)
 const VOL_S := 0.45           # vol de la lance
@@ -202,8 +203,8 @@ func _nommer(p: Personne) -> void:
 	if village.age == 1:
 		k -= NOMS.size()
 	p.femme = k % 2 == 0
-	var racines: Array = [RACINES, Age2.RACINES, Age3.RACINES, Age4.RACINES, Age5.RACINES][village.age - 1]
-	var toutes: Array = [[["a", "o"]], Age2.FINS, Age3.FINS, Age4.FINS, Age5.FINS][village.age - 1]
+	var racines: Array = [RACINES, Age2.RACINES, Age3.RACINES, Age4.RACINES, Age5.RACINES, Age6.RACINES][village.age - 1]
+	var toutes: Array = [[["a", "o"]], Age2.FINS, Age3.FINS, Age4.FINS, Age5.FINS, Age6.FINS][village.age - 1]
 	for _essai in racines.size() * toutes.size():
 		@warning_ignore("integer_division")
 		var fins: Array = toutes[(k / 2 / racines.size()) % toutes.size()]

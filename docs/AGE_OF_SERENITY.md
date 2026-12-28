@@ -25,7 +25,7 @@ Cadran, touche **B**. Un bâtiment militaire se pose au bord d'une route, comme 
   Dessin : `bench/defense.gd`. Essai : `outils/tests/test_defense.gd`.
 
 **Pas encore là** : unités, combat, points de vie, adversaires, portée des tours. Un bâtiment militaire occupe du
-terrain, coûte de l'argent et emploie des habitants ; il ne protège de rien. Cela vaut pour la ville de CITÉ : dans le camp et la ville des Âges I à V, l'armée est aux parties 17, 20, 26 et 33.
+terrain, coûte de l'argent et emploie des habitants ; il ne protège de rien. Cela vaut pour la ville de CITÉ : dans le camp et la ville des Âges I à VI, l'armée est aux parties 17, 20, 26 et 33.
 
 ## 2. Nom du projet et sauvegardes
 
@@ -44,7 +44,7 @@ gardées en mémoire, préparation dès 60 km d'altitude. Même travail dans CIT
 Onze installations de l'Âge I et le même logement aux douze âges, fabriqués par `outils/blender/ages/`. Règles de
 cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
-Ces modèles d'essai ne sont pas dans le jeu. Ceux des Âges I à V, dans `modeles/`, ont été refaits un à un.
+Ces modèles d'essai ne sont pas dans le jeu. Ceux des Âges I à VI, dans `modeles/`, ont été refaits un à un.
 
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
@@ -1322,7 +1322,7 @@ Vérifié ici, sans carte graphique : la série entière, 4 054 contrôles, sans
 contrôle trop facile a été durci, et deux lignes de dessin inutiles ont été retirées, leur défaut étant remplacé par un autre : tous sont vus. Non vérifié : la fluidité sur votre PC, et une partie
 jouée à la main du début à la fin de l'âge.
 
-La zone industrielle et sa Grande commande sont dans la partie 34, les contrats de la Bourse dans la partie 35. **Pas encore là** : le passage à l'Âge VI.
+La zone industrielle et sa Grande commande sont dans la partie 34, les contrats de la Bourse dans la partie 35. Le passage à l'Âge VI est dans la partie 38.
 
 ## 34. La zone industrielle de l'Âge V (validée par le propriétaire le 28 décembre 2026, avec tous ses nombres)
 
@@ -1375,7 +1375,7 @@ ouverture, equipe, matieres, commande, fiches, retour).
 Vérifié ici, sans carte graphique : la série entière, 4 171 contrôles, sans échec, en 9 min 49 s ; 68 défauts mis exprès dans des copies, 67 vus au premier passage. Pour le dernier, un contrôle trop facile a été
 durci : tous sont vus. Non vérifié : la fluidité sur votre PC, avec les fumées en plus, et une partie jouée à la main du début à la fin de l'âge.
 
-Les contrats de la Bourse sont dans la partie 35, les paysans en trop dans la partie 36. **Pas encore là** : le passage à l'Âge VI.
+Les contrats de la Bourse sont dans la partie 35, les paysans en trop dans la partie 36. Le passage à l'Âge VI est dans la partie 38.
 
 ## 35. Les contrats de la Bourse (validés par le propriétaire le 28 décembre 2026, avec tous leurs nombres)
 
@@ -1425,7 +1425,7 @@ repartir, bourse, rouvrir).
 Vérifié ici, sans carte graphique : la série entière, 4 298 contrôles, sans échec, en 10 min 17 s ; 86 défauts mis exprès dans des copies, tous vus, l'un d'eux après avoir durci un contrôle. Non vérifié : la fluidité sur votre PC, et une
 partie jouée à la main du début à la fin de l'âge.
 
-Les paysans en trop sont dans la partie 36. **Pas encore là** : le passage à l'Âge VI.
+Les paysans en trop sont dans la partie 36. Le passage à l'Âge VI est dans la partie 38.
 
 ## 36. Les paysans en trop (validés par le propriétaire le 28 décembre 2026, avec tous leurs nombres)
 
@@ -1494,4 +1494,66 @@ reserve, et `test_age5.gd`, partie texte.
 Vérifié ici, sans carte graphique : la série entière, 4 375 contrôles, sans échec, en 9 min 35 s ; 29 défauts mis exprès dans des copies, tous vus ; une ouverture complètement neuve du projet, sans erreur ; des vues de loin et de près avant et après,
 à moins de 1 % d'écart. Non vérifié : la fluidité sur votre PC.
 
-**Pas encore là** : le passage à l'Âge VI.
+Le passage à l'Âge VI est dans la partie 38.
+
+## 38. Le passage à l'Âge VI (28 décembre 2026, demandé par le propriétaire ; nombres [PI] à valider)
+
+Les conditions, la recherche, les trois monuments et la transformation rue par rue sont ceux que le propriétaire a validés (`docs/ARBRE_DES_AGES.md`).
+Ce qui suit marqué [PI] n'y était pas chiffré.
+
+![La ville de l'Âge VI](ages/age6_ville.jpg)
+![La préfecture](ages/age6_hotel.jpg)
+![Le Grand magasin](ages/age6_magasin.jpg)
+![Une rue de fermes refaite](ages/age6_fermes.jpg)
+![Les fabriques refaites, et leurs fumées](ages/age6_fabriques.jpg)
+![Les habits du XIXe siècle](ages/age6_gens.jpg)
+![Ce que l'Âge VI demande](ages/age6_conditions.jpg)
+![Une fenêtre dit ce qui a changé](ages/age6_annonce.jpg)
+![L'accueil à l'Âge VI](ages/age6_accueil.jpg)
+
+| Condition | Remplie quand |
+|---|---|
+| Savoirs des manufactures | Sciences, Mécanismes et Production manufacturière connus |
+| Industrie | la Manufacture royale et la Fonderie royale en service, et du charbon assuré : un gisement trouvé, ou un contrat signé à la Bourse |
+| Métiers | moins de la moitié des travailleurs aux champs. Travailleurs : tout le monde, sauf les soldats. Aux champs : qui habite une ferme, qui a son poste à un champ ou à un élevage, ou qui y est envoyé |
+| Deux au choix sur quatre | Trésor ; Terres lointaines ; Administration ; Tissus |
+| Trésor | 12 mois de dépenses en caisse, et 3 000 pièces au moins [PI] |
+| Terres lointaines | Cartographie connue et un galion en service |
+| Administration | Administration et Fiscalité connues |
+| Tissus | 20 tissus par jour, trois jours de suite, sans compter celui-ci [PI] |
+
+La recherche se lance à l'hôtel de ville : 2 400 pièces, 1 200 fer, 4 jours, un quart de moins avec l'Écriture, et moins encore avec l'Imprimerie. Ni crise, ni nombre
+d'habitants à atteindre. Si une condition se perd en route, la recherche attend et dit laquelle.
+
+- **Un mois** dure un jour de jeu, comme pour l'emprunt de la banque.
+- **Ce que comptent les dépenses** : les achats au marché, les livraisons des contrats, l'emprunt que l'on rend ; la moyenne des cinq derniers jours. Bâtir, chercher et former
+  n'y entrent pas : cela ne revient pas chaque jour. Le prix de la recherche elle-même ne vide pas le trésor pendant qu'elle avance.
+- **Vingt tissus par jour**, c'est peu : deux tisserands en font 24, dix en font 120. La condition demande surtout de la régularité. À vous de dire si le seuil doit monter.
+
+| Ce qui change à l'Âge VI | |
+|---|---|
+| L'hôtel de ville | devient la préfecture, au même endroit |
+| La Ferme royale | devient la Halle aux grains : même réserve, même mouture, Grande moisson |
+| La Bourse | devient le Grand magasin : achats, ventes, caravanes, commandes, foires et contrats comme avant |
+| La ville | se refait rue par rue : 5 fer par bâtiment. Fermes, maisons, boutiques, et pour la première fois les fabriques |
+| Les immeubles | gardent leurs places ; ils se refont en brique et en pierre, sous des combles de zinc |
+| Les habitants | gardent maison et travail ; leurs descendants portent un prénom et des habits du XIXe siècle |
+
+- Tout le reste demeure : réserves, bâtiments, routes, zones, évolutions, soldats, contrats. Les évolutions des âges d'avant se cherchent encore.
+- L'accueil prend le décor de la Révolution industrielle de la maquette du propriétaire : une machine à vapeur à balancier qui tourne, un levier qui va au numéro du choix visé,
+  la ville et ses cheminées derrière la verrière, l'express qui passe. Un clic sur le volant, le robinet ou la verrière les fait réagir. Le décor réduit seul sa finesse si
+  la carte graphique peine.
+- Les matières gardent leurs noms de l'Âge V, fer et pièces compris : ce sont les évolutions de l'Âge VI qui les changeront.
+- L'environnement de test propose l'Âge VI, et l'Âge V y gagne « Prêt à passer ».
+- Sauvegarde au format 21. Une ville d'avant se rouvre à l'Âge V, ses maisons comme elle les avait ; ses dépenses et ses tissus se comptent depuis ce jour.
+
+Fichiers : `bench/ages/age6.gd` (nombres), `village.gd`, `commerce.gd` (dépenses), `industrie.gd` (tissus), `zones.gd` (qui est aux champs), `rues.gd`, `passage.gd`, `corps.gd`. Modèles :
+`outils/blender/ages/age06_ville.py` et `age06_monuments.py`. Accueil : `bench/accueil/ages/decor_06.gd`. Essai : `outils/tests/test_age6.gd`, en huit parties (texte, conditions, comptes,
+passer, rues, ecran, garder, accueil).
+
+Vérifié ici, sans carte graphique : la série entière, 4 567 contrôles, sans échec, en 10 min 17 s ; 50 défauts mis exprès dans des copies, tous vus, dont un après avoir durci un contrôle ; des vues de la ville,
+de l'écran et de l'accueil regardées une à une.
+
+**Pas encore là** : les 14 évolutions et les bâtiments de l'Âge VI, la zone de bureaux, les équipes (police, pompiers, hôpital, éboueurs, travaux publics), les rayons du Grand magasin,
+et l'armée de l'âge. L'arbre des évolutions le dit dans le jeu. La ville d'essai a été bâtie par un programme : personne n'a encore joué cet âge à la main du début à la fin, et la fluidité sur
+le PC du propriétaire n'est pas mesurée.

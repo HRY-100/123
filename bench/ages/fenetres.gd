@@ -73,6 +73,9 @@ static func dire_age(t: String) -> String:
 	if Kit.age > 4:
 		for m in [["Au bâtiment administratif", "À l'hôtel de ville"], ["au bâtiment administratif", "à l'hôtel de ville"], ["e bâtiment administratif", "'hôtel de ville"], ["Grande Halle", "Bourse"], ["le grenier", "la Ferme royale"], ["il faut une bombarde", "il faut une bombarde ou un canon mobile"], ["le château fort", "le château fort ou la forteresse"]]:
 			t = t.replace(m[0], m[1])
+	if Kit.age > 5:
+		for m in [["l'hôtel de ville", "la préfecture"], ["L'hôtel de ville", "La préfecture"], ["de la Bourse", "du Grand magasin"], ["la Bourse", "le Grand magasin"], ["Bourse", "Grand magasin"], ["la Ferme royale", "la Halle aux grains"], ["À l'Âge V, des", "Des"]]:
+			t = t.replace(m[0], m[1])
 	return t
 
 
@@ -96,7 +99,7 @@ class Aide extends Fenetre:
 		for s in TOUCHES:
 			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s in [INDUSTRIE, CONTRATS, LOINTAIN] and Kit.age < 5 or s == DEBUT and Kit.age > 1:
 				continue
-			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
+			corps.add_child(Kit.titre(22, Textes.dire_age(s[0]), Kit.LIMBE))
 			for l in s[1]:
 				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE] or Kit.age < 5 and l == CANONS:
 					continue

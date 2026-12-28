@@ -3,7 +3,8 @@ extends Node3D
 ## sont dans industrie.gd.
 
 ## Bouts de cheminée de chaque modèle, dans son repère.
-const CHEMINEES := {"age_05/AGE05_FABRIQUE": [Vector3(3.9, 12.1, 0.4)], "age_05/AGE05_FABRIQUE_B": [Vector3(3.75, 12.25, 0.4), Vector3(2.15, 11.75, 0.2)]}
+const CHEMINEES := {"age_05/AGE05_FABRIQUE": [Vector3(3.9, 12.1, 0.4)], "age_05/AGE05_FABRIQUE_B": [Vector3(3.75, 12.25, 0.4), Vector3(2.15, 11.75, 0.2)],
+	"age_06/AGE06_FABRIQUE": [Vector3(4.05, 13.5, -2.39)], "age_06/AGE06_FABRIQUE_B": [Vector3(3.95, 14.3, -2.44), Vector3(2.0, 11.7, -2.44)]}
 const TEINTES := [Color(0.1, 0.09, 0.09, 0.6), Color(0.12, 0.11, 0.11, 0.85), Color(0.22, 0.21, 0.21, 0.5), Color(0.34, 0.33, 0.33, 0.0)]
 const PAS := 0.5                       # s entre deux coups d'œil
 const LOIN := 260.0                    # m de la vue : au-delà, on ne la verrait pas

@@ -22,6 +22,7 @@ func avancer(dt: float) -> void:
 	_part = minf(_part + _par_jour * dt / Age.JOUR, float(du))
 	var n: int = mini(int(_part), int(village.gens.stock["or"]))
 	village.gens.stock["or"] -= n
+	village.commerce.compter_sortie(n)
 	_part -= n
 	du -= n
 	_rendu += n

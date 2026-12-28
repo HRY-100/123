@@ -8,8 +8,8 @@ const Age1 := preload("res://bench/ages/age1.gd")
 const PASSAGE := "passage"             # nom de la recherche, dans la file de la grande tente
 const UNITES := 8
 const JOURS := 3.0
-const DATES := ["", "12 000 av. J.-C.", "8 000 av. J.-C.", "800 av. J.-C.", "l'an 500", "l'an 1450"]   # entrée dans chaque âge
-const ANNEES := ["", -12000, -8000, -800, 500, 1450]
+const DATES := ["", "12 000 av. J.-C.", "8 000 av. J.-C.", "800 av. J.-C.", "l'an 500", "l'an 1450", "l'an 1800"]   # entrée dans chaque âge
+const ANNEES := ["", -12000, -8000, -800, 500, 1450, 1800]
 const UNITE := {"nourriture": 100, "bois": 75}
 const BRANCHES := [["A", "Tronc commun"], ["B", "Eau et marques"], ["C", "Ateliers"], ["D", "Transports et comptes"], ["E", "Défense"]]
 

@@ -3,8 +3,8 @@ extends RefCounted
 ## (planete_registre.gd) ; ou un seul hors planète, « chemin ». Écrit à côté puis renommé : une coupure
 ## pendant l'écriture ne perd jamais l'ancien.
 
-const VERSION := 20                       # 2 : évolutions et bâtiments ; 3 : passage à l'Âge II ; 4 : tout l'Âge II ; 5 : routes ; 6 : routes reliées à la grande tente, combats ; 7 : passage à l'Âge III ; 8 : marché, caravanes, ponts, villages ; 9 : armée, repaire des pillards ; 10 : zones et habitants installés ; 11 : passage à l'Âge IV ; 12 : ville de l'Âge IV, navires ; 13 : charrette du premier jour, grande tente à bâtir ; 14 : armée de l'Âge IV, fort de pierre ; 15 : boutiques, commandes, foire ; 16 : passage à l'Âge V, comptes du commerce ; 17 : ville de l'Âge V, charbon, régions, emprunt, galions ; 18 : armée de l'Âge V, canons des pillards, fort bastionné ; 19 : zone industrielle, fabriques, Grande commande ; 20 : contrats de la Bourse, charbon livré. Les anciennes se rouvrent.
-const AGES := 5                           # âges programmés
+const VERSION := 21                       # 2 : évolutions et bâtiments ; 3 : passage à l'Âge II ; 4 : tout l'Âge II ; 5 : routes ; 6 : routes reliées à la grande tente, combats ; 7 : passage à l'Âge III ; 8 : marché, caravanes, ponts, villages ; 9 : armée, repaire des pillards ; 10 : zones et habitants installés ; 11 : passage à l'Âge IV ; 12 : ville de l'Âge IV, navires ; 13 : charrette du premier jour, grande tente à bâtir ; 14 : armée de l'Âge IV, fort de pierre ; 15 : boutiques, commandes, foire ; 16 : passage à l'Âge V, comptes du commerce ; 17 : ville de l'Âge V, charbon, régions, emprunt, galions ; 18 : armée de l'Âge V, canons des pillards, fort bastionné ; 19 : zone industrielle, fabriques, Grande commande ; 20 : contrats de la Bourse, charbon livré ; 21 : passage à l'Âge VI, dépenses et tissus de chaque jour. Les anciennes se rouvrent.
+const AGES := 6                           # âges programmés
 static var chemin := "user://camp.json"   # les tests écrivent ailleurs
 
 

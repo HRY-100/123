@@ -284,7 +284,7 @@ func _repartir() -> void:
 	dits = []
 	v.retirer(ha)
 	c.avancer(2.0)
-	check("plus de Bourse, plus de contrats", ct.signes.is_empty() and dit("contrats_finis").size() == 1 and "Plus de Bourse : les contrats sont rompus." in message(), message())
+	check("plus de Bourse, plus de contrats", ct.signes.is_empty() and dit("contrats_finis").size() == 1 and "La Bourse n'est plus là : les contrats sont rompus." in message(), message())
 	check("les convois s'en vont", convois().all(func(y): return y.etat == "repart") and x.plein)
 	c.avancer(JOUR * 2.0)
 	check("aucun ne revient, et on ne le dit qu'une fois", convois().is_empty() and dit("contrats_finis").size() == 1, str(convois().size()))
@@ -403,7 +403,7 @@ func _rouvrir() -> void:
 	check("de quoi garder : deux contrats, un convoi qui vient, un autre qui s'en va, du charbon", ct.signes == ["charbon", "pierre"] and avant.convois.any(func(x): return x[2] == "vient" and x[1]) and avant.convois.any(func(x): return x[2] == "repart" and not x[1]), str(avant.convois))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 20, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 21, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_tenir()

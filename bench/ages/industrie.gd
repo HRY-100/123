@@ -7,12 +7,14 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const BIEN := "bien"
 
 var village                            # village.gd
 var grande := 0.0                      # s de Grande commande qui restent
 var garde: int = Age5.RESERVE          # de chaque matière, ce que les fabriques vous laissent
 var faits := [0]                       # biens sortis des fabriques, un nombre par jour ; aujourd'hui en dernier
+var tissus := [0]                      # tissus faits, de la même façon
 var _biens := 0.0                      # part de bien déjà due à la réserve
 var _pieces := 0.0                     # part de pièce déjà due à la caisse
 var _midi := 0.0                       # s passées de ce jour
@@ -22,9 +24,10 @@ func avancer(dt: float) -> void:
 	_midi += dt
 	while _midi >= Age.JOUR:
 		_midi -= Age.JOUR
-		faits.append(0)
-		if faits.size() > 2:
-			faits.pop_front()
+		for x in [[faits, 2], [tissus, Age6.TISSUS_J + 1]]:
+			x[0].append(0)
+			if x[0].size() > x[1]:
+				x[0].pop_front()
 	if grande > 0.0:
 		grande = maxf(0.0, grande - dt)
 		if grande == 0.0:
@@ -37,6 +40,11 @@ func monument() -> Dictionary:
 		if village.grand(b):
 			return b
 	return {}
+
+
+## Tissus faits chaque jour, au moins, ces derniers jours ; celui-ci ne compte pas encore.
+func tissus_par_jour() -> int:
+	return tissus.slice(0, Age6.TISSUS_J).min() if tissus.size() > Age6.TISSUS_J else 0
 
 
 ## Ce que la Grande commande change à tout ce qui se fabrique.
@@ -97,7 +105,7 @@ func ouvrir() -> void:
 # --- Sauvegarde --------------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"grande": grande, "garde": garde, "faits": faits.duplicate(), "biens": _biens, "pieces": _pieces, "midi": _midi}
+	return {"grande": grande, "garde": garde, "faits": faits.duplicate(), "tissus": tissus.duplicate(), "biens": _biens, "pieces": _pieces, "midi": _midi}
 
 
 ## Absent d'une partie d'avant la version 19.
@@ -105,6 +113,7 @@ func lire(d: Dictionary) -> void:
 	grande = float(d.get("grande", 0.0))
 	garde = int(d.get("garde", Age5.RESERVE))
 	faits = d.get("faits", [0]).map(func(x): return int(x))
+	tissus = d.get("tissus", [0]).map(func(x): return int(x))   # absents avant la version 21
 	_biens = float(d.get("biens", 0.0))
 	_pieces = float(d.get("pieces", 0.0))
 	_midi = float(d.get("midi", 0.0))

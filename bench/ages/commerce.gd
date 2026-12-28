@@ -23,6 +23,7 @@ var _t := 0.0
 var _compte := 0.0
 var _du := 0.0                         # part de pièce déjà due à la caisse
 var _comptes := [0]                    # pièces gagnées moins dépensées au commerce, un nombre par jour ; aujourd'hui en dernier
+var _sorties := [0]                    # pièces dépensées, un nombre par jour, de la même façon : achats, contrats, emprunt à rendre
 var _midi := 0.0                       # s passées de ce jour de comptes
 
 
@@ -108,6 +109,11 @@ func _vendre(t: float) -> void:
 func encaisser(n: int) -> void:
 	village.gens.stock["or"] += n
 	_comptes[-1] += n
+	compter_sortie(-n)
+
+
+func compter_sortie(n: int) -> void:
+	_sorties[-1] += maxi(0, n)
 
 
 ## Ce que le commerce a rapporté ces derniers jours, achats retirés.
@@ -117,16 +123,27 @@ func benefice() -> int:
 
 ## La même chose, pour un jour ordinaire.
 func moyenne() -> float:
-	return benefice() / maxf(1.0, _comptes.size() - 1 + _midi / Age.JOUR)
+	return benefice() / _jours()
+
+
+## Dépenses courantes d'un jour ordinaire. Bâtir, chercher et former n'en sont pas : cela ne revient pas chaque jour.
+func depenses() -> float:
+	return _sorties.reduce(func(a, b): return a + b, 0) / _jours()
+
+
+## Jours que les comptes couvrent, celui-ci compris.
+func _jours() -> float:
+	return maxf(1.0, _comptes.size() - 1 + _midi / Age.JOUR)
 
 
 func _compter_le_jour(t: float) -> void:
 	_midi += t
 	while _midi >= Age.JOUR:
 		_midi -= Age.JOUR
-		_comptes.append(0)
-		if _comptes.size() > Age5.COMPTES_J:
-			_comptes.pop_front()
+		for l in [_comptes, _sorties]:
+			l.append(0)
+			if l.size() > Age5.COMPTES_J:
+				l.pop_front()
 
 
 # --- La foire ----------------------------------------------------------------------------------------------
@@ -174,7 +191,7 @@ static func combien(o: Dictionary) -> int:
 ## Pourquoi on ne peut pas livrer cette commande ; vide si c'est possible.
 func refuse(o: Dictionary) -> String:
 	if village.actifs("halle").is_empty():
-		return "%s est inactive : %s" % ["L" + village.la_halle().substr(1), village.defaut(village.finis("halle")[0])]
+		return "L" + village.halle_inactive().substr(1)
 	return village.manque_pour({o.res: combien(o)})
 
 
@@ -277,7 +294,7 @@ func _fermer() -> void:
 # --- Sauvegarde ----------------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"foire": foire, "prochain": _prochain, "du": _du, "comptes": _comptes.duplicate(), "midi": _midi, "commandes": commandes.duplicate(true),
+	return {"foire": foire, "prochain": _prochain, "du": _du, "comptes": _comptes.duplicate(), "sorties": _sorties.duplicate(), "midi": _midi, "commandes": commandes.duplicate(true),
 		"visiteurs": visiteurs.map(func(c): return {"n": c.n, "m": c.m, "vers": c.vers, "plein": c.plein, "veut": c.veut, "livre": c.livre, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "but": [c.but.x, c.but.y], "cap": c.cap})}
 
 
@@ -287,6 +304,7 @@ func lire(d: Dictionary) -> void:
 	_prochain = float(d.get("prochain", _prochain))
 	_du = float(d.get("du", 0.0))
 	_comptes = d.get("comptes", [0]).map(func(x): return int(x))   # absents avant la version 16
+	_sorties = d.get("sorties", _comptes.map(func(_x): return 0)).map(func(x): return int(x))   # absentes avant la version 21
 	_midi = float(d.get("midi", 0.0))
 	var numeros := {}
 	for e in d.get("visiteurs", []):

@@ -128,7 +128,7 @@ func decouper(type: String) -> Array:
 	var troncons := _troncons()
 	var groupes := {}
 	for b in village.batiments.values():
-		if not Age4.REFAITS.has(b.type) or b.get("refait", 0) >= village.age:
+		if not village.se_refait(b.type) or b.get("refait", 0) >= village.age:
 			continue
 		if b.type != Age3.ZONES[type].bat and (b.type != "maison" or zones.en(b.pos) != type):
 			continue

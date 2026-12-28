@@ -524,7 +524,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			var note: String = camp.village.note(d.code)
 			if d.code == "5A1":
 				var nb: int = camp.village.royaume.charbon.size()
-				note = ("Pas de charbon sur cette terre : un contrat à la Bourse le remplacera." if nb == 0 else ("1 gisement de charbon est marqué sur la carte." if nb == 1 else "%d gisements de charbon sont marqués sur la carte." % nb)) + "\n" + note
+				note = ("Pas de charbon sur cette terre : un contrat %s le remplacera." % camp.village.a_la_halle() if nb == 0 else ("1 gisement de charbon est marqué sur la carte." if nb == 1 else "%d gisements de charbon sont marqués sur la carte." % nb)) + "\n" + note
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
 		"caravane" when d.c.genre == "explorateur":
 			dire("L'explorateur part à la recherche d'une région et de son port.")
@@ -572,7 +572,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"contrat":
 			dire("Contrat signé : %d %s chaque jour, contre %s pièces." % [camp.village.contrats.combien(), Village.nom_res(d.res), Village.milliers(camp.village.contrats.prix(d.res))] if d.signe else "Contrat rompu : plus de convois de %s." % Village.nom_res(d.res))
 		"contrats_finis":
-			dire("Plus de Bourse : les contrats sont rompus.")
+			dire("%s n'est plus là : les contrats sont rompus." % _maj(camp.village.la_halle()))
 		"livraison":
 			_flottants.append({"combien": d.nb, "res": d.res, "t": 0.0, "pos": d.c.pos})
 			_flottants.append({"combien": -d["or"], "res": "or", "t": 0.0, "pos": camp.village.finis("halle")[0].pos})
