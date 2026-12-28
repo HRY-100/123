@@ -52,6 +52,9 @@ func _init(c) -> void:
 				F[id][i] = str(F[id][i]).replace("une ferme leur fait donner du lait", "un enclos d'élevage leur fait donner du lait, de la laine")
 		F.personnes[6] = F.personnes[6].replace("60", str(camp.village.population_max()))
 		F.pierre[6] = "Elle sert à bâtir, à paver et à rechercher des évolutions." if age >= 3 else "Elle sert à bâtir, et à fabriquer les chariots."
+		if age >= 5:
+			F.pierre[1] = "Fer en réserve"
+			F.pierre[6] = "Il sert à bâtir, à paver, à rechercher des évolutions et à refaire les rues."
 		F.passage[6] = ["Trois conditions, et deux des quatre savoirs au choix.", "Trois conditions, deux des quatre autres au choix, et une crise à traverser.", "Trois conditions, et deux des quatre autres au choix."][clampi(age, 2, 4) - 2]
 		F.bois[6] = "Il sert à bâtir, à rechercher des évolutions et à cuire les poteries." if age < 4 else "Il sert à bâtir, à rechercher des évolutions, aux ateliers et aux navires."
 	fiches = F

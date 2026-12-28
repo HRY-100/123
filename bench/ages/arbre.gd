@@ -25,11 +25,11 @@ func _init() -> void:
 func montrer() -> void:
 	Kit.vider(corps)
 	var v = camp.village
-	var derniers: Array = Age5.FORMES.keys() if v.age > 4 else []
+	var derniers: Array = Age5.FORMES.keys().filter(func(x): return v.forme(x).modele == Age5.FORMES[x].modele) if v.age > 4 else []   # ceux qui ont déjà leur forme de l'Âge V
 	var neufs: Array = Age4.FORMES.keys().filter(func(x): return v.forme(x).modele == Age4.FORMES[x].modele) if v.age > 3 else []   # de même pour l'Âge IV
 	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
 	if v.age > 4:
-		_age(5, "Âge V · ", [], [], derniers)
+		_age(5, "Âge V · ", Age5.BRANCHES, Age5.EVOS.keys(), derniers + Age5.BATS.keys())
 	if v.age > 3:
 		_age(4, "Âge IV · ", Age4.BRANCHES, Age4.EVOS.keys(), neufs + Age4.BATS.keys().filter(func(x): return not x in derniers))
 	if v.age > 2:

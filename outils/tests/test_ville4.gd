@@ -339,7 +339,7 @@ func _navires() -> void:
 	check("le premier attend à quai, sur l'eau", ci.caravanes.size() == 1 and ci.caravanes[0].navire and c.monde.navigable(c.monde.maille(ci.caravanes[0].pos)) and ci.caravanes[0].pos.distance_to(na.pos) < Village.QUAI_R, str(ci.caravanes))
 	check("il ne compte pas parmi les caravanes des marchés", ci.places() == 0)
 	await images(3)
-	check("on le voit, avec sa voile", c.dessin._convois.has(ci.caravanes[0].n) and c.dessin._convois[ci.caravanes[0].n].has("voile"))
+	check("on le voit, avec sa voile", c.dessin._convois.has(ci.caravanes[0].n) and c.dessin._convois[ci.caravanes[0].n].get("voiles", []).size() == 1)
 	var x: Dictionary = ci.caravanes[0]
 	var quai: Vector2 = x.pos
 	var saut := 0.0
@@ -398,6 +398,7 @@ func _menus() -> void:
 	c.commandes.objet = {"genre": "batiment", "n": l.chantier_naval.n}
 	await images(3)
 	check("trois navires au choix", Age3.VOISINES.keys().all(func(x): return case_de("navire>" + x) != null))
+	check("et rien de l'Âge V : ni galion, ni ses recherches", Age5.LOINTAINES.keys().all(func(x): return case_de("galion>" + x) == null) and case_de("5B2") == null and case_de("5D1") == null)
 	await appuyer(case_de("navire>korra"))
 	check("un clic le commande", l.chantier_naval.file.size() == 1)
 	c.commandes.objet = {}

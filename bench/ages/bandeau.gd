@@ -89,7 +89,7 @@ func etat() -> Array:
 		if v.rues.pause:
 			dit = "Travaux arrêtés."
 		elif faut > 0 and v.rues.chantiers().is_empty():
-			dit = "En attente : il manque %d pierre%s pour la rue suivante." % [faut, "s" if faut > 1 else ""]
+			dit = "En attente : il manque %d %s pour la rue suivante." % [faut, v.nom_res("pierre") + ("s" if faut > 1 and not v.fer else "")]
 		return ["rues", "batir", "La ville se refait : %d rue%s sur %d" % [v.rues.faites, "s" if v.rues.faites > 1 else "", v.rues.total], dit, float(v.rues.faites) / maxi(1, v.rues.total), false]
 	return []
 

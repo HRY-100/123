@@ -19,6 +19,8 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Cite := preload("res://bench/ages/cite.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Bandeau := preload("res://bench/ages/bandeau.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
@@ -31,6 +33,7 @@ const OCRE := Color(0.93, 0.52, 0.33)
 ## Ressource, icône, nom court, nom, explication.
 const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
 	[Monde.RES_PIERRE, "pierre", "Pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Argent", "Pas encore : pour l'instant, on échange"]]
+const COMPTEUR_FER := [Monde.RES_PIERRE, "fer", "Fer", "Matériaux : le fer", "Le minerai des affleurements ; une Fonderie royale en tire deux fois plus de fer"]   # dès l'Âge V, à la place de la pierre
 const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus. La Monnaie, à l'Âge III, en fera des pièces"]
 const PIECES := "Pièces\nPar la vente au marché, l'impôt, les caravanes et, dès l'Âge IV, les boutiques"
 
@@ -186,7 +189,7 @@ func _haut() -> void:
 	var m := Kit.rangee(26)
 	_pilules[1].add_child(m)
 	m.add_child(_vide(1))
-	for c in COMPTEURS if camp.village.age == 1 else COMPTEURS.slice(0, 3) + [COMPTEUR_OR]:
+	for c in COMPTEURS if camp.village.age == 1 else COMPTEURS.slice(0, 2) + [COMPTEUR_FER if Village.fer else COMPTEURS[2], COMPTEUR_OR]:
 		var n := _entree(m, c[1], c[2], c[0] != "")
 		var r: Control = _entrees[-1][5]
 		r.tooltip_text = "%s\n%s" % [c[3], c[4]]
@@ -503,15 +506,34 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_dire_une_fois("%s : inactif, %s (C)." % [camp.village.infos(d.b).nom, camp.village.defaut(d.b)], 8.0)
 		"acquis":
 			var note: String = camp.village.note(d.code)
+			if d.code == "5A1":
+				var nb: int = camp.village.royaume.charbon.size()
+				note = ("Pas de charbon sur cette terre." if nb == 0 else ("1 gisement de charbon est marqué sur la carte." if nb == 1 else "%d gisements de charbon sont marqués sur la carte." % nb)) + "\n" + note
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
+		"caravane" when d.c.genre == "explorateur":
+			dire("L'explorateur part à la recherche d'une région et de son port.")
+			_montre = REFAIRE
+		"region":
+			dire("L'explorateur est de retour : la région de %s est sur vos cartes, à %d jours de mer.\n%s" % [_cite(d.vers), int(Cite.ville(d.vers)[2]), "Un galion peut aller dans son port." if camp.village.sait("5B2") else "Il faut la Construction navale pour y envoyer des galions."], 7.0)
+			_montre = REFAIRE
+		"emprunt":
+			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": camp.village.finis("banque")[0].pos})
+			dire("La banque vous prête %s pièces.\nVous en rendrez %s en %d jours, prises dans la caisse." % [Village.milliers(d["or"]), Village.milliers(d.du), int(Age5.RENDRE_J)], 6.0)
+			_montre = REFAIRE
+		"emprunt_rendu":
+			dire("L'emprunt est rendu : la banque peut prêter de nouveau.")
+			_montre = REFAIRE
+		"caravane" when d.c.genre == "galion":
+			dire("Un galion est prêt : il va et vient seul entre le grand arsenal naval et %s." % _cite(d.c.vers))
+			_montre = REFAIRE
 		"caravane":
-			dire(("Un navire est prêt : il va et vient seul entre le chantier naval et %s." if d.c.navire else "Une caravane est prête : elle va et vient seule entre le marché et %s.") % _cite(d.c.vers))
+			dire(("Un navire est prêt : il va et vient seul entre son quai et %s." if d.c.navire else "Une caravane est prête : elle va et vient seule entre le marché et %s.") % _cite(d.c.vers))
 			_montre = REFAIRE
 		"caravane_rentree":
 			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
 			_montre = REFAIRE
 		"caravane_partie":
-			_dire_une_fois("Plus de chantier naval : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont.")
+			_dire_une_fois("Plus de quai : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont.")
 		"halle":
 			dire("Le marché devient %s, le monument du commerce." % camp.village.la_halle(), 5.0)
 			_montre = REFAIRE
@@ -557,7 +579,7 @@ func _pret(arme: String) -> String:
 
 
 static func _cite(vers: String) -> String:
-	return Age3.VOISINES[vers][0]
+	return Cite.ville(vers)[0]
 
 
 ## Ce que le raid laisse : ceux qui sont tombés, et ce qui manque.
@@ -650,7 +672,10 @@ func _dessiner_carte() -> void:
 	_carte.draw_texture_rect(_fond_carte, Rect2(Vector2.ZERO, _carte.size), false)
 	for g in camp.monde.gisements.values():
 		if g.genre != "arbre":
-			_carte.draw_circle(_vers_carte(g.pos), 1.8, {"baies": Color(0.86, 0.2, 0.3), "pierre": Color(0.82, 0.82, 0.84), "poisson": Color(0.6, 0.88, 1.0), "viande": Color(0.8, 0.45, 0.3)}[g.genre])
+			_carte.draw_circle(_vers_carte(g.pos), 1.8, {"baies": Color(0.86, 0.2, 0.3), "pierre": Color(0.85, 0.5, 0.36) if Village.fer else Color(0.82, 0.82, 0.84), "poisson": Color(0.6, 0.88, 1.0), "viande": Color(0.8, 0.45, 0.3)}[g.genre])
+	for q in camp.village.royaume.charbon:
+		_carte.draw_circle(_vers_carte(q), 4.6, Color.WHITE)
+		_carte.draw_circle(_vers_carte(q), 3.6, Color(0.06, 0.05, 0.05))
 	for a in camp.monde.animaux:
 		if not a.mort:
 			_carte.draw_circle(_vers_carte(a.pos), 1.8, Color(0.93, 0.74, 0.42) if a.espece == "cerf" else Color(0.96, 0.93, 0.82))
@@ -957,8 +982,8 @@ func _chose(o: Dictionary) -> void:
 				var x = camp.combat.pillard(o.n)
 				return "%d points de vie sur %d%s\n%s" % [ceili(x.vie), int(x.plein()), "  ·  armure" if x.armure and x.garde else "", camp.combat.activite(x)] if x else ""
 		_:
-			titre = Monde.GENRES[o.genre].nom
-			ic = {"arbre": "bois", "baies": "baies", "pierre": "pierre", "poisson": "poisson", "viande": "viande"}[o.genre]
+			titre = Village.gisement(o.genre)[0]
+			ic = {"arbre": "bois", "baies": "baies", "pierre": Ordres.signe("pierre"), "poisson": "poisson", "viande": "viande"}[o.genre]
 			detail = func() -> String: return "Reste %d sur %d" % [camp.monde.gisements[o.n].reste, camp.monde.gisements[o.n].max] if camp.monde.gisements.has(o.n) else ""
 	_titre.text = titre
 	r.add_child(_icone(ic, roundi(40.0 * cadran.e), Kit.LIMBE))
@@ -1116,12 +1141,12 @@ func _etat_batiment(b: Dictionary) -> String:
 	match b.type:
 		"fermette", "logis", "boutique": return _etat_logis(b)
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
-		"poterie", "tissage", "echoppe", "imprimerie":
+		"poterie", "tissage", "echoppe", "imprimerie", "manufacture_tissus":
 			var objet: String = v.objet_de(b.type)
 			var attend: String = v.manque_atelier(b)
 			var n: int = camp.gens.occupes(b.n, "fabriquer")
-			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, Age2.PAR_ATELIER,
-				"\n%s par %s" % [Ordres.prix_texte(v.matieres(objet)), objet] if objet != "tissu" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
+			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, v.par_atelier(b),
+				"\n%s par %s" % [Ordres.prix_texte(v.matieres(b.type)), objet] if b.type != "tissage" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
 				"\nAttend %s" % attend if attend != "" and n > 0 else ""]
 		"camp_militaire":
 			var l := []
@@ -1141,7 +1166,16 @@ func _etat_batiment(b: Dictionary) -> String:
 			if v.quai(b) == Vector2.INF:
 				return "L'eau est trop basse ici pour un navire"
 			var l: Array = v.cite.du_marche(b.n)
-			return "%s sur %d, dont %d en voyage\nIls vont et viennent par la rivière" % [_pluriel(l.size(), "navire"), Age4.NAVIRES, l.filter(func(c): return c.etat != "charge").size()] if v.sait("4C1") else v.infos(b).sert
+			var galions := "  ·  %s sur %d" % [_pluriel(v.cite.flotte(b.n, "galion").size(), "galion"), Age5.GALIONS] if v.sait("5B2") else ""
+			return "%s sur %d%s, dont %d en voyage\nIls vont et viennent par la rivière" % [_pluriel(v.cite.flotte(b.n).size(), "navire"), Age4.NAVIRES, galions, l.filter(func(c): return c.etat != "charge").size()] if v.sait("4C1") else v.infos(b).sert
+		"banque":
+			if v.royaume.du > 0:
+				return "Encore %s pièces à rendre, %d par jour" % [Village.milliers(v.royaume.du), v.royaume.par_jour()]
+			return "Revenus : %s pièces par jour\nElle en prête %s" % [Village.milliers(v.royaume.revenu()), Village.milliers(v.royaume.offre())] if v.sait("5C3") else v.infos(b).sert
+		"intendance":
+			return "Impôt : %d pièces par jour\nDans chaque zone, %d chantiers à la fois" % [roundi(v.cite.impots() if v.cite.percoit() else 0.0), Age5.CHANTIERS]
+		"metallurgie":
+			return v.infos(b).sert + ("\nChaque charge de minerai donne deux fois plus de fer" if v.sait("5A1") else "")
 		"universite":
 			return v.infos(b).sert + ("\nRecherches plus courtes d'un quart, grâce aux livres" if v.sait("4B3") else "")
 		"grenier":
@@ -1182,7 +1216,7 @@ func _etat_batiment(b: Dictionary) -> String:
 			return "Achète et vend par lots de %d%s" % [Age3.LOT, "\n%s sur %d, dont %d en voyage" % [_pluriel(l.size(), "caravane"), Age3.CARAVANES, dehors] if v.sait("3B3") else ""] \
 				+ ("\nNourriture pour les habitants : %d" % int(v.zones.vivres) if v.zones.familles() + v.gens.chez_eux() > 0 else "") + (_etat_halle() if b.get("halle", false) else "")
 		"civique":
-			var dit := "Impôt : %d pièces par jour" % roundi(v.habitants() * Age3.IMPOT) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
+			var dit := "Impôt : %d pièces par jour" % roundi(v.cite.impots()) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
 			return dit + ("\nAlliée : " + _cite(v.cite.allie) if v.cite.allie != "" else ("\nPas encore d'alliée" if v.sait("3D3") else ""))
 		"bourg":
 			return "Reçoit toutes les récoltes, garde %s nourriture de plus%s" % [Kit.nombre(Age3.BOURG_GARDE), "\n%d habitants sur %d vivent de ses champs" % [int(b.habitants), Age3.DOMAINE] if v.sait("3C2") else ""]
@@ -1264,7 +1298,7 @@ func _remplir_vite(dt: float) -> void:
 	var mieux: String = " ; %s avec %s" % ["le double" if camp.village.age < 3 else "%d fois plus" % (2 * Age3.GRENIER), camp.village.un_grenier()] if camp.village.actifs("grenier").is_empty() else ""
 	if camp.village.age > 1 and not camp.village.sait("2A3"):
 		mieux += " ; 3 fois plus avec les techniques de stockage"
-	_bulle_nourriture.tooltip_text = "Nourriture\nViande, poisson, baies, grain et lait\n%s sait en garder %d%s" % [_maj(camp.village.le_lieu()), plein, mieux]
+	_bulle_nourriture.tooltip_text = "Nourriture\n" + ("Viande, poisson, baies, grain et lait" if camp.village.age < 5 else "Les produits des marchés : grain, viande, poisson et lait") + "\n%s sait en garder %d%s" % [_maj(camp.village.le_lieu()), plein, mieux]
 	_nombres[Monde.RES_NOURRITURE].add_theme_color_override("font_color", Kit.LIMBE if camp.gens.stock[Monde.RES_NOURRITURE] >= plein else Kit.TEXTE)
 	_prendre_portraits()
 	var o: int = camp.gens.sans_ouvrage().size()
@@ -1280,7 +1314,7 @@ func _draw() -> void:
 			continue
 		var e: Vector2 = camp._cam.unproject_position(p)
 		var a := clampf((1.6 - f.t) / 0.5, 0.0, 1.0)
-		var ic: Texture2D = fx.icon(Ordres.SIGNES[f.res], 26, OCRE)
+		var ic: Texture2D = fx.icon(Ordres.signe(f.res), 26, OCRE)
 		draw_string_outline(Kit.police("fort"), e, "%+d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 7, Color(0, 0, 0, a * 0.8))
 		draw_string(Kit.police("fort"), e, "%+d" % f.combien, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Kit.IVOIRE if f.combien > 0 else camp.commandes.ENNEMI, a))
 		if ic:

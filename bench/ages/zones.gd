@@ -11,6 +11,7 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const GESTES := ["installer", "courses", "chez", "tenir", "flaner"]   # ce qu'ils font seuls, en plus des travaux de gens.gd
 const SENS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]   # d'une route vers la parcelle
 const FACE := 2                        # mailles de part et d'autre du milieu de la parcelle
@@ -231,6 +232,8 @@ func _chercher(type: String, ou: Dictionary) -> Array:
 			continue
 		var pos := monde.centre(q + u * int(MAISON[type]))
 		if village.gens.combat.repaire.debout() and pos.distance_to(village.gens.combat.repaire.pos) < Age3.REPAIRE_LIBRE:
+			continue
+		if village.royaume.charbon.any(func(q): return q.distance_to(milieu(type, {"pos": pos, "tour": atan2(-u.x, -u.y)})) < Age5.CHARBON_R + 8.0):
 			continue
 		for c in l:
 			pris[c] = true
@@ -477,7 +480,7 @@ func places(b: Dictionary) -> int:
 	if b.get("chez", 0) > 0:
 		return 0
 	if village.gens.METIERS.has(b.type):
-		return village.gens._places_max(village.gens.METIERS[b.type])
+		return village.gens._places_max(village.gens.METIERS[b.type], b)
 	return Age3.POSTES[b.type][0] if Age3.POSTES.has(b.type) else 0
 
 
@@ -519,6 +522,8 @@ func metier(p) -> String:
 	var b := maison(p)
 	var e := _poste(p)
 	var type: String = b.type if not b.is_empty() and b.champ > 0 else str(e.get("type", ""))
+	if not e.is_empty() and village.infos(e).has("metier"):
+		return village.infos(e).metier[int(p.femme)]
 	if Age3.METIERS.has(type):
 		return Age3.METIERS[type][int(p.femme)]
 	return Age3.POSTES[type][1 + int(p.femme)] if Age3.POSTES.has(type) else "Sans métier"
@@ -707,7 +712,8 @@ func avancer(dt: float) -> void:
 	if _pousse >= Age3.POUSSE_S:
 		_pousse = 0.0
 		for type in ouvertes:
-			_pousser(type)
+			for _k in Age5.CHANTIERS if village.sait("5C1") else 1:
+				_pousser(type)
 	for b in village.batiments.values():
 		if not b.fini and (Age3.LOGIS.has(b.type) or b.get("chez", 0) > 0):   # il se bâtit seul ; qui y est envoyé aide
 			village.batir(b, 1, t)
@@ -788,7 +794,7 @@ func _besoins() -> Array:
 		tenus[type] = village.batiments.values().filter(func(b): return b.type == Age3.ZONES[type].bat).size() - vides(type).size()
 	var logis: int = tenus.residentielle
 	var fermes: int = tenus.agricole
-	var ordre := ["agricole", "residentielle"] if fermes * 2 <= logis else ["residentielle", "agricole"]
+	var ordre := ["agricole", "residentielle"] if fermes * (Age5.FERME_POUR if village.sait("5A4") else 2) <= logis else ["residentielle", "agricole"]
 	ordre.insert(0 if (int(tenus.commerciale) + 1) * Age4.BOUTIQUE_POUR <= fermes + logis else 2, "commerciale")
 	return ordre.filter(func(type): return ouvertes.has(type) and not vides(type).is_empty())
 

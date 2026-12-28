@@ -12,6 +12,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Village := preload("res://bench/ages/village.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
 const Zones := preload("res://bench/ages/dessin_zones.gd")
@@ -94,8 +95,15 @@ const NAVIRE := "age_04/AGE04_NAVIRE"
 const VOILURE := "age_04/AGE04_VOILURE"
 const PIED_DU_MAT := Vector3(0.0, 0.73, -0.35)   # sur le pont du navire
 const LONG_NAVIRE := 9.2
+const GALION := "age_05/AGE05_GALION"
+const GALION_VOILURE := "age_05/AGE05_GALION_VOILURE"
+const MATS_GALION := [[Vector3(0.0, 1.05, 0.0), 1.0], [Vector3(0.0, 1.97, 3.55), 0.8], [Vector3(0.0, 2.3, -3.55), 0.66]]   # pied, taille
+const LONG_GALION := 12.6
+const MINERAI := "age_05/AGE05_MINERAI"          # les rochers, dès l'Âge V
+const CHARBON := "age_05/AGE05_CHARBON"
 const AILES := "age_04/AGE04_AILES"
 const MOYEU := Vector3(0.0, 6.55, 2.95)          # du moulin, où tournent ses ailes
+const VEINE := 2.6                    # terre nue autour d'un gisement de charbon (m)
 const PORTE_FERMEE := 14.0            # une porte de la palissade se ferme quand un pillard est à moins de… (m)
 const RAYON_ROUE := 0.55             # rayon du modèle ; sur le chariot, les roues font 1 m
 
@@ -128,8 +136,9 @@ var _projet_voile: StandardMaterial3D
 var _lignes: Array = []              # palissade que l'on trace : longueurs qui conviennent, puis les autres ; portes de même
 var _a_tondre := {}                  # carrés d'herbe à refaire à la prochaine image
 var _attelages := {}                 # personne → {noeud, roues, charge, chevre, pos, cap}
-var _mouillages := {}                # chantier naval → où se tiennent ses navires : [lieu, cap]
-var _convois := {}                   # caravane → {marchand, chars} ; navire → {noeud, voile, couche}
+var _mouillages := {}                # chantier naval → où se tiennent ses navires et ses galions : [lieu, cap, longueur]
+var _convois := {}                   # caravane → {marchand, chars} ; navire → {noeud, voiles, couche} ; explorateur : seul
+var _veines: Array[Node3D] = []      # gisements de charbon
 var _bateaux := {}                   # personne → son bateau
 var _pillards := {}                  # pillard → Figure
 var _tombes: Array = []              # corps à terre, qui disparaissent peu à peu
@@ -165,6 +174,7 @@ func preparer(c) -> void:
 		_camp()
 	await camp._souffler()
 	await _ressources()
+	_veiner()
 	await _lire_modeles()
 	for b in camp.village.batiments.values():
 		_edifier(b)
@@ -195,6 +205,12 @@ func _lire_modeles() -> void:
 				if x[1].ETAGES.has(t):
 					l.append(camp.village.refait(t, x[0]).merged(x[1].ETAGES[t], true))
 		for nom in [NAVIRE, VOILURE, AILES] + Foire.modeles():
+			_maille(nom)
+	if camp.village.age >= 5:
+		l += Age5.BATS.values()
+		for t in Age5.IMMEUBLES:
+			l.append(camp.village.refait(t, 5).merged(Age5.IMMEUBLES[t], true))
+		for nom in [GALION, GALION_VOILURE, MINERAI, CHARBON]:
 			_maille(nom)
 	for info in l:
 		if not info.has("modele"):
@@ -249,8 +265,12 @@ func changer_d_age() -> void:
 		l.clear()
 	_lire_modeles()
 	_nouveaux()
+	if Village.fer:   # les mêmes rochers donnent maintenant du minerai
+		for g in camp.monde.gisements.values():
+			if g.genre == "pierre" and _objets.has(g.n):
+				_objets[g.n].mesh = _maille(MINERAI)
 	for b in camp.village.batiments.values():
-		if Age2.FORMES.has(b.type) or Age3.FORMES.has(b.type) or Age4.FORMES.has(b.type) or b.get("halle", false):
+		if [Age2, Age3, Age4, Age5].any(func(a): return a.FORMES.has(b.type)) or b.get("halle", false):
 			_batis[b.n].etape = -1
 			_edifier(b)
 	_projet_type = ""
@@ -646,6 +666,8 @@ func tout_tondre() -> void:
 		tondre(b.pos, camp.village.cotes(b))
 	for c in camp.village.routes.mailles:
 		tondre(camp.monde.centre(c), Vector2.ONE * Monde.PAS * 1.5)
+	for q in camp.village.royaume.charbon:
+		tondre(q, Vector2.ONE * VEINE)
 	if _repaire_la():
 		tondre(camp.combat.repaire.pos, Vector2.ONE * Repaire.EMPRISE)
 
@@ -665,6 +687,8 @@ func _tondre_carre(ici: Vector2i) -> void:
 		var d: Vector2 = (e.pos - coin - Vector2.ONE * PRE * 0.5).abs()
 		if maxf(d.x, d.y) < PRE * 0.5 + 9.0:
 			sous.append([e.pos, camp.village.etendue(Age2.BATIMENTS[e.type], e.tour)])   # tout le terrain, jusqu'au bord
+	for q in camp.village.royaume.charbon:
+		sous.append([q, Vector2.ONE * VEINE])
 	if _repaire_la():
 		sous.append([camp.combat.repaire.pos, Vector2.ONE * Armee.DEMI])
 	var terre: Dictionary = routes.sans_herbe(coin, PRE)
@@ -692,7 +716,7 @@ func _tondre_carre(ici: Vector2i) -> void:
 func _ressources() -> void:
 	var bacs := {}
 	var baies := _maille("BUISSON_BAIES")
-	var pierre := _maille("PIERRE")
+	var pierre := _maille(MINERAI if Village.fer else "PIERRE")
 	_arbre0 = _arbre(camp._tree0)
 	_arbre1 = _arbre(camp._tree1)
 	for g in camp.monde.gisements.values():
@@ -724,6 +748,14 @@ func _ressources() -> void:
 			_arbres[g.n] = [pres.multimesh, loin.multimesh, i, b[1][i], b[2][i]]
 			if g.reste <= g.max - TOMBE_A:
 				_abattre(g, true)
+
+
+## Les gisements de charbon que les Sciences ont marqués.
+func _veiner() -> void:
+	for q in camp.village.royaume.charbon:
+		if not _veines.any(func(v): return Vector2(v.position.x, v.position.z).distance_to(q) < 1.0):
+			_veines.append(_poser(_maille(CHARBON), q, q.x, 1.5))
+			tondre(q, Vector2.ONE * VEINE)
 
 
 ## L'arbre bascule, à l'opposé du camp ; il reste une souche.
@@ -916,8 +948,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			tondre(d.b.pos, camp.village.cotes(d.b))
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
 			for b in camp.village.batiments.values():
-				if (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES].any(func(f): return f.get(b.type, {}).get("demande2", "") == d.code) \
-						or d.code == "4A4" and b.get("refait", 0) > 0 and Age4.ETAGES.has(b.type):
+				if (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES, Age5.FORMES].any(func(f): return d.code in Village.clefs(f.get(b.type, {}))) \
+						or d.code == "4A4" and b.get("refait", 0) > 0 and Age4.ETAGES.has(b.type) or d.code == "5D2" and b.get("refait", 0) == 5 and Age5.IMMEUBLES.has(b.type):
 					_batis[b.n].etape = -1
 					_edifier(b)
 			_projet_type = ""
@@ -926,6 +958,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			for g in camp.monde.gisements.values():
 				if g.genre == "poisson" and not _objets.has(g.n):
 					_objets[g.n] = _banc(g)
+		"charbon":
+			_veiner()
 		"mort", "quitte":
 			if quoi == "mort":
 				_tomber(_figures, d.p.n)
@@ -1268,11 +1302,11 @@ func _atteler(p, dt: float) -> void:
 func _caravanes(dt: float) -> void:
 	for n in _convois.keys():
 		if not camp.village.convois().any(func(c): return c.n == n):
-			if _convois[n].has("voile"):
+			if _convois[n].has("voiles"):
 				_convois[n].noeud.queue_free()
 				_convois.erase(n)
 				continue
-			for x in [_convois[n].marchand, _convois[n].chars[0].noeud, _convois[n].chars[1].noeud]:
+			for x in [_convois[n].marchand] + _convois[n].chars.map(func(o): return o.noeud):
 				x.queue_free()
 			_convois.erase(n)
 	foire.montrer()
@@ -1283,7 +1317,10 @@ func _caravanes(dt: float) -> void:
 		if not _convois.has(c.n):
 			var f := Corps.Figure.new(c.n % 2 == 0, c.n + 40, camp.village.age)
 			add_child(f)
-			_convois[c.n] = {"marchand": f, "chars": [_chariot(true), _chariot(true)]}
+			var seul: bool = c.get("genre", "") == "explorateur"   # à cheval, sans marchandises
+			if seul:
+				f.equiper("explorateur")
+			_convois[c.n] = {"marchand": f, "chars": [] if seul else [_chariot(true), _chariot(true)]}
 			for x in _convois[c.n].chars:
 				x["pos"] = Vector2.INF
 		var v: Dictionary = _convois[c.n]
@@ -1301,44 +1338,55 @@ func _caravanes(dt: float) -> void:
 			devant = x.pos
 
 
-## Un navire marchand : à quai ; en route, le mât couché sous les ponts.
+## Un navire marchand ou un galion : à quai ; en route, les mâts couchés sous les ponts.
 func _voguer(c: Dictionary, dt: float) -> void:
+	var galion: bool = c.get("genre", "") == "galion"
 	if not _convois.has(c.n):
 		var n := Node3D.new()
 		add_child(n)
-		var o := {"noeud": n, "voile": MeshInstance3D.new(), "couche": 0.0, "cap": c.cap}
+		var o := {"noeud": n, "voiles": [], "couche": 0.0, "cap": c.cap}
 		var coque := MeshInstance3D.new()
-		coque.mesh = _maille(NAVIRE)
+		coque.mesh = _maille(GALION if galion else NAVIRE)
 		n.add_child(coque)
-		o.voile.mesh = _maille(VOILURE)
-		o.voile.position = PIED_DU_MAT
-		n.add_child(o.voile)
+		for m in MATS_GALION if galion else [[PIED_DU_MAT, 1.0]]:
+			var voile := MeshInstance3D.new()
+			voile.mesh = _maille(GALION_VOILURE if galion else VOILURE)
+			voile.position = m[0]
+			voile.scale = Vector3.ONE * m[1]
+			n.add_child(voile)
+			o.voiles.append(voile)
 		_convois[c.n] = o
 	var v: Dictionary = _convois[c.n]
 	v.noeud.visible = c.etat != "loin"
 	var pos: Vector2 = c.pos
 	var cap: float = c.cap
 	if c.etat == "charge" and camp.village.batiments.has(c.m):   # près du quai, chacun à sa place
-		var rang: int = camp.village.cite.du_marche(c.m).find(c)
-		if not _mouillages.has(c.m):
-			var l := []
-			for k in Age4.NAVIRES:
-				var m: Array = camp.monde.mouillage(camp.village.quai(camp.village.batiments[c.m]), LONG_NAVIRE, l)
-				if not m.is_empty():
-					l.append(m)
-			_mouillages[c.m] = l
-		if rang < _mouillages[c.m].size():
-			pos = _mouillages[c.m][rang][0]
-			cap = _mouillages[c.m][rang][1]
+		var place := _au_mouillage(c, galion)
+		if not place.is_empty():
+			pos = place[0]
+			cap = place[1]
 	v.cap = lerp_angle(v.cap, cap, 1.0 - exp(-2.5 * dt))
 	var ou := Vector3(pos.x, camp.WATER_Y + sin(_t * 0.9 + c.n) * 0.05, pos.y)
-	v.noeud.position = ou if v.noeud.position.distance_to(ou) > 14.0 else v.noeud.position.lerp(ou, 1.0 - exp(-3.0 * dt))
+	v.noeud.position = ou if v.noeud.position.distance_to(ou) > 30.0 else v.noeud.position.lerp(ou, 1.0 - exp(-3.0 * dt))
 	v.noeud.rotation = Vector3(sin(_t * 0.7 + c.n) * 0.012, v.cap, sin(_t * 0.8 + c.n * 2.0) * 0.025)
 	var pont := false
 	for k in range(-2, 5) if c.etat != "charge" else []:
 		pont = pont or camp.monde.ponts.has(camp.monde.maille(c.pos + Vector2(sin(v.cap), cos(v.cap)) * 2.6 * k))
 	v.couche = move_toward(v.couche, 1.0 if pont else 0.0, dt * 0.9)
-	v.voile.rotation.x = -v.couche * 1.35
+	for voile in v.voiles:
+		voile.rotation.x = -v.couche * 1.35
+
+
+## Où ce navire attend, près de son chantier naval : les marchands d'abord, puis les galions, plus au large.
+func _au_mouillage(c: Dictionary, galion: bool) -> Array:
+	if not _mouillages.has(c.m):
+		var quai: Vector2 = camp.village.quai(camp.village.batiments[c.m])
+		var l := []
+		for k in Age4.NAVIRES + Age5.GALIONS:
+			l.append(camp.monde.mouillage(quai, LONG_NAVIRE if k < Age4.NAVIRES else LONG_GALION, l.filter(func(m): return not m.is_empty())))
+		_mouillages[c.m] = l
+	var rang: int = camp.village.cite.flotte(c.m, "galion" if galion else "").find(c)
+	return _mouillages[c.m][rang + (Age4.NAVIRES if galion else 0)] if rang >= 0 else []
 
 
 ## Le chariot vient à cette distance derrière ce point et tourne avec retard, comme une remorque.

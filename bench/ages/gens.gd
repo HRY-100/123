@@ -25,9 +25,10 @@ const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true],
 const RACINES := ["Ag", "Bel", "Dar", "En", "Gor", "Hal", "Ir", "Jen", "Kel", "Lun", "Mar", "Nor", "Or", "Pel", "Ran", "Sel", "Tor", "Ul", "Var", "Yen", "Zel", "Bran", "Ten", "Sor", "Mil", "Ket"]
 const MODES := ["recolter", "cultiver", "elever"]                 # travaux où l'on rapporte une charge
 const SOUCIS := ["impossible", "epuise", "complet", "plein", "inactif"]
-const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer"}   # ce que l'on fait à ce bâtiment
+const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer", "manufacture_tissus": "fabriquer"}   # ce que l'on fait à ce bâtiment
 const OUVRAGES := {"poterie": ["Va à la poterie", "Façonne une poterie"], "tissage": ["Va tisser", "Tisse"],   # en y allant, puis en y travaillant
-	"echoppe": ["Va à l'atelier", "Travaille le bois et la pierre"], "imprimerie": ["Va à l'imprimerie", "Imprime un livre"]}
+	"echoppe": ["Va à l'atelier", "Travaille le bois et la pierre"], "imprimerie": ["Va à l'imprimerie", "Imprime un livre"],
+	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"]}
 
 
 class Personne extends RefCounted:
@@ -75,8 +76,8 @@ class Personne extends RefCounted:
 	func obeit() -> bool:               # elle se dirige
 		return habitant == 0 or prete > 0.0
 
-	func dedans() -> bool:              # chez elle ou au château, porte fermée
-		return etat == "travail" and ordre.get("type", "") in ["chez", "abriter"]
+	func dedans() -> bool:              # chez elle, au château ou dans une manufacture, porte fermée
+		return etat == "travail" and (ordre.get("type", "") in ["chez", "abriter"] or ordre.get("dedans", false))
 
 
 var monde: Monde
@@ -636,17 +637,20 @@ func occupes(n: int, type: String) -> int:
 	return gens.filter(func(q): return q.ordre.get("la", false) and q.ordre.type == type and q.bat() == n).size()
 
 
-func _places_max(type: String) -> int:
-	return {"cultiver": village.par_parcelle(), "elever": 4, "fabriquer": Age2.PAR_ATELIER, "abriter": Age4.ABRI}.get(type, 999)
+func _places_max(type: String, b: Dictionary) -> int:
+	return {"cultiver": village.par_parcelle(), "elever": 4, "fabriquer": village.par_atelier(b), "abriter": Age4.ABRI}.get(type, 999)
 
 
 func _approcher_batiment(p: Personne, b: Dictionary) -> void:
 	var type: String = p.ordre.type
 	var autres := _attaches(b, type, p)
 	var q := Vector2.INF
-	if autres.size() < _places_max(type) and type == "abriter":
+	var dedans: bool = type == "abriter" or (type == "fabriquer" and village.grand(b))
+	if type == "fabriquer":
+		p.ordre.dedans = dedans
+	if autres.size() < _places_max(type, b) and dedans:
 		q = monde.point_libre(village.zones.porte(b), monde.zone(p.pos))
-	elif autres.size() < _places_max(type):
+	elif autres.size() < _places_max(type, b):
 		q = village.place(b, p.pos, autres.map(func(o): return o.place).filter(func(o): return o != Vector2.INF), monde.zone(p.pos), type == "cultiver")
 	if q == Vector2.INF:   # complet : le même travail, à côté
 		if p.obeit():
@@ -670,7 +674,7 @@ func _autre_batiment(p: Personne, sauf: Dictionary) -> void:
 	for b in village.batiments.values():
 		if b.n == sauf.n or b.pos.distance_to(sauf.pos) > CHERCHE:
 			continue
-		var bon: bool = not b.fini if type == "batir" else village.en_service(b) and b.get("chez", 0) == 0 and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type)
+		var bon: bool = not b.fini if type == "batir" else village.en_service(b) and b.get("chez", 0) == 0 and b.type == sauf.type and _attaches(b, type, p).size() < _places_max(type, b)
 		if bon and (mieux.is_empty() or b.pos.distance_to(p.pos) < mieux.pos.distance_to(p.pos)):
 			mieux = b
 	if mieux.is_empty():
@@ -1052,9 +1056,9 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		return
 	if p.ordre.type == "fabriquer":
 		_regarder(p, b.pos, dt)
-		p.temps = minf(p.temps + dt * village.cite.ferveur(b.pos) / Age2.FABRIQUER_S, 1.0)
-		if p.temps >= 1.0 and village.fabriquer(b):   # sinon elle attend, l'ouvrage prêt
-			p.temps = 0.0
+		p.temps += dt * village.cite.ferveur(b.pos) * village.rendement(b) / Age2.FABRIQUER_S
+		if p.temps >= 1.0:              # sans matières, elle attend, l'ouvrage prêt
+			p.temps = p.temps - 1.0 if village.fabriquer(b) else 1.0
 		return
 	var champ: bool = b.type == "parcelles"
 	if not champ:
@@ -1118,7 +1122,7 @@ func _vider(p: Personne) -> void:
 			_dire("depot", {"p": p, "res": Monde.RES_NOURRITURE, "combien": garde, "garde": garde})
 	elif p.charge > 0:
 		var res: String = Monde.GENRES[p.porte].res
-		var n := roundi(village.moudre(p.charge)) if p.porte == "grain" else p.charge
+		var n: int = village.transformer(p.porte, p.charge)
 		var garde: int = village.garder(res, n)
 		if garde < n:   # la réserve est pleine
 			_dire("plein", {"p": p})
@@ -1405,7 +1409,7 @@ func activite(p: Personne) -> String:
 			"elever": return "Soigne les bêtes" if p.etat == "travail" else "Va " + ("à la ferme" if village.forme("ferme").nom.begins_with("Ferme") else "à l'enclos")
 			"chariot": return "Ramène le chariot" if p.chariot else "Va prendre un chariot"
 			"fabriquer":
-				var dit: Array = OUVRAGES.get(b.get("type", ""), OUVRAGES.tissage)
+				var dit: Array = OUVRAGES.get("manufacture" if not b.is_empty() and village.grand(b) else b.get("type", ""), OUVRAGES.tissage)
 				if p.etat != "travail":
 					return dit[0]
 				return "Attend " + village.manque_atelier(b) if p.temps >= 1.0 and not b.is_empty() else dit[1]
@@ -1415,9 +1419,9 @@ func activite(p: Personne) -> String:
 				return {"preparer": "Prépare le champ", "pousse": "Attend la récolte", "mure": "Récolte le grain"}[b.phase]
 	if p.genre() == "poisson" and (p.bateau > 0 or p.embarque > 0):
 		return "Va prendre un bateau" if p.bateau == 0 else ("Pêche en bateau" if p.etat == "travail" else "Va pêcher en bateau")
-	return {"arbre": "Coupe du bois", "baies": "Cueille des baies", "pierre": "Ramasse de la pierre", "poisson": "Pêche",
+	return {"arbre": "Coupe du bois", "baies": "Cueille des baies", "pierre": "Extrait du minerai de fer" if Village.fer else "Ramasse de la pierre", "poisson": "Pêche",
 		"viande": "Prend la viande"}.get(p.genre(), "") if p.etat == "travail" else {"arbre": "Va couper du bois", "baies": "Va cueillir des baies",
-		"pierre": "Va ramasser de la pierre", "poisson": "Va pêcher", "viande": "Va chercher la viande"}.get(p.genre(), "")
+		"pierre": "Va extraire du minerai" if Village.fer else "Va ramasser de la pierre", "poisson": "Va pêcher", "viande": "Va chercher la viande"}.get(p.genre(), "")
 
 
 # --- Sauvegarde --------------------------------------------------------------------------

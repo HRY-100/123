@@ -199,6 +199,8 @@ _NOUVEAUX = {
     "cuivre": ((0.56, 0.20, 0.075), 0.35, 0.8, None, None, 1.0),
     "minerai": ((0.045, 0.16, 0.085), 0.75, 0.0, None, "roche", 1.2),   # malachite, verte
     "guede": ((0.012, 0.045, 0.16), 0.9, 0.0, None, None, 1.0),   # Âge III : la teinture bleue des pillards
+    "minerai_fer": ((0.30, 0.105, 0.052), 0.86, 0.0, None, "roche", 2.4),   # Âge V : la rouille du minerai de fer
+    "charbon": ((0.016, 0.016, 0.019), 0.42, 0.0, None, None, 1.0),   # Âge V : charbon de terre, noir et luisant
 }
 for _k, (_nom, (_c, _r, _m, _e, _motif, _pave)) in enumerate(_NOUVEAUX.items()):
     commun.MATERIAUX[_nom] = (_c, _r, _m, _e)

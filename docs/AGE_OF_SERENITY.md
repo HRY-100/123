@@ -1110,7 +1110,7 @@ Essai : `outils/tests/test_environnement.gd`, en six parties (situations, outils
 
 **Pas encore là** : les Âges VI à XII, qui s'ajouteront à la fenêtre en arrivant dans le jeu. La durée de la série et la fluidité n'ont pas été mesurées sur le PC du propriétaire.
 
-## 31. Le passage à l'Âge V (commencé à la demande du propriétaire le 27 décembre 2026)
+## 31. Le passage à l'Âge V (validé par le propriétaire le 28 décembre 2026)
 
 Les conditions, la recherche, les trois monuments et la transformation rue par rue sont ceux que le propriétaire a validés (`docs/ARBRE_DES_AGES.md`).
 Ce qui suit marqué [PI] n'y était pas chiffré.
@@ -1163,5 +1163,74 @@ Fichiers : `bench/ages/age5.gd` (nombres), `village.gd`, `commerce.gd` (comptes)
 
 Vérifié ici, sans carte graphique : la série entière, 3 761 contrôles, sans échec, en 8 min 56 s ; 57 défauts mis exprès dans des copies, tous vus par le nouvel essai.
 
-**Pas encore là** : les évolutions et les bâtiments propres à l'Âge V, les contrats de la Bourse, la zone industrielle, l'armée de l'Âge V, l'Âge VI. La ville d'essai a été bâtie par un
-programme : personne n'a encore joué cet âge à la main du début à la fin.
+Les évolutions et les bâtiments de l'Âge V sont dans la partie 32. La ville d'essai a été bâtie par un programme : personne n'a encore joué cet âge à la main du début à la fin.
+
+## 32. La ville de l'Âge V (commencée à la demande du propriétaire le 28 décembre 2026, à valider)
+
+Les douze évolutions civiles et les bâtiments civils de `docs/ARBRE_DES_AGES.md` : noms, lieux, demandes, tailles et effets sont ceux du document. Ce qui est marqué [PI] n'y était pas
+chiffré : ce sont mes propositions.
+
+![La ville](ages/ville5_large.jpg)
+![La Manufacture royale](ages/ville5_manufacture.jpg)
+![La manufacture de tissus](ages/ville5_tissus.jpg)
+![Navires et galions au Grand arsenal naval](ages/ville5_galions.jpg)
+![Les immeubles de brique](ages/ville5_immeubles.jpg)
+![La banque et ce qu'elle prête](ages/ville5_banque.jpg)
+![L'explorateur part à cheval](ages/ville5_explorateur.jpg)
+![Un gisement de charbon](ages/ville5_charbon.jpg)
+![L'arbre des évolutions](ages/ville5_arbre.jpg)
+
+| Évolution | Où | Demande | Prix | Ce qu'elle change |
+|---|---|---|---|---|
+| Sciences | hôtel de ville | rien | 600 pièces, 300 fer | la forge devient Fonderie royale : deux fois plus de fer ; le charbon est marqué sur la carte |
+| Mécanismes | hôtel de ville | rien | 600 pièces, 300 fer | les ateliers produisent moitié plus |
+| Production manufacturière | hôtel de ville | rien | 1 200 pièces, 600 fer | la manufacture de tissus ; avec les Mécanismes, l'atelier devient Manufacture royale : 10 ouvriers font comme 20 artisans |
+| Rotation des cultures | hôtel de ville | rien | 600 pièces, 300 fer | récolte + 25 % ; une ferme suffit pour trois maisons au lieu de deux [PI] |
+| Cartographie | hôtel de ville | rien | 600 pièces, 300 fer | l'explorateur |
+| Construction navale | Grand arsenal naval | Cartographie, Navigation de l'Âge IV | 1 200 pièces, 600 fer | le galion |
+| Métiers à tisser améliorés | manufacture de tissus | rien | 600 pièces, 300 fer | deux fois plus de tissus |
+| Administration | hôtel de ville | rien | 600 pièces, 300 fer | l'intendance ; dans chaque zone, 3 chantiers et 3 rues à la fois au lieu d'un |
+| Fiscalité | intendance | Lois et fiscalité | 600 pièces, 300 fer | impôts + 50 % |
+| Banque et crédit | banque | rien | 600 pièces, 300 fer | l'emprunt |
+| Navigation | Grand arsenal naval | Navigation de l'Âge IV | 300 pièces, 150 fer | navires et galions 50 % plus rapides |
+| Immeubles de brique | hôtel de ville | rien | 600 pièces, 300 fer | un étage de brique : moitié plus d'habitants par maison |
+
+| Bâtiment | Prix [PI] | Ce qu'il fait |
+|---|---|---|
+| Fonderie royale | ne se bâtit pas | la forge le devient avec les Sciences, au même endroit, avec ses recherches |
+| Manufacture royale | ne se bâtit pas, ou 300 bois, 300 fer | l'atelier le devient avec les Mécanismes et la Production manufacturière ; dix places, à l'intérieur ; garde 400 biens de plus [PI] |
+| Manufacture de tissus | 300 bois, 250 fer | dix places ; un tissu pour 10 de nourriture (le lin et la laine) [PI], vendu 4 fois plus cher |
+| Grand arsenal naval | ne se bâtit pas, ou 400 bois, 250 fer | le chantier naval le devient dès l'Âge V ; deux navires et deux galions au plus [PI] |
+| Intendance | 200 bois, 350 fer | perçoit l'impôt comme un bâtiment civique ; quatre intendants |
+| Banque | 150 bois, 400 fer | prête des pièces ; quatre banquiers |
+
+- **Le fer** : à l'Âge V, le compteur de pierre devient celui du fer, comme le dit l'arbre. Votre pierre devient autant de fer, les rochers deviennent des affleurements de minerai, et tout ce
+  qui coûtait de la pierre coûte du fer.
+- **Le charbon** [PI] : jusqu'à trois gisements, de 60 à 260 m du centre, toujours les mêmes sur une carte. Une terre sur cinq n'en a pas : ce sera le rôle des contrats de la Bourse. On ne bâtit
+  pas dessus ; il attend les mines de l'Âge VI.
+- **L'explorateur** [PI] : 200 nourriture et 150 pièces, à l'hôtel de ville. Il part à cheval et revient avec une région : Valdora, puis Merakis, puis Iskande. Un seul à la fois.
+- **Le galion** [PI] : 800 bois et 600 pièces. Il ne va que dans un port trouvé par l'explorateur, à 4, 6 ou 8 jours de mer, et rapporte trois fois ce qu'un navire marchand y gagnerait : 4 500
+  pièces à Valdora avec les Réseaux marchands. Ses trois mâts se couchent sous les ponts.
+- **L'emprunt** [PI] : trois mois de revenus, soit trois jours de jeu d'impôt et de commerce, 300 pièces au moins. Il se rend tout seul en six jours, un dixième en plus. Si la caisse est vide, le
+  reste attend : jamais de réserve négative. Un seul emprunt à la fois.
+- **Les immeubles** : les fermes n'en ont pas [PI]. Une maison loge 45 personnes au lieu de 30. Aucune maison ne brûle encore dans le jeu : la moitié de l'effet qui parle d'incendie n'a donc rien à
+  empêcher pour l'instant, et la note de l'évolution le dit.
+- Le menu « Bâtir » a une page de plus, « Manufactures et finances ». L'arbre commence par l'Âge V, Gestion compte 73 évolutions, l'aide explique l'explorateur, les galions et l'emprunt.
+- L'environnement de test bâtit la ville complète de l'Âge V, et peut faire découvrir une région à la demande.
+- Sauvegarde au format 17. Une ville d'avant se rouvre sans charbon, sans région et sans emprunt.
+
+**Corrigé en chemin**
+
+- Deux navires au même quai se chevauchaient, dès l'Âge IV. Chacun a maintenant sa place, à 5 m au moins des autres.
+- Un artisan perdait un peu de temps après chaque objet fini : ce reste compte maintenant pour le suivant.
+- « Hors du territoire » parlait du centre administratif à tous les âges ; le message nomme maintenant le bâtiment de l'âge.
+- Les menus ne proposent plus rien d'un âge à venir : au chantier naval de l'Âge IV, les galions seraient apparus grisés.
+
+Fichiers : `bench/ages/age5.gd` (nombres), `royaume.gd` (charbon, régions, emprunt), `village.gd`, `cite.gd`, `gens.gd`, `rues.gd`, `zones.gd`, `monde.gd` (règles), `dessin.gd`, `corps.gd`, `ordres.gd`,
+`hud.gd`, `arbre.gd`, `gestion_camp.gd`, `plan_camp.gd`, `passage.gd`, `fenetres.gd` (écran). Modèles : `outils/blender/ages/age05_batir.py`. Essai : `outils/tests/test_ville5.gd`, en huit parties
+(donnees, fer, ateliers, mers, tresor, immeubles, menus, sauver).
+
+Vérifié ici, sans carte graphique : la série entière, 3 901 contrôles, sans échec, en 9 min 18 s ; 72 défauts mis exprès dans des copies, 70 vus au premier passage, tous vus après avoir durci deux
+contrôles. Pas mesuré : la fluidité sur le PC du propriétaire. La ville d'essai a été bâtie par un programme : personne n'a encore joué cet âge à la main du début à la fin.
+
+**Pas encore là** : l'armée de l'Âge V (armes à feu, artillerie, forteresse), la zone industrielle et sa Grande commande, les contrats de la Bourse, le passage à l'Âge VI.

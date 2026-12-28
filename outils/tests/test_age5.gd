@@ -5,7 +5,6 @@ extends "res://outils/tests/test_commerce.gd"
 ## texte|conditions|comptes|passer|rues|ecran|garder|accueil
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_age5_*.json.
 
-const Age5 := preload("res://bench/ages/age5.gd")
 const Essai := preload("res://bench/ages/essai.gd")
 const OBLIGE5 := ["Savoirs de la ville", "Monuments", "Commerce"]
 const CHOIX5 := ["Imprimerie", "Navigation", "Poudre", "Moulin"]
@@ -271,19 +270,21 @@ func _passer() -> void:
 	var places: Array = v.batiments.values().map(func(b): return [b.n, b.type, b.pos, b.fait, b.tour])
 	var qui: Array = g.map(func(p): return [p.nom, p.pos, p.femme, p.habitant, p.poste, p.arme])
 	var stock: Dictionary = c.gens.stock.duplicate()
-	var dire := func(): return [v.logements(), v.habitants(), v.cadence("arbre"), v.routes.mailles.size(), v.degats(), v.plafond(), z.part, v.territoire(), v.population_max(), v.types(), co.benefice()]
+	var dire := func(): return [v.logements(), v.habitants(), v.cadence("arbre"), v.routes.mailles.size(), v.degats(), v.plafond(), z.part, v.territoire(), v.population_max(), co.benefice()]
 	var avant: Array = dire.call()
 	var autres := {}
-	for x in v.types():
+	var types: Array = v.types()
+	for x in types:
 		autres[x] = v.forme(x).nom
 	check("les noms d'avant", [v.infos(t).nom, v.forme("grenier").nom, v.forme("halle").nom] == ["Bâtiment administratif", "Moulin", "Grande Halle"], str([v.infos(t).nom, v.forme("grenier").nom, v.forme("halle").nom]))
 	v._passer()
 	check("l'Âge V : toujours une ville, dirigée de l'hôtel de ville", v.age == 5 and [v.lieu(), v.du_lieu(), v.le_lieu(), v.maison(), v.de_la_maison(), v.a_la_maison()] == ["ville", "de la ville", "la ville", "l'hôtel de ville", "de l'hôtel de ville", "à l'hôtel de ville"], str([v.lieu(), v.maison(), v.de_la_maison(), v.a_la_maison()]))
 	check("les mêmes bâtiments, aux mêmes places, et les mêmes réserves", v.batiments.values().map(func(b): return [b.n, b.type, b.pos, b.fait, b.tour]) == places and c.gens.stock == stock)
 	check("les évolutions connues le restent, aucune n'est donnée", v.acquis.keys() == savait)
-	check("trois bâtiments changent de nom", [v.infos(t).nom, v.forme("grenier").nom, v.forme("halle").nom] == ["Hôtel de ville", "Ferme royale", "Bourse"])
-	check("tous les autres gardent le leur", autres.keys().all(func(x): return x in ["tente", "grenier", "halle", "marche"] or v.forme(x).nom == autres[x]), str(autres.keys().filter(func(x): return v.forme(x).nom != autres[x])))
-	check("logements, habitants, travail, routes, réserve, part, bâtiments possibles et comptes ne changent pas", dire.call() == avant, "%s\n%s" % [avant, dire.call()])
+	check("quatre bâtiments changent de nom", [v.infos(t).nom, v.forme("grenier").nom, v.forme("halle").nom, v.forme("chantier_naval").nom] == ["Hôtel de ville", "Ferme royale", "Bourse", "Grand arsenal naval"])
+	check("tous les autres gardent le leur", autres.keys().all(func(x): return x in ["tente", "grenier", "halle", "marche", "chantier_naval"] or v.forme(x).nom == autres[x]), str(autres.keys().filter(func(x): return v.forme(x).nom != autres[x])))
+	check("logements, habitants, travail, routes, réserve, part et comptes ne changent pas", dire.call() == avant, "%s\n%s" % [avant, dire.call()])
+	check("trois bâtiments de plus à poser", v.types().filter(func(x): return not x in types) == Age5.BATS.keys() and types.all(func(x): return x in v.types()), str(v.types().filter(func(x): return not x in types)))
 	check("la Ferme royale moud toujours, la Bourse tient toujours les foires", v.sait("4B2") and z.refuse("foire") == "" and v.actifs("grenier").size() > 0 and v.actifs("halle").size() == 1, z.refuse("foire"))
 	check("chacun a un descendant, au même endroit, dans la même maison, au même travail, avec la même arme", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4] and g[i].arme == qui[i][5]))
 	check("des prénoms de la Renaissance, tous différents", g.all(func(p): return Age5.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g).left(300))
@@ -447,7 +448,8 @@ func _ecran() -> void:
 	var une_fois := {}
 	for n in cartes:
 		une_fois[n] = true
-	check("l'arbre : les trois bâtiments de l'Âge V d'abord, puis les autres âges, chacun une fois", cartes.size() == une_fois.size() and cartes.slice(0, 3) == ["Hôtel de ville", "Ferme royale", "Bourse"] and [Age4, Age3, Age2].all(func(A): return A.EVOS.values().all(func(e): return une_fois.has(e[0]))) and not une_fois.has("Grande Halle") and "Âge V · Bâtiments" in textes(c.hud.arbre), "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 5)])
+	var neuves: Array = Age5.EVOS.values().map(func(e): return e[0])
+	check("l'arbre : les évolutions de l'Âge V d'abord, ses bâtiments, puis les autres âges, chacun une fois", cartes.size() == une_fois.size() and cartes.slice(0, neuves.size()).all(func(n): return n in neuves) and ["Hôtel de ville", "Ferme royale", "Bourse", "Grand arsenal naval", "Banque"].all(func(n): return cartes.find(n) in range(neuves.size(), neuves.size() + 9)) and [Age4, Age3, Age2].all(func(A): return A.EVOS.values().all(func(e): return une_fois.has(e[0]))) and not une_fois.has("Grande Halle") and "Âge V · Bâtiments" in textes(c.hud.arbre), "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 5)])
 	await touche(KEY_ESCAPE)
 	for f in ["aide", "pause"]:
 		c.hud.get(f).ouvrir()
@@ -498,7 +500,7 @@ func _garder() -> void:
 	garnir()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 16 and Fichier.AGES == 5 and Fichier.age(Fichier.lire()) == 5)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 17 and Fichier.AGES == 5 and Fichier.age(Fichier.lire()) == 5)
 	attendre(func(): return v.rues.faites >= 1, JOUR * 5.0, 1.0)   # la première rue de fermes, avant les autres zones
 	c.avancer(10.0)
 	v.rues.pause = true

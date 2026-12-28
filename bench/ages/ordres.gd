@@ -9,6 +9,7 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Village := preload("res://bench/ages/village.gd")
@@ -44,6 +45,11 @@ var _montre := ""
 var _bati := false                   # l'orbite des constructions est demandée
 
 
+## Le signe d'une ressource ; dès l'Âge V, celui du fer à la place de la pierre.
+static func signe(r: String) -> String:
+	return "fer" if r == "pierre" and Village.fer else SIGNES[r]
+
+
 static func prix_texte(prix: Dictionary) -> String:
 	return ", ".join(prix.keys().map(func(r): return "%s %s" % [Village.milliers(prix[r]), Village.nom_res(r, prix[r])]))
 
@@ -73,7 +79,7 @@ func monter() -> void:
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
-	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU, Age4.MENU][mini(camp.village.age, 4) - 1]
+	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU, Age4.MENU, Age5.MENU][mini(camp.village.age, 5) - 1]
 	for k in pages.size():
 		for type in pages[k][1]:
 			_case(BATIR, func(): return camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type), "", k)
@@ -114,7 +120,7 @@ func _prix_route() -> String:
 	var pierre: int = camp.village.routes.pierre()
 	if pierre == 0:
 		return "Elle est gratuite à l'Âge I."
-	return "%d pierre tous les 2 m." % pierre + (" Sur l'eau, un pont droit de %d m au plus : %s de plus tous les 2 m." % [int(Age3.PONT_MAX), Village.dire_prix(Age3.PONT)] if camp.village.sait("3D1") else "")
+	return "%d %s tous les 2 m." % [pierre, Village.nom_res("pierre")] + (" Sur l'eau, un pont droit de %d m au plus : %s de plus tous les 2 m." % [int(Age3.PONT_MAX), Village.dire_prix(Age3.PONT)] if camp.village.sait("3D1") else "")
 
 
 func _outil(i: int) -> void:
@@ -307,13 +313,16 @@ func _refaire(cle: String) -> void:
 			for code in _cherche_ici(b.type, n):
 				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), int(b.type == "marche"))
 	for code in Age2.COMMANDES if camp.village.age > 1 else {}:
-		if Age2.COMMANDES[code].lieu == b.type and code != "famille":
+		# « 5B1 » : rien des âges à venir n'est proposé
+		if Age2.COMMANDES[code].lieu == b.type and code != "famille" and int(str(Age2.COMMANDES[code].demande).left(1)) <= camp.village.age:
 			_recherche(b, code, Age2.COMMANDES[code].court, int(b.type == "marche"))
 	if camp.village.age > 2:
 		var est_halle: bool = b.get("halle", false)
 		for p in Age3.POUVOIRS:
 			if Age3.ZONES[Age3.POUVOIRS[p].zone].monument == ("halle" if est_halle else b.type):
 				_pouvoir(p, pages.size() - 1 if est_halle else 0)
+	if b.type == "banque":
+		_preter(b)
 	if b.type == "tente" and Village.SUIVANT.has(camp.village.age):
 		_recherche(b, Age2.PASSAGE, "Passer à\nl'" + str(Village.SUIVANT[camp.village.age]), PARTOUT)
 	if not pages.is_empty():
@@ -357,6 +366,19 @@ func _pouvoir(quoi: String, page := 0) -> void:
 		func(): return "verrou" if z.attend(info.zone) != "" else ("pauvre" if z.refuse(quoi) != "" else ""),
 		func(): return "%s\n%s\nUne fois tous les %d jours%s" % [info.nom, info.sert, int(Age3.POUVOIR_J), "\n" + z.refuse(quoi) if z.refuse(quoi) != "" else ""], func(): return {}, quoi, page)
 	_toutes[-1].signe = info.icone
+
+
+## L'emprunt de la banque : ce qu'elle prête en ce moment, et ce qu'il faudra rendre.
+func _preter(b: Dictionary) -> void:
+	var r = camp.village.royaume
+	_case(RECHERCHER, func(): return "Emprunter\n%s pièces" % Village.milliers(r.offre()),
+		func():
+			if not r.emprunter(b):
+				hud.dire(r.refuse_emprunt(b) + "."),
+		func(): return "verrou" if not camp.village.sait("5C3") else ("pauvre" if r.refuse_emprunt(b) != "" else ""),
+		func(): return "Emprunter %s pièces\nTrois mois de revenus, tout de suite ; un mois dure un jour de jeu.\nOn rend %s pièces en %d jours, prises dans la caisse. Un seul emprunt à la fois.%s" % [Village.milliers(r.offre()), Village.milliers(r.a_rendre(r.offre())), int(Age5.RENDRE_J),
+			"\n" + r.refuse_emprunt(b) if r.refuse_emprunt(b) != "" else ""], func(): return {}, "emprunt")
+	_toutes[-1].gagne = r.offre
 
 
 func _aide_zone(type: String) -> String:
@@ -411,7 +433,7 @@ func _aide_marche(b: Dictionary, res: String, achat: bool) -> String:
 			else ", sans le gain des Réseaux marchands%s : vous en avez acheté" % (" ni celui de la foire" if foire else "")
 	var atelier := ""
 	if Age4.BIENS.has(res):
-		atelier = "%s, faits %s : %s chacun, vendus %d fois plus cher. En réserve : %d.\n" % [Age4.BIENS[res].nom, {"echoppe": "à l'atelier", "imprimerie": "à l'imprimerie"}[Age4.BIENS[res].lieu], prix_texte(Age4.BIENS[res].matieres), int(Age4.BIENS[res].fois), camp.gens.stock[res]]
+		atelier = "%s, faits %s : %s chacun, vendus %d fois plus cher. En réserve : %d.\n" % [Age4.BIENS[res].nom, {"echoppe": "à la Manufacture royale" if camp.village.forme("echoppe").has("places") else "à l'atelier", "imprimerie": "à l'imprimerie", "manufacture_tissus": "à la manufacture de tissus"}[Age4.BIENS[res].lieu], prix_texte(Age4.BIENS[res].matieres), int(Age4.BIENS[res].fois), camp.gens.stock[res]]
 	return "%s %d %s\n%s%d %s, %s%s. Chaque lot %s le prix de %d %% ;\nil revient au prix normal en %d jours.%s" % ["Acheter" if achat else "Vendre", lot, Village.nom_res(res, lot), atelier, n, Village.nom_res("or", n),
 		"sans taxe : vous êtes alliés à " + str(Age3.VOISINES[cite.allie][0]) if cite.allie != "" else "taxe de %d %% comprise" % int(Age3.TAXE * 100.0),
 		plus,
@@ -505,7 +527,7 @@ func _peindre(c: Dictionary) -> void:
 	for r in prix:
 		var col := Kit.MAUVAIS if r in manque and etat != "choisi" else encre
 		c.bas.add_child(_mot(Village.milliers(prix[r]), taille, col))
-		c.bas.add_child(hud._icone(SIGNES[r], int(taille * 0.9), col))
+		c.bas.add_child(hud._icone(signe(r), int(taille * 0.9), col))
 
 
 func _mot(t: String, taille: int, col: Color) -> Label:
@@ -620,7 +642,11 @@ func _aide(b: Dictionary, quoi: String) -> String:
 				sert += "\nVotre alliée : %d pièces, sans taxe" % camp.village.cite.gain(quoi.get_slice(">", 1))
 			sert += "\n%d sur %d pour ce marché" % [camp.village.cite.du_marche(b.n).size(), Age3.CARAVANES]
 		if quoi.begins_with("navire>"):
-			sert += " : %s pièces\n%d sur %d pour ce chantier naval" % [Village.milliers(camp.village.cite.gain(quoi.get_slice(">", 1), true)), camp.village.cite.du_marche(b.n).size(), Age4.NAVIRES]
+			sert += " : %s pièces\n%d sur %d pour ce %s" % [Village.milliers(camp.village.cite.gain(quoi.get_slice(">", 1), true)), camp.village.cite.flotte(b.n).size(), Age4.NAVIRES, str(camp.village.infos(b).nom).to_lower()]
+		if quoi.begins_with("galion>"):
+			sert += " : %s pièces\n%d sur %d pour ce grand arsenal naval" % [Village.milliers(camp.village.cite.gain(quoi.get_slice(">", 1), true, "galion")), camp.village.cite.flotte(b.n, "galion").size(), Age5.GALIONS]
+		if quoi == "explorateur" and camp.village.royaume.prochaine() != "":
+			sert += "\nIl reviendra dans %d jours environ" % ceili(float(Age5.LOINTAINES[camp.village.royaume.prochaine()][2]) * Age5.EXPLORER_J + 0.3)
 		if Age2.COMBATTANTS.has(quoi):
 			sert += "\n%d points de vie · %s" % [camp.village.vie_max({"arme": quoi}), coups(Age2.COMBATTANTS[quoi], camp.village)]
 			if float(Age2.COMBATTANTS[quoi].get("mur", 1.0)) > 1.0:

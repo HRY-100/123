@@ -27,6 +27,7 @@ const ESSAIS := {
 	"test_armee": ["nombres", "soldats", "formations", "repaire", "assaut", "machine", "ecran", "reprise"],
 	"test_zones": ["nombres", "tracer", "pousser", "installer", "seuls", "vivre", "quartier", "pouvoirs", "ecran", "reprise"],
 	"test_ville4": ["donnees", "effets", "etages", "ateliers", "halle", "navires", "menus", "sauver"],
+	"test_ville5": ["donnees", "fer", "ateliers", "mers", "tresor", "immeubles", "menus", "sauver"],
 	"test_armee4": ["donnees", "former", "armure", "fort", "bombarde", "chateau", "ecran", "sauver"],
 	"test_commerce": ["textes", "boutiques", "ventes", "commandes", "foire", "menus", "garder"],
 	"test_terrains": ["modeles", "jeu", "colle"],

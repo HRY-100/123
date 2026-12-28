@@ -254,7 +254,7 @@ func intention() -> String:
 			if b.get("chez", 0) > 0:
 				return "Aller là (ce champ est à une famille)"
 			if Gens.METIERS.has(b.type):
-				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser", "echoppe": "Fabriquer des biens", "imprimerie": "Imprimer des livres"}[b.type]
+				return {"parcelles": "Cultiver", "ferme": "Soigner les bêtes", "poterie": "Façonner des poteries", "tissage": "Tisser", "echoppe": "Fabriquer des biens", "imprimerie": "Imprimer des livres", "manufacture_tissus": "Travailler à la manufacture"}[b.type if b.type != "echoppe" or not camp.village.grand(b) else "manufacture_tissus"]
 			if b.type == "chateau":
 				var n: int = camp.village.chateaux.places(b)
 				return "S'abriter au château : %s" % ("il est plein" if n == 0 else ("1 place" if n == 1 else "%d places" % n))
@@ -263,7 +263,7 @@ func intention() -> String:
 					return "Rendre le chariot"
 				return "Prendre un chariot" if b.chariots > 0 else "Il n'y a plus de chariot ici"
 			return "Rapporter ici" if choix.any(func(p): return p.charge > 0 and p.porte in camp.village.infos(b).depots) else "Aller là"
-	return _pecher(survol.n) if survol.genre == "poisson" and camp.village.sait("2D2") else Monde.GENRES[survol.genre].faire
+	return _pecher(survol.n) if survol.genre == "poisson" and camp.village.sait("2D2") else Village.gisement(survol.genre)[1]
 
 
 func _dire_installer(type: String) -> String:

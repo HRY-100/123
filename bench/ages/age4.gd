@@ -92,7 +92,8 @@ const PRESSE := 0.75                   # Imprimerie : durée des recherches
 const COLLIER := 2                     # Collier d'épaule : charge d'un chariot
 ## Ce que les ateliers vendent : où, l'évolution qu'il faut, ce qu'il en coûte pour un, et combien de fois plus
 ## cher que ses matières il se vend. LOT_BIENS se vendent ensemble.
-const BIENS := {
+## age5.gd y ajoute les siens, comme pour les commandes.
+static var BIENS := {
 	"bien": {"nom": "Biens d'artisans", "lieu": "echoppe", "demande": "4A1", "matieres": {"bois": 5, "pierre": 5}, "fois": 3.0},
 	"livre": {"nom": "Livres", "lieu": "imprimerie", "demande": "4B3", "matieres": {"bois": 10}, "fois": 5.0},
 }
@@ -129,7 +130,7 @@ const COMMANDE_J := 5.0                # jours que le marchand attend
 const COMMANDE_FOIS := 2               # par rapport au prix normal du marché, taxe comprise
 const COMMANDE_REPIT_J := 2.0          # jours entre deux marchands
 const COMMANDES := 2                   # marchands qui attendent en même temps
-const COMMANDE_LOTS := {"nourriture": [2, 5], "bois": [2, 5], "pierre": [2, 5], "bien": [1, 3], "livre": [1, 3]}   # de … à …
+static var COMMANDE_LOTS := {"nourriture": [2, 5], "bois": [2, 5], "pierre": [2, 5], "bien": [1, 3], "livre": [1, 3]}   # de … à …
 
 # --- L'armée -----------------------------------------------------------------------------
 ## Mêmes champs que dans age3.gd, et : lieu, où il se forme ; armure, dégâts à qui en porte une ; siege, ne vise que
@@ -177,6 +178,10 @@ const ALERTE_J := 0.25                 # entre l'alerte et le grand raid
 const PILLARDS := 30
 const COMBATTANTS := 15                # ce qu'il vaut mieux avoir contre eux
 const CENTRE_VIE := 1500.0             # × 2 avec Architecture en pierre, toujours connue
+
+## Ce que l'on peut connaître et bâtir à l'Âge IV.
+static var EVOS_IV := Age3.EVOS_III.merged(EVOS)
+static var BATS_IV := Age3.BATS_III.merged(BATS).merged(LOGIS)
 
 ## Prénoms du Moyen Âge : une racine, puis la fin d'une femme ou d'un homme.
 const RACINES := ["Adal", "Ald", "Ans", "Arn", "Aud", "Baud", "Ber", "Clot", "Ebr", "Er", "Folc", "Ger", "God", "Gond", "Gui",

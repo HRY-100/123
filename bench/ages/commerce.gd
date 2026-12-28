@@ -115,6 +115,11 @@ func benefice() -> int:
 	return _comptes.reduce(func(a, b): return a + b, 0)
 
 
+## La même chose, pour un jour ordinaire.
+func moyenne() -> float:
+	return benefice() / maxf(1.0, _comptes.size() - 1 + _midi / Age.JOUR)
+
+
 func _compter_le_jour(t: float) -> void:
 	_midi += t
 	while _midi >= Age.JOUR:

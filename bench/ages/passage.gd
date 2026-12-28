@@ -186,9 +186,13 @@ static func _vers_la_renaissance(village, gens: Array) -> Array:
 		o.append(["domaine", "La Ferme royale" if n == 1 else "Les Fermes royales", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % (("Elle a remplacé le moulin" if n == 1 else "Elles ont remplacé les moulins") if village.sait("4B2") else ("Elle a remplacé le grenier" if n == 1 else "Elles ont remplacé les greniers"))])
 	if not village.finis("halle").is_empty():
 		o.append(["halle", "La Bourse", "Elle a remplacé la Grande Halle : les foires et les commandes s'y tiennent maintenant."])
+	if not village.finis("chantier_naval").is_empty():
+		o.append(["galion", "Le Grand arsenal naval", "Il a remplacé le chantier naval : la Construction navale y ouvrira les galions."])
+	o.append(["fer", "Le fer remplace la pierre", "Les rochers donnent maintenant du minerai, et votre pierre est devenue autant de fer : %s." % Kit.nombre(village.gens.stock.pierre)])
 	o.append_array(_rues(village))
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	o.append(["evolutions", "%d évolutions à chercher" % Age5.EVOS.size(), "Les Sciences ouvrent la Fonderie royale, les Mécanismes et la Production manufacturière les manufactures, la Cartographie l'explorateur, l'Administration l'intendance. La banque se bâtit tout de suite."])
 	return o
 
 
@@ -197,7 +201,7 @@ static func _rues(village) -> Array:
 	if not village.rues.en_cours():
 		return []
 	var n: int = village.rues.total
-	return [["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d pierres par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE]]]
+	return [["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d %s par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE, "pierres" if village.age < 5 else "fer"]]]
 
 
 static func _descendants(gens: Array) -> Array:

@@ -101,7 +101,7 @@ func _situations() -> void:
 			var ignores: Array = v.evos().keys().filter(func(e): return not v.sait(e))
 			match s[0]:
 				"debut":
-					check(nom + " : tout reste à faire", ((not restent.is_empty() and not ignores.is_empty()) or age == 5) and (v.attend_passage() != "" or es.dernier_age()), "%d %d" % [restent.size(), ignores.size()])   # l'Âge V n'a pas encore d'évolutions à lui
+					check(nom + " : tout reste à faire", not restent.is_empty() and not ignores.is_empty() and (v.attend_passage() != "" or es.dernier_age()), "%d %d" % [restent.size(), ignores.size()])
 				"ville":
 					if age >= 4:
 						check(nom + " : le marché est devenu la Grande Halle", v.actifs("halle").size() == 1)
@@ -178,6 +178,9 @@ func _outils() -> void:
 	var cm: int = v.commerce.visiteurs.size()
 	check("Âge IV, une commande à la demande", es.provoquer("marchand") and v.commerce.visiteurs.size() == cm + 1)
 	await ville(Fichier.AGES, "debut")
+	for r in Essai.Age5.LOINTAINES:
+		check("Âge V, la région de %s à la demande" % Essai.Age5.LOINTAINES[r][0], es.provoquer("region") and v.royaume.regions[-1] == r, str(v.royaume.regions))
+	check("et plus aucune ensuite", not es.provoquer("region") and v.royaume.regions.size() == 3)
 	check("dernier âge : on ne passe pas au suivant", es.dernier_age() and not es.passer() and c.passage == null)
 
 

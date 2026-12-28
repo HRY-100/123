@@ -30,6 +30,8 @@ const POCHE := 60                      # mailles : moins que cela, un morceau fe
 const SORTIR := 6                      # mailles : jusqu'où l'on se faufile hors d'une poche
 const FERTILE_R := 17.0                # rayon d'une terre fertile (m) [PI]
 const FOND := -1.2                     # hauteur du fond où un bateau passe (m) ; l'eau est à −1
+const MOUILLER := 12                   # mailles : jusqu'où un navire attend de son quai
+const ECART_NAVIRES := 5.0             # entre deux navires au mouillage, d'axe en axe (m)
 
 var N := 64
 var cote := 768.0                      # côté de la carte (m)
@@ -517,23 +519,36 @@ func au_large(a: Vector2, chemin: PackedVector2Array) -> PackedVector2Array:
 	return l
 
 
-## Où un navire de cette longueur tient tout entier sur l'eau, au plus près du quai et à l'écart des autres : [lieu,
-## cap], ou rien.
+## Où un navire de cette longueur tient tout entier sur l'eau, au plus près du quai et sans toucher les autres : [lieu,
+## cap, longueur], ou rien.
 func mouillage(quai: Vector2, long: float, autres: Array) -> Array:
-	var mieux := []
-	var dmin := 14.0
-	for z in range(-7, 8):
-		for x in range(-7, 8):
+	var lieux := []
+	for z in range(-MOUILLER, MOUILLER + 1):
+		for x in range(-MOUILLER, MOUILLER + 1):
 			var q := centre(maille(quai) + Vector2i(x, z))
-			if q.distance_to(quai) >= dmin or autres.any(func(o): return q.distance_to(o[0]) < 6.0):
-				continue
-			for k in 8:
-				var u := Vector2.from_angle(PI * k / 8.0)
-				if range(-2, 3).all(func(i): return [-1.8, 1.8].all(func(e): return navigable(maille(q + u * (long * 0.25 * i) + u.orthogonal() * e)))):
-					dmin = q.distance_to(quai)
-					mieux = [q, atan2(u.x, u.y)]
-					break
-	return mieux
+			if navigable(maille(q)) and q.distance_to(quai) < MOUILLER * 2.0:
+				lieux.append(q)
+	lieux.sort_custom(func(a, b): return a.distance_squared_to(quai) < b.distance_squared_to(quai))
+	var prises := autres.map(func(o): return _quille(o[0], Vector2(sin(o[1]), cos(o[1])), o[2]))
+	for q in lieux:
+		for k in 8:
+			var u := Vector2.from_angle(PI * k / 8.0)
+			var ici := _quille(q, u, long)
+			if range(-2, 3).all(func(i): return [-1.8, 1.8].all(func(e): return navigable(maille(q + u * (long * 0.25 * i) + u.orthogonal() * e)))) \
+					and prises.all(func(p): return _ecart(ici, p) >= ECART_NAVIRES):
+				return [q, atan2(u.x, u.y), long]
+	return []
+
+
+## Un navire, de la poupe à la proue.
+static func _quille(q: Vector2, u: Vector2, long: float) -> PackedVector2Array:
+	return [q - u * long * 0.5, q + u * long * 0.5]
+
+
+## Ce qui sépare deux navires, d'axe en axe.
+static func _ecart(a: PackedVector2Array, b: PackedVector2Array) -> float:
+	var p := Geometry2D.get_closest_points_between_segments(a[0], a[1], b[0], b[1])
+	return p[0].distance_to(p[1])
 
 
 ## Ce trajet, depuis a, passe sous un pont.

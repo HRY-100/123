@@ -805,6 +805,7 @@ class Figure extends Node3D:
 	const PAUME := Vector3(0.001, -0.055, 0.014)   # dans la main
 	const HAMPES := ["lance", "pique", "boutefeu"]
 	const SELLE := Vector3(0.0, 1.5, -0.1)   # les hanches du cavalier (m)
+	const EN_SELLE := ["chevalier", "explorateur"]
 	const CHEVAL := 1.18               # taille du cheval, par rapport au modèle
 	const HAUTE := 0.41               # cuisse, puis jambe jusqu'à la cheville (m)
 	const BASSE := 0.42
@@ -815,7 +816,7 @@ class Figure extends Node3D:
 	var _bouclier: MeshInstance3D      # au bras gauche
 	var _armure: MeshInstance3D
 	var _mailles := false              # Protections défensives : il porte un haubert
-	var monture: Cerf                  # son cheval, s'il est chevalier
+	var monture: Cerf                  # son cheval, s'il en monte un
 	var _femme := false
 	var _k := 0
 	var _age := 1
@@ -876,7 +877,7 @@ class Figure extends Node3D:
 		var quoi: Array = (Corps.TENUES.get(arme, ["", ""]) as Array).duplicate()
 		if mailles:
 			quoi[1] = Corps.RENFORTS.get(arme, quoi[1])
-		if (arme == "chevalier") != (monture != null):
+		if (arme in EN_SELLE) != (monture != null):
 			if monture:
 				monture.queue_free()
 				monture = null

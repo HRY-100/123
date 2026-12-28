@@ -23,6 +23,9 @@ const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Trac
 	["Zones, puis Coup de main", "10 habitants installés se dirigent de nouveau pendant 2 jours"], ["Clic sur le grenier ou le centre administratif", "Lancer la Grande moisson ou l'Appel aux familles"]]]
 const COMMERCE := ["Le commerce", [["Zones, puis Zone commerciale", "Des boutiques y poussent ; tenues par quelqu'un, les habitants à moins de 60 m y achètent, et vous touchez votre part des ventes"],
 	["Clic sur la Grande Halle, puis Commandes et foire", "Livrer à un marchand de passage ce qu'il cherche, à deux fois le prix ; ouvrir la foire"]]]
+const LOINTAIN := ["Banque et terres lointaines", [["Clic sur l'hôtel de ville, puis Explorateur", "Il part à cheval et revient avec une région et son port sur vos cartes"],
+	["Clic sur le grand arsenal naval, puis un galion", "Il va et vient seul jusqu'à ce port, et rapporte trois fois plus qu'un navire"],
+	["Clic sur la banque, puis Emprunter", "Trois jours de revenus tout de suite ; ils se rendent en six jours, un dixième en plus"]]]
 const DEBUT := ["Le premier jour", [["Personnes choisies, Bâtir, puis la grande tente", "La poser où l'on veut ; la charrette y va seule, et porte de quoi la bâtir"],
 	["Clic droit sur la charrette", "La tirer, ou y rapporter ce que l'on porte"]]]
 const TOUCHES := [
@@ -38,6 +41,7 @@ const TOUCHES := [
 	ARMEE,
 	ZONES,
 	COMMERCE,
+	LOINTAIN,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner ; sur une planète, s'éloigner toujours plus y remonte"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -82,7 +86,7 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
-			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s == DEBUT and Kit.age > 1:
+			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s == LOINTAIN and Kit.age < 5 or s == DEBUT and Kit.age > 1:
 				continue
 			corps.add_child(Kit.titre(22, s[0], Kit.LIMBE))
 			for l in s[1]:

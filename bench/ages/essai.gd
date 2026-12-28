@@ -10,6 +10,7 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 
 const DOSSIER := "user://essais/"
 const GRAINE := 4242                    # la même carte à chaque fois : deux essais se comparent
@@ -382,6 +383,8 @@ func evenements() -> Array:
 		var halle: String = "Il faut la Grande Halle en service" if v.actifs("halle").is_empty() else ""
 		l.append(["foire", "Foire", "bien", "Une foire est déjà ouverte" if v.commerce.foire > 0.0 else halle])
 		l.append(["marchand", "Commande d'un marchand", "echange", halle])
+	if v.age >= 5:
+		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
 	l.append(["famille", "5 personnes de plus", "groupe", ""])
 	l.append(["soldats", "6 soldats de plus", "epee", "" if v.age >= 2 else "Dès l'Âge II"])
 	return l
@@ -399,6 +402,7 @@ func provoquer(quoi: String) -> bool:
 			var n: int = v.commerce.visiteurs.size()
 			v.commerce._inviter()
 			return v.commerce.visiteurs.size() > n
+		"region": v.royaume.decouvrir(Age5.LOINTAINES.keys().filter(func(r): return not r in v.royaume.regions)[0])
 		"famille":
 			for _k in 5:
 				venir()

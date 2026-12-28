@@ -8,15 +8,16 @@ const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const RESSOURCES := ["nourriture", "bois", "pierre"]   # ce que le marché achète et vend
 const BORD := 9.0                      # m du bord de la carte où une caravane disparaît
 const RENFORT_LOIN := 70.0             # d'où arrivent les renforts (m)
 
 var village                            # village.gd
-var cours := {"nourriture": 1.0, "bois": 1.0, "pierre": 1.0, "bien": 1.0, "livre": 1.0}   # prix, par rapport au prix normal
+var cours := {"nourriture": 1.0, "bois": 1.0, "pierre": 1.0, "bien": 1.0, "livre": 1.0, "tissu": 1.0}   # prix, par rapport au prix normal
 var achetes := {}                      # ressource → lots achetés, que l'on revendrait sans gain
 var allie := ""                        # cité voisine, ou rien
-var caravanes: Array[Dictionary] = []  # {n, m : marché ou chantier naval, vers, navire, etat : charge, part, loin, revient, pos, cap, chemin, pas, t, vitesse}
+var caravanes: Array[Dictionary] = []  # {n, m : marché ou chantier naval, vers, navire, genre : rien, galion ou explorateur, etat : charge, part, loin, revient, pos, cap, chemin, pas, t, vitesse}
 var _impot := 0.0                      # part de pièce déjà due
 var _retour := {}                      # ressource → ce que son cours regagne par seconde
 var _suivant := 1
@@ -108,7 +109,7 @@ func avancer(dt: float) -> void:
 		b.habitants = minf(Age3.DOMAINE, b.habitants + Age3.DOMAINE * dt / (Age3.DOMAINE_J * Age.JOUR))
 		_domaines += int(b.habitants)
 	if percoit():
-		_impot += village.habitants() * Age3.IMPOT * dt / Age.JOUR
+		_impot += impots() * dt / Age.JOUR
 		village.gens.stock["or"] += int(_impot)
 		_impot -= int(_impot)
 	for c in caravanes.duplicate():
@@ -118,7 +119,12 @@ func avancer(dt: float) -> void:
 
 ## L'impôt rentre : la loi est connue, et un bâtiment civique en service la fait appliquer.
 func percoit() -> bool:
-	return village.sait("3B2") and not village.actifs("civique").is_empty() and village.crise.genre != "commerce"
+	return village.sait("3B2") and not (village.actifs("civique") + village.actifs("intendance")).is_empty() and village.crise.genre != "commerce"
+
+
+## Pièces par jour, quand il rentre.
+func impots() -> float:
+	return village.habitants() * Age3.IMPOT * (Age5.IMPOTS if village.sait("5C2") else 1.0)
 
 
 ## Habitants des villages, qui vivent seuls.
@@ -144,14 +150,24 @@ func du_marche(n: int) -> Array:
 	return caravanes.filter(func(c): return c.m == n)
 
 
+## Les navires de ce chantier naval : marchands, ou galions.
+func flotte(n: int, genre := "") -> Array:
+	return caravanes.filter(func(c): return c.m == n and c.navire and c.genre == genre)
+
+
+## Une cité voisine, ou un port lointain : voir age3.gd et age5.gd.
+static func ville(vers: String) -> Array:
+	return Age3.VOISINES.get(vers, Age5.LOINTAINES.get(vers, []))
+
+
 ## Le numéro du prochain convoi.
 func numero() -> int:
 	_suivant += 1
 	return _suivant - 1
 
 
-func atteler(b: Dictionary, vers: String, navire := false) -> void:
-	var c := {"n": numero(), "m": b.n, "vers": vers, "navire": navire, "etat": "charge", "pos": village.quai(b) if navire else _devant(b), "cap": b.tour if navire else 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
+func atteler(b: Dictionary, vers: String, navire := false, genre := "") -> void:
+	var c := {"n": numero(), "m": b.n, "vers": vers, "navire": navire, "genre": genre, "etat": "charge", "pos": village.quai(b) if navire else _devant(b), "cap": b.tour if navire else 0.0, "chemin": PackedVector2Array(), "pas": 0, "t": 0.0, "vitesse": 0.0}
 	caravanes.append(c)
 	village._dire("caravane", {"c": c})
 
@@ -161,13 +177,18 @@ func _devant(b: Dictionary) -> Vector2:
 
 
 ## Ce que rapporte un voyage vers cette cité, taxe retirée ou non.
-func gain(vers: String, navire := false) -> int:
-	return roundi(Age3.VOISINES[vers][3] * reseaux() * (Age4.NAVIRE if navire else 1) / ((1.0 - Age3.TAXE) if allie == vers else 1.0))
+func gain(vers: String, navire := false, genre := "") -> int:
+	return roundi(ville(vers)[3] * reseaux() * (Age4.NAVIRE if navire else 1) * (Age5.GALION if genre == "galion" else 1) / ((1.0 - Age3.TAXE) if allie == vers else 1.0))
 
 
 ## Par où l'on sort de la carte vers cette cité, depuis p.
 func sortie(vers: String, p: Vector2, navire := false) -> Vector2:
-	return bord(Age3.VOISINES[vers][1], p, navire)
+	return bord(ville(vers)[1], p, navire)
+
+
+## Secondes qu'il passe loin de la carte.
+func absence(vers: String, navire: bool, genre := "") -> float:
+	return float(ville(vers)[2]) * Age.JOUR * (Age5.EXPLORER_J if genre == "explorateur" else 1.0) / (Age5.VOILES if navire and village.sait("5D1") else 1.0)
 
 
 ## Le bord de la carte où l'on peut aller depuis p, le plus près de cette direction. Un navire suit la rivière, du
@@ -226,7 +247,7 @@ func _mener(c: Dictionary, dt: float) -> void:
 				c.etat = "loin"
 				c.t = 0.0
 		"loin":
-			if c.t >= float(Age3.VOISINES[c.vers][2]) * Age.JOUR:
+			if c.t >= absence(c.vers, c.navire, c.genre):
 				c.etat = "revient"
 				_reprendre(c)
 		"revient":
@@ -234,8 +255,11 @@ func _mener(c: Dictionary, dt: float) -> void:
 				if c.t >= 5.0:
 					c.t = 0.0
 					_reprendre(c)
-			elif _suivre(c, dt):
-				var n := gain(c.vers, c.navire)
+			elif _suivre(c, dt) and c.genre == "explorateur":
+				caravanes.erase(c)
+				village.royaume.decouvrir(c.vers)
+			elif c.pas >= c.chemin.size():
+				var n := gain(c.vers, c.navire, c.genre)
 				village.commerce.encaisser(n)
 				c.etat = "charge"
 				c.t = 0.0
@@ -262,8 +286,14 @@ func _reprendre(c: Dictionary) -> void:
 	_partir(c, sortie(c.vers, c.pos, c.navire) if c.etat == "part" else chez, c.etat)
 
 
+func _allure(c: Dictionary) -> float:
+	if c.navire:
+		return Age4.NAVIRE_ALLURE * (Age5.VOILES if village.sait("5D1") else 1.0)
+	return village.allure(c.pos) * (Age5.EXPLORATEUR_ALLURE if c.get("genre", "") == "explorateur" else 1.0)
+
+
 func _suivre(c: Dictionary, dt: float) -> bool:
-	var reste: float = village.gens.VITESSE * (Age4.NAVIRE_ALLURE if c.navire else village.allure(c.pos)) * dt
+	var reste: float = village.gens.VITESSE * _allure(c) * dt
 	while c.pas < c.chemin.size():
 		var d: Vector2 = c.chemin[c.pas] - c.pos
 		var l := d.length()
@@ -324,7 +354,7 @@ func _congedier() -> void:
 
 func ecrire() -> Dictionary:
 	return {"cours": cours.duplicate(), "retour": _retour.duplicate(), "achetes": achetes.duplicate(), "allie": allie, "impot": _impot,
-		"caravanes": caravanes.map(func(c): return {"m": c.m, "vers": c.vers, "navire": c.navire, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "cap": c.cap, "t": c.t})}
+		"caravanes": caravanes.map(func(c): return {"m": c.m, "vers": c.vers, "navire": c.navire, "genre": c.genre, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "cap": c.cap, "t": c.t})}
 
 
 ## Absent d'une partie d'avant la version 8. À appeler une fois les chemins calculés.
@@ -338,9 +368,9 @@ func lire(d: Dictionary) -> void:
 	allie = str(d.get("allie", ""))
 	_impot = float(d.get("impot", 0.0))
 	for e in d.get("caravanes", []):
-		if not Age3.VOISINES.has(e.vers):
+		if ville(e.vers).is_empty():
 			continue
-		var c := {"n": numero(), "m": int(e.m), "vers": str(e.vers), "navire": bool(e.get("navire", false)), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": float(e.t), "vitesse": 0.0}
+		var c := {"n": numero(), "m": int(e.m), "vers": str(e.vers), "navire": bool(e.get("navire", false)), "genre": str(e.get("genre", "")), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]), "cap": float(e.cap), "chemin": PackedVector2Array(), "pas": 0, "t": float(e.t), "vitesse": 0.0}
 		caravanes.append(c)
 		if c.etat in ["part", "revient"]:
 			_reprendre(c)

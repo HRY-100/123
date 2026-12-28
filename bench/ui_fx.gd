@@ -238,6 +238,14 @@ func done(b: Button) -> void:
 # --- Icônes (tracés au trait, 24 × 24, rendues en texture) --------------------------------
 
 const ICON_PATHS := {
+	"engrenage": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2",
+	"manufacture": "M3 21V10l5-4 5 4v11 M13 21V13l4-3 4 3v8 M2 21h20 M6 21v-4h4v4 M6 12h4 M16 17h2 M8 6V3",
+	"boussole": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M15.5 8.5l-2 5-5 2 2-5z",
+	"galion": "M3 15h18l-3 6H7z M3 15l-1-4 M21 15l1-5 M9 15V3 M16 15V5 M5 5q5 2 4 6H5 M12 6q5 1 4 5h-3 M9 3l3 1",
+	"coffre": "M3 11q0-6 5-6h8q5 0 5 6v8H3z M3 11h18 M10 9h4v5h-4z M6 5v14 M18 5v14",
+	"immeuble": "M5 21V7l7-4 7 4v14z M3 21h18 M9 9h1 M14 9h1 M9 13h1 M14 13h1 M10 21v-4h4v4",
+	"fer": "M2 18l3-6h6l3 6z M12 18l3-6h5l3 6z M7 12l3-6h6l3 6",
+	"charbon": "M4 19l1-7 5-4 4 2 5 1 1 8z M10 8l1 6 M14 10l-3 4-6-2 M11 14l3 5 M19 11l-4 4",
 	"camera": "M3 8h4l2-3h6l2 3h4v11H3z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
 	"road": "M8 3L4 21 M16 3l4 18 M12 4v3 M12 10v3 M12 16v3",
 	"home": "M4 11l8-7 8 7 M6 9.5V20h12V9.5 M10 20v-6h4v6",

@@ -5,6 +5,7 @@ extends "res://bench/gestion/relief.gd"
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const LIEU := 60.0
 const CADRE_MIN := Vector2(330, 185)      # en unités du plan
 const PERSONNE := 100000                  # objet : n° de bâtiment, ou PERSONNE + n° de personne
@@ -16,7 +17,7 @@ const VENTS := [["Est", "E"], ["Est-sud-est", "ESE"], ["Sud-est", "SE"], ["Sud-s
 const _PROCHE := [["Près d'un dépôt", Briques.PORTEE[2]], ["À 30 m", Briques.PORTEE[1]], ["À plus de 60 m", Briques.PORTEE[0]]]
 
 ## information : nom, icône, chiffre (chiffres_camp.gd), légende, ce que valent ses lieux (format), titre de leur liste.
-const CALQUES := {
+static var CALQUES := {
 	"ouvrage": {"nom": "Sans ouvrage", "ic": "oisif", "fait": "oisifs", "leg": [["Sans ouvrage", NON], ["À l'ouvrage", OUI]], "f": "n", "ou": "Où elles attendent"},
 	"logement": {"nom": "Places pour dormir", "ic": "home", "fait": "places", "leg": [["Habitation", OUI], ["En chantier", NON]], "f": "n", "ou": "Où l'on dort"},
 	"nourriture": {"nom": "Nourriture", "ic": "viande", "fait": "nourriture", "leg": _PROCHE, "f": "n", "ou": "Où en trouver"},
@@ -38,6 +39,12 @@ var _arbres: ArrayMesh
 var _cle_arbres := ""
 var _dessines: Array = []   # du fond vers l'avant : [profondeur, genre, donnée, couleur]
 var _ids := PackedInt32Array()   # objets, dans l'ordre des rangs que rend _trouver
+
+
+## Dès l'Âge V, la pierre est du fer.
+static func nommer(fer: bool) -> void:
+	CALQUES.pierre.nom = "Fer" if fer else "Pierre"
+	CALQUES.pierre.ic = "fer" if fer else "pierre"
 
 
 func _init(c) -> void:
@@ -221,6 +228,9 @@ func _peindre() -> void:
 	if libre and calque == "champs" and camp.village.sait("C1"):
 		for f in camp.monde.fertiles:
 			_fond.draw_circle(f.pos, f.r, Color("#8fbf4d", 0.34))
+	for q in camp.village.royaume.charbon if libre else []:   # la place gardée d'une mine
+		_fond.draw_circle(q, Age5.CHARBON_R, Color("#15120f", 0.8))
+		_fond.draw_arc(q, Age5.CHARBON_R, 0.0, TAU, 32, Color(Kit.TEXTE, 0.7), 1.2)
 	if libre and camp.hud.fond_zones:
 		_fond.draw_texture_rect(camp.hud.fond_zones, Rect2(-cote * 0.5, -cote * 0.5, cote, cote), false, Color(1, 1, 1, 1.0 if calque == "zones" else 0.4))
 	if libre:

@@ -19,10 +19,11 @@ Seizième, validée le 27 décembre 2026 : l'armée de l'Âge IV ; arsenal, châ
 Dix-septième, validée le 27 décembre 2026 : la zone commerciale de l'Âge IV ; des boutiques, des marchands de passage qui paient deux fois le prix, et la foire de la Grande Halle.
 Dix-huitième, validée le 27 décembre 2026 : des terrains carrés, des bâtiments collés à la route et entre eux ; des zones comme dans CITÉ, où les bâtiments poussent seuls, et où les personnes sans ouvrage viennent habiter et travailler.
 Dix-neuvième, demandée le 27 décembre 2026 : plus aucun objectif de population, ni pour changer d'âge, ni pour ouvrir une zone.
-Vingtième, demandée le 27 décembre 2026 : un environnement de test ; une ville toute prête à chaque âge, le temps accéléré, les raids à la demande, et tous les essais automatiques d'un clic.
+Vingtième, validée le 28 décembre 2026 : un environnement de test ; une ville toute prête à chaque âge, le temps accéléré, les raids à la demande, et tous les essais automatiques d'un clic.
 Bouton en bas à droite de l'accueil, ou F9.
-Vingt et unième, demandée le 27 décembre 2026 : le passage à l'Âge V ; l'hôtel de ville, la Ferme royale et la Bourse, et la ville refaite rue par rue aux couleurs de la Renaissance.
-Les évolutions et les bâtiments propres à l'Âge V, puis les Âges VI à XII, ne sont pas encore là.
+Vingt et unième, validée le 28 décembre 2026 : le passage à l'Âge V ; l'hôtel de ville, la Ferme royale et la Bourse, et la ville refaite rue par rue aux couleurs de la Renaissance.
+Vingt-deuxième, à valider : la ville de l'Âge V, douze évolutions ; le fer remplace la pierre, la Fonderie royale, les manufactures, l'explorateur et les galions, l'intendance, la banque et son
+emprunt, les immeubles de brique. L'armée de l'Âge V, la zone industrielle et les contrats de la Bourse, puis les Âges VI à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

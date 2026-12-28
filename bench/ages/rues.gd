@@ -1,12 +1,14 @@
 extends RefCounted
 ## À partir de l'Âge IV, la ville se refait rue par rue à chaque passage d'âge : dans chaque zone, du monument
 ## vers le bord, en quatre jours, contre un peu de pierre. Les habitants y restent chez eux et gardent leur
-## travail ; l'aspect seul change. Une rue en retard d'un âge passe tout de suite au plus récent. Une maison posée à la main change avec la rue si elle est prise dans une
+## travail ; l'aspect seul change. Avec l'Administration (Âge V), trois rues à la fois. Une rue en retard d'un âge
+## passe tout de suite au plus récent. Une maison posée à la main change avec la rue si elle est prise dans une
 ## zone. Le joueur peut mettre en pause. Sans affichage. Les nombres sont dans age4.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const AUTOUR: Array[Vector2i] = [Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1)]
 
 var village                            # village.gd
@@ -15,16 +17,18 @@ var pas := {}                          # zone → secondes par rue
 var faites := 0
 var total := 0
 var pause := false
-var _t := {}                           # zone → secondes passées sur sa première rue ; absent : elle n'est pas payée
+var _t := {}                           # zone → secondes passées sur ses premières rues ; absent : rien n'est payé
+var _ensemble := {}                    # zone → combien de rues à la fois
 
 
 ## Un âge vient de passer : la ville est à refaire.
 func commencer() -> void:
-	for type in _t:   # une rue payée et pas finie : son prix est rendu, elle est à refaire autrement
-		village._payer(_prix(reste[type][0]), 1)
+	for type in _t:   # des rues payées et pas finies : leur prix est rendu, elles sont à refaire autrement
+		village._payer(_prix(_en_travaux(type)), 1)
 	reste = {}
 	pas = {}
 	_t = {}
+	_ensemble = {}
 	faites = 0
 	total = 0
 	for type in Age3.ZONES:
@@ -39,15 +43,20 @@ func en_cours() -> bool:
 	return not reste.is_empty()
 
 
+## Les rues que l'on refait en ce moment dans cette zone, ou les n premières.
+func _en_travaux(type: String, n := 0) -> Array:
+	return (reste[type] as Array).slice(0, n if n > 0 else int(_ensemble.get(type, 1)))
+
+
 ## Ce que l'on voit de cette maison : 0 telle qu'elle est, 1 en charpente, 2 déjà refaite. Dans une rue en
 ## travaux, l'une après l'autre.
 func etape(b: Dictionary) -> int:
 	for type in _t:
-		var rue: Array = reste[type][0]
-		var i := rue.find(b.n)
-		if i >= 0:
-			var x: float = _t[type] / float(pas[type]) - 0.7 * i / rue.size()
-			return 0 if x < 0.0 else (1 if x < 0.3 else 2)
+		for rue: Array in _en_travaux(type):
+			var i := rue.find(b.n)
+			if i >= 0:
+				var x: float = _t[type] / float(pas[type]) - 0.7 * i / rue.size()
+				return 0 if x < 0.0 else (1 if x < 0.3 else 2)
 	return 0
 
 
@@ -55,7 +64,8 @@ func etape(b: Dictionary) -> int:
 func chantiers() -> Array:
 	var l := []
 	for type in _t:
-		l.append_array(reste[type][0].filter(func(n): return village.batiments.has(n)))
+		for rue in _en_travaux(type):
+			l.append_array(rue.filter(func(n): return village.batiments.has(n)))
 	return l
 
 
@@ -63,41 +73,47 @@ func chantiers() -> Array:
 func manque() -> int:
 	for type in reste:
 		if not _t.has(type):
-			var faut: int = _prix(reste[type][0]).pierre - int(village.gens.stock.pierre)
+			var faut: int = _prix(_en_travaux(type, 1)).pierre - int(village.gens.stock.pierre)
 			if faut > 0:
 				return faut
 	return 0
 
 
-func _prix(rue: Array) -> Dictionary:
-	return Age4.prix_rue(rue.filter(func(n): return village.batiments.has(n)).size())
+func _prix(rues: Array) -> Dictionary:
+	return Age4.prix_rue(rues.reduce(func(nb, rue): return nb + rue.filter(func(n): return village.batiments.has(n)).size(), 0))
 
 
 func avancer(dt: float) -> void:
 	if pause:
 		return
 	for type in reste.keys():
-		var rue: Array = reste[type][0]
 		if not _t.has(type):
-			var prix := _prix(rue)
+			var nb: int = mini(Age5.CHANTIERS if village.sait("5C1") else 1, reste[type].size())
+			while nb > 1 and village.manque_pour(_prix(_en_travaux(type, nb))) != "":
+				nb -= 1
+			var prix := _prix(_en_travaux(type, nb))
 			if village.manque_pour(prix) != "":
 				continue
 			village._payer(prix)
 			_t[type] = 0.0
-			village._dire("rue_commence", {"type": type, "rue": rue})
+			_ensemble[type] = nb
+			for rue in _en_travaux(type):
+				village._dire("rue_commence", {"type": type, "rue": rue})
 		_t[type] += dt
 		if _t[type] < pas[type]:
 			continue
+		var l := []
+		for rue in _en_travaux(type):
+			faites += 1
+			for n in rue:
+				if village.batiments.has(n):
+					village.batiments[n].refait = village.age
+					l.append(village.batiments[n])
+		reste[type] = reste[type].slice(_ensemble.get(type, 1))
 		_t.erase(type)
-		reste[type].pop_front()
+		_ensemble.erase(type)
 		if reste[type].is_empty():
 			reste.erase(type)
-		faites += 1
-		var l := []
-		for n in rue:
-			if village.batiments.has(n):
-				village.batiments[n].refait = village.age
-				l.append(village.batiments[n])
 		village._dire("rue_refaite", {"type": type, "bats": l, "reste": total - faites})
 
 
@@ -190,7 +206,7 @@ func _troncons() -> Dictionary:
 # --- Sauvegarde ------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"reste": reste.duplicate(true), "pas": pas.duplicate(), "t": _t.duplicate(), "faites": faites, "total": total, "pause": pause}
+	return {"reste": reste.duplicate(true), "pas": pas.duplicate(), "t": _t.duplicate(), "ensemble": _ensemble.duplicate(), "faites": faites, "total": total, "pause": pause}
 
 
 ## Absente d'une partie d'avant la version 11.
@@ -200,6 +216,8 @@ func lire(d: Dictionary) -> void:
 		pas[str(type)] = float(d.pas[type])
 	for type in d.get("t", {}):
 		_t[str(type)] = float(d.t[type])
+	for type in d.get("ensemble", {}):   # absent avant la version 17
+		_ensemble[str(type)] = int(d.ensemble[type])
 	faites = int(d.get("faites", 0))
 	total = int(d.get("total", 0))
 	pause = bool(d.get("pause", false))

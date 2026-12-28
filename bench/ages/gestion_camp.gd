@@ -9,6 +9,7 @@ const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
+const Age5 := preload("res://bench/ages/age5.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Passage := preload("res://bench/ages/passage.gd")
 const Monde := preload("res://bench/ages/monde.gd")
@@ -40,6 +41,7 @@ var _signe := ""
 
 func _init(c, effets) -> void:
 	camp = c
+	PlanCamp.nommer(camp.village.fer)
 	super(ChiffresCamp.new(c), effets)
 	cle = "ouvrage"
 	calque = "ouvrage"
@@ -363,7 +365,7 @@ func reserves() -> Array:
 ## L'atelier d'où vient cet objet ; pour l'or, le marché, ou l'atelier qui fait les échanges.
 func _voir_atelier(objet: String) -> void:
 	var v = camp.village
-	for b in (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie"):
+	for b in (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie") + v.finis("manufacture_tissus"):
 		if objet == v.objet_de(b.type) or objet == "or" and b.type in ["marche", "poterie", "tissage"]:
 			voir_objet(b.n)
 			return
@@ -461,7 +463,9 @@ func _explication() -> String:
 			if v.cite.domaines() > 0:
 				l.append("Les villages nourrissent et logent %d habitants de plus." % v.cite.domaines())
 			if v.cite.percoit():
-				l.append("L'impôt rapporte %d pièces par jour." % roundi(v.habitants() * Age3.IMPOT))
+				l.append("L'impôt rapporte %d pièces par jour." % roundi(v.cite.impots()))
+			if v.royaume.du > 0:
+				l.append("La banque attend encore %s pièces, %d par jour." % [Village.milliers(v.royaume.du), v.royaume.par_jour()])
 		"zones":
 			for type in v.zones.types():
 				var z: Dictionary = Age3.ZONES[type]
@@ -681,7 +685,7 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I"][mini(v.age, 4) - 1]},
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I"][mini(v.age, 5) - 1]},
 		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():
@@ -692,7 +696,7 @@ func _evolutions() -> Array:
 		o.append_array([_titre("Recherche en cours"), {"t": "lignes", "genre": "barre", "h": 42, "forme": "c", "l": cours}])
 	var boutons := []
 	var dit := ""
-	var ages := [[4, Age4.EVOS, Age4.BRANCHES], [3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 4 - v.age))
+	var ages := [[5, Age5.EVOS, Age5.BRANCHES], [4, Age4.EVOS, Age4.BRANCHES], [3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 5 - v.age))
 	for code in ages.reduce(func(l, a): return l + a[1].keys(), []):
 		if v.sait(code) or v.en_recherche(code) or v.verrou(code) != "":
 			continue
