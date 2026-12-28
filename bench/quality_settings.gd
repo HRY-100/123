@@ -60,17 +60,6 @@ func _ready() -> void:
 	apply.call_deferred()
 
 
-## Change de préréglage, l'applique et le sauvegarde.
-func set_preset(preset: int) -> void:
-	if not PRESETS.has(preset):
-		push_warning("Quality : préréglage inconnu %d" % preset)
-		return
-	current = preset
-	apply()
-	_save()
-	preset_changed.emit(preset)
-
-
 func preset_name() -> String:
 	return Preset.keys()[current]
 

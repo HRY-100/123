@@ -134,32 +134,32 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_peau_normal",
-			"uri":"tex_peau_normal.jpg"
+			"uri":"../commun/tex_peau_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_peau_orm",
-			"uri":"tex_peau_orm.jpg"
+			"uri":"../commun/tex_peau_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_peau",
-			"uri":"tex_peau.jpg"
+			"uri":"../commun/tex_peau.jpg"
 		}
 	],
 	"accessors":[

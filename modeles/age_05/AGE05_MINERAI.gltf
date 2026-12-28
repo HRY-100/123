@@ -73,17 +73,17 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_minerai_fer_normal",
-			"uri":"tex_minerai_fer_normal.jpg"
+			"uri":"../commun/tex_minerai_fer_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_minerai_fer_orm",
-			"uri":"tex_minerai_fer_orm.jpg"
+			"uri":"../commun/tex_minerai_fer_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_minerai_fer",
-			"uri":"tex_minerai_fer.jpg"
+			"uri":"../commun/tex_minerai_fer.jpg"
 		}
 	],
 	"accessors":[

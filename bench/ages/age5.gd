@@ -134,8 +134,11 @@ const MAITRE := ["Fabricant", "Fabricante"]
 const PARTENT_J := 1.0                 # jours entre deux départs
 const PARTENT_ZONE := 4                # âge à partir duquel une zone les attire
 const RECOLTES_J := 2                  # jours entiers de récoltes que l'on regarde avant de laisser partir quelqu'un
+const RESERVE_J := 10                  # jours que votre réserve doit pouvoir compléter les récoltes avant qu'un départ les diminue
+# Le marché achète à votre réserve la nourriture qui manque aux habitants, au prix d'un jour ordinaire, sans faire bouger
+# le cours ; il vous en laisse autant que vous voulez, au choix dans RESERVES [PI].
 const FABRIQUE_POUR := 4               # maisons et fermes habitées : une fabrique de plus, et l'on s'y installe seul
-const RESERVES := [300, 1000, 3000]    # bois et fer que les fabriques vous laissent, au choix
+const RESERVES := [300, 1000, 3000]    # bois et fer que les fabriques vous laissent, nourriture que le marché vous laisse, au choix
 const RESERVE := 1000
 
 # --- L'armée -----------------------------------------------------------------------

@@ -27,7 +27,9 @@ emprunt, les immeubles de brique.
 Vingt-troisième, validée le 28 décembre 2026 : l'armée de l'Âge V, le mousquetaire et le canon mobile, la forteresse bastionnée, les canons des pillards et leur fort à bastions.
 Vingt-quatrième, validée le 28 décembre 2026 : la zone industrielle de l'Âge V, ses fabriques qui fument, leurs maîtres et leurs ouvriers, et la Grande commande de la Manufacture royale.
 Vingt-cinquième, validée le 28 décembre 2026 : les contrats de la Bourse à l'Âge V, une livraison chaque jour à prix fixe, de nourriture, de bois, de fer ou de charbon.
-Vingt-sixième, à valider : à l'Âge V, quand moins de fermes suffisent à nourrir la ville, une famille de paysans par jour déménage d'elle-même dans une fabrique.
+Vingt-sixième, validée le 28 décembre 2026 : à l'Âge V, quand moins de fermes suffisent à nourrir la ville, une famille de paysans par jour déménage d'elle-même dans une fabrique.
+Vingt-septième, demandée le 28 décembre 2026 : à l'Âge V, si les récoltes ne suffisent pas, le marché achète de la nourriture à votre réserve. Les images des modèles prennent huit fois moins de mémoire graphique.
+Version : `age-of-serenity_v0.5`.
 Les Âges VI à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
@@ -50,7 +52,7 @@ Détail : `CITE_SIMULATION_SOCIETALE/11_INTERFACE.md`.
 
 ---
 
-**Version `cite-baseline_v1.0-optimisation` du 23 décembre 2026 (à valider).** Même jeu, moins de ressources :
+**Version `cite-baseline_v1.0-optimisation` de CITÉ, du 23 décembre 2026 (à valider).** Même jeu, moins de ressources :
 - qualité graphique qui se règle seule et se garde d'une ville à l'autre ; nouveaux réglages dans Paramètres › Graphismes
   (reflets à l'écran, lumière renvoyée, ombre des angles, résolution 3D) ;
 - 30 images par seconde au plus en pause, dans les menus et devant une planète immobile ;
@@ -298,7 +300,7 @@ C'est beaucoup pour une GTX 1050 Ti. Le jeu tournait peut-être sur la puce Inte
 Textures réelles (béton, pierre, pavés, bois, brique) sur balcons, socles, bordures, places et bâtiments agricoles. Voir audit D12.
 
 ### Révision 14 — Extensions
-Plant Generator, SunshineClouds2 et SimpleGrassTextured installés et activés (éditeur). Voir audit D13.
+Plant Generator, SunshineClouds2 et SimpleGrassTextured installés et activés (éditeur). Voir audit D13. Dans Age Of Serenity, les deux premiers sont retirés depuis le 28 décembre 2026 : le jeu ne s'en servait pas.
 
 ### Révision 15 — Effets et alertes
 Pictogrammes d'alerte (eau, électricité, police, pompiers, santé), échafaudages détaillés et poussière, incendies animés. Voir audit D14.

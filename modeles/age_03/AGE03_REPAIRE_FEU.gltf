@@ -186,47 +186,47 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_cendre_normal",
-			"uri":"tex_cendre_normal.jpg"
+			"uri":"../commun/tex_cendre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_cendre_orm",
-			"uri":"tex_cendre_orm.jpg"
+			"uri":"../commun/tex_cendre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_cendre",
-			"uri":"tex_cendre.jpg"
+			"uri":"../commun/tex_cendre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_normal",
-			"uri":"tex_roche_normal.jpg"
+			"uri":"../commun/tex_roche_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_orm",
-			"uri":"tex_roche_orm.jpg"
+			"uri":"../commun/tex_roche_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche",
-			"uri":"tex_roche.jpg"
+			"uri":"../commun/tex_roche.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_normal",
-			"uri":"tex_bois_brut_normal.jpg"
+			"uri":"../commun/tex_bois_brut_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_orm",
-			"uri":"tex_bois_brut_orm.jpg"
+			"uri":"../commun/tex_bois_brut_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut",
-			"uri":"tex_bois_brut.jpg"
+			"uri":"../commun/tex_bois_brut.jpg"
 		}
 	],
 	"accessors":[

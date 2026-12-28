@@ -95,17 +95,17 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_normal",
-			"uri":"tex_roche_normal.jpg"
+			"uri":"../commun/tex_roche_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_orm",
-			"uri":"tex_roche_orm.jpg"
+			"uri":"../commun/tex_roche_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche",
-			"uri":"tex_roche.jpg"
+			"uri":"../commun/tex_roche.jpg"
 		}
 	],
 	"accessors":[

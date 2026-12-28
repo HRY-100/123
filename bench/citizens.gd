@@ -2384,15 +2384,6 @@ func post_wage(i: int) -> float:
 	return float(f.wage[_plevel[i]]) if f != null else 0.0
 
 
-## Un poste libre pour la personne i dans l'entreprise f : le niveau le plus élevé qui ne
-## dépasse pas sa qualification et a au moins « w » postes libres ; −1 s'il n'y en a pas.
-func level_for(i: int, f: Dictionary, w: int) -> int:
-	for l in range(int(_skill[i]), -1, -1):
-		if int(f.open[l]) - int(f.held[l]) >= w:
-			return l
-	return -1
-
-
 ## Compteurs instantanés (au travail, en sortie). Les compteurs « dehors » (à pied, en
 ## voiture, en bus) sont pondérés par le temps : voir _process_inner.
 func _count_state(i: int, d: int) -> void:

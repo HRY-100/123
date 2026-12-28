@@ -1481,19 +1481,6 @@ func _vetir(mi: MeshInstance3D, c: Dictionary) -> void:
 	_verdir_loin(mi, c)
 
 
-## Corps vu de près sans être au premier plan (écran d'accueil) : contour bien rond.
-func affiner(i: int) -> void:
-	var mi := (_noeuds[i] as Node3D).get_child(0) as MeshInstance3D
-	if not a_image(i):
-		return
-	if not _cuits.has(i):
-		_a_cuire.erase(i)
-		_vetir(mi, sys.corps[i])
-		_cuits[i] = true
-	(mi.mesh as SphereMesh).radial_segments = 360
-	(mi.mesh as SphereMesh).rings = 180
-
-
 ## Vue lointaine d'un corps : verte s'il est terraformé en entier.
 func _verdir_loin(mi: MeshInstance3D, c: Dictionary) -> void:
 	if int(c.graine) != 0 and SystemeGen.habitable(c):

@@ -235,62 +235,62 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_lin_normal",
-			"uri":"tex_lin_normal.jpg"
+			"uri":"../commun/tex_lin_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_lin_orm",
-			"uri":"tex_lin_orm.jpg"
+			"uri":"../commun/tex_lin_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_lin",
-			"uri":"tex_lin.jpg"
+			"uri":"../commun/tex_lin.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_ocre_normal",
-			"uri":"tex_enduit_ocre_normal.jpg"
+			"uri":"../commun/tex_enduit_ocre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_ocre_orm",
-			"uri":"tex_enduit_ocre_orm.jpg"
+			"uri":"../commun/tex_enduit_ocre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_ocre",
-			"uri":"tex_enduit_ocre.jpg"
+			"uri":"../commun/tex_enduit_ocre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_rouge_normal",
-			"uri":"tex_enduit_rouge_normal.jpg"
+			"uri":"../commun/tex_enduit_rouge_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_rouge_orm",
-			"uri":"tex_enduit_rouge_orm.jpg"
+			"uri":"../commun/tex_enduit_rouge_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_rouge",
-			"uri":"tex_enduit_rouge.jpg"
+			"uri":"../commun/tex_enduit_rouge.jpg"
 		}
 	],
 	"accessors":[

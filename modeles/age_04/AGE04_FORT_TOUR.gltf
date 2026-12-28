@@ -234,62 +234,62 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons_normal",
-			"uri":"tex_moellons_normal.jpg"
+			"uri":"../commun/tex_moellons_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons_orm",
-			"uri":"tex_moellons_orm.jpg"
+			"uri":"../commun/tex_moellons_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons",
-			"uri":"tex_moellons.jpg"
+			"uri":"../commun/tex_moellons.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_normal",
-			"uri":"tex_pierre_taille_normal.jpg"
+			"uri":"../commun/tex_pierre_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_orm",
-			"uri":"tex_pierre_taille_orm.jpg"
+			"uri":"../commun/tex_pierre_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille",
-			"uri":"tex_pierre_taille.jpg"
+			"uri":"../commun/tex_pierre_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_normal",
-			"uri":"tex_bois_brut_normal.jpg"
+			"uri":"../commun/tex_bois_brut_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_orm",
-			"uri":"tex_bois_brut_orm.jpg"
+			"uri":"../commun/tex_bois_brut_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut",
-			"uri":"tex_bois_brut.jpg"
+			"uri":"../commun/tex_bois_brut.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		}
 	],
 	"accessors":[

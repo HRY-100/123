@@ -57,10 +57,6 @@ func _ready() -> void:
 	_build_overlay()
 
 
-func is_running() -> bool:
-	return _running
-
-
 func current_file() -> String:
 	return ProjectSettings.globalize_path(_path)
 

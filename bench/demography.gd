@@ -249,17 +249,6 @@ static func f_age(a: int) -> float:
 	return 0.0
 
 
-## Facteur du couple (§C.3) d'après les sexes de ses adultes : [femme-homme 1, femme-femme
-## 0,35, homme-homme 0], mère seule 0,10, père seul 0. « sexes » : 1 ou 2 valeurs.
-static func f_couple(sexes: Array) -> float:
-	if sexes.size() >= 2:
-		var f := int(sexes[0] == 0) + int(sexes[1] == 0)
-		return [0.0, F_COUPLE_FH, F_COUPLE_FF][f]
-	if sexes.size() == 1:
-		return F_MERE_SEULE if int(sexes[0]) == 0 else 0.0
-	return 0.0
-
-
 # --- Traitement quotidien (§F.1, F.2) ----------------------------------------------------
 
 ## Tout le traitement du jour d'un coup (tests) : relevé, puis les PARTS tranches.
@@ -903,11 +892,6 @@ func _separate(c, pid1: int, pid2: int, k: int, day: int) -> void:
 			sep_gone += gone
 			total_sep_gone += gone
 			_emit_gone(gone, hid0, bld, "separation")
-
-
-func _has_room(c, bld: int, n: int) -> bool:
-	var b = game._bld.get(bld)
-	return b != null and c.home_count(bld) + n <= c._capacity(b)
 
 
 func _emit_formed(c, hid: int, bld: int, parent: int, motif: String) -> void:

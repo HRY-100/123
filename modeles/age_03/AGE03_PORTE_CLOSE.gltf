@@ -219,47 +219,47 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_normal",
-			"uri":"tex_pierre_taille_normal.jpg"
+			"uri":"../commun/tex_pierre_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_orm",
-			"uri":"tex_pierre_taille_orm.jpg"
+			"uri":"../commun/tex_pierre_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille",
-			"uri":"tex_pierre_taille.jpg"
+			"uri":"../commun/tex_pierre_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_marbre_normal",
-			"uri":"tex_marbre_normal.jpg"
+			"uri":"../commun/tex_marbre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_marbre_orm",
-			"uri":"tex_marbre_orm.jpg"
+			"uri":"../commun/tex_marbre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_marbre",
-			"uri":"tex_marbre.jpg"
+			"uri":"../commun/tex_marbre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		}
 	],
 	"accessors":[

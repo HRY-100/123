@@ -72,17 +72,17 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume_normal",
-			"uri":"tex_chaume_normal.jpg"
+			"uri":"../commun/tex_chaume_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume_orm",
-			"uri":"tex_chaume_orm.jpg"
+			"uri":"../commun/tex_chaume_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume",
-			"uri":"tex_chaume.jpg"
+			"uri":"../commun/tex_chaume.jpg"
 		}
 	],
 	"accessors":[

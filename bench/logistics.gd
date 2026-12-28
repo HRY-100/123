@@ -80,11 +80,6 @@ func sales_factor(fid: int) -> float:
 	return RUPTURE_SALES if s != null and bool(s.rup) else 1.0
 
 
-func in_rupture(fid: int) -> bool:
-	var s = shops.get(fid)
-	return s != null and bool(s.rup)
-
-
 ## Étape « logistique » (avant l'économie) : livraisons des commandes d'hier, ventes du jour,
 ## nouvelles commandes.
 func on_day() -> void:

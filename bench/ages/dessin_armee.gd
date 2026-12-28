@@ -34,7 +34,7 @@ const FUMEES := 24                   # coups de feu fumant en même temps, au pl
 const FUMEE := [Color(0.82, 0.8, 0.76, 0.0), Color(0.8, 0.78, 0.74, 0.65), Color(0.72, 0.71, 0.69, 0.35), Color(0.7, 0.7, 0.7, 0.0)]
 const POUSSIERE := [Color(0.55, 0.48, 0.38, 0.0), Color(0.55, 0.48, 0.38, 0.5), Color(0.6, 0.55, 0.47, 0.25), Color(0.65, 0.62, 0.56, 0.0)]
 const DEMI := 11.0                   # demi-côté de la terre battue du repaire (m)
-const TERRE := "res://modeles/age_03/tex_terre_battue%s.jpg"
+const TERRE := "res://modeles/commun/tex_terre_battue%s.jpg"
 const RUINES_S := 14.0               # ce qui est tombé s'enfonce après… (s) [PI]
 
 var camp

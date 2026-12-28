@@ -429,10 +429,6 @@ static func child_aid_ok(revenu: float, uc: float) -> bool:
 	return revenu * 10.0 < CHILD_CEIL_UC * float(u10)
 
 
-static func social_ok(p: int) -> bool:
-	return SOCIAL_PROFILES.has(p)
-
-
 ## I-04-03 (05_03 §C.6) : droit au logement social : revenu par UC sous PLAFOND_SOCIAL.
 static func social_eligible(inc: float, uc: float) -> bool:
 	return inc / maxf(1.0, uc) < PLAFOND_SOCIAL

@@ -693,212 +693,212 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_sol_normal",
-			"uri":"tex_sol_normal.jpg"
+			"uri":"../commun/tex_sol_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_sol_orm",
-			"uri":"tex_sol_orm.jpg"
+			"uri":"../commun/tex_sol_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_sol",
-			"uri":"tex_sol.jpg"
+			"uri":"../commun/tex_sol.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_normal",
-			"uri":"tex_pierre_taille_normal.jpg"
+			"uri":"../commun/tex_pierre_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_orm",
-			"uri":"tex_pierre_taille_orm.jpg"
+			"uri":"../commun/tex_pierre_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille",
-			"uri":"tex_pierre_taille.jpg"
+			"uri":"../commun/tex_pierre_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_ocre_normal",
-			"uri":"tex_enduit_ocre_normal.jpg"
+			"uri":"../commun/tex_enduit_ocre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_ocre_orm",
-			"uri":"tex_enduit_ocre_orm.jpg"
+			"uri":"../commun/tex_enduit_ocre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_ocre",
-			"uri":"tex_enduit_ocre.jpg"
+			"uri":"../commun/tex_enduit_ocre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_rouge_normal",
-			"uri":"tex_enduit_rouge_normal.jpg"
+			"uri":"../commun/tex_enduit_rouge_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_rouge_orm",
-			"uri":"tex_enduit_rouge_orm.jpg"
+			"uri":"../commun/tex_enduit_rouge_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_enduit_rouge",
-			"uri":"tex_enduit_rouge.jpg"
+			"uri":"../commun/tex_enduit_rouge.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_tuile_ocre_normal",
-			"uri":"tex_tuile_ocre_normal.jpg"
+			"uri":"../commun/tex_tuile_ocre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_tuile_ocre_orm",
-			"uri":"tex_tuile_ocre_orm.jpg"
+			"uri":"../commun/tex_tuile_ocre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_tuile_ocre",
-			"uri":"tex_tuile_ocre.jpg"
+			"uri":"../commun/tex_tuile_ocre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_argile_normal",
-			"uri":"tex_argile_normal.jpg"
+			"uri":"../commun/tex_argile_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_argile_orm",
-			"uri":"tex_argile_orm.jpg"
+			"uri":"../commun/tex_argile_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_argile",
-			"uri":"tex_argile.jpg"
+			"uri":"../commun/tex_argile.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_marbre_normal",
-			"uri":"tex_marbre_normal.jpg"
+			"uri":"../commun/tex_marbre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_marbre_orm",
-			"uri":"tex_marbre_orm.jpg"
+			"uri":"../commun/tex_marbre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_marbre",
-			"uri":"tex_marbre.jpg"
+			"uri":"../commun/tex_marbre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume_normal",
-			"uri":"tex_chaume_normal.jpg"
+			"uri":"../commun/tex_chaume_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume_orm",
-			"uri":"tex_chaume_orm.jpg"
+			"uri":"../commun/tex_chaume_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume",
-			"uri":"tex_chaume.jpg"
+			"uri":"../commun/tex_chaume.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_lin_normal",
-			"uri":"tex_lin_normal.jpg"
+			"uri":"../commun/tex_lin_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_lin_orm",
-			"uri":"tex_lin_orm.jpg"
+			"uri":"../commun/tex_lin_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_lin",
-			"uri":"tex_lin.jpg"
+			"uri":"../commun/tex_lin.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_labour_normal",
-			"uri":"tex_labour_normal.jpg"
+			"uri":"../commun/tex_labour_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_labour_orm",
-			"uri":"tex_labour_orm.jpg"
+			"uri":"../commun/tex_labour_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_labour",
-			"uri":"tex_labour.jpg"
+			"uri":"../commun/tex_labour.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_clair_normal",
-			"uri":"tex_feuillage_clair_normal.jpg"
+			"uri":"../commun/tex_feuillage_clair_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_clair_orm",
-			"uri":"tex_feuillage_clair_orm.jpg"
+			"uri":"../commun/tex_feuillage_clair_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_clair",
-			"uri":"tex_feuillage_clair.jpg"
+			"uri":"../commun/tex_feuillage_clair.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_ecorce_normal",
-			"uri":"tex_ecorce_normal.jpg"
+			"uri":"../commun/tex_ecorce_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_ecorce_orm",
-			"uri":"tex_ecorce_orm.jpg"
+			"uri":"../commun/tex_ecorce_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_ecorce",
-			"uri":"tex_ecorce.jpg"
+			"uri":"../commun/tex_ecorce.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_normal",
-			"uri":"tex_feuillage_normal.jpg"
+			"uri":"../commun/tex_feuillage_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_orm",
-			"uri":"tex_feuillage_orm.jpg"
+			"uri":"../commun/tex_feuillage_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage",
-			"uri":"tex_feuillage.jpg"
+			"uri":"../commun/tex_feuillage.jpg"
 		}
 	],
 	"accessors":[

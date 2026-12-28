@@ -550,152 +550,152 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_normal",
-			"uri":"tex_terre_battue_normal.jpg"
+			"uri":"../commun/tex_terre_battue_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_orm",
-			"uri":"tex_terre_battue_orm.jpg"
+			"uri":"../commun/tex_terre_battue_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue",
-			"uri":"tex_terre_battue.jpg"
+			"uri":"../commun/tex_terre_battue.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_normal",
-			"uri":"tex_bois_brut_normal.jpg"
+			"uri":"../commun/tex_bois_brut_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_orm",
-			"uri":"tex_bois_brut_orm.jpg"
+			"uri":"../commun/tex_bois_brut_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut",
-			"uri":"tex_bois_brut.jpg"
+			"uri":"../commun/tex_bois_brut.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume_normal",
-			"uri":"tex_chaume_normal.jpg"
+			"uri":"../commun/tex_chaume_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume_orm",
-			"uri":"tex_chaume_orm.jpg"
+			"uri":"../commun/tex_chaume_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_chaume",
-			"uri":"tex_chaume.jpg"
+			"uri":"../commun/tex_chaume.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_normal",
-			"uri":"tex_roche_normal.jpg"
+			"uri":"../commun/tex_roche_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_orm",
-			"uri":"tex_roche_orm.jpg"
+			"uri":"../commun/tex_roche_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche",
-			"uri":"tex_roche.jpg"
+			"uri":"../commun/tex_roche.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_torchis_normal",
-			"uri":"tex_torchis_normal.jpg"
+			"uri":"../commun/tex_torchis_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_torchis_orm",
-			"uri":"tex_torchis_orm.jpg"
+			"uri":"../commun/tex_torchis_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_torchis",
-			"uri":"tex_torchis.jpg"
+			"uri":"../commun/tex_torchis.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_labour_normal",
-			"uri":"tex_labour_normal.jpg"
+			"uri":"../commun/tex_labour_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_labour_orm",
-			"uri":"tex_labour_orm.jpg"
+			"uri":"../commun/tex_labour_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_labour",
-			"uri":"tex_labour.jpg"
+			"uri":"../commun/tex_labour.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_argile_normal",
-			"uri":"tex_argile_normal.jpg"
+			"uri":"../commun/tex_argile_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_argile_orm",
-			"uri":"tex_argile_orm.jpg"
+			"uri":"../commun/tex_argile_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_argile",
-			"uri":"tex_argile.jpg"
+			"uri":"../commun/tex_argile.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_minerai_normal",
-			"uri":"tex_minerai_normal.jpg"
+			"uri":"../commun/tex_minerai_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_minerai_orm",
-			"uri":"tex_minerai_orm.jpg"
+			"uri":"../commun/tex_minerai_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_minerai",
-			"uri":"tex_minerai.jpg"
+			"uri":"../commun/tex_minerai.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_cendre_normal",
-			"uri":"tex_cendre_normal.jpg"
+			"uri":"../commun/tex_cendre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_cendre_orm",
-			"uri":"tex_cendre_orm.jpg"
+			"uri":"../commun/tex_cendre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_cendre",
-			"uri":"tex_cendre.jpg"
+			"uri":"../commun/tex_cendre.jpg"
 		}
 	],
 	"accessors":[

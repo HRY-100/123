@@ -492,6 +492,8 @@ func _explication() -> String:
 				l.append("Le marché a %s nourriture pour eux." % Village.milliers(int(v.zones.vivres)))
 				if v.age >= 5 and v.zones.nourris() >= 0:
 					l.append("Les récoltes nourrissent %s ; il en faudra pour %d quand toutes les familles seront au complet." % [_n(v.zones.nourris(), "habitant"), v.zones.bouches()])
+				if v.zones.achats != [0, 0]:
+					l.append("Le marché a acheté %s nourriture à votre réserve hier, %s aujourd'hui : %d pièces les %d." % [Village.milliers(v.zones.achats[0]), Village.milliers(v.zones.achats[1]), int(Age3.VALEUR), Age3.LOT])
 		"betes":
 			if not v.sait_capturer():
 				l.append("Pour l'instant, %s ne sait que chasser." % v.le_lieu())

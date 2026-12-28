@@ -158,24 +158,6 @@ func pop_in(c: Control) -> void:
 	appear(c, 0.0, 0.94)
 
 
-## Disparition en fondu, puis action (masquer, libérer…).
-func fade_out(c: CanvasItem, then: Callable = Callable()) -> void:
-	if reduce or not is_instance_valid(c):
-		if then.is_valid():
-			then.call()
-		return
-	var tw := _tween(c, "fx_appear")
-	tw.tween_property(c, "modulate:a", 0.0, 0.14)
-	if then.is_valid():
-		tw.tween_callback(then)
-	tw.tween_callback(func(): c.modulate.a = 1.0)
-
-
-## Le panneau s'anime à chaque fois qu'il devient visible.
-func register_panel(c: Control, kind := "pop", stagger_box: Node = null) -> void:
-	c.visibility_changed.connect(_on_panel_shown.bind(c, kind, stagger_box))
-
-
 func _on_panel_shown(c: Control, kind: String, box: Node) -> void:
 	if not c.is_visible_in_tree():
 		return

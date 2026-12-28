@@ -585,7 +585,7 @@ func _arbre(m: Mesh) -> Mesh:
 				sh.code = FEUILLES
 				_feuilles = ShaderMaterial.new()
 				_feuilles.shader = sh
-				_feuilles.set_shader_parameter("feuilles", load("res://modeles/age_01/tex_feuillage.jpg"))
+				_feuilles.set_shader_parameter("feuilles", load("res://modeles/commun/tex_feuillage.jpg"))
 			a.surface_set_material(s, _feuilles)
 	return a
 

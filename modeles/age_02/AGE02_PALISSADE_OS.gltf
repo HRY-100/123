@@ -173,47 +173,47 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_normal",
-			"uri":"tex_bois_brut_normal.jpg"
+			"uri":"../commun/tex_bois_brut_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_orm",
-			"uri":"tex_bois_brut_orm.jpg"
+			"uri":"../commun/tex_bois_brut_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut",
-			"uri":"tex_bois_brut.jpg"
+			"uri":"../commun/tex_bois_brut.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_normal",
-			"uri":"tex_terre_battue_normal.jpg"
+			"uri":"../commun/tex_terre_battue_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_orm",
-			"uri":"tex_terre_battue_orm.jpg"
+			"uri":"../commun/tex_terre_battue_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue",
-			"uri":"tex_terre_battue.jpg"
+			"uri":"../commun/tex_terre_battue.jpg"
 		}
 	],
 	"accessors":[

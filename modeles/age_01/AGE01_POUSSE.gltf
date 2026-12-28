@@ -73,17 +73,17 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_clair_normal",
-			"uri":"tex_feuillage_clair_normal.jpg"
+			"uri":"../commun/tex_feuillage_clair_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_clair_orm",
-			"uri":"tex_feuillage_clair_orm.jpg"
+			"uri":"../commun/tex_feuillage_clair_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_clair",
-			"uri":"tex_feuillage_clair.jpg"
+			"uri":"../commun/tex_feuillage_clair.jpg"
 		}
 	],
 	"accessors":[

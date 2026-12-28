@@ -102,17 +102,30 @@ func _texte() -> void:
 	check("aucun n'était porté à l'Âge IV", Age4.RACINES.all(func(r): return Age4.FINS.all(func(f): return not noms_.has(r + f[0]) and not noms_.has(r + f[1]))))
 	var sommets := func(femme: bool, age: int) -> PackedVector3Array: return Corps.maille_personne(femme, 1, age).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	check("d'autres habits qu'à l'Âge IV, pour les femmes et pour les hommes", [true, false].all(func(s): return sommets.call(s, 5) != sommets.call(s, 4)))
-	# De loin, une matière sans images réduites grésille : c'était le cas à tous les âges.
+	# Une seule image par matière pour tous les âges, avec ses images réduites (de loin, elle grésillerait), et
+	# compressée dans la mémoire de la carte graphique.
+	var commun := "res://modeles/commun/"
 	var brutes := []
+	var lourdes := []
+	var matieres := 0
+	for f in DirAccess.get_files_at(commun):
+		if f.ends_with(".jpg.import"):
+			matieres += 1
+			var cf := ConfigFile.new()
+			cf.load(commun + f)
+			if not cf.get_value("params", "mipmaps/generate", false):
+				brutes.append(f)
+			var relief: bool = f.ends_with("_normal.jpg.import")
+			if cf.get_value("params", "compress/mode", 0) != 2 or cf.get_value("params", "compress/normal_map", 0) != int(relief):
+				lourdes.append(f)
+	check("chaque matière des modèles a ses images réduites pour la vue de loin", matieres > 100 and brutes.is_empty(), "%d %d %s" % [matieres, brutes.size(), brutes.slice(0, 4)])
+	check("chaque matière est compressée pour la carte graphique, les reliefs à leur façon", lourdes.is_empty(), "%d %s" % [lourdes.size(), lourdes.slice(0, 4)])
+	var doubles := []
 	for a in range(1, Fichier.AGES + 1):
-		var ou := "res://modeles/age_%02d/" % a
-		for f in DirAccess.get_files_at(ou):
-			if f.ends_with(".jpg.import"):
-				var cf := ConfigFile.new()
-				cf.load(ou + f)
-				if not cf.get_value("params", "mipmaps/generate", false):
-					brutes.append(f)
-	check("chaque matière des modèles a ses images réduites pour la vue de loin", brutes.is_empty(), "%d %s" % [brutes.size(), brutes.slice(0, 4)])
+		for f in DirAccess.get_files_at("res://modeles/age_%02d/" % a):
+			if f.begins_with("tex_"):
+				doubles.append(f)
+	check("aucune image recopiée dans le dossier d'un âge", doubles.is_empty(), "%d %s" % [doubles.size(), doubles.slice(0, 4)])
 
 
 # --- Les conditions et la recherche ---------------------------------------------------------------------------

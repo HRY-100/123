@@ -496,127 +496,127 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_normal",
-			"uri":"tex_terre_battue_normal.jpg"
+			"uri":"../commun/tex_terre_battue_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_orm",
-			"uri":"tex_terre_battue_orm.jpg"
+			"uri":"../commun/tex_terre_battue_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue",
-			"uri":"tex_terre_battue.jpg"
+			"uri":"../commun/tex_terre_battue.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons_normal",
-			"uri":"tex_moellons_normal.jpg"
+			"uri":"../commun/tex_moellons_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons_orm",
-			"uri":"tex_moellons_orm.jpg"
+			"uri":"../commun/tex_moellons_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons",
-			"uri":"tex_moellons.jpg"
+			"uri":"../commun/tex_moellons.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_normal",
-			"uri":"tex_pierre_taille_normal.jpg"
+			"uri":"../commun/tex_pierre_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille_orm",
-			"uri":"tex_pierre_taille_orm.jpg"
+			"uri":"../commun/tex_pierre_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_pierre_taille",
-			"uri":"tex_pierre_taille.jpg"
+			"uri":"../commun/tex_pierre_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_normal",
-			"uri":"tex_bois_taille_normal.jpg"
+			"uri":"../commun/tex_bois_taille_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille_orm",
-			"uri":"tex_bois_taille_orm.jpg"
+			"uri":"../commun/tex_bois_taille_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_taille",
-			"uri":"tex_bois_taille.jpg"
+			"uri":"../commun/tex_bois_taille.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_interieurs",
-			"uri":"tex_interieurs.jpg"
+			"uri":"../commun/tex_interieurs.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_tuile_ocre_normal",
-			"uri":"tex_tuile_ocre_normal.jpg"
+			"uri":"../commun/tex_tuile_ocre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_tuile_ocre_orm",
-			"uri":"tex_tuile_ocre_orm.jpg"
+			"uri":"../commun/tex_tuile_ocre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_tuile_ocre",
-			"uri":"tex_tuile_ocre.jpg"
+			"uri":"../commun/tex_tuile_ocre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_sombre_normal",
-			"uri":"tex_bois_sombre_normal.jpg"
+			"uri":"../commun/tex_bois_sombre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_sombre_orm",
-			"uri":"tex_bois_sombre_orm.jpg"
+			"uri":"../commun/tex_bois_sombre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_sombre",
-			"uri":"tex_bois_sombre.jpg"
+			"uri":"../commun/tex_bois_sombre.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_normal",
-			"uri":"tex_roche_normal.jpg"
+			"uri":"../commun/tex_roche_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche_orm",
-			"uri":"tex_roche_orm.jpg"
+			"uri":"../commun/tex_roche_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_roche",
-			"uri":"tex_roche.jpg"
+			"uri":"../commun/tex_roche.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_ardoise_normal",
-			"uri":"tex_ardoise_normal.jpg"
+			"uri":"../commun/tex_ardoise_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_ardoise_orm",
-			"uri":"tex_ardoise_orm.jpg"
+			"uri":"../commun/tex_ardoise_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_ardoise",
-			"uri":"tex_ardoise.jpg"
+			"uri":"../commun/tex_ardoise.jpg"
 		}
 	],
 	"accessors":[

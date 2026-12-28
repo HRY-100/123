@@ -8,9 +8,7 @@ const SECTIONS := [
 	["Moteur et extensions", [
 		["Godot Engine 4.7", "Juan Linietsky, Ariel Manzur et les contributeurs de Godot · licence MIT · godotengine.org/license"],
 		["Terrain3D", "Cory Petkovsek, Roope Palmroos et contributeurs · licence MIT"],
-		["Plant Generator", "Vilém Janota · licence MIT"],
-		["SimpleGrassTextured", "IcterusGames · licence MIT"],
-		["SunshineClouds2", "Bonkahe"]]],
+		["SimpleGrassTextured", "IcterusGames · licence MIT"]]],
 	["Polices", [
 		["Alegreya Sans (Préhistoire)", "Copyright 2013 The Alegreya Sans Project Authors (github.com/huertatipografica/Alegreya-Sans) · SIL Open Font License 1.1"],
 		["Source Sans 3 (Néolithique à Moyen Âge)", "Copyright 2010-2020 Adobe (www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. · SIL Open Font License 1.1"],

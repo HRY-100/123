@@ -150,47 +150,47 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_normal",
-			"uri":"tex_terre_battue_normal.jpg"
+			"uri":"../commun/tex_terre_battue_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue_orm",
-			"uri":"tex_terre_battue_orm.jpg"
+			"uri":"../commun/tex_terre_battue_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_terre_battue",
-			"uri":"tex_terre_battue.jpg"
+			"uri":"../commun/tex_terre_battue.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons_normal",
-			"uri":"tex_moellons_normal.jpg"
+			"uri":"../commun/tex_moellons_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons_orm",
-			"uri":"tex_moellons_orm.jpg"
+			"uri":"../commun/tex_moellons_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_moellons",
-			"uri":"tex_moellons.jpg"
+			"uri":"../commun/tex_moellons.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_sombre_normal",
-			"uri":"tex_bois_sombre_normal.jpg"
+			"uri":"../commun/tex_bois_sombre_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_sombre_orm",
-			"uri":"tex_bois_sombre_orm.jpg"
+			"uri":"../commun/tex_bois_sombre_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_sombre",
-			"uri":"tex_bois_sombre.jpg"
+			"uri":"../commun/tex_bois_sombre.jpg"
 		}
 	],
 	"accessors":[

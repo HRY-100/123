@@ -97,17 +97,17 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_normal",
-			"uri":"tex_feuillage_normal.jpg"
+			"uri":"../commun/tex_feuillage_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage_orm",
-			"uri":"tex_feuillage_orm.jpg"
+			"uri":"../commun/tex_feuillage_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuillage",
-			"uri":"tex_feuillage.jpg"
+			"uri":"../commun/tex_feuillage.jpg"
 		}
 	],
 	"accessors":[

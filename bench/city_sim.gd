@@ -1054,11 +1054,6 @@ func _make_vehicle_mmi(mesh: Mesh, aabb: AABB, vr_begin: float, vr_end: float, n
 	return mm
 
 
-## Nouveau réseau routier et nouveau nombre de véhicules (appliqué entre deux calculs).
-func apply_roads(mask: PackedByteArray, vehicles: int) -> void:
-	apply_network(mask, vehicles, PackedInt32Array(), PackedInt32Array())
-
-
 ## Réseau + pôles de trajets (nœuds = index des cases de route).
 ## Altitude et pentes des cases de route (relief.gd) ; vide : terrain plat. Prises en compte
 ## avec le prochain réseau, fil de calcul à l'arrêt.

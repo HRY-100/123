@@ -1,5 +1,5 @@
 extends SceneTree
-## Version cite-baseline_v1.0-optimisation : qualité graphique, cadence au repos, secours,
+## Optimisations reprises de CITÉ (version cite-baseline_v1.0-optimisation) : qualité graphique, cadence au repos, secours,
 ## sondage, journée découpée (économie et ménages).
 ## godot --headless --path . -s res://outils/tests/test_optimisation.gd
 ## Doit finir par « TEST optimisation : N réussis, 0 échecs ».

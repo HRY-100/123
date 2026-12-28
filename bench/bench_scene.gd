@@ -404,14 +404,6 @@ func _make_facade_textures() -> Array:
 	return [ImageTexture.create_from_image(albedo), ImageTexture.create_from_image(emission)]
 
 
-func _vertex_color_mat(roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.roughness = roughness
-	m.metallic = metallic
-	return m
-
-
 # --- Préchargement des shaders (R-02) ----------------------------------------------
 
 ## Montre chaque matériau, de jour puis de nuit, de près puis de loin, AVANT les mesures :
@@ -775,31 +767,6 @@ func _building_mesh(lod: int) -> ArrayMesh:
 		parts.append([_box(Vector3(0.28, 0.05, 0.22)), Transform3D(Basis(), Vector3(0.18, 1.04, -0.12))])  # local technique
 		parts.append([_box(Vector3(0.12, 0.04, 0.12)), Transform3D(Basis(), Vector3(-0.25, 1.035, 0.2))])
 	return _merge(parts)
-
-
-func _tree_mesh() -> ArrayMesh:
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.15
-	trunk.bottom_radius = 0.22
-	trunk.height = 2.6
-	trunk.radial_segments = 6
-	trunk.rings = 1
-	var crown := SphereMesh.new()
-	crown.radius = 2.2
-	crown.height = 4.0
-	crown.radial_segments = 8
-	crown.rings = 5
-	return _merge([
-		[trunk, Transform3D(Basis(), Vector3(0, 1.3, 0))],
-		[crown, Transform3D(Basis(), Vector3(0, 4.3, 0))],
-	])
-
-
-func _car_mesh() -> ArrayMesh:
-	return _merge([
-		[_box(Vector3(1.8, 0.7, 4.3)), Transform3D(Basis(), Vector3(0, 0.55, 0))],
-		[_box(Vector3(1.6, 0.55, 2.2)), Transform3D(Basis(), Vector3(0, 1.15, -0.2))],
-	])
 
 
 func _box(size: Vector3) -> BoxMesh:

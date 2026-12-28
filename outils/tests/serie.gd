@@ -32,7 +32,7 @@ const ESSAIS := {
 	"test_armee5": ["papiers", "ateliers", "mousquet", "bastions", "siege", "canons", "vue", "reprendre"],
 	"test_industrie": ["papiers", "ouverture", "equipe", "matieres", "commande", "fiches", "retour"],
 	"test_bourse": ["tableau", "signer", "livrer", "repartir", "bourse", "rouvrir"],
-	"test_paysans": ["calcul", "depart", "retenus", "annonces", "suite"],
+	"test_paysans": ["calcul", "depart", "retenus", "annonces", "reserve", "suite"],
 	"test_commerce": ["textes", "boutiques", "ventes", "commandes", "foire", "menus", "garder"],
 	"test_terrains": ["modeles", "jeu", "colle"],
 	"test_gestion_camp": ["ecran", "lieux", "agir", "jours"],

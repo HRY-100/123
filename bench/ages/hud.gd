@@ -500,6 +500,8 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s et sa famille quittent les champs pour une %s.\nMoins de fermes suffisent à nourrir la ville." % [d.p.nom, str(camp.village.infos(d.b).nom).to_lower()])
 			_portraits.erase(d.p.n)
 			_montre = REFAIRE
+		"reserve_vend":
+			dire("Les récoltes ne suffisent plus : le marché achète de la nourriture à votre réserve.\n%d pièces les %d ; il vous en laisse %s." % [int(Age3.VALEUR), Age3.LOT, Village.milliers(camp.village.zones.garde)])
 		"heritier":
 			dire("%s prend la suite dans la maison de famille." % d.p.nom)
 			_montre = REFAIRE
@@ -1020,6 +1022,8 @@ func _chose(o: Dictionary) -> void:
 	_contenu.add_child(r)
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "marche" and camp.village.batiments[o.n].fini and camp.village.age > 2:
 		_contenu.add_child(_part())
+		if camp.village.age > 4:
+			_contenu.add_child(_nourriture_gardee())
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "echoppe" and camp.village.batiments[o.n].fini and camp.village.zones.ouvertes.has("industrielle"):
 		_contenu.add_child(_reserve_gardee())
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "chateau" and camp.village.batiments[o.n].fini:
@@ -1033,6 +1037,13 @@ func _part() -> Control:
 	return _choix(["Votre part des récoltes des paysans", "Votre part des récoltes des paysans et des ventes des boutiques", "Votre part des récoltes, des ventes des boutiques et des biens des fabriques"][mini(camp.village.age, 5) - 3],
 		Age3.PARTS, "%d %%", camp.village.zones.part, ["Les habitants installés sont plus contents : davantage de familles arrivent", "Ni l'un ni l'autre", "Les habitants installés sont mécontents : moins de familles arrivent"],
 		func(n: int): camp.village.zones.part = n)
+
+
+## La nourriture que le marché n'achète pas, quand les récoltes ne suffisent plus aux habitants.
+func _nourriture_gardee() -> Control:
+	return _choix("Nourriture que le marché vous laisse", Age5.RESERVES, "%s", camp.village.zones.garde,
+		["Il achète presque tout quand les habitants ont faim", "De quoi former et rechercher", "Il n'achète que le surplus d'une grosse réserve"],
+		func(n: int): camp.village.zones.garde = n)
 
 
 ## Le bois et le fer que les fabriques ne prennent pas.
@@ -1113,6 +1124,12 @@ func _etat_halle() -> String:
 	if not ct.signes.is_empty():
 		t += "\nContrat%s : %s\n%d %spar jour, %s pièces" % ["s" if ct.signes.size() > 1 else "", ", ".join(ct.signes.map(func(r): return Village.nom_res(r))), ct.combien(), "de chaque " if ct.signes.size() > 1 else "", Village.milliers(ct.par_jour())]
 	return t
+
+
+## « Acheté à votre réserve : 120 aujourd'hui, 340 hier »
+func _achats() -> String:
+	var a: Array = camp.village.zones.achats
+	return "\nAcheté à votre réserve : %s aujourd'hui, %s hier" % [Village.milliers(a[1]), Village.milliers(a[0])] if a != [0, 0] else ""
 
 
 ## « Aujourd'hui : 38 biens, dont 8 pour vous ; hier : 52 », et ce qui les arrête ou les presse.
@@ -1291,7 +1308,7 @@ func _etat_batiment(b: Dictionary) -> String:
 			var l: Array = v.cite.du_marche(b.n)
 			var dehors: int = l.filter(func(c): return c.etat != "charge").size()
 			return "Achète et vend par lots de %d%s" % [Age3.LOT, "\n%s sur %d, dont %d en voyage" % [_pluriel(l.size(), "caravane"), Age3.CARAVANES, dehors] if v.sait("3B3") else ""] \
-				+ ("\nNourriture pour les habitants : %d" % int(v.zones.vivres) if v.zones.familles() + v.gens.chez_eux() > 0 else "") + (_etat_halle() if b.get("halle", false) else "")
+				+ ("\nNourriture pour les habitants : %d" % int(v.zones.vivres) if v.zones.familles() + v.gens.chez_eux() > 0 else "") + _achats() + (_etat_halle() if b.get("halle", false) else "")
 		"civique":
 			var dit := "Impôt : %d pièces par jour" % roundi(v.cite.impots()) if v.sait("3B2") else "Sans loi, pas encore d'impôt"
 			return dit + ("\nAlliée : " + _cite(v.cite.allie) if v.cite.allie != "" else ("\nPas encore d'alliée" if v.sait("3D3") else ""))

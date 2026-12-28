@@ -33,6 +33,8 @@ var mailles := {}                      # Vector2i → le type de la zone, une cl
 var ouvertes := {}                     # zones déjà ouvertes → true ; elles le restent
 var part := Age3.PART                  # % des récoltes qui va dans la réserve
 var vivres := 0.0                      # nourriture au marché, pour les habitants
+var garde: int = Age5.RESERVE          # nourriture que le marché vous laisse
+var achats := [0, 0]                   # nourriture que le marché a achetée à votre réserve : hier, aujourd'hui
 var attente := {}                      # pouvoir → s avant de pouvoir le relancer
 var appel := 0.0                       # s d'Appel aux familles qui restent
 var _lots := {}                        # type → parcelles libres, tant que rien n'a changé
@@ -44,6 +46,8 @@ var _midi := 0.0                       # s passées de ce jour
 var _partent := 0.0                    # s depuis le dernier paysan parti vers une autre zone
 var _t := 0.0
 var _du := 0.0                         # part d'unité déjà due à la réserve
+var _faute := 0.0                      # part d'unité que le marché doit encore y prendre
+var _prix := 0.0                       # et part de pièce qu'il vous doit
 var _familles := 0                     # habitants que l'on ne voit pas : la famille de chacun
 var _marches := []                     # marchés en service
 var _boutiques := []                   # boutiques en service que leur marchand tient
@@ -581,9 +585,29 @@ func _manger(b: Dictionary, recolte := 0.0) -> float:
 	var achat := minf(faut - pris, vivres)
 	vivres -= achat
 	achat += village.crise.secourir(faut - pris - achat)
+	achat += _acheter(faut - pris - achat)
 	b.nourri = (pris + achat) / faut if faut > 0.0 else 1.0
 	b.jeune = 0.0
 	return pris
+
+
+## Dès l'Âge V, le marché achète à votre réserve ce qui manque encore, et vous le paie. Rend ce qu'il a trouvé.
+func _acheter(faut: float) -> float:
+	if village.age < 5 or _marches.is_empty() or faut <= 0.0:
+		return 0.0
+	_faute += faut
+	var veut := int(_faute)
+	_faute -= veut
+	var n := clampi(village.gens.stock.nourriture - garde, 0, veut)
+	village.gens.stock.nourriture -= n
+	if n > 0 and achats == [0, 0]:
+		village._dire("reserve_vend", {})
+	achats[1] += n
+	_prix += n * Age3.VALEUR / Age3.LOT
+	var pieces := int(_prix)
+	_prix -= pieces
+	village.commerce.encaisser(pieces)
+	return maxf(0.0, faut - (veut - n))
 
 
 ## Ce qu'il fait en ce moment, en clair.
@@ -830,6 +854,7 @@ func _compter_les_jours(t: float) -> void:
 	while _midi >= Age.JOUR:
 		_midi -= Age.JOUR
 		recoltes.append(0.0)
+		achats = [achats[1], 0]
 		if recoltes.size() > Age5.RECOLTES_J + 1:
 			recoltes.pop_front()
 
@@ -852,13 +877,19 @@ func bouches() -> int:
 
 
 ## Les fermes suffisent-elles, une de moins ? Il en reste une pour trois maisons, boutiques ou fabriques (deux sans la
-## Rotation des cultures), et leurs récoltes nourrissent toutes les familles, même au complet : personne n'aura faim.
+## Rotation des cultures), et toutes les familles, même au complet, ont de quoi manger : leurs récoltes, et ce que votre
+## réserve peut y ajouter chaque jour pendant dix jours.
 func en_trop(vers: Dictionary) -> bool:
 	var fermes := _habites("agricole")
 	var reste := fermes.size() - 1     # la dernière ne part jamais
 	var ville := 1 + Age3.ZONES.keys().reduce(func(n, type): return n + (_habites(type).size() if type != "agricole" else 0), 0) as int
 	return reste * (Age5.FERME_POUR if village.sait("5A4") else 2) >= ville \
-		and nourris() * float(reste) / fermes.size() >= bouches() - famille_max(fermes[0]) + famille_max(vers)
+		and nourris() * float(reste) / fermes.size() + _complement() >= bouches() - famille_max(fermes[0]) + famille_max(vers)
+
+
+## Habitants que votre réserve peut nourrir en plus, sans toucher à ce que vous gardez.
+func _complement() -> float:
+	return maxf(0.0, village.gens.stock.nourriture - garde) / Age5.RESERVE_J / Age3.REPAS
 
 
 ## La zone la plus récente qui soit ouverte ; vide si elle date d'avant les boutiques.
@@ -1018,7 +1049,7 @@ func ecrire() -> Dictionary:
 		while mailles.get(c + Vector2i(n, 0), "") == type:
 			n += 1
 		z[type].append_array([c.x, c.y, n])
-	return {"zones": z, "ouvertes": ouvertes.keys(), "part": part, "vivres": vivres, "attente": attente.duplicate(), "appel": appel, "du": _du, "recoltes": recoltes.duplicate(), "midi": _midi, "partent": _partent}
+	return {"zones": z, "ouvertes": ouvertes.keys(), "part": part, "vivres": vivres, "attente": attente.duplicate(), "appel": appel, "du": _du, "recoltes": recoltes.duplicate(), "midi": _midi, "partent": _partent, "garde": garde, "achats": achats.duplicate(), "faute": _faute, "prix": _prix}
 
 
 ## Absent d'une partie d'avant la version 10. À appeler une fois les bâtiments relus.
@@ -1037,6 +1068,10 @@ func lire(d: Dictionary) -> void:
 	recoltes = d.get("recoltes", [0.0]).map(func(x): return float(x))
 	_midi = float(d.get("midi", 0.0))
 	_partent = float(d.get("partent", 0.0))
+	garde = int(d.get("garde", Age5.RESERVE))
+	achats = d.get("achats", [0, 0]).map(func(x): return int(x))
+	_faute = float(d.get("faute", 0.0))
+	_prix = float(d.get("prix", 0.0))
 	for k in attente:
 		attente[k] = float((d.get("attente", {}) as Dictionary).get(k, 0.0))
 	_compter()

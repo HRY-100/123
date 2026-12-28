@@ -197,15 +197,6 @@ func estimated_delay(svc: String) -> float:
 	return maxf(float(INSTR_MIN), float((queues[svc] as Array).size() + 1) / cap)
 
 
-func mean_delay() -> float:
-	if delays.is_empty():
-		return float(INSTR_MIN)
-	var s := 0.0
-	for d in delays:
-		s += float(d)
-	return s / delays.size()
-
-
 func _admin_day(day: int) -> void:
 	var ml: float = float(game._month_len()) if game.has_method("_month_len") else 30.0
 	var cost := float(agents_total()) * AGENT_COST / ml

@@ -665,13 +665,6 @@ func on_day_complaints() -> void:
 	us_parts[4] = Time.get_ticks_usec() - t0
 
 
-func active_links(pid: int) -> int:
-	var n := 0
-	for l in links.get(pid, []):
-		n += int(float(l[2]) >= ACTIVE)
-	return n
-
-
 ## Isolement d'une personne (C.6).
 static func isolation(active: int, inter: float, alone: bool, old75: bool, low_access: bool) -> float:
 	return clampf(0.35 * (1.0 - minf(1.0, active / 3.0)) + 0.2 * (1.0 - minf(1.0, inter / 5.0))

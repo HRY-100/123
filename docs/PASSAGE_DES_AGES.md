@@ -1,6 +1,6 @@
 # Age Of Serenity : conditions de passage des douze âges
 
-**Statut : première proposition. L'arbre complet, plus récent, est `docs/ARBRE_DES_AGES.md` : c'est lui qui fait foi, surtout pour les durées et les coûts.**
+**Statut : première proposition, gardée pour ses raisons historiques. L'arbre complet, plus récent, est `docs/ARBRE_DES_AGES.md` : c'est lui qui fait foi, et c'est lui que le jeu suit. Durées et prix de cette page corrigés d'après lui le 28 décembre 2026.**
 
 - Les techniques et bâtiments cités viennent des fiches civ-1.
 - Le signe ★ marque ce que les fiches ne contiennent pas et que je propose d'ajouter.
@@ -10,31 +10,31 @@
 
 ## 1. La règle commune
 
-Le joueur ne paie pas un prix pour changer d'âge : sa société doit avoir réellement changé.
+Changer d'âge ne s'achète pas : la société doit d'abord avoir réellement changé. La recherche de passage, elle, a un prix : huit unités de coût de l'âge.
 
 1. **Conditions obligatoires** : ce sans quoi le passage n'aurait pas de sens.
 2. **Voies au choix, 2 sur 4** : les sociétés n'ont pas toutes suivi le même chemin, et une partie ne ressemble donc pas à la précédente. Pour I → II : une voie sur trois.
-3. **Durée à tenir** : les conditions obligatoires doivent rester vraies plusieurs jours de jeu de suite. Si l'une tombe, le compte s'arrête et reprend dès qu'elle est rétablie, sans repartir de zéro.
+3. **Une recherche** : une fois les conditions remplies, le bâtiment principal lance la recherche de passage, de 3 à 8 jours selon l'âge. Si une condition obligatoire tombe, la recherche s'arrête, et reprend dès qu'elle est rétablie, sans repartir de zéro.
 4. **Le joueur décide** : quand tout est prêt, un bouton lui propose de passer. Il peut rester dans son âge.
 5. **Rien ne disparaît** : les anciens bâtiments restent debout et se transforment un par un. On ne revient jamais à l'âge précédent.
 
 ## 2. Vue d'ensemble
 
-| Passage | Idée centrale | Jours à tenir |
+| Passage | Idée centrale | Jours de recherche |
 |---|---|---|
-| I → II | Produire sa nourriture | 10 |
-| II → III | Des surplus à la cité | 15 |
-| III → IV | Survivre à la crise | 15 |
-| IV → V | Commerce, villes et savoir | 20 |
-| V → VI | La machine et le charbon | 20 |
-| VI → VII | Moteur, acier et pétrole | 15 |
-| VII → VIII | Reconstruire et maîtriser l'atome | 15 |
-| VIII → IX | L'électronique | 15 |
-| IX → X | Automatiser et sortir de la Terre | 15 |
-| X → XI | Vivre de ce qu'on trouve hors Terre | 20 |
-| XI → XII | Des mondes autonomes | 25 |
+| I → II | Produire sa nourriture | 3 |
+| II → III | Des surplus à la cité | 3 |
+| III → IV | Survivre à la crise | 5 |
+| IV → V | Commerce, villes et savoir | 4 |
+| V → VI | La machine et le charbon | 4 |
+| VI → VII | Moteur, acier et pétrole | 5 |
+| VII → VIII | Reconstruire et maîtriser l'atome | 5 |
+| VIII → IX | L'électronique | 5 |
+| IX → X | Automatiser et sortir de la Terre | 6 |
+| X → XI | Vivre de ce qu'on trouve hors Terre | 6 |
+| XI → XII | Des mondes autonomes | 8 |
 
-Les durées à tenir font 185 jours de jeu en tout, soit environ 6 h 10 à vitesse normale (un jour = 2 minutes), sans compter le temps de réunir les conditions.
+Les recherches font 54 jours de jeu en tout, soit 1 h 48 à vitesse normale (un jour = 2 minutes), sans compter le temps de réunir les conditions.
 
 ## 3. Les onze passages
 

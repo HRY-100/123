@@ -1100,15 +1100,6 @@ func _check_milestone() -> void:
 		_refresh_locks()
 
 
-## Entretien d'un type de service en « unités » (un niveau 3 coûte 2,5 fois un niveau 1).
-func _upkeep_units(k: int) -> float:
-	var u := 0.0
-	for b in _bld.values():
-		if int(b.kind) == k:
-			u += SVC_LV_UPKEEP[_svc_lv(b)]
-	return u
-
-
 func _unlock_text(level: int) -> String:
 	var names: Array[String] = []
 	for t in TOOL_UNLOCK.keys():

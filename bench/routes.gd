@@ -121,10 +121,6 @@ func is_road(cell: int) -> bool:
 	return cell >= 0 and cell < _node_of.size() and _node_of[cell] >= 0
 
 
-func has_field(cell: int) -> bool:
-	return _cache.has(cell)
-
-
 func _budget_ok() -> bool:
 	var f := Engine.get_process_frames()
 	if f != _frame:

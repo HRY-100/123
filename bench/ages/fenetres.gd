@@ -20,6 +20,7 @@ const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Range
 const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; elle se paie au tracé, puis ses bâtiments poussent seuls"],
 	["Travailleurs choisis, clic droit dans une zone", "S'y installer, un par bâtiment vide : chacun vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
 	["Clic droit sur un bâtiment vide", "S'y installer : sans personne, il ne sert à rien"], ["Travailleurs sans ouvrage depuis une minute", "Ils s'installent d'eux-mêmes, s'il en reste plus de 8 à diriger"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ce qui va encore y pousser et ses habitants"],
+	["À l'Âge V, des récoltes trop maigres", "Le marché achète à votre réserve la nourriture qui manque aux habitants, 20 pièces les 100 ; choisir la Bourse pour dire combien il vous en laisse"],
 	["À l'Âge V, des fermes de trop", "Une famille de paysans par jour déménage seule dans une fabrique vide ; avant la zone industrielle, dans une boutique"],
 	["Une famille a faim", "Il faut un marché, et assez de fermes : chacune nourrit sa famille et 4 autres habitants"],
 	["Zones, puis Coup de main", "10 habitants installés se dirigent de nouveau pendant 2 jours"], ["Clic sur le grenier ou le centre administratif", "Lancer la Grande moisson ou l'Appel aux familles"]]]

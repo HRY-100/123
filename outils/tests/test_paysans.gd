@@ -1,8 +1,9 @@
 extends "res://outils/tests/test_industrie.gd"
 ## Les paysans en trop de l'Âge V : quand moins de fermes suffisent à nourrir la ville, une famille par jour quitte les
-## champs et déménage dans la zone la plus récente. En cinq parties, à lancer en même temps :
+## champs et déménage dans la zone la plus récente ; et le marché, qui achète à votre réserve ce que les récoltes ne
+## donnent pas. En six parties, à lancer en même temps :
 ## godot --headless --path . -s res://outils/tests/test_paysans.gd --
-## calcul|depart|retenus|annonces|suite
+## calcul|depart|retenus|annonces|reserve|suite
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_paysans_*.json.
 
 var fermes: Array          # les maisons des paysans
@@ -11,7 +12,7 @@ var logis: Array           # celles du quartier
 
 func _tout() -> void:
 	var a := OS.get_cmdline_user_args()
-	var parties: Array = Array(a) if not a.is_empty() else ["calcul", "depart", "retenus", "annonces", "suite"]
+	var parties: Array = Array(a) if not a.is_empty() else ["calcul", "depart", "retenus", "annonces", "reserve", "suite"]
 	Fichier.chemin = "user://essai_paysans_%s.json" % parties[0]
 	Preferences.chemin = "user://essai_paysans_%s.cfg" % parties[0]
 	OS.add_logger(journal)
@@ -51,6 +52,7 @@ func campagne(nf: int, nm: int, vides: int) -> void:
 	batir_zone("industrielle", vides)
 	c.gens.stock.merge({"bois": 50000, "pierre": 50000}, true)
 	z.recoltes = [0.0]
+	z.garde = 1 << 30                  # la réserve ne compte que dans sa partie
 	dits = []
 
 
@@ -282,10 +284,115 @@ func _annonces() -> void:
 	check("il ne se dirige toujours pas", not p.obeit())
 
 
+# --- Votre réserve ---------------------------------------------------------------------------------------------
+
+func _reserve() -> void:
+	campagne(3, 1, 1)
+	apprendre(["5A4"])
+	z.relever()
+	var stock: Dictionary = c.gens.stock
+	var f := {"membres": 40.0, "jeune": JOUR, "nourri": 0.0}
+	stock.nourriture = 3000
+	stock["or"] = 100
+	z.vivres = 50.0
+	z.garde = Age5.RESERVE
+	z.achats = [0, 0]
+	dits = []
+	z._manger(f)
+	check("40 habitants mangent 200 : 50 au marché, 150 achetés à votre réserve", pres(z.vivres, 0.0) and stock.nourriture == 2850 and f.nourri == 1.0 and z.achats == [0, 150], "%d %s" % [stock.nourriture, z.achats])
+	check("payés au prix d'un jour ordinaire, 20 pièces les 100", stock["or"] == 130 and Age3.VALEUR == 20.0 and Age3.LOT == 100, str(stock["or"]))
+	check("le cours ne bouge pas", v.cite.cours.nourriture == 1.0, str(v.cite.cours.nourriture))
+	check("c'est dit une fois", dits.filter(func(x): return x[0] == "reserve_vend").size() == 1)
+	f.jeune = JOUR
+	z._manger(f)
+	check("et pas à chaque repas", dits.filter(func(x): return x[0] == "reserve_vend").size() == 1 and z.achats == [0, 350])
+	# Des miettes : rien ne se perd, ni nourriture ni pièces.
+	stock.nourriture = 3000
+	stock["or"] = 0
+	z._faute = 0.0
+	z._prix = 0.0
+	var petit := {"membres": 0.5, "jeune": JOUR * 0.1, "nourri": 0.0}
+	for _k in 400:
+		petit.jeune = JOUR * 0.1
+		z._manger(petit)
+	check("400 petits repas : 100 nourriture, 20 pièces", absi(stock.nourriture - 2900) <= 1 and absi(stock["or"] - 20) <= 1, "%d %d" % [stock.nourriture, stock["or"]])
+	# Ce que vous gardez.
+	stock.nourriture = 1050
+	z._faute = 0.0
+	f.jeune = JOUR
+	z._manger(f)
+	check("il vous laisse 1 000 : la famille ne mange qu'au quart", stock.nourriture == 1000 and pres(f.nourri, 0.25), "%d %.2f" % [stock.nourriture, f.nourri])
+	z.garde = 300
+	f.jeune = JOUR
+	z._manger(f)
+	check("ou 300, si vous le voulez", stock.nourriture == 800 and f.nourri == 1.0, str(stock.nourriture))
+	# Quand il n'achète pas.
+	z.vivres = 500.0
+	f.jeune = JOUR
+	z._manger(f)
+	check("rien tant que le marché a de quoi", stock.nourriture == 800 and pres(z.vivres, 300.0))
+	z.vivres = 0.0
+	v.age = 4
+	f.jeune = JOUR
+	z._manger(f)
+	check("rien avant l'Âge V", stock.nourriture == 800 and f.nourri == 0.0)
+	v.age = 5
+	var marches: Array = z._marches
+	z._marches = []
+	f.jeune = JOUR
+	z._manger(f)
+	check("rien sans marché", stock.nourriture == 800 and f.nourri == 0.0)
+	z._marches = marches
+	# Le jour passe.
+	z.achats = [7, 9]
+	z._midi = 0.0
+	z._compter_les_jours(JOUR)
+	check("hier devient avant-hier", z.achats == [9, 0], str(z.achats))
+	# Votre réserve laisse partir des paysans.
+	var la: Dictionary = z.vides("industrielle")[0]
+	moissons(0.0)
+	stock.nourriture = z.garde
+	check("sans récoltes ni réserve, aucune ferme n'est de trop", not z.en_trop(la))
+	var faut: int = z.bouches() - z.famille_max(fermes[0]) + z.famille_max(la)
+	stock.nourriture = z.garde + faut * int(Age3.REPAS) * Age5.RESERVE_J
+	check("avec dix jours de repas pour tous dans la réserve, si", Age5.RESERVE_J == 10 and z.en_trop(la), "%d pour %d" % [stock.nourriture, faut])
+	stock.nourriture -= 60
+	check("un peu moins, et non", not z.en_trop(la))
+	# Ce que l'écran en dit.
+	z.achats = [340, 1200]
+	z.garde = 1000
+	c.gestion.ouvrir("zones")
+	await images(4)
+	check("Gestion le dit", "Le marché a acheté 340 nourriture à votre réserve hier, 1 200 aujourd'hui : 20 pièces les 100." in textes(c.gestion).replace("\u202f", " ").replace("\u00a0", " "), textes(c.gestion).right(900))
+	c.gestion.fermer()
+	c.hud.aide.ouvrir()
+	await images(3)
+	check("l'aide aussi", "Le marché achète à votre réserve la nourriture qui manque aux habitants, 20 pièces les 100" in textes(c.hud.aide))
+	c.hud.aide.fermer()
+	c.commandes.objet = {"genre": "batiment", "n": marches[0].n}
+	await images(5)
+	var fiche: String = textes(c.hud._contenu).replace("\u202f", " ").replace("\u00a0", " ")
+	check("la fiche de la Bourse aussi, avec le choix de ce qu'il vous laisse", "Acheté à votre réserve : 1 200 aujourd'hui, 340 hier" in fiche and "Nourriture que le marché vous laisse" in fiche, fiche)
+	var boutons: Array = c.hud._contenu.find_children("*", "Button", true, false).filter(func(b): return b.text.replace("\u202f", " ").replace("\u00a0", " ") == "3 000")
+	if boutons.size() == 1:
+		boutons[0].pressed.emit()
+	check("un clic, et il vous laisse 3 000", z.garde == 3000, "%d, %d boutons" % [z.garde, boutons.size()])
+	z.achats = [0, 0]
+	f.jeune = JOUR
+	stock.nourriture = 5000
+	z._manger(f)
+	await images(3)
+	check("un message le dit", "le marché achète de la nourriture à votre réserve" in message() and "il vous en laisse" in message(), message())
+
+
 # --- Sauver, reprendre --------------------------------------------------------------------------------------------
 
 func _suite() -> void:
 	campagne(3, 1, 2)
+	z.garde = 300
+	z.achats = [11, 22]
+	z._faute = 0.4
+	z._prix = 0.6
 	apprendre(["5A4"])
 	z.relever()
 	for p in g:
@@ -295,14 +402,14 @@ func _suite() -> void:
 	z._partent = 40.0
 	z._midi = 33.0
 	var d: Dictionary = partis_des_champs()[0]
-	var etat := func() -> Array: return [z.recoltes, roundi(z._midi), roundi(z._partent), c.gens.personne(d.p.n).habitant, v.batiments[d.b.n].habitant, v.batiments[d.de.n].habitant, int(v.batiments[d.b.n].membres)]
+	var etat := func() -> Array: return [z.recoltes, roundi(z._midi), roundi(z._partent), c.gens.personne(d.p.n).habitant, v.batiments[d.b.n].habitant, v.batiments[d.de.n].habitant, int(v.batiments[d.b.n].membres), z.garde, z.achats, snappedf(z._faute, 0.01), snappedf(z._prix, 0.01)]
 	var avant: String = str(etat.call())
 	c.enregistrer()
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_tenir()
 	_revoir()
-	check("tout revient : les récoltes, l'heure du prochain départ, la famille dans sa fabrique", str(etat.call()) == avant, "%s puis %s" % [avant, etat.call()])
+	check("tout revient : les récoltes, l'heure du prochain départ, la famille dans sa fabrique, les achats du marché", str(etat.call()) == avant, "%s puis %s" % [avant, etat.call()])
 	z._pousse = -1.0e9
 	co._prochain = 1e9
 	c.combat.dans = 1e9
@@ -311,7 +418,7 @@ func _suite() -> void:
 	# Une ville d'avant.
 	c.enregistrer()
 	var lu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	for k in ["recoltes", "midi", "partent"]:
+	for k in ["recoltes", "midi", "partent", "garde", "achats", "faute", "prix"]:
 		lu.village.zones.erase(k)
 	var f := FileAccess.open(Fichier.chemin, FileAccess.WRITE)
 	f.store_string(JSON.stringify(lu))
@@ -321,5 +428,5 @@ func _suite() -> void:
 	_tenir()
 	_revoir()
 	c.avancer(2.0)
-	check("une ville d'avant s'ouvre, et compte ses récoltes depuis ce jour", v.age == 5 and z.recoltes.size() == 1 and z.retient() in ["Les récoltes se comptent encore", "Aucun bâtiment vide : zone industrielle"], z.retient())
+	check("une ville d'avant s'ouvre, et compte ses récoltes depuis ce jour", v.age == 5 and z.garde == Age5.RESERVE and z.achats == [0, 0] and z.recoltes.size() == 1 and z.retient() in ["Les récoltes se comptent encore", "Aucun bâtiment vide : zone industrielle"], z.retient())
 	c._parti = true

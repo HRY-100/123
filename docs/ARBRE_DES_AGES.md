@@ -1,6 +1,6 @@
 # Age Of Serenity : l'arbre des douze âges
 
-**Statut : concept. Programmés : l'Âge I (le camp, ses 19 évolutions et ses 12 bâtiments) ; l'Âge II (le passage, ses 14 évolutions, ses 12 bâtiments, ses raids ; le défenseur, le frondeur et l'archer s'y forment) ; l'Âge III (le passage, ses 16 évolutions, ses 10 bâtiments, son armée, ses zones agricole et résidentielle) ; l'Âge IV (le passage, la ville refaite rue par rue, ses 12 évolutions, ses bâtiments, son armée, sa zone commerciale) ; l'Âge V (le passage, ses 15 évolutions, ses bâtiments, son armée, sa zone industrielle, les contrats de la Bourse, les paysans en trop qui changent de zone) ; `docs/AGE_OF_SERENITY.md`, parties 8, 9 et 14 à 36.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
+**Statut : concept. Programmés : l'Âge I (le camp, ses 19 évolutions et ses 12 bâtiments) ; l'Âge II (le passage, ses 14 évolutions, ses 12 bâtiments, ses raids ; le défenseur, le frondeur et l'archer s'y forment) ; l'Âge III (le passage, ses 16 évolutions, ses 10 bâtiments, son armée, ses zones agricole et résidentielle) ; l'Âge IV (le passage, la ville refaite rue par rue, ses 12 évolutions, ses bâtiments, son armée, sa zone commerciale) ; l'Âge V (le passage, ses 15 évolutions, ses bâtiments, son armée, sa zone industrielle, les contrats de la Bourse, les paysans en trop qui changent de zone, le marché qui achète à la réserve) ; `docs/AGE_OF_SERENITY.md`, parties 8, 9 et 14 à 37.** 171 évolutions, 133 bâtiments, dont 49 sont la nouvelle forme d'un bâtiment plus ancien.
 Fichier produit par `outils/arbres/generer.py` : corriger `outils/arbres/donnees.py`, pas ce document.
 
 - L'Âge I suit le document du propriétaire du 23 décembre 2026. Les autres âges suivent les fiches civ-1.
@@ -982,6 +982,7 @@ Chaque forme ajoute une fonction et garde toutes les précédentes. Acheter et v
 
 - **Le métier le plus courant :** paysan (III à V) → ouvrier (VI et VII) → technicien (VIII) → opérateur de robots (IX).
 - **Les bras libérés :** à chaque âge, il faut moins de monde aux champs (partie 3). Les paysans en trop partent travailler dans la zone la plus récente, et déménagent si besoin.
+- **Les récoltes ne suffisent pas :** dès l'Âge V, le marché achète à votre réserve la nourriture qui manque aux habitants, et vous en laisse autant que vous le décidez.
 - **Ce que cela coûte ★ :** un peu du compteur Matériaux par rue. S'il est vide, la rue suivante attend. Le joueur peut aussi mettre la transformation en pause pour garder ses matériaux.
 - **Jamais bloquant ★ :** aucun passage d'âge ne demande une ville entièrement refaite. Une rue en retard saute directement à l'aspect le plus récent.
 - **L'aspect change, pas le nombre d'habitants :** loger plus de monde vient des évolutions.

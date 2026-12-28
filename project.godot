@@ -35,8 +35,8 @@ Shortcuts/density_decrement=Object(Shortcut,"resource_local_to_scene":false,"res
 [application]
 
 config/name="Age Of Serenity"
-config/version="cite-baseline_v1.0-optimisation"
-config/description="City builder systémique — PC Windows"
+config/version="age-of-serenity_v0.5"
+config/description="Une cité de la Préhistoire à l'ère interstellaire — PC Windows"
 run/main_scene="res://bench/accueil/accueil.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
@@ -54,7 +54,7 @@ window/size/window_height_override=900
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/PlantGenerator/plugin.cfg", "res://addons/SunshineClouds2/plugin.cfg", "res://addons/simplegrasstextured/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
+enabled=PackedStringArray("res://addons/simplegrasstextured/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
 
 [layer_names]
 

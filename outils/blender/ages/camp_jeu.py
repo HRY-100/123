@@ -14,11 +14,13 @@
 #   python outils/blender/ages/camp_jeu.py --images [--age 2 à 5] [--sortie DOSSIER]    (ensuite, avec Pillow, sans Blender)
 #
 # Sortie par défaut : modeles/age_01 à age_05 (versionnés : le jeu en a besoin). La seconde commande passe les
-# images en JPEG, quatre fois plus légères, et corrige les fichiers .gltf.
+# images en JPEG, quatre fois plus légères, les range dans modeles/commun, une seule fois pour tous les âges, avec de
+# quoi les compresser dans la mémoire de la carte graphique, et corrige les fichiers .gltf.
 
 import glob
 import math
 import os
+import re
 import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -28,19 +30,59 @@ if "--sortie" in sys.argv:
     SORTIE = os.path.abspath(sys.argv[sys.argv.index("--sortie") + 1])
 
 
+COMMUN = os.path.normpath(os.path.join(SORTIE, "..", "commun"))
+# Réglages d'importation : compressée pour la carte graphique (la couleur en haute qualité), avec ses images réduites.
+IMPORT = """[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+
+[deps]
+
+source_file="res://modeles/commun/%s"
+
+[params]
+
+compress/mode=2
+compress/high_quality=%s
+compress/normal_map=%d
+mipmaps/generate=true
+roughness/mode=1
+detect_3d/compress_to=0
+"""
+
+
 def images() -> None:
-    from PIL import Image
+    from PIL import Image, ImageChops, ImageStat
+    os.makedirs(COMMUN, exist_ok=True)
     for f in sorted(glob.glob(os.path.join(SORTIE, "tex_*.png"))):
-        Image.open(f).convert("RGB").save(f[:-4] + ".jpg", quality=88 if "_normal" in f else 84, optimize=True)
+        nom = os.path.basename(f)[:-4] + ".jpg"
+        but, im = os.path.join(COMMUN, nom), Image.open(f).convert("RGB")
+        if os.path.exists(but):   # déjà là pour un autre âge : ce doit être la même
+            ecart = max(ImageStat.Stat(ImageChops.difference(im, Image.open(but).convert("RGB"))).mean)
+            if ecart > 6.0:
+                raise SystemExit("%s existe déjà, et diffère (%.1f) : donner un autre nom à cette matière" % (nom, ecart))
+        else:
+            im.save(but, quality=88 if "_normal" in f else 84, optimize=True)
+        regler(nom)
         os.remove(f)
     for f in glob.glob(os.path.join(SORTIE, "*.gltf")):
         t = open(f, encoding="utf-8").read()
         t = t.replace("image/png", "image/jpeg").replace(".png", ".jpg")
+        t = re.sub(r'("uri"\s*:\s*")(tex_[^"/]+\.jpg")', r"\1../commun/\2", t)
         open(f, "w", encoding="utf-8").write(t)
-    print("images : %.1f Mo" % (sum(os.path.getsize(f) for f in glob.glob(os.path.join(SORTIE, "*.jpg"))) / 1e6))
+    print("images communes : %.1f Mo" % (sum(os.path.getsize(f) for f in glob.glob(os.path.join(COMMUN, "*.jpg"))) / 1e6))
 
 
-if "--images" in sys.argv:
+# Écrit les réglages d'importation d'une image neuve ; Godot y ajoute le reste.
+def regler(nom: str) -> None:
+    f = os.path.join(COMMUN, nom + ".import")
+    if not os.path.exists(f):
+        genre = nom[:-4].rsplit("_", 1)[-1]
+        open(f, "w", encoding="utf-8").write(IMPORT % (nom, str(genre not in ("normal", "orm")).lower(), genre == "normal"))
+
+
+if __name__ == "__main__" and "--images" in sys.argv:
     images()
     sys.exit(0)
 

@@ -25,7 +25,7 @@ Cadran, touche **B**. Un bâtiment militaire se pose au bord d'une route, comme 
   Dessin : `bench/defense.gd`. Essai : `outils/tests/test_defense.gd`.
 
 **Pas encore là** : unités, combat, points de vie, adversaires, portée des tours. Un bâtiment militaire occupe du
-terrain, coûte de l'argent et emploie des habitants ; il ne protège de rien.
+terrain, coûte de l'argent et emploie des habitants ; il ne protège de rien. Cela vaut pour la ville de CITÉ : dans le camp et la ville des Âges I à V, l'armée est aux parties 17, 20, 26 et 33.
 
 ## 2. Nom du projet et sauvegardes
 
@@ -44,7 +44,7 @@ gardées en mémoire, préparation dès 60 km d'altitude. Même travail dans CIT
 Onze installations de l'Âge I et le même logement aux douze âges, fabriqués par `outils/blender/ages/`. Règles de
 cohérence, images et reste à faire : `docs/CHARTE_VISUELLE.md`.
 
-**Pas encore là** : ces modèles ne sont pas dans le jeu, sauf la grande tente, refaite pour le camp (partie 8).
+Ces modèles d'essai ne sont pas dans le jeu. Ceux des Âges I à V, dans `modeles/`, ont été refaits un à un.
 
 ## 5. Passage d'un âge à l'autre (23 décembre 2026, proposition à valider)
 
@@ -68,7 +68,7 @@ Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zo
 
 Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
 Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
-Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9, 14 et 15) ; l'or, première forme de l'argent, arrive à l'Âge II. **Pas encore là** : les changements de forme suivants.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9, 14 et 15) ; l'or, première forme de l'argent, arrive à l'Âge II, les pièces à l'Âge III, et le fer remplace la pierre à l'Âge V (partie 32). **Pas encore là** : les changements de forme suivants, à partir de l'Âge VI.
 
 ## 8. Âge I, première étape : le camp (24 décembre 2026, envoyé sur GitHub, à valider)
 
@@ -110,7 +110,7 @@ minute quand la ressource est à 30 m ; nourriture (viande, poisson, baies), én
 - Fichiers : `bench/ages/` (monde, gens, commandes, dessin, corps, hud, fenetres, camp, sauvegarde, attente), modèles
   `modeles/age_01/` faits par `outils/blender/ages/camp_jeu.py`. Essai : `outils/tests/test_camp.gd`.
 
-**Pas encore là** : naissances, dangers, combat, brouillard de guerre, sons. Les
+**Pas encore là** : naissances, dangers, brouillard de guerre, sons. Les combats sont venus ensuite (partie 17). Les
 rives gardent les angles de la carte de CITÉ. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 9. Âge I, deuxième étape : évolutions et bâtiments (24 décembre 2026, à valider)
@@ -313,7 +313,7 @@ Les douze autres évolutions et les neuf autres bâtiments : l'Âge II de `docs/
   `dessin.gd` ; modèles par `outils/blender/ages/age02_village.py`. Essai : `outils/tests/test_village.gd`, en huit parties (donnees, effets,
   ateliers, bateaux, chariots, palissade, menus, sauver).
 
-**Pas encore là** : personne ne mange : la réserve n'est qu'une taille de réserve. L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
+**Pas encore là** : les personnes que vous dirigez ne mangent pas ; les habitants des zones, si, depuis l'Âge III (partie 21). L'eau va seule du point d'eau aux champs, personne ne la porte. Le passage à
 l'Âge III est en partie 18. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 16. Pas de route, pas de service (demandé par le propriétaire le 24 décembre 2026, validé le 26 avec tous ses choix)
@@ -355,7 +355,7 @@ Décidé par le propriétaire le 26 décembre 2026 :
 |---|---|
 | Prix à l'Âge I | gratuit |
 | Prix à l'Âge II | 1 pierre tous les 2 m, prise aussitôt ; s'il en manque, rien n'est tracé. Une route déjà là reste acquise ; l'effacer ne rend rien |
-| Prix à l'Âge III | 2 pierres tous les 2 m, une fois les routes pavées par l'Ingénierie civile (pas encore programmée) |
+| Prix à l'Âge III | 2 pierres tous les 2 m, une fois les routes pavées par l'Ingénierie civile (partie 19) |
 | Durée | une route se fait aussitôt |
 | Au premier jour | un bout de route de 8 m part de la grande tente ; son dernier morceau ne s'efface pas |
 | Palissade | elle n'a pas besoin de route |
@@ -368,7 +368,7 @@ les ponts ; son gain ne change pas.
 - Fichiers : `bench/ages/routes.gd` (règle et tracé), `dessin_routes.gd` (terre tassée au sol), `village.gd` (ce qui est en service), `gens.gd`,
   `commandes.gd`, `ordres.gd`, `hud.gd`. Essai : `outils/tests/test_route.gd`, en quatre parties (inactif, trace, neolithique, reprise).
 
-**Pas encore là** : routes bâties par les personnes, routes pavées, ponts. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+**Pas encore là** : des routes bâties par les personnes. Les routes pavées et les ponts sont venus avec l'Âge III (partie 19). La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 17. Les combats de l'Âge II (validés par le propriétaire le 26 décembre 2026, avec tous leurs nombres)
 
@@ -423,7 +423,7 @@ six combattants contre huit pillards, un mort au plus ; neuf contre quatorze, tr
   `corps.gd` et `dessin.gd` (armes, gestes, chute). Essai : `outils/tests/test_combat.gd`, en sept parties (former, raid, regles, palissade, ordres,
   ecran, reprise).
 
-**Pas encore là** : villages ennemis, attaque hors du village, sons du combat, formations. Les pillards ne brûlent rien et ne s'en prennent pas aux
+**Pas encore là** : les sons du combat. Les formations et l'attaque du repaire des pillards sont venues ensuite (partie 20). Les pillards ne brûlent rien et ne s'en prennent pas aux
 bâtiments. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 18. Le passage à l'Âge III (validé par le propriétaire le 26 décembre 2026, avec tous ses choix)
@@ -670,7 +670,7 @@ Outils de construction enlève un quart du prix, comme pour les bâtiments. L'aq
   `hud.gd`, `gestion_camp.gd`, `plan_camp.gd`. Modèles : `outils/blender/ages/age03_zones.py`. Essai : `outils/tests/test_zones.gd`, en dix parties
   (nombres, tracer, pousser, installer, seuls, vivre, quartier, pouvoirs, ecran, reprise).
 
-**Pas encore là** : les zones suivantes, à partir de l'Âge IV. La transformation rue par rue est dans la partie 22. Les personnes que vous dirigez ne mangent toujours pas.
+Les zones suivantes sont venues ensuite : commerciale (partie 27), industrielle (partie 34). La transformation rue par rue est dans la partie 22. Les personnes que vous dirigez ne mangent toujours pas.
 Une partie n'a pas été jouée à la main du début à la fin de l'âge. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 22. Le passage à l'Âge IV (validé par le propriétaire le 27 décembre 2026, avec tous ses choix)
@@ -977,7 +977,7 @@ La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses
   Modèles : `outils/blender/ages/age04_commerce.py`. Essai : `outils/tests/test_commerce.gd`, en sept parties (textes, boutiques, ventes,
   commandes, foire, menus, garder).
 
-**Pas encore là** : les autres sortes de boutiques et les fonctions suivantes du marché, prévues aux Âges V à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+Les contrats de l'Âge V sont dans la partie 35. **Pas encore là** : les autres sortes de boutiques et les fonctions du marché des Âges VI à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 28. Des bâtiments collés, et des zones qui se bâtissent et se peuplent seules (demandés puis validés par le propriétaire le 27 décembre 2026, avec tous leurs réglages)
 
@@ -1427,7 +1427,7 @@ partie jouée à la main du début à la fin de l'âge.
 
 Les paysans en trop sont dans la partie 36. **Pas encore là** : le passage à l'Âge VI.
 
-## 36. Les paysans en trop (commencés à la demande du propriétaire le 28 décembre 2026, à valider)
+## 36. Les paysans en trop (validés par le propriétaire le 28 décembre 2026, avec tous leurs nombres)
 
 La dernière règle de l'Âge V dans `docs/ARBRE_DES_AGES.md` : « à chaque âge, il faut moins de monde aux champs. Les paysans en trop partent travailler dans la zone la plus récente, et déménagent si besoin. » Le reste [PI] est proposé.
 
@@ -1450,14 +1450,48 @@ Rien à faire : une famille de paysans déménage d'elle-même. Elle laisse sa f
 - L'environnement de test a un bouton « Un paysan change de zone ». Il fait partir quelqu'un même si aucune ferme n'est de trop, et libère une place s'il le faut.
 - La sauvegarde reste au format 20. Une ville d'avant se rouvre et compte ses récoltes à partir de ce jour.
 
-**À savoir** : dans la ville toute prête de l'environnement de test, personne ne part de soi-même. Ses 11 fermes nourrissent environ 370 habitants, et ses familles au complet seraient 857 : aucune ferme n'est de trop. Trois familles y ont même
-faim au quatorzième jour, alors que votre réserve est pleine. Avec l'aqueduc et les Immeubles de brique, une maison pleine compte 45 personnes, plus que ce qu'une ferme nourrit (environ 34) ; la règle « une ferme pour trois maisons », qui place les
-personnes sans ouvrage, est alors trop faible. Elle n'est pas changée : c'est au propriétaire d'en décider.
+**À savoir** : dans la ville toute prête de l'environnement de test, personne ne part de soi-même. Ses 11 fermes nourrissent environ 370 habitants, et ses familles au complet seraient 857 : aucune ferme n'est de trop. Trois familles y avaient
+même faim au quatorzième jour, réserve pleine : depuis, le marché puise dans la réserve (partie 37). Avec l'aqueduc et les Immeubles de brique, une maison pleine compte 45 personnes, plus que ce qu'une ferme nourrit (environ 34) ; la règle « une ferme pour trois maisons », qui place les
+personnes sans ouvrage, est alors trop faible. Elle n'est pas changée.
 
 Fichiers : `bench/ages/zones.gd` (récoltes comptées, départ), `age5.gd` (nombres), `hud.gd`, `gestion_camp.gd`, `fenetres.gd`, `essai.gd` (écran). Essai : `outils/tests/test_paysans.gd`, en cinq parties (calcul, depart, retenus,
 annonces, suite).
 
 Vérifié ici, sans carte graphique : la série entière, 4 353 contrôles, sans échec, en 10 min 28 s ; 47 défauts mis exprès dans des copies, tous vus, trois d'entre eux après avoir durci les contrôles. Non vérifié : la fluidité sur votre PC,
 et une partie jouée à la main du début à la fin de l'âge.
+
+## 37. Le marché achète à votre réserve, et quatre corrections (demandés par le propriétaire le 28 décembre 2026)
+
+Le propriétaire a choisi, le 28 décembre 2026, que le marché achète de la nourriture à la réserve quand les récoltes ne suffisent pas. Le reste [PI] est proposé.
+
+![La fiche de la Bourse : ce que le marché a acheté, et ce qu'il vous laisse](ages/reserve5_bourse.jpg)
+
+| Mes propositions [PI] | |
+|---|---|
+| Quand | dès l'Âge V, à chaque repas que ni les récoltes ni les vivres de crise ne couvrent |
+| Prix | 20 pièces les 100, celui du marché. La part et les pouvoirs du marché s'y ajoutent, et le cours ne bouge pas |
+| Ce qu'il vous laisse | 1 000 au départ ; 300 ou 3 000 au choix, sur la fiche de la Bourse |
+| Où | il faut un marché en service. Sans lui, les familles ont faim, comme avant |
+| Paysans en trop | la réserve au-dessus de ce qu'il vous laisse compte pour dix jours de repas : une réserve pleine laisse partir plus tôt des paysans |
+
+- Un message annonce le premier achat. La Bourse et Gestion, page Zones, donnent ceux d'hier et d'aujourd'hui.
+- Mesuré dans la ville toute prête : plus aucune famille n'a faim jusqu'au jour 24, dernier jour mesuré. Le marché achète alors 1 500 par jour, et la réserve descend de 12 600 à 6 800 : elle tiendrait un mois environ. À vous de la remplir, par un contrat
+  de nourriture (partie 35), des champs, ou une zone agricole plus grande.
+- La sauvegarde reste au format 20. Une ville d'avant se rouvre avec le réglage de 1 000.
+
+**Quatre corrections, après l'analyse du projet :**
+
+| Correction | Résultat |
+|---|---|
+| Une seule image par matière pour tous les âges, dans `modeles/commun/`, compressée pour la carte graphique | 320 images deviennent 109. Dans la ville toute prête de l'Âge V, elles prennent 33 Mo de mémoire graphique au lieu de 284, sans différence visible |
+| Herbe en carrés plus grands | **non faite** : mesurée d'abord, elle ne fait rien gagner (3 202 appels de dessin au lieu de 3 210). Ce sont les ombres qui coûtent : les deux tiers des appels |
+| Documentation remise à jour, et nom de version | `age-of-serenity_v0.5` [PI], pour l'Âge V complet, au lieu de `cite-baseline_v1.0-optimisation` |
+| Fichiers inutiles retirés | deux extensions de l'éditeur dont le jeu ne se servait pas (SunshineClouds2 et Plant Generator, 14 Mo), six images oubliées à la racine (11 Mo), 19 fonctions jamais appelées |
+
+Fichiers : `bench/ages/zones.gd` (`_acheter`), `age5.gd` (nombres), `hud.gd`, `gestion_camp.gd`, `fenetres.gd` (écran) ; `outils/blender/ages/camp_jeu.py` range désormais les images dans `modeles/commun/`. Essais : `outils/tests/test_paysans.gd`, partie
+reserve, et `test_age5.gd`, partie texte.
+
+Vérifié ici, sans carte graphique : la série entière, 4 375 contrôles, sans échec, en 9 min 35 s ; 29 défauts mis exprès dans des copies, tous vus ; une ouverture complètement neuve du projet, sans erreur ; des vues de loin et de près avant et après,
+à moins de 1 % d'écart. Non vérifié : la fluidité sur votre PC.
 
 **Pas encore là** : le passage à l'Âge VI.

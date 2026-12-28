@@ -1432,13 +1432,6 @@ func _chip(text: String, fg: Color) -> PanelContainer:
 	return p
 
 
-func _spacer() -> Control:
-	var c := Control.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return c
-
-
 func _panel_style(col: Color, radius: int) -> StyleBoxFlat:
 	var st := StyleBoxFlat.new()
 	st.bg_color = col

@@ -184,32 +184,32 @@
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_normal",
-			"uri":"tex_bois_brut_normal.jpg"
+			"uri":"../commun/tex_bois_brut_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut_orm",
-			"uri":"tex_bois_brut_orm.jpg"
+			"uri":"../commun/tex_bois_brut_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_bois_brut",
-			"uri":"tex_bois_brut.jpg"
+			"uri":"../commun/tex_bois_brut.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuille_seche_normal",
-			"uri":"tex_feuille_seche_normal.jpg"
+			"uri":"../commun/tex_feuille_seche_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuille_seche_orm",
-			"uri":"tex_feuille_seche_orm.jpg"
+			"uri":"../commun/tex_feuille_seche_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
 			"name":"tex_feuille_seche",
-			"uri":"tex_feuille_seche.jpg"
+			"uri":"../commun/tex_feuille_seche.jpg"
 		}
 	],
 	"accessors":[
