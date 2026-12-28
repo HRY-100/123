@@ -1496,10 +1496,10 @@ Vérifié ici, sans carte graphique : la série entière, 4 375 contrôles, sans
 
 Le passage à l'Âge VI est dans la partie 38.
 
-## 38. Le passage à l'Âge VI (28 décembre 2026, demandé par le propriétaire ; nombres [PI] à valider)
+## 38. Le passage à l'Âge VI (validé par le propriétaire le 28 décembre 2026, avec tous ses nombres)
 
 Les conditions, la recherche, les trois monuments et la transformation rue par rue sont ceux que le propriétaire a validés (`docs/ARBRE_DES_AGES.md`).
-Ce qui suit marqué [PI] n'y était pas chiffré.
+Les nombres qui n'y étaient pas ont été validés ensuite.
 
 ![La ville de l'Âge VI](ages/age6_ville.jpg)
 ![La préfecture](ages/age6_hotel.jpg)
@@ -1517,10 +1517,10 @@ Ce qui suit marqué [PI] n'y était pas chiffré.
 | Industrie | la Manufacture royale et la Fonderie royale en service, et du charbon assuré : un gisement trouvé, ou un contrat signé à la Bourse |
 | Métiers | moins de la moitié des travailleurs aux champs. Travailleurs : tout le monde, sauf les soldats. Aux champs : qui habite une ferme, qui a son poste à un champ ou à un élevage, ou qui y est envoyé |
 | Deux au choix sur quatre | Trésor ; Terres lointaines ; Administration ; Tissus |
-| Trésor | 12 mois de dépenses en caisse, et 3 000 pièces au moins [PI] |
+| Trésor | 12 mois de dépenses en caisse, et 3 000 pièces au moins (validé) |
 | Terres lointaines | Cartographie connue et un galion en service |
 | Administration | Administration et Fiscalité connues |
-| Tissus | 20 tissus par jour, trois jours de suite, sans compter celui-ci [PI] |
+| Tissus | 60 tissus par jour, trois jours de suite, sans compter celui-ci (validé) |
 
 La recherche se lance à l'hôtel de ville : 2 400 pièces, 1 200 fer, 4 jours, un quart de moins avec l'Écriture, et moins encore avec l'Imprimerie. Ni crise, ni nombre
 d'habitants à atteindre. Si une condition se perd en route, la recherche attend et dit laquelle.
@@ -1528,7 +1528,7 @@ d'habitants à atteindre. Si une condition se perd en route, la recherche attend
 - **Un mois** dure un jour de jeu, comme pour l'emprunt de la banque.
 - **Ce que comptent les dépenses** : les achats au marché, les livraisons des contrats, l'emprunt que l'on rend ; la moyenne des cinq derniers jours. Bâtir, chercher et former
   n'y entrent pas : cela ne revient pas chaque jour. Le prix de la recherche elle-même ne vide pas le trésor pendant qu'elle avance.
-- **Vingt tissus par jour**, c'est peu : deux tisserands en font 24, dix en font 120. La condition demande surtout de la régularité. À vous de dire si le seuil doit monter.
+- **Soixante tissus par jour** : un tisserand en fait 24, ou 48 avec les métiers à tisser améliorés. Il en faut donc trois, ou deux avec cette évolution, sans un jour d'arrêt.
 
 | Ce qui change à l'Âge VI | |
 |---|---|

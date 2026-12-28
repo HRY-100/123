@@ -200,13 +200,13 @@ func _conditions() -> void:
 	check("l'administration : les deux savoirs", not avant and "Administration" in remplies4() and v.pret_a_passer(), v.attend_passage())
 	v.acquis.erase("5C1")
 	check("la fiscalité seule ne suffit pas", not "Administration" in remplies4() and not v.pret_a_passer())
-	ind.tissus = [20, 20, 20]
+	ind.tissus = [60, 60, 60]
 	avant = "Tissus" in remplies4()
-	ind.tissus = [20, 19, 25, 400]
+	ind.tissus = [60, 59, 75, 400]
 	avant = avant or "Tissus" in remplies4()
-	check("les tissus : trois jours entiers, sans un jour plus faible ; aujourd'hui ne compte pas", not avant and "(19)" in ligne("Tissus"), ligne("Tissus"))
-	ind.tissus = [20, 31, 25, 0]
-	check("vingt par jour, trois jours de suite", "Tissus" in remplies4() and "20 tissus par jour, 3 jours de suite (20)" in ligne("Tissus") and v.pret_a_passer(), ligne("Tissus"))
+	check("les tissus : trois jours entiers, sans un jour plus faible ; aujourd'hui ne compte pas", not avant and "(59)" in ligne("Tissus"), ligne("Tissus"))
+	ind.tissus = [60, 91, 75, 0]
+	check("soixante par jour, trois jours de suite", "Tissus" in remplies4() and "60 tissus par jour, 3 jours de suite (60)" in ligne("Tissus") and v.pret_a_passer(), ligne("Tissus"))
 	ind.tissus = [0]
 	apprendre(["4A4", "4C1", "5B1"])
 	var na := naval()
@@ -309,7 +309,7 @@ func _comptes() -> void:
 	riche(5000)
 	s.nourriture = 50000
 	s.tissu = 0
-	c.gens.employer(g.slice(0, 5), ti)
+	c.gens.employer(g.slice(0, 3), ti)
 	attendre(func(): return s.tissu > 0, 90.0)
 	check("chaque tissu se compte le jour où il est fait", ind.tissus[-1] == s.tissu and s.tissu > 0, "%s %d" % [ind.tissus, s.tissu])
 	ind.tissus = [0]
@@ -318,7 +318,7 @@ func _comptes() -> void:
 	for _j in 3:
 		attendre(func(): return ind.tissus.size() > vus.size() + 1, JOUR * 1.5)
 		vus.append(ind.tissus_par_jour())
-	check("cinq tisserands en font assez, trois jours de suite", vus.slice(0, 2) == [0, 0] and vus[2] >= Age6.TISSUS and ind.tissus.size() == 4, "%s %s" % [vus, ind.tissus])
+	check("trois tisserands en font assez, trois jours de suite", vus.slice(0, 2) == [0, 0] and vus[2] >= Age6.TISSUS and ind.tissus.size() == 4, "%s %s" % [vus, ind.tissus])
 	attendre(func(): return ind.tissus[-1] > 5 and ind._midi > 20.0, JOUR * 1.5)
 	c.gens.arreter(g)
 	var fait: int = ind.tissus[-1]

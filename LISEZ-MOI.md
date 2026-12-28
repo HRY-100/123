@@ -29,7 +29,7 @@ Vingt-quatrième, validée le 28 décembre 2026 : la zone industrielle de l'Âge
 Vingt-cinquième, validée le 28 décembre 2026 : les contrats de la Bourse à l'Âge V, une livraison chaque jour à prix fixe, de nourriture, de bois, de fer ou de charbon.
 Vingt-sixième, validée le 28 décembre 2026 : à l'Âge V, quand moins de fermes suffisent à nourrir la ville, une famille de paysans par jour déménage d'elle-même dans une fabrique.
 Vingt-septième, demandée le 28 décembre 2026 : à l'Âge V, si les récoltes ne suffisent pas, le marché achète de la nourriture à votre réserve. Les images des modèles prennent huit fois moins de mémoire graphique.
-Vingt-huitième, demandée le 28 décembre 2026 : le passage à l'Âge VI ; la préfecture, la Halle aux grains et le Grand magasin, la ville et ses fabriques refaites rue par rue au XIXe siècle.
+Vingt-huitième, validée le 28 décembre 2026 : le passage à l'Âge VI ; la préfecture, la Halle aux grains et le Grand magasin, la ville et ses fabriques refaites rue par rue au XIXe siècle.
 Version : `age-of-serenity_v0.5`.
 La suite de l'Âge VI (évolutions, bâtiments, équipes, bureaux, armée) et les Âges VII à XII ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.

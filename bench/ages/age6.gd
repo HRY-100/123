@@ -1,7 +1,7 @@
 extends RefCounted
 ## Âge VI : le passage, et la ville refaite rue par rue dans les matières de la Révolution industrielle. Noms,
-## conditions et lieux sont ceux de docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd compare). Les nombres marqués [PI]
-## sont proposés. Les évolutions et les bâtiments de l'âge viendront ensuite.
+## conditions et lieux sont ceux de docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd compare). Les nombres qui n'y étaient pas
+## ont été validés le 28 décembre 2026. Les évolutions et les bâtiments de l'âge viendront ensuite.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
@@ -14,9 +14,9 @@ const SAVOIRS := 2                     # parmi quatre
 # --- Ce que demande le passage -------------------------------------------------------------
 const CHAMPS := 0.5                    # part des travailleurs aux champs qu'il ne faut pas atteindre
 const TRESOR_J := 12                   # mois de dépenses en caisse ; un mois dure un jour de jeu, comme pour l'emprunt
-const TRESOR_MIN := 3000               # pièces, quand la ville ne dépense presque rien [PI]
-const TISSUS := 20                     # par jour [PI]
-const TISSUS_J := 3                    # jours de suite, sans compter celui-ci [PI]
+const TRESOR_MIN := 3000               # pièces, quand la ville ne dépense presque rien
+const TISSUS := 60                     # par jour : trois tisserands, ou deux avec les métiers améliorés
+const TISSUS_J := 3                    # jours de suite, sans compter celui-ci
 
 ## Bâtiment → sa forme de l'Âge VI, par-dessus celle qu'il avait : voir age5.gd.
 const FORMES := {
