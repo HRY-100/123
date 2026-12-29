@@ -1554,6 +1554,83 @@ passer, rues, ecran, garder, accueil).
 Vérifié ici, sans carte graphique : la série entière, 4 567 contrôles, sans échec, en 10 min 17 s ; 50 défauts mis exprès dans des copies, tous vus, dont un après avoir durci un contrôle ; des vues de la ville,
 de l'écran et de l'accueil regardées une à une.
 
-**Pas encore là** : les 14 évolutions et les bâtiments de l'Âge VI, la zone de bureaux, les équipes (police, pompiers, hôpital, éboueurs, travaux publics), les rayons du Grand magasin,
-et l'armée de l'âge. L'arbre des évolutions le dit dans le jeu. La ville d'essai a été bâtie par un programme : personne n'a encore joué cet âge à la main du début à la fin, et la fluidité sur
-le PC du propriétaire n'est pas mesurée.
+**Venu ensuite** : les onze évolutions civiles et les bâtiments de l'Âge VI (partie 39).
+
+## 39. La ville de l'Âge VI (à valider par le propriétaire, avec ses nombres)
+
+Onze des quatorze évolutions et huit bâtiments neufs de `docs/ARBRE_DES_AGES.md` : noms, lieux, demandes, tailles et effets sont ceux du document. Ce qui est marqué [PI] n'y était pas chiffré :
+ce sont mes propositions.
+
+![La ville](ages/ville6_large.jpg)
+![La mine de charbon et ses molettes](ages/ville6_mine.jpg)
+![L'usine sidérurgique](ages/ville6_siderurgie.jpg)
+![L'usine mécanique](ages/ville6_usine.jpg)
+![La centrale électrique](ages/ville6_centrale.jpg)
+![La gare](ages/ville6_gare.jpg)
+![Le train sur sa voie](ages/ville6_train.jpg)
+![Un camion](ages/ville6_camion.jpg)
+![Le puits de pétrole](ages/ville6_puits.jpg)
+![L'hôpital](ages/ville6_hopital.jpg)
+![L'école publique](ages/ville6_ecole.jpg)
+![Un quartier ouvrier](ages/ville6_ouvriers.jpg)
+![Le télégraphe et les prix de chaque ville](ages/ville6_telegraphe.jpg)
+![L'arbre des évolutions](ages/ville6_arbre.jpg)
+
+| Évolution | Où | Demande | Prix | Ce qu'elle change |
+|---|---|---|---|---|
+| Machine à vapeur | préfecture | rien | 2 000 pièces, 1 000 fer | manufactures et carrières deux fois plus rapides, un charbon par objet [PI] ; ouvre la mine |
+| Sidérurgie | usine sidérurgique | rien | 1 000 pièces, 500 fer | l'acier : murs, préfecture, château et engins de siège, moitié plus de points de vie |
+| Machines-outils | usine mécanique | rien | 1 000 pièces, 500 fer | usines, manufactures et fabriques : moitié plus |
+| Standardisation | usine mécanique | Machines-outils | 1 000 pièces, 500 fer | usines, trains, camions et armes 30 % moins chers |
+| Moteur thermique | usine mécanique | Machines-outils | 2 000 pièces, 1 000 fer | le camion et le puits ; le pétrole est marqué sur la carte |
+| Rails et locomotives | gare | rien | 1 000 pièces, 500 fer | le train |
+| Télégraphe | centre de transmissions | rien | 1 000 pièces, 500 fer | ventes + 25 %, et les prix des trois villes voisines |
+| Antisepsie | hôpital | rien | 1 000 pièces, 500 fer | malades et blessés guérissent encore deux fois plus vite |
+| Engrais | usine mécanique | rien | 1 000 pièces, 500 fer | récolte + 25 % |
+| Enseignement public | école publique | rien | 1 000 pièces, 500 fer | une personne formée fait un quart de plus |
+| Logement ouvrier | préfecture | rien | 1 000 pièces, 500 fer | les quartiers ouvriers : deux fois plus d'habitants par maison de la zone résidentielle |
+
+| Bâtiment | Prix [PI] | Ce qu'il fait |
+|---|---|---|
+| Mine de charbon | 400 fer | dix mineurs ; 24 charbon par personne et par ouvrage, soit huit fois par jour. Sur un gisement, ou n'importe où avec un contrat de charbon : c'est alors un dépôt |
+| Usine sidérurgique | ne se bâtit pas, ou 700 fer | la Manufacture royale le devient dès qu'une mine a servi : à chaque bien, deux charbon donnent deux fer, ou deux acier avec la Sidérurgie |
+| Centrale électrique | 700 fer | cent charbon par jour ; rues éclairées, familles plus contentes, fabriques des zones moitié plus rapides. Une seule suffit |
+| Usine mécanique | 600 fer | quatre recherches ; trois camions |
+| Puits de pétrole | 400 fer | quatre foreurs, cinq pétrole par ouvrage ; sur un gisement, ou avec un contrat |
+| Gare | 800 fer | un train, et sa voie jusqu'au bord de la carte |
+| Centre de transmissions | 400 fer | le télégraphe |
+| Hôpital | 500 fer | malades et blessés guérissent deux fois plus vite, partout dans la ville |
+| École publique | 400 fer | forme dix personnes par jour, celles qui ont un métier d'abord |
+
+- **Ce que chacun demande** : la mine et l'usine mécanique, la Machine à vapeur ; la centrale, la Machine à vapeur et une mine ; la gare, la Machine à vapeur et la Sidérurgie ; le puits, le Moteur
+  thermique. Les autres se bâtissent dès le début de l'âge.
+- **Le charbon** : avec la Machine à vapeur, le compteur de bois devient celui du charbon. Rien n'est perdu : votre bois et le charbon déjà livré s'y ajoutent, le bois coupé y va encore, en charbon de
+  bois [PI]. Un contrat de bois devient un contrat de charbon.
+- **Quand il manque** [PI], les machines s'arrêtent, le jeu le dit, et tout le monde travaille encore, à la main. Elles ne touchent jamais à ce que vous gardez (la réserve choisie pour les
+  fabriques), et repartent quand il y a 50 charbon de plus.
+- **L'acier** : avec la Sidérurgie, le compteur de fer devient celui de l'acier, sans rien perdre.
+- **Le pétrole** [PI] : jusqu'à deux gisements, de 80 à 280 m du centre, toujours les mêmes sur une carte. Une terre sur trois n'en a pas : le Grand magasin signe alors un contrat de pétrole.
+- **Le camion** [PI] : 200 pièces et 150 fer, à l'usine mécanique. Il va et vient tout seul par la route, deux fois et demie plus vite qu'une caravane, en rapporte quatre fois le gain, et brûle dix
+  pétrole par voyage.
+- **Le train** [PI] : 1 000 pièces et 500 fer, à la gare. Il rapporte vingt fois une caravane, brûle cinquante charbon par voyage et ramène dix voyageurs, qui s'installent s'il reste de la place.
+- **La voie** se pose avec la gare. Elle contourne les bâtiments, l'eau, les pentes, les gisements et, si elle peut, les zones et les bois ; elle abat les arbres qu'elle frôle. Le train entre d'un
+  côté et sort de l'autre quand les deux sont libres ; sinon, il repart par où il est venu. Rien ne se bâtit dessus, mais les routes la coupent. Sans passage possible, la gare se refuse et rien
+  n'est payé. Démolir la gare enlève la voie.
+- **Les prix des villes** [PI] : pour chaque matière, une des trois villes paie un quart de plus que le marché. Korra veut de la nourriture et des tissus, Thalis du charbon et du fer, Ombrane des biens et des livres. Le télégraphe montre les trois listes et dit laquelle paie le mieux.
+- **Les quartiers ouvriers** : un immeuble ouvrier loge 60 personnes au lieu de 30, une fois refait. Les fermes et les boutiques n'en ont pas [PI].
+- Le menu « Bâtir » s'ouvre sur une page de plus, « Révolution industrielle ». L'arbre commence par l'Âge VI, Gestion compte 87 évolutions, l'aide explique le charbon, les camions et les trains.
+- L'environnement de test bâtit la ville complète de l'Âge VI, un camion et un train déjà en route.
+- Sauvegarde au format 22. Une ville d'avant se rouvre sans charbon brûlé, sans pétrole et sans voie.
+
+**Pas encore là** : l'armée de l'Âge VI (Fortifications et réserve, Armes à répétition, Artillerie rayée, fort moderne, manufacture d'armes), la zone de bureaux, les équipes que l'on dirigera
+(commissariat, caserne de pompiers, décharge) et le passage à l'Âge VII. L'arbre des évolutions le dit dans le jeu.
+
+Fichiers : `bench/ages/age6.gd` (nombres), `vapeur.gd` (charbon, machines, école, voies, trains), `royaume.gd` (pétrole), `contrats.gd`, `cite.gd` (camions), `village.gd`, `zones.gd`, `gens.gd`
+(règles) ; `dessin_vapeur.gd` (voies, trains, camions, molettes, balancier), `dessin.gd`, `hud.gd`, `ordres.gd`, `arbre.gd`, `gestion_camp.gd`, `plan_camp.gd`, `fenetres.gd` (écran). Modèles :
+`outils/blender/ages/age06_batir.py` et `age06_machines.py`. Essai : `outils/tests/test_ville6.gd`, en neuf parties (donnees, charbon, usines, energie, voyages, soins, ouvriers, menus, sauver).
+
+Vérifié ici, sans carte graphique : la série entière, 4 752 contrôles en 10 min 29 s ; un seul échouait, l'ancienne liste des cheminées, mise à jour puis rejouée seule sans échec. 82 défauts mis
+exprès dans des copies, tous vus, dont six après avoir durci les contrôles. Dix-sept voies tracées sur des terrains différents : quinze sortent des deux côtés, deux d'un seul. Des vues de la ville,
+de chaque bâtiment, du train, du camion et de l'écran regardées une à une.
+
+Pas vérifié : la fluidité sur le PC du propriétaire, et une partie jouée à la main du premier au dernier jour de l'âge. À surveiller : un train vers Korra rapporte environ 1 500 pièces par voyage.

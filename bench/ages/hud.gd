@@ -19,8 +19,10 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Vapeur := preload("res://bench/ages/vapeur.gd")
 const Cite := preload("res://bench/ages/cite.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const Bandeau := preload("res://bench/ages/bandeau.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const Reglages := preload("res://bench/ui/reglages.gd")
@@ -34,9 +36,12 @@ const OCRE := Color(0.93, 0.52, 0.33)
 const COMPTEURS := [[Monde.RES_NOURRITURE, "viande", "Nourriture", "Nourriture", "Viande, poisson et baies"], [Monde.RES_BOIS, "bois", "Bois", "Énergie : le bois", "Il chauffe, cuit et sert à bâtir"],
 	[Monde.RES_PIERRE, "pierre", "Pierre", "Matériaux : la pierre", "Pour les outils et les abris"], ["", "echange", "Argent", "Argent", "Pas encore : pour l'instant, on échange"]]
 const COMPTEUR_FER := [Monde.RES_PIERRE, "fer", "Fer", "Matériaux : le fer", "Le minerai des affleurements ; une Fonderie royale en tire deux fois plus de fer"]   # dès l'Âge V, à la place de la pierre
+const COMPTEUR_CHARBON := [Monde.RES_BOIS, "charbon", "Charbon", "Énergie : le charbon", "Il fait tourner les machines, chauffe et sert à bâtir. Le bois coupé y va aussi, en charbon de bois"]   # avec la Machine à vapeur
+const COMPTEUR_ACIER := [Monde.RES_PIERRE, "acier", "Acier", "Matériaux : l'acier", "Le minerai des affleurements, et les hauts fourneaux des usines sidérurgiques"]   # avec la Sidérurgie
+const COMPTEUR_PETROLE := ["petrole", "petrole", "Pétrole", "Carburant : le pétrole", "Tiré des puits ou livré par contrat ; les camions en brûlent à chaque voyage"]   # avec le Moteur thermique
 const COMPTEUR_OR := ["or", "or", "Or", "Or", "On en reçoit contre des poteries ou des tissus. La Monnaie, à l'Âge III, en fera des pièces"]
 const PIECES := "Pièces\nPar la vente au marché, l'impôt, les caravanes et, dès l'Âge IV, les boutiques"
-const PIECES_V := ". À l'Âge V, les fabriques vous paient leur bois et leur fer"
+const PIECES_V := ". Les fabriques vous paient leur %s et leur %s"
 
 var camp
 var fx
@@ -190,23 +195,45 @@ func _haut() -> void:
 	var m := Kit.rangee(26)
 	_pilules[1].add_child(m)
 	m.add_child(_vide(1))
-	for c in COMPTEURS if camp.village.age == 1 else COMPTEURS.slice(0, 2) + [COMPTEUR_FER if Village.fer else COMPTEURS[2], COMPTEUR_OR]:
+	for c in _compteurs():
 		var n := _entree(m, c[1], c[2], c[0] != "")
 		var r: Control = _entrees[-1][5]
 		r.tooltip_text = "%s\n%s" % [c[3], c[4]]
 		n.text = "0" if c[0] != "" else "–"
 		if c[0] != "":
 			_nombres[c[0]] = n
-			_actifs[c[0]] = [_entrees[-1][4], c[2]]
+			_actifs[c[0]] = [_entrees[-1][4], c[2], _entrees[-1]]
 		if c[0] == "or":
 			_bulle_or = r
 		if c[0] == Monde.RES_NOURRITURE:
 			_bulle_nourriture = r
+	if _nombres.has("petrole"):
+		_actifs.petrole[2][5].visible = camp.village.sait("6A5")
 	_population = _entree(m, "home", "Personnes", true)
 	_bulle_population = _entrees[-1][5]
 	m.add_child(_vide(1))
 	_b_gestion = _rond("gestion", "Gestion", "G", func(): gestion.ouvrir(), true)
 	_pilules[2].add_child(_b_gestion)
+
+
+## Les réserves montrées en haut, dans l'ordre.
+func _compteurs() -> Array:
+	if camp.village.age == 1:
+		return COMPTEURS
+	return [COMPTEURS[0], COMPTEUR_CHARBON if Village.charbon else COMPTEURS[1], (COMPTEUR_ACIER if Village.acier else COMPTEUR_FER) if Village.fer else COMPTEURS[2]] + ([COMPTEUR_PETROLE] if camp.village.age >= 6 else []) + [COMPTEUR_OR]
+
+
+## La Machine à vapeur, la Sidérurgie ou le Moteur thermique vient d'être connu : le compteur change de nom et de signe.
+func _renommer() -> void:
+	for c in _compteurs():
+		if _actifs.has(c[0]) and c[0] != "or":
+			var e: Array = _actifs[c[0]][2]
+			e[1] = c[1]
+			_actifs[c[0]][1] = c[2]
+			e[5].tooltip_text = "%s\n%s" % [c[3], c[4]]
+			(e[0] as TextureRect).texture = fx.icon(c[1], roundi(e[0].custom_minimum_size.y), e[2])
+	if _actifs.has("petrole"):
+		_actifs.petrole[2][5].visible = camp.village.sait("6A5")
 
 
 func _entree(m: Control, icone: String, nom: String, vive: bool) -> Label:
@@ -478,7 +505,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"sans_materiaux":
 			_dire_une_fois("Les matériaux de la grande tente sont sur la charrette.\nChoisissez une personne, clic droit sur la charrette, puis clic droit sur le chantier.")
 		"bati":
-			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car %s (C)" % camp.village.defaut(d.b)])
+			dire("%s : terminé%s." % [camp.village.infos(d.b).nom, "" if camp.village.en_service(d.b) else ", mais inactif car " + _faute(d.b)])
 			_montre = REFAIRE
 		"zone":
 			_peindre_zones()
@@ -519,12 +546,17 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			elif not d.gagnes.is_empty():
 				dire("En service : %s." % camp.village.liste(d.gagnes))
 		"inactif":
-			_dire_une_fois("%s : inactif, %s (C)." % [camp.village.infos(d.b).nom, camp.village.defaut(d.b)], 8.0)
+			_dire_une_fois("%s : inactif, %s." % [camp.village.infos(d.b).nom, _faute(d.b)], 8.0)
 		"acquis":
 			var note: String = camp.village.note(d.code)
 			if d.code == "5A1":
 				var nb: int = camp.village.royaume.charbon.size()
 				note = ("Pas de charbon sur cette terre : un contrat %s le remplacera." % camp.village.a_la_halle() if nb == 0 else ("1 gisement de charbon est marqué sur la carte." if nb == 1 else "%d gisements de charbon sont marqués sur la carte." % nb)) + "\n" + note
+			elif d.code == "6A5":
+				var nb: int = camp.village.royaume.petrole.size()
+				note = "Pas de pétrole sur cette terre : un contrat %s le remplacera." % camp.village.a_la_halle() if nb == 0 else ("1 gisement de pétrole est marqué" if nb == 1 else "%d gisements de pétrole sont marqués" % nb) + " sur la carte."
+			if d.code in ["6A1", "6A2", "6A5"]:
+				_renommer()
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
 		"caravane" when d.c.genre == "explorateur":
 			dire("L'explorateur part à la recherche d'une région et de son port.")
@@ -542,14 +574,29 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"caravane" when d.c.genre == "galion":
 			dire("Un galion est prêt : il va et vient seul entre le grand arsenal naval et %s." % _cite(d.c.vers))
 			_montre = REFAIRE
+		"caravane" when d.c.genre == "camion":
+			dire("Un camion est prêt : il va et vient seul entre l'usine mécanique et %s." % _cite(d.c.vers))
+			_montre = REFAIRE
+		"caravane" when d.c.genre == "train":
+			dire("Un train est à quai : il va et vient seul entre la gare et %s." % _cite(d.c.vers))
+			_montre = REFAIRE
+		"mine_ouverte":
+			dire("Le charbon ouvre deux chantiers : la Manufacture royale peut laisser la place à l'usine sidérurgique,\net la centrale électrique peut se bâtir.", 7.0)
+			_montre = REFAIRE
+		"machines_froides":
+			_dire_une_fois("Plus de charbon pour les machines : elles s'arrêtent, et l'on travaille à la main.\nVous en gardez %s pour vous." % Village.milliers(camp.village.industrie.garde), 60.0)
+		"sans_voie":
+			dire("Aucune voie ferrée ne trouve de passage d'ici au bord de la carte : bâtissez la gare ailleurs.", 6.0)
 		"caravane":
 			dire(("Un navire est prêt : il va et vient seul entre son quai et %s." if d.c.navire else "Une caravane est prête : elle va et vient seule entre le marché et %s.") % _cite(d.c.vers))
 			_montre = REFAIRE
 		"caravane_rentree":
 			_flottants.append({"combien": d["or"], "res": "or", "t": 0.0, "pos": d.c.pos})
+			if d.get("voyageurs", 0) > 0:
+				_dire_une_fois("Le train arrive de %s : %s." % [_cite(d.c.vers), "un voyageur s'installe en ville" if d.voyageurs == 1 else "%d voyageurs s'installent en ville" % d.voyageurs], 60.0)
 			_montre = REFAIRE
 		"caravane_partie":
-			_dire_une_fois("Plus de quai : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont.")
+			_dire_une_fois({"camion": "Plus d'usine mécanique : ses camions s'en vont.", "train": "Plus de gare : son train s'en va."}.get(d.c.genre, "Plus de quai : les navires s'en vont." if d.c.navire else "Plus de marché : les caravanes s'en vont."))
 		"halle":
 			dire("Le marché devient %s, le monument du commerce." % camp.village.la_halle(), 5.0)
 			_montre = REFAIRE
@@ -599,6 +646,11 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Il n'y a plus de chariot ici.")
 		"sans_bateau":
 			_dire_une_fois("%s : ce banc est trop loin de la rive, il faut un bateau libre dans un camp de pêche proche." % d.p.nom, 12.0)
+
+
+## Pourquoi il est inactif ; (C) quand une route suffit.
+func _faute(b: Dictionary) -> String:
+	return camp.village.defaut(b) + (" (C)" if not b.route else "")
 
 
 ## « Défenseur prêt », « Infanterie lourde prête »
@@ -704,6 +756,10 @@ func _dessiner_carte() -> void:
 	for q in camp.village.royaume.charbon:
 		_carte.draw_circle(_vers_carte(q), 4.6, Color.WHITE)
 		_carte.draw_circle(_vers_carte(q), 3.6, Color(0.06, 0.05, 0.05))
+	for q in camp.village.royaume.petrole:   # un anneau : le pétrole
+		_carte.draw_circle(_vers_carte(q), 4.6, Color.WHITE)
+		_carte.draw_circle(_vers_carte(q), 3.6, Color(0.06, 0.05, 0.05))
+		_carte.draw_circle(_vers_carte(q), 1.6, Color(0.95, 0.7, 0.25))
 	for a in camp.monde.animaux:
 		if not a.mort:
 			_carte.draw_circle(_vers_carte(a.pos), 1.8, Color(0.93, 0.74, 0.42) if a.espece == "cerf" else Color(0.96, 0.93, 0.82))
@@ -714,6 +770,8 @@ func _dessiner_carte() -> void:
 		_carte.draw_texture_rect(fond_zones, Rect2(Vector2.ZERO, _carte.size), false)
 	for m in camp.village.routes.mailles:
 		_carte.draw_rect(Rect2(_vers_carte(camp.monde.centre(m)) - Vector2(0.8, 0.8), Vector2(1.6, 1.6)), Color(0.72, 0.58, 0.4))
+	for v in camp.village.vapeur.voies.values():
+		_carte.draw_polyline(PackedVector2Array(Array(v.pts).map(_vers_carte)), Color(0.12, 0.1, 0.1), 2.0)
 	for b in camp.village.batiments.values():
 		if b.n > 0:
 			var c := _vers_carte(b.pos)
@@ -900,6 +958,8 @@ func _vie_de(p) -> String:
 	l.append(("Famille " if b.membres >= 2.0 else "Humeur : ") + str(z.dire_humeur(b)).to_lower())
 	if camp.village.sait("3A4"):
 		l.append(("%s : %d pièces par jour" % ["Ses ventes" if b.champ > 0 or b.type in camp.village.zones.CHEZ_SOI else "Son salaire", roundi(p.salaire)]) if p.salaire > 0.0 else "Sa première journée n'est pas finie")
+	if p.forme:
+		l.append(("Formée" if p.femme else "Formé") + " à l'école publique" + (" : production + 25 %" if camp.village.sait("6D2") else ""))
 	if p.prete > 0.0:
 		l.append("Donne un coup de main : encore %s" % z.jours(p.prete))
 	return "\n".join(l)
@@ -1026,6 +1086,8 @@ func _chose(o: Dictionary) -> void:
 			_contenu.add_child(_nourriture_gardee())
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "echoppe" and camp.village.batiments[o.n].fini and camp.village.zones.ouvertes.has("industrielle"):
 		_contenu.add_child(_reserve_gardee())
+	if o.genre == "batiment" and camp.village.batiments[o.n].type == "transmissions" and camp.village.batiments[o.n].fini and camp.village.sait("6B2"):
+		_contenu.add_child(_prix_des_villes())
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "chateau" and camp.village.batiments[o.n].fini:
 		_contenu.add_child(_cloche(camp.village.batiments[o.n]))
 	if o.genre in ["tente", "batiment"] and not camp.village.batiments[o.n].file.is_empty():
@@ -1046,9 +1108,32 @@ func _nourriture_gardee() -> Control:
 		func(n: int): camp.village.zones.garde = n)
 
 
-## Le bois et le fer que les fabriques ne prennent pas.
+## Ce que chaque ville paie un lot, et la meilleure ; le télégraphe le dit.
+func _prix_des_villes() -> Control:
+	var v := Kit.pile(6)
+	v.add_child(_ligne(14.0, "Prix d'un lot dans chaque ville, en pièces", Kit.DISCRET))
+	var g := GridContainer.new()
+	g.columns = Age6.PRIX_VILLES.size() + 1
+	g.add_theme_constant_override("h_separation", roundi(14.0 * cadran.e))
+	v.add_child(g)
+	g.add_child(_ligne(13.0, ""))
+	for c in Age6.PRIX_VILLES:
+		g.add_child(_ligne(13.0, _cite(c), Kit.DISCRET))
+	for res in Cite.RESSOURCES + Age4.BIENS.keys():
+		var mieux: Array = Vapeur.meilleure(res)
+		var nom_ := _ligne(13.5, _maj(Village.nom_res(res, 2)), Kit.DOUX)
+		nom_.autowrap_mode = TextServer.AUTOWRAP_OFF
+		g.add_child(nom_)
+		for c in Age6.PRIX_VILLES:
+			var l := _ligne(14.0, "", Kit.LIMBE if c == mieux[0] else Kit.TEXTE)
+			_vivants[l] = func() -> String: return Village.milliers(roundi(camp.village.cite.prix_vente(res) * float(Age6.PRIX_VILLES[c][res]) / float(mieux[1])))
+			g.add_child(l)
+	return v
+
+
+## Le bois et le fer que les fabriques ne prennent pas ; avec la vapeur, le charbon que les machines ne brûlent pas.
 func _reserve_gardee() -> Control:
-	return _choix("Bois et fer que les fabriques vous laissent", Age5.RESERVES, "%s", camp.village.industrie.garde,
+	return _choix("%s et %s que les fabriques%s vous laissent" % [_maj(Village.nom_res("bois")), Village.nom_res("pierre"), " et les machines" if camp.village.sait("6A1") else ""], Age5.RESERVES, "%s", camp.village.industrie.garde,
 		["Elles achètent presque tout : beaucoup de biens, peu de matières pour bâtir", "De quoi bâtir et fabriquer", "Elles n'achètent que le surplus d'une grosse réserve"],
 		func(n: int): camp.village.industrie.garde = n)
 
@@ -1224,6 +1309,8 @@ func _etat_batiment(b: Dictionary) -> String:
 		if b.n == 0 and not v.charrette_a(b):
 			return "En chantier : %d %%\nAttend la charrette et ses matériaux" % int(b.fait * 100.0)
 		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
+	if b.route and not v.en_service(b):   # une mine sans gisement
+		return "Inactif : %s." % v.defaut(b)
 	if not v.en_service(b):
 		return "Inactif : %s.\nTracez-en une %s jusqu'à lui (C)." % [v.defaut(b), v.de_la_maison()]
 	if b.has("pv"):
@@ -1235,6 +1322,9 @@ func _etat_batiment(b: Dictionary) -> String:
 			var objet: String = v.objet_de(b.type)
 			var attend: String = v.manque_atelier(b)
 			var n: int = camp.gens.occupes(b.n, "fabriquer")
+			if v.vapeur.haut_fourneau(b):
+				return "%s en réserve  ·  %d sur %d au travail\n%s par %s\n%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, v.par_atelier(b), Ordres.prix_texte(v.matieres(b.type)), objet,
+					("Haut fourneau : avec chaque bien, %d charbon donnent %d %s" % [Age6.FONTE[0], Age6.FONTE[1], Village.nom_res("pierre")]) if v.vapeur.chauffe else "Haut fourneau éteint : pas assez de charbon"] + ("\nAttend %s" % attend if attend != "" and n > 0 else "") + _grande()
 			return "%s en réserve  ·  %d sur %d au travail%s%s" % ["%d %s" % [camp.gens.stock[objet], v.nom_res(objet, camp.gens.stock[objet])], n, v.par_atelier(b),
 				"\n%s par %s" % [Ordres.prix_texte(v.matieres(b.type)), objet] if b.type != "tissage" else "\nLaine pour %s, tondue sur %s" % [_pluriel(int(v.laine), "tissu"), _pluriel(v.tondues(), "bête")],
 				"\nAttend %s" % attend if attend != "" and n > 0 else ""] + _grande()
@@ -1266,6 +1356,19 @@ func _etat_batiment(b: Dictionary) -> String:
 			if v.royaume.du > 0:
 				return "Encore %s pièces à rendre, %d par jour" % [Village.milliers(v.royaume.du), v.royaume.par_jour()]
 			return "Revenus : %s pièces par jour\nElle en prête %s" % [Village.milliers(v.royaume.revenu()), Village.milliers(v.royaume.offre())] if v.sait("5C3") else v.infos(b).sert
+		"mine", "puits": return _etat_mine(b)
+		"centrale":
+			return ("La ville est éclairée : plus de familles arrivent\nLes fabriques font moitié plus de biens" if v.vapeur.courant else "Éteinte : pas assez de charbon") + "\nBrûle %d charbon par jour ; toutes vos machines : %s hier" % [Age6.CENTRALE, Village.milliers(v.vapeur.brules[0]) if v.vapeur.brules.size() > 1 else "0"]
+		"usine_mecanique":
+			return "Fait les machines et y cherche mieux" if not v.sait("6A5") else _etat_convois(b, "camion")
+		"gare":
+			return ("Sa voie traverse la carte\n" if v.vapeur.voies.get(b.n, {}).get("boucle", false) else "Sa voie va jusqu'au bord de la carte\n") + ("Pas encore de train : cherchez les Rails et locomotives" if not v.sait("6B1") else _etat_convois(b, "train"))
+		"transmissions":
+			return "Vos ventes rapportent un quart de plus" if v.sait("6B2") else v.infos(b).sert
+		"hopital":
+			return "Malades et blessés guérissent %d fois plus vite" % int(v.vapeur.soins())
+		"ecole":
+			return "Forme %d personnes par jour\n%s sur %d%s" % [Age6.ECOLIERS, _pluriel(v.vapeur.formes(), "personne formée").replace("personne formées", "personnes formées"), v.travailleurs().size(), " : elles produisent + 25 %" if v.sait("6D2") else "\nCherchez l'Enseignement public : elles produiront plus"]
 		"intendance":
 			return "Impôt : %d pièces par jour\nDans chaque zone, %d chantiers à la fois" % [roundi(v.cite.impots() if v.cite.percoit() else 0.0), Age5.CHANTIERS]
 		"metallurgie":
@@ -1322,6 +1425,28 @@ func _etat_batiment(b: Dictionary) -> String:
 	return v.infos(b).sert
 
 
+## Une mine ou un puits : son équipe et ce qu'elle tire du sol ; ou un simple dépôt, que le contrat remplit.
+func _etat_mine(b: Dictionary) -> String:
+	var v = camp.village
+	var res: String = Age6.EXTRAIT[b.type][0]
+	var nom: String = Village.LIVRES[res]
+	if not v.vapeur.creuse(b):
+		return "Dépôt : le %s arrive par contrat\n%d par jour" % [nom, v.contrats.combien()]
+	var x: Array = v.vapeur.extraits[res]
+	return "%d sur %d au travail%s\n%s : %s aujourd'hui, %s hier" % [camp.gens.occupes(b.n, "fabriquer"), v.par_atelier(b), "\nDes habitants viendront, ou envoyez-en d'un clic droit" if camp.gens.occupes(b.n, "fabriquer") == 0 else "",
+		_maj(nom), Village.milliers(x[-1]), Village.milliers(x[0] if x.size() > 1 else 0)]
+
+
+## Les camions d'une usine, le train d'une gare : où ils sont, et ce qu'ils attendent.
+func _etat_convois(b: Dictionary, genre: String) -> String:
+	var l: Array = camp.village.cite.convois_de(b.n, genre)
+	var t := "%s sur %d" % [_pluriel(l.size(), genre), Age6.CAMIONS if genre == "camion" else Age6.TRAINS]
+	for c in l:
+		var attend: String = (camp.village.cite.attend(c) if genre == "camion" else camp.village.vapeur.arrete(c)) if c.etat == "charge" else ""
+		t += "\n%s : %s" % [_cite(c.vers), {"charge": "attend, " + attend if attend != "" else "charge", "part": "en chemin", "loin": "sur place", "revient": "sur le retour"}[c.etat]]
+	return t
+
+
 func _etat_bete(a: Dictionary) -> String:
 	if a.espece == "cerf":
 		return "%d viande une fois abattu" % int(Monde.GENRES.viande.reste)
@@ -1371,7 +1496,7 @@ func _remplir_vite(dt: float) -> void:
 	var qui: Dictionary = camp.gens.a_la_tache()
 	if camp.village.monnaie and _actifs.has("or") and _actifs["or"][1] == "Or":
 		_actifs["or"][1] = "Pièces"
-		_bulle_or.tooltip_text = PIECES + (PIECES_V if camp.village.age >= 5 else "")
+		_bulle_or.tooltip_text = PIECES + (PIECES_V % [Village.nom_res("bois"), Village.nom_res("pierre")] if camp.village.age >= 5 else "")
 	for r in _nombres:
 		_nombres[r].text = Kit.nombre(camp.gens.stock[r])
 		_actifs[r][0].text = "%s · %d" % [_actifs[r][1], qui[r]] if int(qui.get(r, 0)) > 0 else _actifs[r][1]

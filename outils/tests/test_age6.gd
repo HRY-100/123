@@ -5,7 +5,6 @@ extends "res://outils/tests/test_industrie.gd"
 ## texte|conditions|comptes|passer|rues|ecran|garder|accueil
 ## Sans nom : toutes, l'une après l'autre. Écrit dans user://essai_age6_*.json.
 
-const Age6 := preload("res://bench/ages/age6.gd")
 const OBLIGE6 := ["Savoirs des manufactures", "Industrie", "Métiers"]
 const CHOIX6 := ["Trésor", "Terres lointaines", "Administration", "Tissus"]
 const PRIX6 := {"or": 2400, "pierre": 1200}
@@ -351,7 +350,7 @@ func _passer() -> void:
 	check("les évolutions connues le restent, aucune n'est donnée", v.acquis.keys() == savait)
 	check("trois bâtiments changent de nom, tous les autres gardent le leur", [v.infos(t).nom, v.forme("grenier").nom, v.forme("halle").nom] == ["Préfecture", "Halle aux grains", "Grand magasin"] and autres.keys().filter(func(x): return v.forme(x).nom != autres[x]).all(func(x): return x in ["tente", "grenier", "halle", "marche"]), str(autres.keys().filter(func(x): return v.forme(x).nom != autres[x])))
 	check("logements, habitants, travail, routes, réserve, part, comptes et contrats ne changent pas", dire.call() == avant, "%s\n%s" % [avant, dire.call()])
-	check("rien de neuf à bâtir pour l'instant, rien de perdu", v.types() == types, str(v.types().filter(func(x): return not x in types)))
+	check("les huit bâtiments de l'âge à bâtir, rien de perdu", v.types().filter(func(x): return not x in types) == Age6.BATS.keys() and types.all(func(x): return x in v.types()), str(v.types().filter(func(x): return not x in types)))
 	check("la Halle aux grains moud toujours, le Grand magasin tient les foires et les contrats, l'industrie tourne", v.sait("4B2") and z.refuse("foire") == "" and v.actifs("grenier").size() > 0 and v.actifs("halle").size() == 1 and v.contrats.refuse("bois") == "" and not ind.monument().is_empty() and z.refuse("commande") == "", "%s %s %s" % [z.refuse("foire"), v.contrats.refuse("bois"), z.refuse("commande")])
 	check("chacun a un descendant, au même endroit, dans la même maison, au même travail, avec la même arme", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4] and g[i].arme == qui[i][5]))
 	check("des prénoms du XIXe siècle, tous différents", g.all(func(p): return Age6.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g).left(300))
@@ -516,8 +515,9 @@ func _ecran() -> void:
 	for n in cartes:
 		une_fois[n] = true
 	var tout: String = textes(c.hud.arbre)
-	check("l'arbre : les trois monuments de l'Âge VI d'abord, puis les autres âges, chacun une fois", cartes.size() == une_fois.size() and ["Préfecture", "Halle aux grains", "Grand magasin"].all(func(n): return cartes.find(n) in range(3)) and [Age5, Age4, Age3, Age2].all(func(A): return A.EVOS.values().all(func(e): return une_fois.has(e[0]))) and ["Hôtel de ville", "Ferme royale", "Bourse"].all(func(n): return not une_fois.has(n)) and "Âge VI · Bâtiments" in tout, "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 5)])
-	check("il dit que les évolutions de l'âge ne sont pas encore là", "ne sont pas encore dans le jeu" in tout, tout.left(400))
+	var evos: Array = Age6.EVOS.values().map(func(e): return e[0])
+	check("l'arbre : l'Âge VI d'abord, évolutions puis bâtiments, ensuite les autres âges, chacun une fois", cartes.size() == une_fois.size() and evos.all(func(n): return cartes.find(n) in range(evos.size())) and (["Préfecture", "Halle aux grains", "Grand magasin"] + Age6.BATS.values().map(func(b): return b.nom)).all(func(n): return cartes.find(n) in range(evos.size(), evos.size() + 3 + Age6.BATS.size() + 1)) and [Age5, Age4, Age3, Age2].all(func(A): return A.EVOS.values().all(func(e): return une_fois.has(e[0]))) and ["Hôtel de ville", "Ferme royale", "Bourse"].all(func(n): return not une_fois.has(n)) and "Âge VI · Bâtiments" in tout, "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 24)])
+	check("il dit ce qui n'est pas encore là", "ne sont pas encore dans le jeu" in tout, tout.left(400))
 	await touche(KEY_ESCAPE)
 	for f in ["aide", "pause"]:
 		c.hud.get(f).ouvrir()
@@ -560,7 +560,7 @@ func _garder() -> void:
 	garnir()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 21 and Fichier.AGES == 6 and Fichier.age(Fichier.lire()) == 6)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 22 and Fichier.AGES == 6 and Fichier.age(Fichier.lire()) == 6)
 	attendre(func(): return v.rues.faites >= 1, JOUR * 5.0, 1.0)
 	c.avancer(5.0)
 	v.rues.pause = true

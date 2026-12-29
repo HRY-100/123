@@ -59,7 +59,7 @@ func manque() -> String:
 	var m: Dictionary = village.matieres("fabrique")
 	for r in m:
 		if village.gens.stock[r] - m[r] < garde:
-			return {"bois": "du bois", "pierre": "du fer"}[r]
+			return village.du(r)
 	return ""
 
 

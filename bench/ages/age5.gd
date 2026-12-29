@@ -195,6 +195,10 @@ const GALIONS := 2                     # par grand arsenal naval
 const GALION_PRIX := {"bois": 800, "or": 600}
 const GALION_S := 120.0
 
+## Ce que l'on peut connaître et bâtir à l'Âge V.
+static var EVOS_V := Age4.EVOS_IV.merged(EVOS)
+static var BATS_V := Age4.BATS_IV.merged(BATS).merged(LOGIS)
+
 ## Prénoms de la Renaissance : une racine, puis la fin d'une femme ou d'un homme.
 const RACINES := ["Alb", "Anton", "August", "Berth", "Cather", "Célest", "Clément", "Col", "Constant", "Crisp", "Fant", "Faust", "Flor", "Guillem", "Honor",
 	"Jacqu", "Just", "Laur", "Léont", "Mart", "Mathur", "Nicol", "Paul", "Perr", "Quent", "Rob", "Séver", "Simon", "Valent", "Victor"]

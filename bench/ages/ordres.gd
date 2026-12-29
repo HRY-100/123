@@ -10,9 +10,11 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
 const Gens := preload("res://bench/ages/gens.gd")
 const Village := preload("res://bench/ages/village.gd")
+const Vapeur := preload("res://bench/ages/vapeur.gd")
 const Cite := preload("res://bench/ages/cite.gd")
 const Commandes := preload("res://bench/ages/commandes.gd")
 const Routes := preload("res://bench/ages/routes.gd")
@@ -27,7 +29,7 @@ const OUTILS := [["Choisir", "groupe", "Choisir des personnes ou un bâtiment su
 	["Rechercher", "bulb", "Recherches du bâtiment choisi, ou de %s"], ["Rapporter", "panier", "Rapporter au dépôt le plus proche (R)"],
 	["S'arrêter", "stop", "Laisser l'ouvrage en cours (X)"], ["Démolir", "eraser", "Démolir le bâtiment choisi ; un chantier est rendu (Suppr)"],
 	["Formation", "formation", "Ranger les combattants choisis"], ["Zones", "zone", "Tracer les zones où l'on s'installe (V)"]]
-const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu", "bien": "bien", "livre": "livre", "charbon": "charbon"}
+const SIGNES := {"nourriture": "viande", "bois": "bois", "pierre": "pierre", "or": "or", "poterie": "poterie", "tissu": "tissu", "bien": "bien", "livre": "livre", "charbon": "charbon", "petrole": "petrole"}
 
 var camp
 var hud
@@ -45,9 +47,11 @@ var _montre := ""
 var _bati := false                   # l'orbite des constructions est demandée
 
 
-## Le signe d'une ressource ; dès l'Âge V, celui du fer à la place de la pierre.
+## Le signe d'une ressource. Dès l'Âge V, celui du fer à la place de la pierre ; à l'Âge VI, l'acier et le charbon.
 static func signe(r: String) -> String:
-	return "fer" if r == "pierre" and Village.fer else SIGNES[r]
+	if r == "pierre" and Village.fer:
+		return "acier" if Village.acier else "fer"
+	return "charbon" if r == "bois" and Village.charbon else SIGNES[r]
 
 
 static func prix_texte(prix: Dictionary) -> String:
@@ -79,7 +83,7 @@ func monter() -> void:
 		var o: Control = cadran.ajouter_orbite(t[0])
 		o.set_meta("haut", t[1])
 		o.set_meta("police", t[2])
-	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU, Age4.MENU, Age5.MENU][mini(camp.village.age, 5) - 1]
+	var pages: Array = [[["", Age.MENU]], Age2.MENU, Age3.MENU, Age4.MENU, Age5.MENU, Age6.MENU][mini(camp.village.age, 6) - 1]
 	for k in pages.size():
 		for type in pages[k][1]:
 			_case(BATIR, func(): return camp.village.forme(type).court, func(): camp.commandes.preparer(type), _etat_bat.bind(type), _aide_bat.bind(type), func(): return camp.village.prix_bat(type), "", k)
@@ -171,7 +175,7 @@ func suivre() -> void:
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
-			cle = "%d %s %s" % [b.n, camp.village.en_service(b), _d_avant().map(func(x): return x[0]) if b.type == "tente" else (_a_vendre() + [b.get("halle", false)] if b.type == "marche" else [])]
+			cle = "%d %s %s" % [b.n, camp.village.en_service(b), _d_avant().map(func(x): return x[0]) if b.type == "tente" else (_a_vendre() + camp.village.contrats.offertes() + [b.get("halle", false)] if b.type == "marche" else [])]
 	if cle != _montre:
 		_montre = cle
 		if cle != "gens":
@@ -324,7 +328,7 @@ func _refaire(cle: String) -> void:
 				_pouvoir(p, pages.size() - 1 if est_halle else 0)
 	if b.get("halle", false) and camp.village.age > 4:
 		pages.append("Contrats\nde livraison")
-		for res in Age5.CONTRATS:
+		for res in camp.village.contrats.offertes():
 			_contracter(res, pages.size() - 1)
 	if b.type == "banque":
 		_preter(b)
@@ -375,9 +379,10 @@ func _aide_contrat(res: String) -> String:
 	var c = camp.village.contrats
 	var nom := Village.nom_res(res)
 	var t := "Contrat de %s%s\nUn convoi en apporte %d chaque jour, contre %s pièces :\n%s fois le prix normal, toujours le même." % [nom, ", signé" if c.signe(res) else "", c.combien(), Village.milliers(c.prix(res)), _decimal(Age5.CONTRAT_FOIS)]
-	if res == "charbon":
-		var nb: int = camp.village.royaume.charbon.size()
-		t += "\nIl compte partout comme un gisement%s. Le charbon livré attend les mines de l'Âge VI." % ("" if nb == 0 else " ; votre terre en a déjà %d" % nb)
+	if res in ["charbon", "petrole"]:
+		var nb: int = camp.village.royaume.gisements(res).size()
+		t += "\nIl compte partout comme un gisement%s. %s" % ["" if nb == 0 else " ; votre terre en a déjà %d" % nb,
+			"Le charbon livré attend les mines de l'Âge VI." if camp.village.age < 6 else "Tant qu'il court, %s se bâtit n'importe où : c'est alors un simple dépôt." % Age6.LA[res]]
 	if not c.signe(res):
 		return t + ("\n" + c.refuse(res) if c.refuse(res) != "" else "\nLe premier part dès la signature. Le contrat se rompt quand on veut, sans rien devoir.")
 	return t + "\n%s\nUn clic rompt le contrat : les convois en route font demi-tour." % suite(res)
@@ -467,11 +472,13 @@ func _aide_marche(b: Dictionary, res: String, achat: bool) -> String:
 	var plus := ""
 	if not achat and cite.reseaux() > 1.0:
 		var foire: bool = camp.village.commerce.foire > 0.0
-		plus = ", + 50 % par les Réseaux marchands" + (", × 2 par la foire" if foire else "") if not cite.achete(res) \
+		plus = ", + 50 % par les Réseaux marchands" + (", + 25 % par le Télégraphe" if camp.village.sait("6B2") else "") + (", × 2 par la foire" if foire else "") if not cite.achete(res) \
 			else ", sans le gain des Réseaux marchands%s : vous en avez acheté" % (" ni celui de la foire" if foire else "")
+	if not achat and camp.village.sait("6B2"):
+		plus += ".\nLe télégraphe le dit : %s paie le mieux" % Age3.VOISINES[Vapeur.meilleure(res)[0]][0]
 	var atelier := ""
 	if Age4.BIENS.has(res):
-		atelier = "%s, faits %s : %s chacun, vendus %d fois plus cher. En réserve : %d.\n" % [Age4.BIENS[res].nom, {"echoppe": "à la Manufacture royale" if camp.village.forme("echoppe").has("places") else "à l'atelier", "imprimerie": "à l'imprimerie", "manufacture_tissus": "à la manufacture de tissus"}[Age4.BIENS[res].lieu], prix_texte(Age4.BIENS[res].matieres), int(Age4.BIENS[res].fois), camp.gens.stock[res]]
+		atelier = "%s, faits %s : %s chacun, vendus %d fois plus cher. En réserve : %d.\n" % [Age4.BIENS[res].nom, {"echoppe": "à l'atelier" if not camp.village.forme("echoppe").has("places") else ("à l'usine sidérurgique" if camp.village.forme("echoppe").nom == Age6.FORMES.echoppe.nom else "à la Manufacture royale"), "imprimerie": "à l'imprimerie", "manufacture_tissus": "à la manufacture de tissus"}[Age4.BIENS[res].lieu], prix_texte(Age4.BIENS[res].matieres), int(Age4.BIENS[res].fois), camp.gens.stock[res]]
 	return "%s %d %s\n%s%d %s, %s%s. Chaque lot %s le prix de %d %% ;\nil revient au prix normal en %d jours.%s" % ["Acheter" if achat else "Vendre", lot, Village.nom_res(res, lot), atelier, n, Village.nom_res("or", n),
 		"sans taxe : vous êtes alliés à " + str(Age3.VOISINES[cite.allie][0]) if cite.allie != "" else "taxe de %d %% comprise" % int(Age3.TAXE * 100.0),
 		plus,
@@ -683,6 +690,9 @@ func _aide(b: Dictionary, quoi: String) -> String:
 			sert += " : %s pièces\n%d sur %d pour ce %s" % [Village.milliers(camp.village.cite.gain(quoi.get_slice(">", 1), true)), camp.village.cite.flotte(b.n).size(), Age4.NAVIRES, str(camp.village.infos(b).nom).to_lower()]
 		if quoi.begins_with("galion>"):
 			sert += " : %s pièces\n%d sur %d pour ce grand arsenal naval" % [Village.milliers(camp.village.cite.gain(quoi.get_slice(">", 1), true, "galion")), camp.village.cite.flotte(b.n, "galion").size(), Age5.GALIONS]
+		for x in [["camion", Age6.CAMIONS, "cette usine"], ["train", Age6.TRAINS, "cette gare"]]:
+			if quoi.begins_with(x[0] + ">"):
+				sert += "\n%s pièces par voyage\n%d sur %d pour %s" % [Village.milliers(camp.village.cite.gain(quoi.get_slice(">", 1), false, x[0])), camp.village.cite.convois_de(b.n, x[0]).size(), x[1], x[2]]
 		if quoi == "explorateur" and camp.village.royaume.prochaine() != "":
 			sert += "\nIl reviendra dans %d jours environ" % ceili(float(Age5.LOINTAINES[camp.village.royaume.prochaine()][2]) * Age5.EXPLORER_J + 0.3)
 		if Age2.COMBATTANTS.has(quoi):

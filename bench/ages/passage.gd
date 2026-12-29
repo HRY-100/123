@@ -206,9 +206,12 @@ static func _vers_l_industrie(village, gens: Array) -> Array:
 		o.append(["domaine", "La Halle aux grains" if n == 1 else "Les Halles aux grains", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % ("Elle a remplacé la Ferme royale" if n == 1 else "Elles ont remplacé les Fermes royales")])
 	if not village.finis("halle").is_empty():
 		o.append(["halle", "Le Grand magasin", "Il a remplacé la Bourse : les foires, les commandes et les contrats s'y tiennent maintenant, aux mêmes prix."])
+	if village.royaume.charbon.is_empty():
+		o.append(["charbon", "Le charbon par contrat", "Votre terre n'en a pas : tant que ce contrat court, la mine se bâtit n'importe où, comme un dépôt."])
 	o.append_array(_rues(village))
 	o.append(_descendants(gens))
 	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones, votre armée et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	o.append(["evolutions", "%d évolutions à chercher" % Age6.EVOS.size(), "Commencez par la Machine à vapeur, à la préfecture : elle double la production des manufactures et ouvre la mine de charbon et l'usine mécanique. L'hôpital, l'école publique et le centre de transmissions se bâtissent tout de suite."])
 	return o
 
 

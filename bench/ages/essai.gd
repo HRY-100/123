@@ -25,6 +25,7 @@ const SOLDATS := 6
 const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5, "industrielle": 4}   # parcelles de chaque rue
 const COTE := 34.0                      # m, du milieu de la rue au bord de la zone
 const REMPART := 12                     # longueurs
+const MINEURS := 8                      # la mine est loin des maisons : on y envoie une équipe
 const RESERVE := 9000                   # de chaque ressource
 const PART_IMAGE := 0.025               # s de calcul par image, au plus, en temps accéléré : l'écran répond toujours
 const RAID_J := 3.0                     # jours avant le premier raid : le temps de regarder
@@ -123,7 +124,11 @@ func completer() -> void:
 	var l: Array = v.types().filter(func(t): return not t in ["tente", "palissade", "piege"])
 	for _tour in 2:                     # une prairie attend sa ferme, un enclos ses savoirs
 		for type in l.filter(func(t): return v.actifs(t).is_empty()):
-			poser(type, _ou(type))
+			if Age6.EXTRAIT.has(type):
+				_creuser(type)
+			else:
+				poser(type, _ou(type))
+			v.vapeur.ouverte = v.vapeur.ouverte or not v.actifs("mine").is_empty()   # la centrale l'attend
 	for type in l.filter(func(t): return v.actifs(t).is_empty()):
 		manques.append(str(v.forme(type).nom))
 	while v.age == 2 and v.actifs("parcelles").size() < Age3.CHAMPS and not poser("parcelles", _ou("parcelles")).is_empty():
@@ -137,7 +142,30 @@ func completer() -> void:
 		for b in v.actifs("bourg"):
 			b.habitants = float(Age3.DOMAINE)
 		armer()
+	if v.age >= 6:
+		_rouler()
 	occuper()
+
+
+## Sur le premier gisement où une route peut mener ; s'il n'y en a pas, un contrat et un dépôt en ville.
+func _creuser(type: String) -> void:
+	var res: String = Age6.EXTRAIT[type][0]
+	var l: Array = v.royaume.gisements(res).duplicate()
+	l.sort_custom(func(a, b): return a.distance_squared_to(monde.site) < b.distance_squared_to(monde.site))
+	for q in l:
+		if not poser(type, q, 0.0).is_empty():
+			return
+	if v.contrats.signe(res) or v.contrats.signer(res):
+		poser(type, monde.site)
+
+
+## Un camion et un train, vers la ville la plus proche.
+func _rouler() -> void:
+	v._former()
+	for x in [["usine_mecanique", "camion"], ["gare", "train"]]:
+		for b in v.actifs(x[0]).slice(0, 1):
+			if v.cite.convois_de(b.n, x[1]).is_empty():
+				v.cite.atteler(b, Age3.VOISINES.keys()[0], false, x[1])
 
 
 ## Ce que demande l'âge suivant, et que la ville complète n'a pas encore. Rend ce qui manque ; vide si tout y est.
@@ -183,7 +211,8 @@ func apprendre(codes: Array) -> void:
 
 func remplir_la_reserve(n := RESERVE) -> void:
 	for r in gens.stock:
-		gens.stock[r] = maxi(gens.stock[r], n)
+		if r != "charbon" or not v.sait("6A1"):   # il est alors avec le bois : un seul compteur
+			gens.stock[r] = maxi(gens.stock[r], n)
 
 
 func _ou(type: String) -> Vector2:
@@ -198,7 +227,7 @@ func _ou(type: String) -> Vector2:
 func endroit(type: String, pres: Vector2, mini_ := 0.0, loin := 80.0) -> Vector2:
 	for r in range(0, int(loin), 2):
 		for k in 24:
-			var q: Vector2 = v.caler(pres + Vector2.from_angle(TAU * k / 24.0) * (mini_ + r))
+			var q: Vector2 = v.caler(pres + Vector2.from_angle(TAU * k / 24.0) * (mini_ + r), type)
 			if v.zones.en(q) == "" and v.refus(type, q) == "":
 				return q
 	return Vector2.INF
@@ -333,6 +362,9 @@ func armer(n := SOLDATS) -> void:
 ## Un ouvrage à une personne sur deux : la ville vit, et il en reste à diriger.
 func occuper() -> void:
 	var libres: Array = gens.gens.filter(func(p): return p.arme == "" and p.habitant == 0 and p.etat == "repos" and p.ordre.is_empty())
+	for b in v.actifs("mine").filter(func(m): return v.vapeur.creuse(m)).slice(0, 1):
+		gens.employer(libres.slice(0, MINEURS), b)
+		libres = libres.slice(MINEURS)
 	for i in range(0, libres.size(), 2):
 		var genre: String = ["arbre", "pierre", "baies"][(i >> 1) % 3]
 		var mieux := {}
@@ -397,7 +429,7 @@ func evenements() -> Array:
 	if v.age >= 5:
 		l.append(["convoi", "Convoi d'un contrat", "charbon", "Il faut %s en service" % v.la_halle() if v.actifs("halle").is_empty() else ""])
 		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
-		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut la Manufacture royale en service")])
+		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut l'usine sidérurgique en service" if v.forme("echoppe").has("demande2") else "Il faut la Manufacture royale en service")])
 		l.append(["paysan", "Un paysan change de zone", "fabrique", "" if _place_en_zone() else v.zones.retient(false)])
 	l.append(["famille", "5 personnes de plus", "groupe", ""])
 	l.append(["soldats", "6 soldats de plus", "epee", "" if v.age >= 2 else "Dès l'Âge II"])

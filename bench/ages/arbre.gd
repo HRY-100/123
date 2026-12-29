@@ -1,7 +1,7 @@
 extends "res://bench/ui/fenetre.gd"
 ## L'arbre des évolutions : celles de l'âge en cours par branche et ses bâtiments, puis celles des âges
 ## d'avant, et où en est le passage à l'âge suivant. Se consulte, comme l'arbre des technologies d'Age
-## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd à age5.gd.
+## of Empires ; on cherche dans les bâtiments. Les données viennent d'age1.gd à age6.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -29,16 +29,17 @@ func montrer() -> void:
 	var derniers: Array = Age5.FORMES.keys().filter(func(x): return v.forme(x).modele == Age5.FORMES[x].modele) if v.age > 4 else []   # ceux qui ont déjà leur forme de l'Âge V
 	var neufs: Array = Age4.FORMES.keys().filter(func(x): return v.forme(x).modele == Age4.FORMES[x].modele) if v.age > 3 else []   # de même pour l'Âge IV
 	var changes: Array = Age3.FORMES.keys().filter(func(x): return v.forme(x).modele == Age3.FORMES[x].modele)   # déjà dans leur forme de l'Âge III
+	var refaits: Array = Age6.FORMES.keys().filter(func(x): return v.forme(x).modele == Age6.FORMES[x].modele) if v.age > 5 else []   # et pour l'Âge VI
 	if v.age > 5:
-		_age(6, "Âge VI · ", [], [], Age6.FORMES.keys())
-		corps.add_child(Kit.texte(20, "Les évolutions et les autres bâtiments de l'Âge VI ne sont pas encore dans le jeu.", Kit.DISCRET, true))
+		_age(6, "Âge VI · ", Age6.BRANCHES, Age6.EVOS.keys(), refaits + Age6.BATS.keys())
+		corps.add_child(Kit.texte(20, "La zone de bureaux, l'armée de l'Âge VI et les équipes que l'on dirigera (pompiers, police, déchets) ne sont pas encore dans le jeu.", Kit.DISCRET, true))
 	if v.age > 4:
 		_age(5, "Âge V · ", Age5.BRANCHES, Age5.EVOS.keys(), derniers + Age5.BATS.keys())
 	if v.age > 3:
-		_age(4, "Âge IV · ", Age4.BRANCHES, Age4.EVOS.keys(), neufs + Age4.BATS.keys().filter(func(x): return not x in derniers and not (v.age > 5 and Age6.FORMES.has(x))))
+		_age(4, "Âge IV · ", Age4.BRANCHES, Age4.EVOS.keys(), neufs + Age4.BATS.keys().filter(func(x): return not x in derniers and not x in refaits))
 	if v.age > 2:
 		_age(3, "Âge III · ", Age3.BRANCHES, Age3.EVOS.keys(), changes + Age3.BATS.keys())
-	changes += neufs + derniers + (Age6.FORMES.keys() if v.age > 5 else [])
+	changes += neufs + derniers + refaits
 	if v.age > 1:
 		var bats: Array = Age2.FORMES.keys() + Age2.BATS.keys().filter(func(x): return not Age2.FORMES.has(x))
 		_age(2, "Âge II · ", Age2.BRANCHES, Age2.EVOS.keys(), bats.filter(func(x): return not x in changes))

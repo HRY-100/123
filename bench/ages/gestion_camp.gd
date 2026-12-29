@@ -10,6 +10,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const Fenetres := preload("res://bench/ages/fenetres.gd")
 const Passage := preload("res://bench/ages/passage.gd")
 const Monde := preload("res://bench/ages/monde.gd")
@@ -41,7 +42,7 @@ var _signe := ""
 
 func _init(c, effets) -> void:
 	camp = c
-	PlanCamp.nommer(camp.village.fer)
+	PlanCamp.nommer()
 	super(ChiffresCamp.new(c), effets)
 	cle = "ouvrage"
 	calque = "ouvrage"
@@ -81,6 +82,8 @@ func ouvrir(k := "") -> void:
 		return
 	_pause_avant = camp.pause
 	camp.pause = true
+	PlanCamp.nommer()
+	ch.nommer()
 	Orbite.revenir(_hote)
 	_hote.visible = true
 	_age = 0.0
@@ -349,7 +352,9 @@ func reserves() -> Array:
 	for k in RES:
 		o.append([PlanCamp.CALQUES[k].ic, Kit.nombre(camp.gens.stock[RES[k]]), PlanCamp.CALQUES[k].nom, choisir.bind(k)])
 	if camp.gens.stock.charbon > 0:
-		o.append(["charbon", Kit.nombre(camp.gens.stock.charbon), "Charbon livré par contrat : il attend les mines de l'Âge VI", _voir_atelier.bind("charbon")])
+		o.append(["charbon", Kit.nombre(camp.gens.stock.charbon), "Charbon livré par contrat : il attend " + ("les mines de l'Âge VI" if camp.village.age < 6 else "la Machine à vapeur"), _voir_atelier.bind("charbon")])
+	if camp.village.sait("6A5"):
+		o.append(["petrole", Kit.nombre(camp.gens.stock.petrole), "Pétrole, pour les camions", _voir_atelier.bind("petrole")])
 	# Dès trois sortes d'objets, ils tiennent en un seul bouton : l'en-tête n'a pas la place de tous.
 	var faits := OBJETS.keys().filter(func(k): return k != "or" and camp.gens.stock[k] > 0)
 	if faits.size() > 2:
@@ -364,11 +369,12 @@ func reserves() -> Array:
 	return o
 
 
-## L'atelier d'où vient cet objet ; pour l'or, le marché, ou l'atelier qui fait les échanges ; pour le charbon, la Bourse.
+## L'atelier d'où vient cet objet ; pour l'or, le marché, ou l'atelier qui fait les échanges ; pour le charbon, la Bourse ;
+## pour le pétrole, un puits, ou de même.
 func _voir_atelier(objet: String) -> void:
 	var v = camp.village
-	for b in v.finis("halle") if objet == "charbon" else (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie") + v.finis("manufacture_tissus"):
-		if objet == v.objet_de(b.type) or objet == "charbon" or objet == "or" and b.type in ["marche", "poterie", "tissage"]:
+	for b in v.finis("puits") + v.finis("halle") if objet in ["charbon", "petrole"] else (v.finis("marche") if objet == "or" else []) + v.finis("poterie") + v.finis("tissage") + v.finis("echoppe") + v.finis("imprimerie") + v.finis("manufacture_tissus"):
+		if objet == v.objet_de(b.type) or objet == "charbon" and b.type != "puits" or objet == "petrole" or objet == "or" and b.type in ["marche", "poterie", "tissage"]:
 			voir_objet(b.n)
 			return
 
@@ -459,8 +465,10 @@ func _explication() -> String:
 				ch.rapporte[RES[calque]], " ; hier : %d" % ch.hier[RES[calque]] if ch.hier.has(RES[calque]) else ""])
 			if calque == "nourriture":
 				l.append("%s sait en garder %d%s." % [ch._maj(v.le_lieu()), v.plafond(), " : le reste est perdu" if camp.gens.stock[RES.nourriture] >= v.plafond() else ""])
-			if v.contrats.signe(RES[calque]):
-				l.append("Un contrat en apporte %d chaque jour, contre %s pièces." % [v.contrats.combien(), Village.milliers(v.contrats.prix(RES[calque]))])
+			for res in v.contrats.signes.filter(func(r): return v.contrats.compteur(r) == RES[calque]):
+				l.append("Un contrat en apporte %d chaque jour, contre %s pièces." % [v.contrats.combien(), Village.milliers(v.contrats.prix(res))])
+			if calque == "bois" and v.sait("6A1"):
+				l.append("Les mines en ont tiré %s aujourd'hui ; les machines en ont brûlé %s." % [Village.milliers(v.vapeur.extraits.charbon[-1]), Village.milliers(v.vapeur.brules[-1])])
 		"logement":
 			var armes: int = camp.gens.combattants().size()
 			l.append("%s%s, %d places." % [_n(v.a_loger(), "personne"), " dont " + _n(armes, "combattant") if armes > 0 else "", v.logements()])
@@ -697,7 +705,7 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I", "Celles des Âges V à I"][v.age - 1]},
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I", "Celles des Âges VI à I"][v.age - 1]},
 		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():
@@ -708,7 +716,7 @@ func _evolutions() -> Array:
 		o.append_array([_titre("Recherche en cours"), {"t": "lignes", "genre": "barre", "h": 42, "forme": "c", "l": cours}])
 	var boutons := []
 	var dit := ""
-	var ages := [[5, Age5.EVOS, Age5.BRANCHES], [4, Age4.EVOS, Age4.BRANCHES], [3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 5 - v.age))
+	var ages := [[6, Age6.EVOS, Age6.BRANCHES], [5, Age5.EVOS, Age5.BRANCHES], [4, Age4.EVOS, Age4.BRANCHES], [3, Age3.EVOS, Age3.BRANCHES], [2, Age2.EVOS, Age2.BRANCHES], [1, Age.EVOS, Age.BRANCHES]].slice(maxi(0, 6 - v.age))
 	for code in ages.reduce(func(l, a): return l + a[1].keys(), []):
 		if v.sait(code) or v.en_recherche(code) or v.verrou(code) != "":
 			continue

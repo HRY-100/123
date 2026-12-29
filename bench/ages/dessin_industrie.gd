@@ -1,10 +1,13 @@
 extends Node3D
-## La fumée des fabriques : au-dessus de leurs cheminées, tant que quelqu'un y travaille. Rien que du dessin : les règles
-## sont dans industrie.gd.
+## La fumée des fabriques, puis des machines de l'Âge VI : au-dessus de leurs cheminées, tant qu'elles tournent. Rien que
+## du dessin : les règles sont dans industrie.gd et vapeur.gd.
 
 ## Bouts de cheminée de chaque modèle, dans son repère.
 const CHEMINEES := {"age_05/AGE05_FABRIQUE": [Vector3(3.9, 12.1, 0.4)], "age_05/AGE05_FABRIQUE_B": [Vector3(3.75, 12.25, 0.4), Vector3(2.15, 11.75, 0.2)],
-	"age_06/AGE06_FABRIQUE": [Vector3(4.05, 13.5, -2.39)], "age_06/AGE06_FABRIQUE_B": [Vector3(3.95, 14.3, -2.44), Vector3(2.0, 11.7, -2.44)]}
+	"age_06/AGE06_FABRIQUE": [Vector3(4.05, 13.5, -2.39)], "age_06/AGE06_FABRIQUE_B": [Vector3(3.95, 14.3, -2.44), Vector3(2.0, 11.7, -2.44)],
+	"age_06/AGE06_MINE": [Vector3(-6.05, 13.4, 1.23)], "age_06/AGE06_CENTRALE": [Vector3(-5.3, 17.4, -5.55), Vector3(-1.2, 17.4, -5.55)], "age_06/AGE06_USINE_MECANIQUE": [Vector3(-6.15, 12.6, -2.87)],
+	"age_06/AGE06_USINE_SIDERURGIQUE": [Vector3(4.25, 16.8, -0.05)], "age_06/AGE06_PUITS": [Vector3(4.25, 8.0, 2.55)]}
+const TYPES := ["fabrique", "mine", "centrale", "usine_mecanique", "echoppe", "puits"]
 const TEINTES := [Color(0.1, 0.09, 0.09, 0.6), Color(0.12, 0.11, 0.11, 0.85), Color(0.22, 0.21, 0.21, 0.5), Color(0.34, 0.33, 0.33, 0.0)]
 const PAS := 0.5                       # s entre deux coups d'œil
 const LOIN := 260.0                    # m de la vue : au-delà, on ne la verrait pas
@@ -29,7 +32,7 @@ func montrer(dt: float) -> void:
 	_t = PAS
 	var l := {}
 	var cam: Camera3D = get_viewport().get_camera_3d()
-	for b in camp.village.actifs("fabrique"):
+	for b in TYPES.reduce(func(t, x): return t + camp.village.actifs(x), []):
 		if _tourne(b) and (cam == null or cam.global_position.distance_to(Vector3(b.pos.x, camp.hauteur(b.pos), b.pos.y)) < LOIN):
 			l[b.n] = b
 	for n in _fumees.keys():
@@ -44,8 +47,13 @@ func montrer(dt: float) -> void:
 			_fumees[n] = _allumer(l[n])
 
 
-## Quelqu'un y travaille, et il y a de quoi.
+## Quelqu'un y travaille, et il y a de quoi ; ou les machines ont leur charbon.
 func _tourne(b: Dictionary) -> bool:
+	match b.type:
+		"centrale": return camp.village.vapeur.courant
+		"usine_mecanique": return camp.village.vapeur.chauffe
+		"echoppe": return camp.village.vapeur.chauffe and camp.village.vapeur.haut_fourneau(b) and camp.gens.occupes(b.n, "fabriquer") > 0
+		"mine", "puits": return camp.gens.occupes(b.n, "fabriquer") > 0
 	return camp.village.industrie.manque() == "" and camp.gens.occupes(b.n, "fabriquer") > 0
 
 

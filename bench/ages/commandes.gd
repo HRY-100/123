@@ -221,7 +221,7 @@ func intention() -> String:
 		var sol: Vector2 = camp.sol_vise(_souris)
 		if sol == Vector2.INF:
 			return ""
-		var raison := _pourquoi_pas(pose, camp.village.caler(sol))
+		var raison := _pourquoi_pas(pose, camp.village.caler(sol, pose))
 		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue %s ne touche cet endroit : il faudra en tracer une" % camp.village.de_la_maison()
 	if _zone_ici != "":
 		return _dire_installer(_zone_ici)
@@ -400,19 +400,22 @@ func _pourquoi_pas(type: String, p: Vector2) -> String:
 
 ## Ce bâtiment, posé là, ne serait touché par aucune route venue de la grande tente.
 func _loin_des_routes(type: String, p: Vector2) -> bool:
-	return not type in Village.SANS_ROUTE and not camp.village.routes.toucherait(type, camp.village.caler(p))
+	return not type in Village.SANS_ROUTE and not camp.village.routes.toucherait(type, camp.village.caler(p, type))
 
 
 func _poser(e: Vector2, maj: bool) -> void:
 	var p: Vector2 = camp.sol_vise(e)
 	if p == Vector2.INF:
 		return
-	p = camp.village.caler(p)
+	p = camp.village.caler(p, pose)
 	var raison := _pourquoi_pas(pose, p)
 	if raison != "":
 		camp.hud.dire(raison)
 		return
-	camp.gens.employer(ouvriers(), camp.village.fonder(pose, p), _pose_suite)
+	var b: Dictionary = camp.village.fonder(pose, p)
+	if b.is_empty():                  # une gare dont la voie ne trouve pas de passage : le message est déjà parti
+		return
+	camp.gens.employer(ouvriers(), b, _pose_suite)
 	_pose_suite = maj
 	if not maj:
 		pose = ""
@@ -986,7 +989,7 @@ func suivre(dt: float) -> void:
 		_tendre(camp.village.caler(ici))
 		camp.dessin.projeter("", Vector2.ZERO, false)
 	else:
-		ici = camp.village.caler(ici)
+		ici = camp.village.caler(ici, pose)
 		camp.dessin.projeter(pose, ici, _pourquoi_pas(pose, ici) == "", _loin_des_routes(pose, ici))
 	camp.dessin.projeter_ligne(_ligne)
 	camp.dessin.routes.projeter(_troncon, pose == "effacer" or not _troncon_bon)

@@ -106,7 +106,7 @@ func vise(q: Vector2) -> Dictionary:
 
 ## Un boulet le frappe.
 func subir(b: Dictionary, n: float) -> void:
-	b.pv = float(b.get("pv", Age5.CHATEAU_VIE)) - n / (Age5.BASTION if bastionne() else 1.0)
+	b.pv = float(b.get("pv", village.gens.combat.mur_plein(b))) - n / (Age5.BASTION if bastionne() else 1.0)
 	if b.pv <= 0.0:
 		_tomber(b)
 

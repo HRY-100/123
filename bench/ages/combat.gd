@@ -116,7 +116,7 @@ func avancer(dt: float) -> void:
 	for p in gens.gens:
 		p.calme += dt
 		if p.calme > CALME_S and p.vie < village.vie_max(p):
-			p.vie = minf(p.vie + SOIN * dt, village.vie_max(p))
+			p.vie = minf(p.vie + SOIN * village.vapeur.soins() * dt, village.vie_max(p))
 	if village.age < 2 or dt <= 0.0:
 		return
 	_voler(dt)
@@ -458,11 +458,12 @@ func _abattre(m: Dictionary, n := DEGATS) -> void:
 ## Points de vie d'une longueur de palissade ou de rempart ; moins si elle n'est pas finie. Ou du centre, lors d'un grand raid ;
 ## ou du château, sous le canon.
 func mur_plein(m: Dictionary) -> float:
+	var acier: float = village.vapeur.acier()
 	if m.type == "chateau":
-		return Age5.CHATEAU_VIE
+		return Age5.CHATEAU_VIE * acier
 	if m.type == "tente":
-		return Age4.CENTRE_VIE * (Age3.MUR if village.sait("3A2") else 1.0)
-	return MUR_VIE * (Age3.MUR if village.sait("3A2") else 1.0) * maxf(0.1, m.fait)
+		return Age4.CENTRE_VIE * (Age3.MUR if village.sait("3A2") else 1.0) * acier
+	return MUR_VIE * (Age3.MUR if village.sait("3A2") else 1.0) * acier * maxf(0.1, m.fait)
 
 
 func _regarder(x: Pillard, q: Vector2, dt: float) -> void:

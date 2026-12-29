@@ -101,10 +101,7 @@ func _situations() -> void:
 			var ignores: Array = v.evos().keys().filter(func(e): return not v.sait(e))
 			match s[0]:
 				"debut":
-					if es.dernier_age():      # le passage à l'Âge VI ne donne encore ni bâtiment ni évolution
-						check(nom + " : rien de plus à faire", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
-					else:
-						check(nom + " : tout reste à faire", not restent.is_empty() and not ignores.is_empty() and v.attend_passage() != "", "%d %d" % [restent.size(), ignores.size()])
+					check(nom + " : tout reste à faire", not restent.is_empty() and not ignores.is_empty() and (es.dernier_age() or v.attend_passage() != ""), "%d %d" % [restent.size(), ignores.size()])
 				"ville":
 					if age >= 4:
 						check(nom + " : le marché est devenu la Grande Halle", v.actifs("halle").size() == 1)

@@ -41,7 +41,7 @@ TERRAINS = {
     3: {"CENTRE_ADMINISTRATIF": 9, "MARCHE": 7, "CIVIQUE": 7, "TEMPLE": 7, "VILLAGE": 9, "REMPART": 0, "CAMP_MILITAIRE": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
     4: {"BATIMENT_ADMINISTRATIF": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "DOMAINE": 9, "GRANDE_HALLE": 7, "CHANTIER_NAVAL": 7, "UNIVERSITE": 9, "ARSENAL": 7, "CHATEAU_FORT": 11},
     5: {"HOTEL_DE_VILLE": 9, "BOURSE": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "MANUFACTURE_TISSUS": 7, "INTENDANCE": 7, "ARSENAL_NAVAL": 7, "MANUFACTURE_ARMES": 7, "FONDERIE_ARTILLERIE": 7, "FORTERESSE": 11},
-    6: {"PREFECTURE": 9, "GRAND_MAGASIN": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
+    6: {"PREFECTURE": 9, "GRAND_MAGASIN": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "GARE": 9, "MINE": 7, "CENTRALE": 7, "USINE_MECANIQUE": 7, "HOPITAL": 7, "ECOLE": 7},
 }
 
 CLOS = {1: "branches", 2: "torchis", 3: "muret", 4: "moellons", 5: "pierre", 6: "brique"}
@@ -126,7 +126,10 @@ for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B"):
     CLOTURES[5][_n.replace("_B", "_IMMEUBLE_B") if _n.endswith("_B") else _n + "_IMMEUBLE"] = _tour(5, 1.2)
 CLOTURES[5].update({"FABRIQUE": _tour(5, 1.0), "FABRIQUE_B": _tour(5, 1.0)})
 CLOTURES[6] = {_n.replace("_B", _s + "_B") if _n.endswith("_B") else _n + _s: _tour(5, 0.7) for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B") for _s in ("", "_ETAGE", "_IMMEUBLE")}
-CLOTURES[6].update({"FABRIQUE": _tour(5, 2.2), "FABRIQUE_B": _tour(5, 2.2), "HALLE_AUX_GRAINS": _tour(5, 1.8)[:2] + [(4.9, 4.9, 4.9, -2.1)]})
+CLOTURES[6].update({"FABRIQUE": _tour(5, 2.2), "FABRIQUE_B": _tour(5, 2.2), "HALLE_AUX_GRAINS": _tour(5, 1.8)[:2] + [(4.9, 4.9, 4.9, -2.1)],
+                    "MINE": _tour(7, -2.0), "PUITS": [(-4.9, -4.9, -4.9, 4.9), (-4.9, 4.9, 4.9, 4.9), (4.9, 4.9, 4.9, -1.5)], "CENTRALE": _tour(7, -0.4), "USINE_MECANIQUE": _tour(7, -1.0),
+                    "USINE_SIDERURGIQUE": _tour(5, -0.9), "TRANSMISSIONS": _tour(5, 1.3), "ECOLE": _tour(7, -1.4), "LOGIS_OUVRIER": [(-4.9, -0.3, -4.9, 2.1), (4.9, -0.3, 4.9, 2.1)],
+                    "LOGIS_OUVRIER_B": [(-4.9, -0.3, -4.9, 2.1), (4.9, -0.3, 4.9, 2.1)]})
 
 
 def terrain(age, nom):

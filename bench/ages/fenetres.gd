@@ -32,6 +32,10 @@ const CONTRATS := ["Les contrats de la Bourse", [["Clic sur la Bourse, puis Cont
 const LOINTAIN := ["Banque et terres lointaines", [["Clic sur l'hôtel de ville, puis Explorateur", "Il part à cheval et revient avec une région et son port sur vos cartes"],
 	["Clic sur le grand arsenal naval, puis un galion", "Il va et vient seul jusqu'à ce port, et rapporte trois fois plus qu'un navire"],
 	["Clic sur la banque, puis Emprunter", "Trois jours de revenus tout de suite ; ils se rendent en six jours, un dixième en plus"]]]
+const VAPEUR := ["Le charbon, les camions et les trains", [["Clic sur la préfecture, puis Machine à vapeur", "Les manufactures travaillent deux fois plus vite, tant qu'il reste du charbon ; la mine se bâtit sur un gisement"],
+	["Bâtir, puis Gare", "La voie part de derrière elle jusqu'au bord de la carte : rien ne se bâtit dessus, mais les routes la coupent"],
+	["Clic sur la gare, puis un train", "Il va et vient seul, avec 50 charbon par voyage, et ramène des voyageurs"], ["Clic sur l'usine mécanique, puis un camion", "Il va et vient seul par la route, avec 10 pétrole par voyage"],
+	["Clic droit sur une mine ou un puits", "Y envoyer des travailleurs ; ceux qui habitent en ville y viennent aussi d'eux-mêmes"]]]
 const DEBUT := ["Le premier jour", [["Personnes choisies, Bâtir, puis la grande tente", "La poser où l'on veut ; la charrette y va seule, et porte de quoi la bâtir"],
 	["Clic droit sur la charrette", "La tirer, ou y rapporter ce que l'on porte"]]]
 const TOUCHES := [
@@ -50,6 +54,7 @@ const TOUCHES := [
 	INDUSTRIE,
 	CONTRATS,
 	LOINTAIN,
+	VAPEUR,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner ; sur une planète, s'éloigner toujours plus y remonte"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -74,7 +79,8 @@ static func dire_age(t: String) -> String:
 		for m in [["Au bâtiment administratif", "À l'hôtel de ville"], ["au bâtiment administratif", "à l'hôtel de ville"], ["e bâtiment administratif", "'hôtel de ville"], ["Grande Halle", "Bourse"], ["le grenier", "la Ferme royale"], ["il faut une bombarde", "il faut une bombarde ou un canon mobile"], ["le château fort", "le château fort ou la forteresse"]]:
 			t = t.replace(m[0], m[1])
 	if Kit.age > 5:
-		for m in [["l'hôtel de ville", "la préfecture"], ["L'hôtel de ville", "La préfecture"], ["de la Bourse", "du Grand magasin"], ["la Bourse", "le Grand magasin"], ["Bourse", "Grand magasin"], ["la Ferme royale", "la Halle aux grains"], ["À l'Âge V, des", "Des"]]:
+		for m in [["l'hôtel de ville", "la préfecture"], ["L'hôtel de ville", "La préfecture"], ["de la Bourse", "du Grand magasin"], ["la Bourse", "le Grand magasin"], ["Bourse", "Grand magasin"], ["la Ferme royale", "la Halle aux grains"], ["À l'Âge V, des", "Des"],
+				["la Manufacture royale", "la Manufacture royale ou l'usine sidérurgique"], ["la réserve de bois et de fer que les fabriques vous laissent", "la réserve que les fabriques et les machines vous laissent"], ["du bois, du fer ou du charbon", "du charbon, du fer ou du pétrole"]]:
 			t = t.replace(m[0], m[1])
 	return t
 
@@ -97,7 +103,7 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
-			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s in [INDUSTRIE, CONTRATS, LOINTAIN] and Kit.age < 5 or s == DEBUT and Kit.age > 1:
+			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s in [INDUSTRIE, CONTRATS, LOINTAIN] and Kit.age < 5 or s == VAPEUR and Kit.age < 6 or s == DEBUT and Kit.age > 1:
 				continue
 			corps.add_child(Kit.titre(22, Textes.dire_age(s[0]), Kit.LIMBE))
 			for l in s[1]:

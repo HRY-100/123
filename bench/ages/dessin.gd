@@ -19,6 +19,7 @@ const Armee := preload("res://bench/ages/dessin_armee.gd")
 const Zones := preload("res://bench/ages/dessin_zones.gd")
 const Foire := preload("res://bench/ages/dessin_foire.gd")
 const Industrie := preload("res://bench/ages/dessin_industrie.gd")
+const Vapeur := preload("res://bench/ages/dessin_vapeur.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
@@ -104,7 +105,7 @@ const LONG_GALION := 12.6
 const MINERAI := "age_05/AGE05_MINERAI"          # les rochers, dès l'Âge V
 const CHARBON := "age_05/AGE05_CHARBON"
 ## Ce que portent les convois des contrats ; la nourriture va dans des sacs.
-const CONTRATS := {"bois": "age_05/AGE05_CHARGE_BOIS", "pierre": "age_05/AGE05_CHARGE_FER", "charbon": "age_05/AGE05_CHARGE_CHARBON"}
+const CONTRATS := {"bois": "age_05/AGE05_CHARGE_BOIS", "pierre": "age_05/AGE05_CHARGE_FER", "charbon": "age_05/AGE05_CHARGE_CHARBON", "petrole": Vapeur.CHARGE}
 const AILES := "age_04/AGE04_AILES"
 const MOYEU := Vector3(0.0, 6.55, 2.95)          # du moulin, où tournent ses ailes
 const VEINE := 2.6                    # terre nue autour d'un gisement de charbon (m)
@@ -116,7 +117,8 @@ var routes: Chemins                  # les routes, sur le sol
 var armee: Armee                     # machines de siège et repaire des pillards
 var zones: Zones                     # les zones, sur le sol
 var foire: Foire                     # les étals autour de la Grande Halle
-var industrie: Industrie             # la fumée des fabriques
+var industrie: Industrie             # la fumée des fabriques et des machines
+var vapeur: Vapeur                   # voies ferrées, train, camions, pièces qui bougent à la mine et au puits
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -143,7 +145,7 @@ var _a_tondre := {}                  # carrés d'herbe à refaire à la prochain
 var _attelages := {}                 # personne → {noeud, roues, charge, chevre, pos, cap}
 var _mouillages := {}                # chantier naval → où se tiennent ses navires et ses galions : [lieu, cap, longueur]
 var _convois := {}                   # caravane → {marchand, chars} ; navire → {noeud, voiles, couche} ; explorateur : seul
-var _veines: Array[Node3D] = []      # gisements de charbon
+var _veines: Array[Node3D] = []      # gisements de charbon et de pétrole
 var _bateaux := {}                   # personne → son bateau
 var _pillards := {}                  # pillard → Figure
 var _tombes: Array = []              # corps à terre, qui disparaissent peu à peu
@@ -177,6 +179,9 @@ func preparer(c) -> void:
 	industrie = Industrie.new()
 	add_child(industrie)
 	industrie.preparer(self)
+	vapeur = Vapeur.new()
+	add_child(vapeur)
+	vapeur.preparer(self)
 	await camp._souffler()
 	if camp.village.monte():
 		_camp()
@@ -219,8 +224,13 @@ func _lire_modeles() -> void:
 		for x in [[5, Age5], [6, Age6]].filter(func(a): return a[0] <= camp.village.age):
 			for t in x[1].IMMEUBLES:
 				l.append(camp.village.refait(t, x[0]).merged(x[1].IMMEUBLES[t], true))
-		for nom in [GALION, GALION_VOILURE, MINERAI, CHARBON] + CONTRATS.values():
+		for nom in [GALION, GALION_VOILURE, MINERAI, CHARBON] + CONTRATS.values().filter(func(m): return m != Vapeur.CHARGE):
 			_maille(nom)
+	if camp.village.age >= 6:
+		l += Age6.BATS.values() + [camp.village.refait("logis", 6).merged(Age6.OUVRIERS.logis, true)]
+		for nom in Vapeur.modeles():
+			_maille(nom)
+			await camp._souffler()
 	for info in l:
 		if not info.has("modele"):
 			continue
@@ -279,7 +289,7 @@ func changer_d_age() -> void:
 			if g.genre == "pierre" and _objets.has(g.n):
 				_objets[g.n].mesh = _maille(MINERAI)
 	for b in camp.village.batiments.values():
-		if [Age2, Age3, Age4, Age5].any(func(a): return a.FORMES.has(b.type)) or b.get("halle", false):
+		if [Age2, Age3, Age4, Age5, Age6].any(func(a): return a.FORMES.has(b.type)) or b.get("halle", false):
 			_batis[b.n].etape = -1
 			_edifier(b)
 	_projet_type = ""
@@ -428,6 +438,7 @@ func _edifier(b: Dictionary) -> void:
 		c.queue_free()
 	v.erase("pousse")
 	v.erase("ailes")
+	v.erase("pieces")
 	var nom := _modele(info, b)
 	var mi := MeshInstance3D.new()
 	if v.etape == 0 and b.type != "piege":
@@ -451,6 +462,8 @@ func _edifier(b: Dictionary) -> void:
 		v.ailes.mesh = _maille(AILES)
 		v.ailes.position = MOYEU
 		v.noeud.add_child(v.ailes)
+	elif b.type in ["mine", "puits"] and v.etape == 2:
+		vapeur.garnir(b, v)
 
 
 ## Une longueur de palissade : plus longue en biais, enfoncée tant qu'elle n'est pas finie.
@@ -680,7 +693,7 @@ func tout_tondre() -> void:
 		tondre(b.pos, camp.village.cotes(b))
 	for c in camp.village.routes.mailles:
 		tondre(camp.monde.centre(c), Vector2.ONE * Monde.PAS * 1.5)
-	for q in camp.village.royaume.charbon:
+	for q in camp.village.royaume.charbon + camp.village.royaume.petrole:
 		tondre(q, Vector2.ONE * VEINE)
 	if _repaire_la():
 		tondre(camp.combat.repaire.pos, Vector2.ONE * Repaire.EMPRISE)
@@ -701,11 +714,12 @@ func _tondre_carre(ici: Vector2i) -> void:
 		var d: Vector2 = (e.pos - coin - Vector2.ONE * PRE * 0.5).abs()
 		if maxf(d.x, d.y) < PRE * 0.5 + 9.0:
 			sous.append([e.pos, camp.village.etendue(Age2.BATIMENTS[e.type], e.tour)])   # tout le terrain, jusqu'au bord
-	for q in camp.village.royaume.charbon:
+	for q in camp.village.royaume.charbon + camp.village.royaume.petrole:
 		sous.append([q, Vector2.ONE * VEINE])
 	if _repaire_la():
 		sous.append([camp.combat.repaire.pos, Vector2.ONE * Armee.DEMI])
 	var terre: Dictionary = routes.sans_herbe(coin, PRE)
+	terre.merge(vapeur.sans_herbe(coin, PRE))
 	for k in 2:
 		if carre[k] == null:
 			continue
@@ -764,12 +778,15 @@ func _ressources() -> void:
 				_abattre(g, true)
 
 
-## Les gisements de charbon que les Sciences ont marqués.
+## Les gisements de charbon et de pétrole que l'on a marqués ; la mine ou le puits qui y est bâti les couvre.
 func _veiner() -> void:
-	for q in camp.village.royaume.charbon:
-		if not _veines.any(func(v): return Vector2(v.position.x, v.position.z).distance_to(q) < 1.0):
-			_veines.append(_poser(_maille(CHARBON), q, q.x, 1.5))
-			tondre(q, Vector2.ONE * VEINE)
+	for res in Village.LIVRES:
+		for q in camp.village.royaume.gisements(res):
+			if not _veines.any(func(v): return Vector2(v.position.x, v.position.z).distance_to(q) < 1.0):
+				_veines.append(_poser(_maille(CHARBON if res == "charbon" else Vapeur.PETROLE), q, q.x, 1.5))
+				tondre(q, Vector2.ONE * VEINE)
+	for v in _veines:
+		v.visible = not camp.village.batiments.values().any(func(b): return b.type in ["mine", "puits"] and b.pos.distance_to(Vector2(v.position.x, v.position.z)) < 1.0)
 
 
 ## L'arbre bascule, à l'opposé du camp ; il reste une souche.
@@ -945,6 +962,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_edifier(d.b)
 			routes.autour_de(d.b)
 			tondre(d.b.pos, camp.village.cotes(d.b))
+			_veiner()
 		"bati":
 			_edifier(d.b)
 		"halle":
@@ -960,13 +978,18 @@ func evenement(quoi: String, d: Dictionary) -> void:
 				_batis.erase(d.b.n)
 			routes.autour_de(d.b)
 			tondre(d.b.pos, camp.village.cotes(d.b))
+			_veiner()
+		"voie":   # posée avec la gare, ou partie avec elle
+			if d.has("b"):
+				vapeur.poser(d.b.n)
+			else:
+				vapeur.oter(d.n)
+		"mine_ouverte":
+			_reformer(func(b): return Age6.FORMES.has(b.type) and "mine" in Village.clefs(Age6.FORMES[b.type]))
 		"acquis":   # des bâtiments prennent leur forme de l'Âge II ; des bancs de poissons apparaissent au large
-			for b in camp.village.batiments.values():
-				if (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES, Age5.FORMES].any(func(f): return d.code in Village.clefs(f.get(b.type, {}))) \
-						or d.code == "4A4" and b.get("refait", 0) > 0 and Age4.ETAGES.has(b.type) or d.code == "5D2" and b.get("refait", 0) >= 5 and Age5.IMMEUBLES.has(b.type):
-					_batis[b.n].etape = -1
-					_edifier(b)
-			_projet_type = ""
+			_reformer(func(b): return (b.fini or b.type == "palissade") and [Age2.FORMES, Age3.FORMES, Age4.FORMES, Age5.FORMES, Age6.FORMES].any(func(f): return d.code in Village.clefs(f.get(b.type, {}))) \
+				or d.code == "4A4" and b.get("refait", 0) > 0 and Age4.ETAGES.has(b.type) or d.code == "5D2" and b.get("refait", 0) >= 5 and Age5.IMMEUBLES.has(b.type) \
+				or d.code == "6D3" and b.get("refait", 0) >= 6 and Age6.OUVRIERS.has(b.type))
 			if d.code == "3D1":
 				routes.paver()
 			for g in camp.monde.gisements.values():
@@ -1037,6 +1060,14 @@ func evenement(quoi: String, d: Dictionary) -> void:
 				_:
 					_objets[g.n].queue_free()
 					_objets.erase(g.n)
+
+
+## Ces bâtiments prennent leur nouvelle forme.
+func _reformer(lesquels: Callable) -> void:
+	for b in camp.village.batiments.values().filter(lesquels):
+		_batis[b.n].etape = -1
+		_edifier(b)
+	_projet_type = ""
 
 
 ## Les pillards ont coupé cet arbre, ou pris cette pierre, pour leur repaire : il n'en reste rien.
@@ -1343,7 +1374,10 @@ func _caravanes(dt: float) -> void:
 			_convois.erase(n)
 	foire.montrer()
 	industrie.montrer(dt)
+	vapeur.montrer(dt)
 	for c in camp.village.convois():
+		if c.get("genre", "") in ["camion", "train"]:
+			continue
 		if c.navire:
 			_voguer(c, dt)
 			continue

@@ -1,11 +1,12 @@
 extends RefCounted
 ## Les contrats de la Bourse : une matière livrée chaque jour, toujours au même prix. Un contrat remplace un gisement
-## absent. Sans affichage. Les convois roulent avec les autres marchands, dans commerce.gd ; les nombres sont dans
-## age5.gd.
+## absent. Avec la Machine à vapeur, le charbon livré va au compteur d'énergie. Sans affichage. Les convois roulent avec
+## les autres marchands, dans commerce.gd ; les nombres sont dans age5.gd et age6.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const PAUSE := 0.5                     # s, comme dans commerce.gd
 
 var village                            # village.gd
@@ -13,6 +14,26 @@ var signes: Array[String] = []         # matières sous contrat, dans l'ordre de
 var _attente := {}                     # matière → s avant le départ d'un autre convoi ; court même une fois le contrat rompu
 var _livres := {}                      # matière → s pendant lesquelles ce qui a été livré se revend sans gain
 var _t := 0.0
+
+
+## Les matières que l'on peut faire venir, dans l'ordre du cadran.
+func offertes() -> Array:
+	return Age6.CONTRATS if village.sait("6A1") else Age5.CONTRATS
+
+
+## Le compteur où va cette matière : le charbon est l'énergie de la ville, une fois la Machine à vapeur connue.
+func compteur(res: String) -> String:
+	return "bois" if res == "charbon" and village.sait("6A1") else res
+
+
+## La Machine à vapeur est connue : le charbon livré rejoint l'énergie, et un contrat de bois devient un contrat de charbon.
+func passer_au_charbon() -> void:
+	village.gens.stock.bois += village.gens.stock.charbon
+	village.gens.stock.charbon = 0
+	if signe("bois"):
+		rompre("bois")
+		if not signe("charbon"):
+			signes.append("charbon")
 
 
 ## Ce qu'un convoi apporte.
@@ -36,7 +57,7 @@ func signe(res: String) -> bool:
 
 ## On ne manquera pas de cette matière : un gisement trouvé, ou un contrat signé.
 func assure(res: String) -> bool:
-	return signe(res) or res == "charbon" and not village.royaume.charbon.is_empty()
+	return signe(res) or res in ["charbon", "petrole"] and not village.royaume.gisements(res).is_empty()
 
 
 ## Pourquoi on ne peut pas signer ; vide si c'est possible.
@@ -46,12 +67,14 @@ func refuse(res: String) -> String:
 		return t.left(1).to_upper() + t.substr(1)
 	if res == "charbon" and not village.sait("5A1"):
 		return "Demande : " + village.nom("5A1")
+	if res == "petrole" and not village.sait("6A5"):
+		return "Demande : " + village.nom("6A5")
 	return "Le contrat est déjà signé" if signe(res) else ""
 
 
 ## Le premier convoi part tout de suite, sauf s'il en est déjà parti un aujourd'hui.
 func signer(res: String) -> bool:
-	if not res in Age5.CONTRATS or refuse(res) != "":
+	if not res in offertes() or refuse(res) != "":
 		return false
 	signes.append(res)
 	village._dire("contrat", {"res": res, "signe": true})
@@ -116,7 +139,7 @@ func presser() -> void:
 ## Un convoi prend la route. Chaque matière vient toujours du même côté.
 func envoyer(res: String) -> void:
 	_attente[res] = Age.JOUR
-	village.commerce._venir(TAU * (Age5.CONTRATS.find(res) + 0.4) / Age5.CONTRATS.size(), "", {}, res)
+	village.commerce._venir(TAU * (offertes().find(res) + 0.4) / offertes().size(), "", {}, res)
 
 
 ## Pourquoi un convoi repartirait avec son chargement ; vide s'il peut le laisser.
@@ -132,8 +155,8 @@ func _livrer(c: Dictionary) -> void:
 	var raison := empeche(c.livre)
 	if raison == "":
 		village.commerce.encaisser(-prix(c.livre))
-		village.gens.stock[c.livre] += combien()
-		_livres[c.livre] = Age3.RETOUR_J * Age.JOUR
+		village.gens.stock[compteur(c.livre)] += combien()
+		_livres[compteur(c.livre)] = Age3.RETOUR_J * Age.JOUR
 		c.plein = false
 		village._dire("livraison", {"res": c.livre, "nb": combien(), "or": prix(c.livre), "c": c})
 	else:
@@ -153,7 +176,7 @@ func ecrire() -> Dictionary:
 
 ## Absents d'une partie d'avant la version 20.
 func lire(d: Dictionary) -> void:
-	signes.assign(d.get("signes", []).map(func(r): return str(r)).filter(func(r): return r in Age5.CONTRATS))
+	signes.assign(d.get("signes", []).map(func(r): return str(r)).filter(func(r): return r in Age5.CONTRATS + Age6.CONTRATS))
 	for res in d.get("attente", {}):
 		_attente[str(res)] = float(d.attente[res])
 	for res in d.get("livres", {}):

@@ -75,7 +75,8 @@ func attend(type: String) -> String:
 	if not type in types():
 		return "Demande : l'Âge %s" % {3: "III", 4: "IV", 5: "V"}[int(z.get("age", 3))]
 	if village.actifs(z.monument).is_empty():
-		l.append("%s en service" % z.get("forme", village.forme(z.monument).nom))
+		var f: Dictionary = village.forme(z.monument)
+		l.append("%s en service" % (f.nom if f.has("places") else z.get("forme", f.nom)))
 	l.append_array(z.savoirs.filter(func(c): return not village.sait(c)).map(village.nom))
 	return "Demande : " + ", ".join(l) if not l.is_empty() else ""
 
@@ -98,7 +99,7 @@ func rectangle(a: Vector2, b: Vector2) -> Array:
 ## Ce que coûte cette zone sur ces mailles : le prix du bâtiment par parcelle de terrain nu. Il n'y a plus rien à payer ensuite.
 func prix(type: String, l: Array) -> Dictionary:
 	var pris := _pris()
-	var n := l.filter(func(c): return not pris.has(c) and not village.routes.mailles.has(c)).size()
+	var n := l.filter(func(c): return not pris.has(c) and not village.routes.mailles.has(c) and not village.vapeur.rails.has(c)).size()
 	var d := {}
 	var p: Dictionary = village.prix_bat(Age3.ZONES[type].bat)
 	for r in p:
@@ -219,6 +220,8 @@ static func _vers_le_fond(tour: float) -> Vector2i:
 func _chercher(type: String, ou: Dictionary) -> Array:
 	var monde: Monde = village.monde
 	var pris := _pris()
+	pris.merge(village.vapeur.rails)
+	var mines: Array = village.royaume.charbon + village.royaume.petrole
 	var out := []
 	var rangs := {}                    # le long de chaque bord de route : on avance sans laisser de trou
 	for r: Vector2i in village.routes.reliees:
@@ -241,7 +244,7 @@ func _chercher(type: String, ou: Dictionary) -> Array:
 		var pos := monde.centre(q + u * int(MAISON[type]))
 		if village.gens.combat.repaire.debout() and pos.distance_to(village.gens.combat.repaire.pos) < Age3.REPAIRE_LIBRE:
 			continue
-		if village.royaume.charbon.any(func(q): return q.distance_to(milieu(type, {"pos": pos, "tour": atan2(-u.x, -u.y)})) < Age5.CHARBON_R + 8.0):
+		if mines.any(func(q): return q.distance_to(milieu(type, {"pos": pos, "tour": atan2(-u.x, -u.y)})) < Age5.CHARBON_R + 8.0):
 			continue
 		for c in l:
 			pris[c] = true
@@ -632,6 +635,18 @@ func famille_max(b: Dictionary) -> int:
 	return int(village.infos(b).famille * (Age3.EAU if village.eau() else 1.0))
 
 
+## Des voyageurs descendent du train : ils s'installent dans les maisons habitées où il reste de la place. Rend combien.
+func accueillir(nb: int) -> int:
+	var reste := nb
+	for b in village.batiments.values():
+		if reste > 0 and Age3.LOGIS.has(b.type) and b.fini and b.habitant > 0 and b.nourri >= 0.5 and village.en_service(b):
+			var n := clampi(int(famille_max(b) - b.membres), 0, reste)
+			b.membres += n
+			reste -= n
+	_compter()
+	return nb - reste
+
+
 ## 0 mécontente, 1 ni l'un ni l'autre, 2 contente ; et pourquoi : [niveau, raisons].
 func humeur(b: Dictionary) -> Array:
 	var note := 0
@@ -651,6 +666,9 @@ func humeur(b: Dictionary) -> Array:
 	if b.champ == 0 and p != null and p.poste == 0:
 		note -= 1
 		l.append("pas de métier")
+	if village.vapeur.courant:
+		note += 1
+		l.append("la rue est éclairée")
 	return [1 + signi(note), l]
 
 
@@ -980,7 +998,7 @@ func refuse(quoi: String) -> String:
 	if quoi == "foire" and village.actifs("halle").is_empty():
 		return "L%s n'est pas en service" % village.la_halle().substr(1)
 	if quoi == "commande" and village.industrie.monument().is_empty():
-		return "La Manufacture royale n'est pas en service"
+		return "L'Usine sidérurgique n'est pas en service" if village.age >= 6 else "La Manufacture royale n'est pas en service"
 	return ""
 
 

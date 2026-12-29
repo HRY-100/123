@@ -8,7 +8,8 @@
 # fermes, maisons et boutiques refaites (age05_ville.py) ; la fonderie, les manufactures, l'arsenal naval, l'intendance, la banque, les immeubles, le
 # galion, le minerai et le charbon (age05_batir.py) ; la manufacture d'armes, la fonderie d'artillerie, la forteresse, le
 # canon et le fort bastionné des pillards (age05_armee.py) ; les fabriques de la zone industrielle (age05_industrie.py). Âge VI (--age 6) : la Préfecture, la Halle
-# aux grains, le Grand magasin (age06_monuments.py), et tout ce qui se refait rue par rue (age06_ville.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# aux grains, le Grand magasin (age06_monuments.py), et tout ce qui se refait rue par rue (age06_ville.py) ; la mine, le puits, la centrale, les usines,
+# la gare, les transmissions, l'hôpital, l'école et le quartier ouvrier (age06_batir.py) ; le train, la voie, le camion et les pièces qui tournent (age06_machines.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2 à 6] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
@@ -108,6 +109,8 @@ import age04_ville as ville  # noqa: E402
 import age05_ville as renaissance  # noqa: E402
 import age06_monuments as progres  # noqa: E402
 import age06_ville as vapeur  # noqa: E402
+import age06_batir as essor  # noqa: E402
+import age06_machines as machines  # noqa: E402
 import age05_batir as royaume  # noqa: E402
 import age05_armee as poudre  # noqa: E402
 import age05_industrie as industrie  # noqa: E402
@@ -481,10 +484,13 @@ if AGE == 5:
                  ("FABRIQUE", industrie.fabrique), ("FABRIQUE_B", industrie.fabrique_b)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "bois_taille", "sol", "terre_battue", "herbe"}
 if AGE == 6:
-    SIMPLES = [("PREFECTURE", progres.prefecture)]
+    SIMPLES = [("PREFECTURE", progres.prefecture)] + machines.MODELES
     BATIMENTS = [("HALLE_AUX_GRAINS", progres.halle_aux_grains), ("GRAND_MAGASIN", progres.grand_magasin), ("FERMETTE", vapeur.fermette), ("FERMETTE_B", vapeur.fermette_b),
                  ("LOGIS", vapeur.logis), ("LOGIS_B", vapeur.logis_b), ("MAISON", vapeur.maison), ("BOUTIQUE", vapeur.boutique), ("BOUTIQUE_B", vapeur.boutique_b),
-                 ("FABRIQUE", vapeur.fabrique), ("FABRIQUE_B", vapeur.fabrique_b)] + vapeur.ETAGES
+                 ("FABRIQUE", vapeur.fabrique), ("FABRIQUE_B", vapeur.fabrique_b), ("MINE", essor.mine), ("PUITS", essor.puits), ("CENTRALE", essor.centrale),
+                 ("USINE_MECANIQUE", essor.usine_mecanique), ("USINE_SIDERURGIQUE", essor.usine_siderurgique), ("GARE", essor.gare),
+                 ("TRANSMISSIONS", essor.transmissions), ("HOPITAL", essor.hopital), ("ECOLE", essor.ecole),
+                 ("LOGIS_OUVRIER", essor.logis_ouvrier), ("LOGIS_OUVRIER_B", essor.logis_ouvrier_b)] + vapeur.ETAGES
     CHARPENTE = {"pierre_taille", "bois_taille", "bois_sombre", "fer_forge", "metal_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre

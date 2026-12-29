@@ -1023,6 +1023,11 @@ class Figure extends Node3D:
 		_quittee = _pose.duplicate()
 		_but = _pose.duplicate()
 
+	## Sous un toit qui roule : sa silhouette n'a pas à se voir au travers.
+	func en_voiture() -> void:
+		for mi in sk.find_children("*", "MeshInstance3D", true, false):
+			mi.material_override = Corps.matiere()
+
 	func tenir(outil: String) -> void:
 		if outil != _tenu:
 			_tenu = outil
@@ -1143,6 +1148,12 @@ class Figure extends Node3D:
 				else:
 					_changer("viser")
 					_jouer("viser", 0.0)
+			"conduire":   # assis, les mains sur le volant
+				_changer("assis")
+				_jouer("assis", fposmod(c, Corps.geste("assis").length))
+				for g in [Corps.BRAS_G, Corps.BRAS_D]:
+					_os(g, -0.75)
+					_os(g + 1, -0.75)
 			"frappe":
 				_changer("epee")
 				var a: Animation = Corps.geste("epee")

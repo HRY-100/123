@@ -5,8 +5,8 @@ extends RefCounted
 ## Sans affichage ; les gestes des personnes sont dans gens.gd, le commerce, l'impôt et les voisins de l'Âge III
 ## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les contrats dans contrats.gd, les fabriques dans industrie.gd, les zones et leurs habitants dans
 ## zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville refaite rue par rue dans rues.gd, le château
-## fort dans chateau.gd, le charbon, les régions lointaines et l'emprunt de l'Âge V dans royaume.gd, les textes et les
-## nombres dans age1.gd à age5.gd.
+## fort dans chateau.gd, le charbon, les régions lointaines et l'emprunt de l'Âge V dans royaume.gd, les machines à vapeur,
+## l'école et les voies ferrées de l'Âge VI dans vapeur.gd, les textes et les nombres dans age1.gd à age6.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -25,13 +25,16 @@ const Contrats := preload("res://bench/ages/contrats.gd")
 const Chateau := preload("res://bench/ages/chateau.gd")
 const Royaume := preload("res://bench/ages/royaume.gd")
 const Industrie := preload("res://bench/ages/industrie.gd")
+const Vapeur := preload("res://bench/ages/vapeur.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
 const AU_MUR := 0.6                    # du mur d'un bâtiment à qui se tient contre lui (m)
+const AIMANT := 12.0                   # m : un gisement attire la mine que l'on pose à côté
 const QUAI_R := 18.0                   # du bâtiment à l'eau assez profonde (m)
 const SUIVANT := {1: "Âge II", 2: "Âge III", 3: "Âge IV", 4: "Âge V", 5: "Âge VI"}   # où mène le passage ; rien au-delà
-const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS, Age4.EVOS, Age5.EVOS]   # celles de chaque âge
+const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS, Age4.EVOS, Age5.EVOS, Age6.EVOS]   # celles de chaque âge
 const VOIES := {1: 1, 2: Age3.SAVOIRS, 3: Age4.SAVOIRS, 4: Age5.SAVOIRS, 5: Age6.SAVOIRS}         # conditions au choix qu'il demande
+const LIVRES := {"charbon": "charbon", "petrole": "pétrole"}   # comme on l'écrit
 const ENTIERS := ["ferme", "bateaux", "chariots", "chez", "champ", "habitant"]   # d'un bâtiment, relus d'un fichier
 
 var monde: Monde:
@@ -48,6 +51,7 @@ var monde: Monde:
 		contrats.village = self
 		royaume.village = self
 		industrie.village = self
+		vapeur.village = self
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
@@ -59,8 +63,11 @@ var rues := Rues.new()
 var chateaux := Chateau.new()
 var royaume := Royaume.new()
 var industrie := Industrie.new()
+var vapeur := Vapeur.new()
 static var monnaie := false            # l'or se compte en pièces : la Monnaie est connue
 static var fer := false                # la pierre se compte en fer : l'Âge V est là
+static var charbon := false            # le bois se compte en charbon : la Machine à vapeur est connue
+static var acier := false              # le fer se compte en acier : la Sidérurgie est connue
 var age := 1
 var acquis := {}                       # évolutions connues : code → true
 var batiments := {}                    # n° → {n, type, pos, tour, fait, fini, file, …} ; 0 : la grande tente
@@ -166,7 +173,8 @@ func _former() -> void:
 		if clefs(Age5.FORMES[type]).all(sait):
 			_formes[type] = forme(type).merged(Age5.FORMES[type], true)
 	for type in Age6.FORMES if age >= 6 else {}:
-		_formes[type] = forme(type).merged(Age6.FORMES[type], true)
+		if clefs(Age6.FORMES[type]).all(func(c): return vapeur.ouverte if c == "mine" else sait(c)):
+			_formes[type] = forme(type).merged(Age6.FORMES[type], true)
 	for x in [[4, Age4], [5, Age5], [6, Age6]]:
 		_refaits[x[0]] = {}
 		for type in x[1].REFAITS:
@@ -180,10 +188,16 @@ func _former() -> void:
 			if type == "maison":
 				f.sert = "Loge %d personnes, dans un immeuble de brique" % f.loge
 			_refaits[x[0]][type] = f
+	for type in Age6.OUVRIERS if sait("6D3") else {}:
+		var f: Dictionary = _refaits[6][type].merged(Age6.OUVRIERS[type], true)
+		f.famille = int(f.famille * Age6.OUVRIER)
+		_refaits[6][type] = f
 	var rempart: bool = _formes.has("palissade")
 	_porte = forme("palissade").merged(Age3.PORTE if rempart else Age2.PORTE, true)
 	monnaie = sait("3A4")
 	fer = age >= 5
+	charbon = sait("6A1")
+	acier = sait("6A2")
 
 
 ## Les évolutions qui ouvrent cette forme d'un bâtiment ; vide si l'âge suffit.
@@ -194,12 +208,12 @@ static func clefs(f: Dictionary) -> Array:
 
 ## Évolutions que l'on peut connaître à l'âge en cours.
 func evos() -> Dictionary:
-	return [Age.EVOS, Age2.EVOS_II, Age3.EVOS_III, Age4.EVOS_IV, Age2.EVOLUTIONS][mini(age, 5) - 1]
+	return [Age.EVOS, Age2.EVOS_II, Age3.EVOS_III, Age4.EVOS_IV, Age5.EVOS_V, Age2.EVOLUTIONS][mini(age, 6) - 1]
 
 
 ## Ce qu'il faut encore dire d'une évolution ; vide s'il n'y a rien à ajouter.
 static func note(code: String) -> String:
-	for a in [Age2, Age3, Age4, Age5]:
+	for a in [Age2, Age3, Age4, Age5, Age6]:
 		if a.NOTES.has(code):
 			return a.NOTES[code]
 	return ""
@@ -207,7 +221,7 @@ static func note(code: String) -> String:
 
 ## Types de bâtiments de l'âge en cours, que l'on pose à la main ; le piège et la palissade en sont.
 func types() -> Array:
-	return ([Age.BATS, Age2.BATS_II, Age3.BATS_III, Age4.BATS_IV, Age2.BATIMENTS][mini(age, 5) - 1] as Dictionary).keys().filter(func(t): return not Age3.LOGIS.has(t) and t != "halle")
+	return ([Age.BATS, Age2.BATS_II, Age3.BATS_III, Age4.BATS_IV, Age5.BATS_V, Age2.BATIMENTS][mini(age, 6) - 1] as Dictionary).keys().filter(func(t): return not Age3.LOGIS.has(t) and t != "halle")
 
 
 ## Longueur de mur où l'on passe, dans sa forme du moment.
@@ -306,9 +320,10 @@ func finis(type: String) -> Array:
 
 # --- Routes et bâtiments en service -----------------------------------------------------------
 
-## Terminé, et relié à la grande tente par une route : sinon le bâtiment ne sert à rien.
+## Terminé, et relié à la grande tente par une route : sinon le bâtiment ne sert à rien. Une mine ou un puits sans
+## gisement vit de son contrat.
 func en_service(b: Dictionary) -> bool:
-	return b.fini and (b.route or b.type in SANS_ROUTE)
+	return b.fini and (b.route or b.type in SANS_ROUTE) and (not Age6.EXTRAIT.has(b.type) or vapeur.alimente(b))
 
 
 ## Bâtiments en service de ce type.
@@ -319,6 +334,8 @@ func actifs(type: String) -> Array:
 ## Pourquoi ce bâtiment terminé ne sert pas : la fin d'une phrase.
 func defaut(b: Dictionary) -> String:
 	b = batiments.get(int(b.get("chez", 0)), b) if b.get("chez", 0) > 0 else b
+	if b.route and Age6.EXTRAIT.has(b.type):
+		return "ce dépôt attend un contrat de " + str(LIVRES[Age6.EXTRAIT[b.type][0]])
 	return "sa route ne mène pas " + a_la_maison() if routes.touche(b, routes.mailles) else "aucune route ne le touche"
 
 
@@ -367,7 +384,7 @@ func _touchee(b: Dictionary) -> bool:
 
 ## Un pont a disparu : qui était dessus regagne la rive, qui allait y passer cherche un autre chemin.
 func repecher() -> void:
-	for x in gens.gens.filter(func(p): return p.bateau == 0) + gens.combat.pillards + cite.caravanes.filter(func(c): return not c.navire) + commerce.visiteurs:
+	for x in gens.gens.filter(func(p): return p.bateau == 0) + gens.combat.pillards + cite.caravanes.filter(func(c): return not c.navire and c.genre != "train") + commerce.visiteurs:
 		if not monde.terre_ferme(x.pos):
 			var q := monde.point_libre(x.pos)
 			x.pos = q if q != Vector2.INF else x.pos
@@ -415,7 +432,7 @@ func sait(code: String) -> bool:
 
 
 func _rempli(x: String) -> bool:
-	return sait(x) if Age2.EVOLUTIONS.has(x) else not actifs(x).is_empty()
+	return sait(x) if Age2.EVOLUTIONS.has(x) else x == "mine" and vapeur.ouverte or not actifs(x).is_empty()
 
 
 ## Demandes qui manquent pour ce bâtiment ou cette évolution ; le lieu d'une évolution en fait partie.
@@ -431,6 +448,8 @@ func manque(x: String) -> Array:
 			liste = e[2] + [ouvre]
 		elif Age5.EVOS.has(x):   # à la Fonderie d'artillerie, pas à l'arsenal
 			liste = e[2] + clefs(Age5.FORMES.get(e[1], {})) + [e[1]]
+		elif Age6.EVOS.has(x):   # à l'Usine sidérurgique, pas à la manufacture
+			liste = e[2] + clefs(Age6.FORMES.get(e[1], {})) + [e[1]]
 		return liste.filter(func(d): return not _rempli(d))
 	var l: Array = forme(x).demande.filter(func(d): return not _rempli(d))
 	# À l'Âge II, la nouvelle forme s'ouvre d'un coup : c'est elle que l'on propose de chercher.
@@ -465,7 +484,7 @@ func icone(x: String) -> String:
 ## Prix d'une recherche, d'une arrivée, d'un bateau, d'un chariot ou d'un échange.
 func prix_de(quoi: String) -> Dictionary:
 	if Age2.COMMANDES.has(quoi):
-		return Age2.COMMANDES[quoi].prix
+		return _standard(quoi, Age2.COMMANDES[quoi].prix)
 	if quoi == Age2.PASSAGE:
 		return [Age2.prix(), Age3.prix(), Age4.prix(), Age5.prix(), Age6.prix()][mini(age, 5) - 1]
 	if Age3.EVOS.has(quoi):
@@ -474,7 +493,20 @@ func prix_de(quoi: String) -> Dictionary:
 		return Age4.prix_evo(quoi)
 	if Age5.EVOS.has(quoi):
 		return Age5.prix_evo(quoi)
+	if Age6.EVOS.has(quoi):
+		return Age6.prix_evo(quoi)
 	return Age.PERSONNE if quoi == "personne" else Age2.prix_evo(quoi)
+
+
+## Avec la Standardisation, les trains, les camions et les armes coûtent moins cher ; pas la nourriture d'un soldat.
+func _standard(quoi: String, prix: Dictionary) -> Dictionary:
+	if not sait("6A4") or not (Age2.COMBATTANTS.has(quoi) or quoi.begins_with("train>") or quoi.begins_with("camion>")):
+		return prix
+	var d := prix.duplicate()
+	for r in d:
+		if r != "nourriture":
+			d[r] = roundi(d[r] * Age6.STANDARD)
+	return d
 
 
 ## Évolutions connues, parmi celles de l'âge en cours et d'avant.
@@ -483,7 +515,7 @@ func combien_acquises() -> int:
 
 
 func prix_bat(type: String) -> Dictionary:
-	var f := 0.75 if sait("A3") else 1.0
+	var f := (0.75 if sait("A3") else 1.0) * (Age6.STANDARD if sait("6A4") and type in Age6.USINES else 1.0)
 	var d := {}
 	for r in ["bois", "pierre"]:
 		if forme(type)[r] > 0:
@@ -521,10 +553,19 @@ static func dire_prix(prix: Dictionary) -> String:
 ## Comme on l'écrit après un nombre : « 40 bois », « 3 tissus », « 20 pièces », « 50 fer ».
 static func nom_res(r: String, n := 1) -> String:
 	if r == "pierre" and fer:
-		return "fer"
+		return "acier" if acier else "fer"
+	if r == "bois" and charbon:
+		return "charbon"
+	if r == "petrole":
+		return "pétrole"
 	if r == "or" and monnaie:
 		return "pièce" + ("s" if n > 1 else "")
 	return r + ("s" if n > 1 and r in ["poterie", "tissu", "bien", "livre"] else "")
+
+
+## « du bois », « de l'acier » : ce qui manque à un atelier.
+static func du(r: String) -> String:
+	return {"bois": "du charbon" if charbon else "du bois", "pierre": ("de l'acier" if acier else "du fer") if fer else "de la pierre", "nourriture": "du lin et de la laine"}[r]
 
 
 func _payer(prix: Dictionary, sens := -1) -> void:
@@ -542,8 +583,13 @@ func refus(type: String, p: Vector2, tour := 0.0) -> String:
 		return "Trop près du bord de la carte"
 	if p.distance_to(monde.site) > territoire():
 		return "Hors du territoire : à moins de %d m %s" % [int(territoire()), de_la_maison()] + ("" if sait("3A1") else ". L'administration territoriale le double")
-	if royaume.charbon.any(func(q): return absf(q.x - p.x) < large.x + Age5.CHARBON_R and absf(q.y - p.y) < large.y + Age5.CHARBON_R):
-		return "Un gisement de charbon : la place est gardée pour la mine"
+	var tire: String = Age6.EXTRAIT[type][0] if Age6.EXTRAIT.has(type) else ""
+	var dessus := tire != "" and royaume.sous(tire, p)
+	if tire != "" and not dessus and not contrats.signe(tire):
+		return "À bâtir sur un gisement de %s, ou n'importe où avec un contrat de %s" % [LIVRES[tire], LIVRES[tire]]
+	for res in LIVRES:
+		if not (dessus and res == tire) and royaume.gisements(res).any(func(q): return absf(q.x - p.x) < large.x + Age5.CHARBON_R and absf(q.y - p.y) < large.y + Age5.CHARBON_R):
+			return "Un gisement de %s : la place est gardée pour %s" % [LIVRES[res], Age6.LA[res]]
 	if gens.combat.repaire.debout() and p.distance_to(gens.combat.repaire.pos) < Age3.REPAIRE_LIBRE:
 		return "À %d m au moins du repaire des pillards" % int(Age3.REPAIRE_LIBRE)
 	for b in batiments.values():
@@ -561,13 +607,17 @@ func refus(type: String, p: Vector2, tour := 0.0) -> String:
 			var q := monde.centre(m)
 			if routes.mailles.has(m) and type != "palissade":
 				return "Une route passe ici"
+			if vapeur.rails.has(m):
+				return "La voie ferrée passe ici"
 			if not monde.libre(m):
 				return "Il y a un obstacle" if monde.terre_ferme(q) else "Le terrain ne convient pas"
 			var h: float = monde.sol.call(q.x, q.y)
 			bas = minf(bas, h)
 			haut = maxf(haut, h)
-	if haut - bas > 0.4:
+	if haut - bas > 0.4 and not dessus:   # la mine, elle, a ses fondations
 		return "Le terrain est trop en pente"
+	if type == "gare" and not vapeur.degage(p, orienter(type, p)):
+		return "Il faut de la place pour la voie, derrière la gare, à gauche ou à droite"
 	if type == "bourg":
 		if p.distance_to(monde.site) < Age3.BOURG_LOIN:
 			return "Trop près : un village se bâtit à %d m au moins %s" % [int(Age3.BOURG_LOIN), de_la_maison()]
@@ -582,9 +632,10 @@ func refus(type: String, p: Vector2, tour := 0.0) -> String:
 	return ""
 
 
-## Le centre du terrain tombe au milieu d'une maille des chemins.
-func caler(p: Vector2) -> Vector2:
-	return monde.centre(monde.maille(p))
+## Le centre du terrain tombe au milieu d'une maille des chemins. Une mine et un puits vont droit sur le gisement tout proche.
+func caler(p: Vector2, type := "") -> Vector2:
+	var q := royaume.pres(Age6.EXTRAIT[type][0], p, AIMANT) if Age6.EXTRAIT.has(type) else Vector2.INF
+	return q if q != Vector2.INF else monde.centre(monde.maille(p))
 
 
 ## Demi-côtés du terrain d'un bâtiment, le long de x et de y : un carré, sauf la ferme, plus large que profonde.
@@ -634,7 +685,7 @@ func _longe(info: Dictionary, p: Vector2, tour: float) -> int:
 
 ## La route passe derrière ou sur le côté : il se tourne vers elle. Rend vrai s'il a tourné.
 func _faire_face(b: Dictionary) -> bool:
-	if not rempli(b) or b.type in AU_BORD or infos(b).has("front") or _longe(infos(b), b.pos, b.tour) > 0:
+	if not rempli(b) or b.type in AU_BORD or b.type == "gare" or infos(b).has("front") or _longe(infos(b), b.pos, b.tour) > 0:
 		return false
 	var tour := orienter(b.type, b.pos)
 	if is_equal_approx(tour, b.tour):
@@ -665,12 +716,15 @@ func _ferme_pour(p: Vector2) -> Dictionary:
 ## Pose le chantier et le paie. Rend le bâtiment, ou rien (dire pourquoi : verrou, manque_pour, refus).
 ## plus : ce qui le distingue des autres du même type (une longueur de palissade a son sens et sa porte) ; pour : voir refus.
 func fonder(type: String, p: Vector2, plus := {}) -> Dictionary:
-	p = caler(p)
+	p = caler(p, type)
 	var prix := prix_bat(type)
 	if verrou(type) != "" or manque_pour(prix) != "" or refus(type, p, plus.get("tour", 0.0)) != "" or (type == "tente" and batiments.has(0)):
 		return {}
-	_payer(prix)
 	var b := _neuf(_suivant if type != "tente" else 0, type, p, orienter(type, p))
+	if type == "gare" and not vapeur.poser_la_voie(b):
+		_dire("sans_voie")
+		return {}
+	_payer(prix)
 	b.paye = prix
 	b.merge(plus, true)
 	if se_refait(type):   # neuf : déjà dans les matières de l'âge
@@ -817,6 +871,7 @@ func retirer(b: Dictionary) -> void:
 	match b.type:
 		"camp_peche": gens.sans_bateau(b.n)
 		"marche": _elever_la_halle()
+		"gare": vapeur.deposer(b.n)
 		"fermette", "logis", "boutique", "fabrique":
 			zones.deloger(b)
 			if batiments.has(b.champ) and b.champ > 0:
@@ -881,6 +936,9 @@ func empeche(b: Dictionary, quoi: String) -> String:
 				return "Port inconnu : un explorateur doit d'abord le trouver"
 			if cite.flotte(b.n, "galion").size() + b.file.filter(func(e): return e.quoi.begins_with("galion>")).size() >= Age5.GALIONS:
 				return "%d galions au plus par grand arsenal naval" % Age5.GALIONS
+		for x in [["camion", Age6.CAMIONS, "camions au plus par usine mécanique"], ["train", Age6.TRAINS, "train au plus par gare"]]:
+			if quoi.begins_with(x[0] + ">") and cite.convois_de(b.n, x[0]).size() + b.file.filter(func(e): return e.quoi.begins_with(x[0] + ">")).size() >= x[1]:
+				return "%d %s" % [x[1], x[2]]
 		if quoi == "explorateur" and royaume.refuse_explorateur() != "":
 			return royaume.refuse_explorateur()
 		if quoi.begins_with("alliance>"):
@@ -1042,6 +1100,8 @@ func cadence(genre: String) -> float:
 		c *= (Age2.RECOLTE if sait("2C3") else 1.0) * (Age3.FER if sait("3A3") else 1.0)
 	if genre == "pierre" and sait("4A3"):
 		c *= Age4.FER
+	if genre == "pierre" and sait("6A1"):
+		c *= Age6.VAPEUR
 	if genre == "grain" and sait("3D4"):
 		c *= Age3.ARAIRE
 	return c
@@ -1050,7 +1110,9 @@ func cadence(genre: String) -> float:
 ## Points de vie d'une personne en bonne santé ; p : celle-ci, qui peut être un combattant.
 func vie_max(p = null) -> int:
 	var vie: float = Age2.COMBATTANTS[p.arme].vie if p != null and p.arme != "" else gens.VIE
-	if sait("4E2") and p != null and p.arme != "" and not p.arme in Age4.SIEGE:
+	if p != null and p.arme in Age4.SIEGE:
+		vie *= vapeur.acier()
+	elif sait("4E2") and p != null and p.arme != "":
 		vie *= Age4.PROTECTION
 	return roundi(vie * (Age2.VIE if sait("2C2") else 1.0))
 
@@ -1195,6 +1257,8 @@ func avancer(dt: float) -> void:
 		contrats.avancer(dt)
 		royaume.avancer(dt)
 		industrie.avancer(dt)
+	if age >= 6:
+		vapeur.avancer(dt)
 	if sait("2A2"):
 		laine = minf(Age2.LAINE_MAX, laine + tondues() * Age2.LAINE_MIN * dt / 60.0)
 
@@ -1221,14 +1285,16 @@ func grand(b: Dictionary) -> bool:
 	return infos(b).has("places")
 
 
-## Personnes qui y fabriquent, au plus.
+## Personnes qui y fabriquent, au plus. Personne dans un simple dépôt.
 func par_atelier(b: Dictionary) -> int:
-	return infos(b).get("places", infos(b).get("equipe", Age2.PAR_ATELIER))
+	return 0 if Age6.EXTRAIT.has(b.type) and not vapeur.creuse(b) else infos(b).get("places", infos(b).get("equipe", Age2.PAR_ATELIER))
 
 
 ## Ce que chacun y fait, par rapport à un artisan de l'Âge IV.
 func rendement(b: Dictionary) -> float:
-	return (Age5.MECANISMES if sait("5A2") else 1.0) * (Age5.MANUFACTURE if grand(b) else 1.0) * (Age5.TISSER if sait("5B3") and objet_de(b.type) == "tissu" else 1.0) * industrie.elan()
+	if Age6.EXTRAIT.has(b.type):       # la mine est née avec la vapeur : son nombre en tient compte
+		return 1.0
+	return vapeur.force(b) * (Age5.MECANISMES if sait("5A2") else 1.0) * (Age5.MANUFACTURE if grand(b) else 1.0) * (Age5.TISSER if sait("5B3") and objet_de(b.type) == "tissu" else 1.0) * industrie.elan()
 
 
 ## Combien l'on garde de cet objet, au plus.
@@ -1244,6 +1310,8 @@ func garde(objet: String) -> int:
 func manque_atelier(b: Dictionary) -> String:
 	if b.type == "fabrique":
 		return industrie.manque()
+	if Age6.EXTRAIT.has(b.type):
+		return "" if vapeur.creuse(b) else "un gisement"
 	var objet := objet_de(b.type)
 	if gens.stock[objet] >= garde(objet):
 		return "de la place"
@@ -1252,15 +1320,19 @@ func manque_atelier(b: Dictionary) -> String:
 	var d := matieres(b.type)
 	for r in d:
 		if gens.stock[r] < d[r]:
-			return {"bois": "du bois", "pierre": "du fer" if fer else "de la pierre", "nourriture": "du lin et de la laine"}[r]
+			return du(r)
 	return ""
 
 
 func fabriquer(b: Dictionary) -> bool:
 	if b.type == "fabrique":
 		return industrie.fabriquer(b)
-	if manque_atelier(b) != "":
-		return false
+	if Age6.EXTRAIT.has(b.type):
+		return vapeur.extraire(b)
+	var coule := vapeur.fondre(b)
+	if manque_atelier(b) != "":        # la réserve de biens est pleine : le haut fourneau, lui, continue
+		return coule
+	vapeur.chauffer(b)
 	var objet := objet_de(b.type)
 	if b.type == "tissage":
 		laine -= 1.0
@@ -1343,6 +1415,8 @@ func _aboutir(b: Dictionary, quoi: String) -> void:
 				cite.atteler(b, quoi.get_slice(">", 1), true)
 			elif quoi.begins_with("galion>"):
 				cite.atteler(b, quoi.get_slice(">", 1), true, "galion")
+			elif quoi.begins_with("camion>") or quoi.begins_with("train>"):
+				cite.atteler(b, quoi.get_slice(">", 1), false, quoi.get_slice(">", 0))
 			elif quoi.begins_with("alliance>"):
 				cite.allier(quoi.get_slice(">", 1))
 			elif Age2.COMMANDES.has(quoi):
@@ -1362,10 +1436,12 @@ func _apprendre(code: String) -> void:
 	_former()
 	match code:
 		"5A1": royaume.reveler()
+		"6A1": contrats.passer_au_charbon()
+		"6A5": royaume.reveler("petrole")
 		"2C2":
 			for p in gens.gens:
 				p.vie = vie_max(p)
-		"4E2":
+		"4E2", "6A2":
 			for p in gens.combattants():
 				p.vie = vie_max(p)
 		"2D2": monde.peupler_large(Age2.AU_LARGE, Age2.LARGE_RESTE)
@@ -1541,7 +1617,7 @@ func _elever(b: Dictionary, dt: float) -> void:
 # --- Parcelles ---------------------------------------------------------------------------------
 
 func recolte(b: Dictionary) -> float:
-	return Age.RECOLTE * (Age4.CHARRUE if sait("4B1") else (1.0 if b.fertile else Age.TERRE_PAUVRE)) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0) * (Age2.CHAMP if sait("2A1") else 1.0) * (Age5.ROTATION if sait("5A4") else 1.0) \
+	return Age.RECOLTE * (Age4.CHARRUE if sait("4B1") else (1.0 if b.fertile else Age.TERRE_PAUVRE)) * (1.25 if sait("C2") else 1.0) * (1.25 if sait("E1") else 1.0) * (Age2.CHAMP if sait("2A1") else 1.0) * (Age5.ROTATION if sait("5A4") else 1.0) * (Age6.ENGRAIS if sait("6D1") else 1.0) \
 		* (Age2.ARROSAGE if arrose(b) else 1.0) * crise.moisson()
 
 
@@ -1751,7 +1827,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(),
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(), "vapeur": vapeur.ecrire(),
 		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 
@@ -1768,6 +1844,7 @@ func lire(d: Dictionary) -> void:
 	royaume.lire(d.get("royaume", {}))   # absent avant la version 17
 	industrie.lire(d.get("industrie", {}))   # absente avant la version 19
 	contrats.lire(d.get("contrats", {}))   # absents avant la version 20
+	vapeur.lire(d.get("vapeur", {}))   # absente avant la version 22
 	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	routes.lire_ponts(d.get("ponts", []))
 	for c in d.acquis:

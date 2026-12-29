@@ -1,11 +1,60 @@
 extends RefCounted
-## Âge VI : le passage, et la ville refaite rue par rue dans les matières de la Révolution industrielle. Noms,
-## conditions et lieux sont ceux de docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd compare). Les nombres qui n'y étaient pas
-## ont été validés le 28 décembre 2026. Les évolutions et les bâtiments de l'âge viendront ensuite.
+## Âge VI : le passage, la ville refaite rue par rue dans les matières de la Révolution industrielle, puis les
+## évolutions et les bâtiments civils. Noms, conditions, lieux, demandes, tailles et effets sont ceux de
+## docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd et test_ville6.gd comparent). Les nombres du passage ont été validés le
+## 28 décembre 2026 ; ceux de la ville sont proposés [PI]. L'armée, la zone de bureaux et les équipes viendront ensuite.
 
 const Age1 := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
+const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+
+const UNITE := {"or": 500, "pierre": 250}
+const BRANCHES := [["A", "Tronc commun"], ["B", "Rails et télégraphe"], ["C", "Santé"], ["D", "Terres, école et logements"]]
+
+## Comme dans age2.gd : code → nom, lieu de recherche, demandes, taille, effet, icône.
+const EVOS := {
+	"6A1": ["Machine à vapeur", "tente", [], "grande", "Production des mines et manufactures × 2 ; ouvre la mine de charbon", "vapeur"],
+	"6A2": ["Sidérurgie", "echoppe", [], "moyenne", "Ouvre l'acier : bâtiments et machines + 50 % de points de vie", "acier"],
+	"6A3": ["Machines-outils", "usine_mecanique", [], "moyenne", "Production des usines + 50 %", "engrenage"],
+	"6A4": ["Standardisation", "usine_mecanique", ["6A3"], "moyenne", "Usines, trains et armes 30 % moins chers", "liste"],
+	"6A5": ["Moteur thermique", "usine_mecanique", ["6A3"], "grande", "Ouvre le camion : 4 fois la charge d'un chariot, sans rails ; ouvre le puits", "camion"],
+	"6B1": ["Rails et locomotives", "gare", [], "moyenne", "Ouvre le train : 1 train transporte comme 20 chariots", "train"],
+	"6B2": ["Télégraphe", "transmissions", [], "moyenne", "Ouvre la zone de bureaux ; prix de toutes les villes visibles, ventes + 25 %", "telegraphe"],
+	"6C1": ["Antisepsie", "hopital", [], "moyenne", "Malades et blessés guéris 2 fois plus vite", "sante"],
+	"6D1": ["Engrais", "usine_mecanique", [], "moyenne", "Récolte + 25 %, même sur les terres pauvres", "epi"],
+	"6D2": ["Enseignement public", "ecole", [], "moyenne", "Production des travailleurs formés + 25 %", "ecole"],
+	"6D3": ["Logement ouvrier", "tente", [], "moyenne", "Ouvre la densité moyenne, avec les quartiers ouvriers : habitants par lot × 2", "immeuble"],
+}
+
+const NOTES := {
+	"6A1": "Un charbon par objet. Bois et charbon n'ont plus qu'un compteur ; vide, on travaille à la main.",
+	"6A2": "Vaut pour les remparts, le château, la préfecture et les engins de siège. Le compteur de fer devient celui de l'acier.",
+	"6A3": "Vaut pour l'usine sidérurgique, la manufacture de tissus et les fabriques.",
+	"6A4": "Vaut aussi pour les camions et les fabriques des zones, pas pour la nourriture des soldats.",
+	"6A5": "Le pétrole est marqué sur la carte ; une terre sur trois n'en a pas, un contrat le remplace.",
+	"6B1": "Un train par gare. Sa voie va jusqu'au bord de la carte. Il ramène aussi des voyageurs, qui s'installent s'il y a de la place.",
+	"6B2": "Vous vendez à la ville qui paie le mieux. La zone de bureaux n'est pas encore dans le jeu.",
+	"6C1": "Vaut pour tous, tant qu'un hôpital est en service.",
+	"6D2": "Une école forme dix personnes par jour, une fois pour toutes.",
+	"6D3": "Vaut pour les maisons de la zone résidentielle, une fois refaites.",
+}
+
+## Les bâtiments neufs. Mêmes champs que dans age1.gd.
+const BATS := {
+	"mine": {"nom": "Mine de charbon", "court": "Mine\nde charbon", "demande": ["6A1"], "sert": "Alimente les machines ; se bâtit sur un gisement, ou devient un dépôt livré par contrat", "bois": 0, "pierre": 400, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 15.0, "depots": [], "loge": 0, "places": 10, "icone": "charbon", "modele": "age_06/AGE06_MINE"},
+	"centrale": {"nom": "Centrale électrique", "court": "Centrale\nélectrique", "demande": ["6A1", "mine"], "sert": "Éclaire la ville et fait tourner les usines", "bois": 0, "pierre": 700, "temps": 150.0, "demi": 7.0, "barre": 5.6, "haut": 17.0, "depots": [], "loge": 0, "icone": "elec", "modele": "age_06/AGE06_CENTRALE"},
+	"usine_mecanique": {"nom": "Usine mécanique", "court": "Usine\nmécanique", "demande": ["6A1"], "sert": "Machines et recherches", "bois": 0, "pierre": 600, "temps": 150.0, "demi": 7.0, "barre": 5.6, "haut": 12.0, "depots": [], "loge": 0, "icone": "factory", "modele": "age_06/AGE06_USINE_MECANIQUE"},
+	"puits": {"nom": "Puits de pétrole", "court": "Puits\nde pétrole", "demande": ["6A5"], "sert": "Carburant ; se bâtit sur un gisement, ou devient un dépôt livré par contrat", "bois": 0, "pierre": 400, "temps": 120.0, "demi": 5.0, "barre": 3.8, "haut": 14.0, "depots": [], "loge": 0, "places": 4, "icone": "petrole", "modele": "age_06/AGE06_PUITS"},
+	"gare": {"nom": "Gare", "court": "Gare", "demande": ["6A1", "6A2"], "sert": "Trains de marchandises et de voyageurs", "bois": 0, "pierre": 800, "temps": 180.0, "demi": 9.0, "barre": 7.2, "haut": 13.0, "depots": [], "loge": 0, "icone": "train", "modele": "age_06/AGE06_GARE"},
+	"transmissions": {"nom": "Centre de transmissions", "court": "Centre de\ntransmissions", "demande": [], "sert": "Télégraphe et téléphone", "bois": 0, "pierre": 400, "temps": 120.0, "demi": 5.0, "barre": 3.8, "haut": 14.0, "depots": [], "loge": 0, "icone": "telegraphe", "modele": "age_06/AGE06_TRANSMISSIONS"},
+	"hopital": {"nom": "Hôpital", "court": "Hôpital", "demande": [], "sert": "Soigne la population et les blessés", "bois": 0, "pierre": 500, "temps": 150.0, "demi": 7.0, "barre": 5.6, "haut": 14.0, "depots": [], "loge": 0, "icone": "sante", "modele": "age_06/AGE06_HOPITAL"},
+	"ecole": {"nom": "École publique", "court": "École\npublique", "demande": [], "sert": "Forme les travailleurs", "bois": 0, "pierre": 400, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 12.0, "depots": [], "loge": 0, "icone": "ecole", "modele": "age_06/AGE06_ECOLE"},
+}
+
+## Menu « Bâtir » de l'Âge VI : une page de plus, la première.
+const MENU := [["Révolution\nindustrielle", ["mine", "usine_mecanique", "centrale", "puits", "gare", "transmissions", "hopital", "ecole"]]] + Age5.MENU
 
 const UNITES := 8
 const JOURS := 4.0
@@ -23,6 +72,7 @@ const FORMES := {
 	"tente": {"nom": "Préfecture", "court": "Préfecture", "sert": "Bâtiment principal", "icone": "home", "haut": 15.0, "modele": "age_06/AGE06_PREFECTURE"},
 	"grenier": {"nom": "Halle aux grains", "court": "Halle aux\ngrains", "sert": "Garde la nourriture ; monument de la zone agricole", "haut": 10.0, "icone": "domaine", "modele": "age_06/AGE06_HALLE_AUX_GRAINS"},
 	"halle": {"nom": "Grand magasin", "court": "Grand\nmagasin", "haut": 13.0, "modele": "age_06/AGE06_GRAND_MAGASIN"},
+	"echoppe": {"nom": "Usine sidérurgique", "court": "Usine\nsidérurgique", "demande2": ["6A1", "mine"], "sert": "Un haut fourneau qui fait la fonte, puis l'acier avec la Sidérurgie ; monument de la zone industrielle", "bois": 0, "pierre": 700, "temps": 150.0, "haut": 17.0, "icone": "acier", "modele": "age_06/AGE06_USINE_SIDERURGIQUE", "metier": ["Métallurgiste", "Métallurgiste"]},
 }
 
 ## Ce qui se refait rue par rue : voir age5.gd. Les fabriques aussi, maintenant.
@@ -43,11 +93,90 @@ const IMMEUBLES := {
 	"maison": {"haut": 12.0, "modele": "age_06/AGE06_MAISON_IMMEUBLE"},
 	"boutique": {"haut": 13.4, "modele": "age_06/AGE06_BOUTIQUE_IMMEUBLE"},
 }
+## Avec le Logement ouvrier : deux fois plus d'habitants sur la même parcelle.
+const OUVRIERS := {
+	"logis": {"haut": 16.0, "modele": "age_06/AGE06_LOGIS_OUVRIER", "sert": "Un quartier ouvrier : deux fois plus de familles sur la même place"},
+}
+const OUVRIER := 2
+
+# --- La ville [PI] --------------------------------------------------------------------------
+const VAPEUR := 2.0                    # production des mines et des manufactures
+const BRULE := 1                       # charbon qu'une machine brûle pour un objet
+const MACHINES := 1.5                  # Machines-outils : production des usines
+const STANDARD := 0.7                  # Standardisation : prix
+const USINES := ["usine_mecanique", "echoppe", "manufacture_tissus", "manufacture_armes", "centrale", "fabrique"]   # que la Standardisation rend moins chères
+const ACIER := 1.5                     # Sidérurgie : points de vie
+const ENGRAIS := 1.25                  # récolte de tous les champs
+const ECOLIERS := 10                   # personnes qu'une école forme chaque jour
+const FORME := 1.25                    # Enseignement public : ce que fait une personne formée
+const SOINS := 2.0                     # un hôpital en service : points de vie rendus
+const ANTISEPSIE := 2.0
+const TELEGRAPHE := 1.25               # ventes
+## Ce que chaque ville paie, par rapport au prix du marché ; une seule paie chaque matière un quart de plus.
+const PRIX_VILLES := {
+	"korra": {"nourriture": 1.25, "bois": 1.0, "pierre": 1.1, "bien": 1.1, "livre": 1.0, "tissu": 1.25},
+	"thalis": {"nourriture": 1.0, "bois": 1.25, "pierre": 1.25, "bien": 1.0, "livre": 1.1, "tissu": 1.1},
+	"ombrane": {"nourriture": 1.1, "bois": 1.1, "pierre": 1.0, "bien": 1.25, "livre": 1.25, "tissu": 1.0},
+}
+## Ce que l'on tire du sol : bâtiment → [matière, unités par personne à chaque ouvrage]. Huit ouvrages par jour.
+const EXTRAIT := {"mine": ["charbon", 24], "puits": ["petrole", 5]}
+const LA := {"charbon": "la mine", "petrole": "le puits"}
+const FONTE := [2, 2]                  # à chaque ouvrage, l'usine sidérurgique brûle … charbon et fait … fer, ou acier
+const CENTRALE := 100                  # charbon qu'elle brûle par jour ; une seule suffit à la ville
+const COURANT := 1.5                   # ce que font les fabriques avec l'électricité
+## Gisements de pétrole : mêmes nombres que ceux du charbon, dans age5.gd.
+const PETROLE := 2
+const PETROLE_SANS := 3
+const PETROLE_LOIN := [80.0, 280.0]
+## Personnes employées : voir age3.gd.
+const POSTES := {
+	"centrale": [6, "Électricien", "Électricienne"], "usine_mecanique": [10, "Mécanicien", "Mécanicienne"], "gare": [8, "Cheminot", "Cheminote"],
+	"transmissions": [6, "Télégraphiste", "Télégraphiste"], "hopital": [8, "Infirmier", "Infirmière"], "ecole": [6, "Instituteur", "Institutrice"],
+}
+const METIERS := {"mine": ["Mineur", "Mineuse"], "puits": ["Foreur", "Foreuse"]}
+## À l'Âge VI, avec la Machine à vapeur : le bois ne se livre plus, le charbon va au compteur d'énergie.
+const CONTRATS := ["nourriture", "charbon", "pierre", "petrole"]
+
+# --- Les camions et les trains [PI] ------------------------------------------------------------
+const CAMION := 4                      # ce qu'il rapporte, par rapport à une caravane
+const CAMIONS := 3                     # par usine mécanique
+const CAMION_PRIX := {"pierre": 150, "or": 200}
+const CAMION_S := 40.0
+const CAMION_ALLURE := 2.5             # par rapport à une caravane
+const CARBURANT := 10                  # pétrole par voyage
+const TRAIN := 20
+const TRAINS := 1                      # par gare
+const TRAIN_PRIX := {"pierre": 500, "or": 1000}
+const TRAIN_S := 90.0
+const TRAIN_ALLURE := 4.0              # par rapport à un marcheur
+const TRAIN_CHARBON := 50              # par voyage
+const TRAIN_LONG := 27.0               # m, de la locomotive au dernier wagon
+const GARE_S := 30.0                   # à quai, entre deux voyages
+const VOYAGEURS := 10                  # à chaque retour
 
 # --- Prénoms du XIXe siècle ----------------------------------------------------------------
 const RACINES := ["Adél", "Alex", "Alph", "Ambr", "Arist", "Arm", "Aurél", "Barnab", "Cam", "Casim", "Charl", "Clar", "Désir", "Edm", "Élé", "Émil",
 	"Ern", "Eug", "Félic", "Firm", "Franç", "Gast", "Hect", "Irén", "Jul", "Luc", "Maxim", "Oct", "Théod", "Zéph"]
 const FINS := [["ienne", "ien"], ["ie", "ius"], ["ane", "an"], ["ine", "in"], ["onie", "on"], ["ette", "et"]]
+
+
+## Les évolutions, les bâtiments et les commandes de l'Âge VI rejoignent ceux que l'on sait nommer.
+static func _static_init() -> void:
+	Age2.EVOLUTIONS.merge(EVOS)
+	Age2.BATIMENTS.merge(BATS)
+	Age3.POSTES.merge(POSTES)
+	Age3.METIERS.merge(METIERS)
+	for c in Age3.VOISINES:
+		var v: Array = Age3.VOISINES[c]
+		Age2.COMMANDES["camion>" + c] = {"nom": "Camion vers " + v[0], "court": "Camion :\n" + v[0], "lieu": "usine_mecanique", "demande": "6A5", "prix": CAMION_PRIX, "temps": CAMION_S, "icone": "camion",
+			"sert": "Il va et vient tout seul par la route : %d fois ce que rapporte une caravane vers %s, %d pétrole par voyage" % [CAMION, v[0], CARBURANT]}
+		Age2.COMMANDES["train>" + c] = {"nom": "Train vers " + v[0], "court": "Train :\n" + v[0], "lieu": "gare", "demande": "6B1", "prix": TRAIN_PRIX, "temps": TRAIN_S, "icone": "train",
+			"sert": "Il va et vient tout seul sur sa voie : %d fois ce que rapporte une caravane vers %s, %d charbon par voyage" % [TRAIN, v[0], TRAIN_CHARBON]}
+
+
+static func prix_evo(code: String) -> Dictionary:
+	var u: int = Age1.TAILLES[EVOS[code][3]][0]
+	return {"or": UNITE["or"] * u, "pierre": UNITE.pierre * u}
 
 
 static func prix() -> Dictionary:

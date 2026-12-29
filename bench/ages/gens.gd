@@ -26,10 +26,11 @@ const NOMS := [["Aro", false], ["Buna", true], ["Dagan", false], ["Ilma", true],
 const RACINES := ["Ag", "Bel", "Dar", "En", "Gor", "Hal", "Ir", "Jen", "Kel", "Lun", "Mar", "Nor", "Or", "Pel", "Ran", "Sel", "Tor", "Ul", "Var", "Yen", "Zel", "Bran", "Ten", "Sor", "Mil", "Ket"]
 const MODES := ["recolter", "cultiver", "elever"]                 # travaux où l'on rapporte une charge
 const SOUCIS := ["impossible", "epuise", "complet", "plein", "inactif"]
-const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer", "manufacture_tissus": "fabriquer"}   # ce que l'on fait à ce bâtiment
+const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer", "manufacture_tissus": "fabriquer", "mine": "fabriquer", "puits": "fabriquer"}   # ce que l'on fait à ce bâtiment
 const OUVRAGES := {"poterie": ["Va à la poterie", "Façonne une poterie"], "tissage": ["Va tisser", "Tisse"],   # en y allant, puis en y travaillant
 	"echoppe": ["Va à l'atelier", "Travaille le bois et la pierre"], "imprimerie": ["Va à l'imprimerie", "Imprime un livre"],
-	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"], "fabrique": ["Va à la fabrique", "Fait des biens à vendre"]}
+	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"], "fabrique": ["Va à la fabrique", "Fait des biens à vendre"],
+	"usine": ["Va à l'usine", "Travaille à l'usine"], "mine": ["Va à la mine", "Extrait du charbon"], "puits": ["Va au puits", "Tire du pétrole"]}
 
 
 class Personne extends RefCounted:
@@ -67,6 +68,7 @@ class Personne extends RefCounted:
 	var gagne := 0.0                    # pièces de la journée en cours
 	var salaire := 0.0                  # et de la précédente
 	var compte := 0.0                   # secondes de cette journée
+	var forme := false                  # Âge VI : passée par l'école publique
 
 	func genre() -> String:             # ce qu'elle récolte
 		return str(ordre.get("genre", ""))
@@ -85,7 +87,7 @@ var monde: Monde
 var village: Village
 var combat: Combat
 var gens: Array[Personne] = []
-var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0, "charbon": 0}
+var stock := {Monde.RES_NOURRITURE: 0, Monde.RES_BOIS: 0, Monde.RES_PIERRE: 0, "or": 0, "poterie": 0, "tissu": 0, "bien": 0, "livre": 0, "charbon": 0, "petrole": 0}
 var lances: Array[Dictionary] = []     # en l'air : {de, animal, t}
 var sur := Callable()                  # (événement, données) : affichage et interface
 var _numero := 1                       # de la prochaine personne ; celui d'un mort ne resservira pas
@@ -864,7 +866,7 @@ func capacite(p: Personne, genre: String) -> int:
 
 
 func cadence(p: Personne, genre: String) -> float:
-	return village.cadence(genre) * (Age2.PECHE if p.bateau > 0 else 1.0)
+	return village.cadence(genre) * (Age2.PECHE if p.bateau > 0 else 1.0) * village.vapeur.savoir_faire(p)
 
 
 func avancer(dt: float) -> void:
@@ -1057,7 +1059,7 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		return
 	if p.ordre.type == "fabriquer":
 		_regarder(p, b.pos, dt)
-		p.temps += dt * village.cite.ferveur(b.pos) * village.rendement(b) / Age2.FABRIQUER_S
+		p.temps += dt * village.cite.ferveur(b.pos) * village.rendement(b) * village.vapeur.savoir_faire(p) / Age2.FABRIQUER_S
 		if p.temps >= 1.0:              # sans matières, elle attend, l'ouvrage prêt
 			p.temps = p.temps - 1.0 if village.fabriquer(b) else 1.0
 		return
@@ -1070,7 +1072,7 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 		if p.charge > 0:
 			_rentrer(p)
 		return
-	p.temps = minf(p.temps + dt * village.cadence(p.genre()) * village.cite.ferveur(b.pos), 1.5)
+	p.temps = minf(p.temps + dt * cadence(p, p.genre()) * village.cite.ferveur(b.pos), 1.5)
 	var plein := capacite(p, p.genre())
 	if p.temps >= 1.0 and p.charge < plein and village.prendre(b):
 		p.temps -= 1.0
@@ -1413,7 +1415,10 @@ func activite(p: Personne) -> String:
 			"elever": return "Soigne les bêtes" if p.etat == "travail" else "Va " + ("à la ferme" if village.forme("ferme").nom.begins_with("Ferme") else "à l'enclos")
 			"chariot": return "Ramène le chariot" if p.chariot else "Va prendre un chariot"
 			"fabriquer":
-				var dit: Array = OUVRAGES.get("manufacture" if not b.is_empty() and village.grand(b) else b.get("type", ""), OUVRAGES.tissage)
+				var quoi: String = b.get("type", "")
+				if not b.is_empty() and village.grand(b) and not Age6.EXTRAIT.has(quoi):
+					quoi = "usine" if village.vapeur.haut_fourneau(b) else "manufacture"
+				var dit: Array = OUVRAGES.get(quoi, OUVRAGES.tissage)
 				if p.etat != "travail":
 					return dit[0]
 				return "Attend " + village.manque_atelier(b) if p.temps >= 1.0 and not b.is_empty() else dit[1]
@@ -1463,7 +1468,7 @@ func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
-			"habitant": p.habitant, "poste": p.poste, "prete": p.prete, "oisif": p.oisif, "gagne": p.gagne, "salaire": p.salaire, "compte": p.compte,
+			"habitant": p.habitant, "poste": p.poste, "prete": p.prete, "oisif": p.oisif, "gagne": p.gagne, "salaire": p.salaire, "compte": p.compte, "forme": p.forme,
 			"arme": p.arme, "formation": p.formation, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
@@ -1489,6 +1494,7 @@ func lire(d: Dictionary) -> void:
 		p.poste = int(e.get("poste", 0))
 		for k in ["prete", "oisif", "gagne", "salaire", "compte"]:
 			p.set(k, float(e.get(k, 0.0)))
+		p.forme = bool(e.get("forme", false))   # absent avant la version 22
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])

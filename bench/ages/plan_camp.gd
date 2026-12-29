@@ -6,6 +6,7 @@ extends "res://bench/gestion/relief.gd"
 const Monde := preload("res://bench/ages/monde.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Village := preload("res://bench/ages/village.gd")
 const LIEU := 60.0
 const CADRE_MIN := Vector2(330, 185)      # en unités du plan
 const PERSONNE := 100000                  # objet : n° de bâtiment, ou PERSONNE + n° de personne
@@ -41,10 +42,12 @@ var _dessines: Array = []   # du fond vers l'avant : [profondeur, genre, donnée
 var _ids := PackedInt32Array()   # objets, dans l'ordre des rangs que rend _trouver
 
 
-## Dès l'Âge V, la pierre est du fer.
-static func nommer(fer: bool) -> void:
-	CALQUES.pierre.nom = "Fer" if fer else "Pierre"
-	CALQUES.pierre.ic = "fer" if fer else "pierre"
+## Dès l'Âge V, la pierre est du fer ; à l'Âge VI, de l'acier, et le bois du charbon.
+static func nommer() -> void:
+	CALQUES.pierre.nom = Village.nom_res("pierre").capitalize()
+	CALQUES.pierre.ic = Village.nom_res("pierre")
+	CALQUES.bois.nom = Village.nom_res("bois").capitalize()
+	CALQUES.bois.ic = Village.nom_res("bois")
 
 
 func _init(c) -> void:
@@ -231,11 +234,16 @@ func _peindre() -> void:
 	for q in camp.village.royaume.charbon if libre else []:   # la place gardée d'une mine
 		_fond.draw_circle(q, Age5.CHARBON_R, Color("#15120f", 0.8))
 		_fond.draw_arc(q, Age5.CHARBON_R, 0.0, TAU, 32, Color(Kit.TEXTE, 0.7), 1.2)
+	for q in camp.village.royaume.petrole if libre else []:   # et celle d'un puits
+		_fond.draw_circle(q, Age5.CHARBON_R, Color("#15120f", 0.8))
+		_fond.draw_arc(q, Age5.CHARBON_R, 0.0, TAU, 32, Color("#e0a33a"), 1.8)
 	if libre and camp.hud.fond_zones:
 		_fond.draw_texture_rect(camp.hud.fond_zones, Rect2(-cote * 0.5, -cote * 0.5, cote, cote), false, Color(1, 1, 1, 1.0 if calque == "zones" else 0.4))
 	if libre:
 		for m in camp.village.routes.mailles:
 			_fond.draw_rect(Rect2(camp.monde.centre(m) - Vector2.ONE * Monde.PAS * 0.5, Vector2.ONE * Monde.PAS), Kit.FOND.lerp(Kit.TEXTE, 0.36))
+		for v in camp.village.vapeur.voies.values():   # les voies ferrées
+			_fond.draw_polyline(PackedVector2Array(v.pts), Kit.FOND.lerp(Kit.TEXTE, 0.75), 1.6)
 	if not libre:   # ce que valait chaque lieu ce jour-là
 		var v: PackedFloat32Array = _d.valeurs
 		for q in v.size():
