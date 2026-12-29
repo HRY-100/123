@@ -282,6 +282,7 @@ func changer_d_age() -> void:
 		for n in l:
 			l[n].queue_free()
 		l.clear()
+	armee.changer_d_age()
 	_lire_modeles()
 	_nouveaux()
 	if Village.fer:   # les mêmes rochers donnent maintenant du minerai
@@ -1171,9 +1172,11 @@ func _pillard(x, dt: float) -> void:
 	for r in x.butin:
 		charge = {"nourriture": "grain", "bois": "bois", "pierre": "pierre"}[r]
 	f.porter(charge)
-	f.equiper("" if not x.armure else ("pillard" if camp.village.age < 5 else "pillard_morion"))
-	var tire := "mousquet" if camp.combat.repaire.bastion else "arc"
-	var outil: String = tire if x.garde and x.etat == "garde" and x.fait != "frappe" else ("massue" if charge == "" and x.fait != "prend" else "")
+	f.equiper("" if not x.armure and not x.fusil else ("pillard" if camp.village.age < 5 else ("pillard_morion" if camp.village.age < 6 else "pillard_caban")))
+	var tire := ("fusil" if camp.combat.repaire.retranche else "mousquet") if camp.combat.repaire.bastion else "arc"
+	if x.fusil:
+		tire = "fusil"
+	var outil: String = tire if (x.fusil or x.garde and x.etat == "garde") and charge == "" and not x.fait in ["frappe", "prend"] else ("massue" if charge == "" and x.fait != "prend" else "")
 	if x.canon and x.fait != "frappe":
 		if charge != "" or x.fait == "prend":   # les bras chargés, il laisse son canon
 			armee.perdre(-x.n, true)
@@ -1188,8 +1191,8 @@ func _pillard(x, dt: float) -> void:
 			t = x.temps / Combat.COUP_S - f._phase
 		elif geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
 			t = (x.temps / Age3.GARDE_COUP_S + 0.6) / 0.8 - f._phase
-		elif geste == "mousquet":
-			t = x.temps / camp.combat.repaire.coup_s()
+		elif geste in ["mousquet", "fusil"]:
+			t = x.temps / (camp.combat.repaire.coup_s() if x.garde else Age6.FUSIL_S)
 		elif geste == "canon":
 			t = x.temps / float(Age5.SOLDATS.canon.coup_s)
 		f.poser(geste, t, x.vitesse, dt)
@@ -1211,7 +1214,9 @@ func _personne(p, dt: float) -> void:
 	var t := _t
 	var info: Dictionary = Monde.GENRES.get(p.genre(), {})
 	if p.arme != "" and p.bateau == 0:
-		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre", "arbaletrier": "arbalete", "chevalier": "joute", "mousquetaire": "mousquet"}.get(p.arme, "boutefeu" if p.etat == "combat" and p.vitesse <= 0.4 else "barre")
+		outil = {"defenseur": "lance", "frondeur": "fronde", "archer": "arc", "leger": "epee", "lourd": "pique", "machine": "barre", "arbaletrier": "arbalete", "chevalier": "joute", "mousquetaire": "mousquet", "reserviste": "fusil"}.get(p.arme, "boutefeu" if p.etat == "combat" and p.vitesse <= 0.4 else "barre")
+		if camp.village.age > 5:   # le fusil et le canon d'acier
+			outil = {"mousquet": "fusil", "boutefeu": "tire_feu"}.get(outil, outil) if p.arme != "bombarde" else outil
 	f.equiper(p.arme, camp.village.sait("4E2"))
 	if Combat.siege(p):
 		f.position = armee.pousser(p, p.etat == "combat" and p.vitesse <= 0.4)
@@ -1219,10 +1224,10 @@ func _personne(p, dt: float) -> void:
 		"combat":
 			outil = outil if outil != "" else "hache"
 			if p.vitesse <= 0.4:
-				geste = {"lance": "estoc", "pique": "estoc", "hache": "frappe", "epee": "frappe", "barre": "pousser", "joute": "charge", "boutefeu": "canon"}.get(outil, outil)
-				t = p.temps / float(camp.combat.arme(p).coup_s) - f._phase
+				geste = {"lance": "estoc", "pique": "estoc", "hache": "frappe", "epee": "frappe", "barre": "pousser", "joute": "charge", "boutefeu": "canon", "tire_feu": "canon"}.get(outil, outil)
+				t = p.temps / camp.combat.coup_s(p) - f._phase
 				if geste == "arc":   # la flèche part quand la corde se détend, aux six dixièmes du geste
-					t = (p.temps / float(camp.combat.arme(p).coup_s) + 0.6) / 0.8 - f._phase
+					t = (p.temps / camp.combat.coup_s(p) + 0.6) / 0.8 - f._phase
 		"travail", "vers":
 			var la: bool = p.etat == "travail"
 			match p.ordre.type:

@@ -23,6 +23,8 @@ const RECUL := 0.45                  # m
 const BOUCHE := 2.4                  # bout du tube, devant le milieu (m)
 const CANON := "age_05/AGE05_CANON"
 const BASTIONS := "age_05/AGE05_FORT_"    # le repaire de l'Âge V
+const CANON_ACIER := "age_06/AGE06_CANON"    # celui de la ville à l'Âge VI ; les pillards gardent le leur
+const RETRANCHE := "age_06/AGE06_FORT_"      # leur fort de l'Âge VI : rondins, terre et tôle
 const ROUES_C := 0.68                # celles du canon, et leur essieu
 const ESSIEU_C := 0.1
 const TUBE_C := Vector3(0.0, 0.98, 0.12)
@@ -64,7 +66,17 @@ func lire_modeles() -> void:
 	if camp.village.age >= 5:
 		for m in [CANON, CANON + "_TUBE", CANON + "_ROUE", BASTIONS + "MUR", BASTIONS + "PORTE", BASTIONS + "TOUR", BASTIONS + "DONJON"]:
 			dessin._maille(m)
+	if camp.village.age >= 6:
+		for m in [CANON_ACIER, CANON_ACIER + "_TUBE", CANON_ACIER + "_ROUE", RETRANCHE + "MUR", RETRANCHE + "PORTE", RETRANCHE + "TOUR", RETRANCHE + "DONJON"]:
+			dessin._maille(m)
 	pret = true
+
+
+## À l'âge suivant, les machines de la ville se refont sur le nouveau modèle.
+func changer_d_age() -> void:
+	for n in _machines:
+		_machines[n].noeud.queue_free()
+	_machines.clear()
 
 
 func _piece(modele: String, ou: Node3D, p := Vector3.ZERO, tour := 0.0) -> MeshInstance3D:
@@ -78,13 +90,13 @@ func _piece(modele: String, ou: Node3D, p := Vector3.ZERO, tour := 0.0) -> MeshI
 
 # --- Machines de siège ---------------------------------------------------------------------------------
 
-func _machine(arme: String) -> Dictionary:
+func _machine(arme: String, a_nous := true) -> Dictionary:
 	var n := Node3D.new()
 	add_child(n)
 	if arme == "bombarde":
 		return _bombarde(n)
 	if arme == "canon":
-		return _canon(n)
+		return _canon(n, CANON_ACIER if a_nous and camp.village.age > 5 else CANON)
 	_piece(MODELE + "BELIER", n)
 	var o := {"noeud": n, "poutre": _piece(MODELE + "BELIER_POUTRE", n, POUTRE), "roues": [], "pos": Vector2.INF, "tour": 0.0}
 	for x in [-0.9, 0.9]:
@@ -107,16 +119,16 @@ func _bombarde(n: Node3D) -> Dictionary:
 
 
 ## Un canon de campagne : l'affût et son tube basculent sur l'essieu, entre deux grandes roues.
-func _canon(n: Node3D) -> Dictionary:
+func _canon(n: Node3D, modele: String) -> Dictionary:
 	var essieu := Vector3(0.0, ROUES_C, ESSIEU_C)
 	var affut := Node3D.new()
 	affut.position = essieu
 	n.add_child(affut)
-	_piece(CANON, affut, -essieu)
-	_piece(CANON + "_TUBE", affut, TUBE_C - essieu)
-	var o := {"noeud": n, "affut": affut, "roues": [], "pos": Vector2.INF, "tour": 0.0, "recul": 0.0, "bouche": Vector2(BOUCHE_C, 1.15)}
+	_piece(modele, affut, -essieu)
+	_piece(modele + "_TUBE", affut, TUBE_C - essieu)
+	var o := {"noeud": n, "affut": affut, "roues": [], "pos": Vector2.INF, "tour": 0.0, "recul": 0.0, "bouche": Vector2(BOUCHE_C + (0.6 if modele == CANON_ACIER else 0.0), 1.15)}
 	for x in [-0.72, 0.72]:
-		o.roues.append(_piece(CANON + "_ROUE", n, essieu + Vector3(x, 0.0, 0.0)))
+		o.roues.append(_piece(modele + "_ROUE", n, essieu + Vector3(x, 0.0, 0.0)))
 	return o
 
 
@@ -174,7 +186,7 @@ func _souffler(ou: Vector3, rayon: float, nb: int, duree: float, taille: float, 
 ## Place la machine de cette personne et rend l'endroit d'où elle la pousse.
 func pousser(p, frappe: bool) -> Vector3:
 	if not _machines.has(_clef(p)):
-		_machines[_clef(p)] = _machine("canon" if p is Combat.Pillard else p.arme)
+		_machines[_clef(p)] = _machine("canon", false) if p is Combat.Pillard else _machine(p.arme)
 	var o: Dictionary = _machines[_clef(p)]
 	var u := Vector2(sin(p.cap), cos(p.cap))
 	if o.pos != Vector2.INF:
@@ -196,7 +208,7 @@ func pousser(p, frappe: bool) -> Vector3:
 			o.tube.position = TUBE + Vector3(0.0, 0.0, -RECUL * arriere)
 		var d: Vector2 = p.pos - u * (DERRIERE_B if o.has("tube") else DERRIERE_C) + Vector2(-u.y, u.x) * (0.95 if frappe else 0.0)   # il se met de côté pour tirer
 		return Vector3(d.x, camp.hauteur(d), d.y)
-	var z := balancer(p.temps / float(camp.combat.arme(p).coup_s)) if frappe else 0.0
+	var z := balancer(p.temps / camp.combat.coup_s(p)) if frappe else 0.0
 	o.poutre.position = POUTRE + Vector3(0.0, z * z * 0.12, z)
 	var q: Vector2 = p.pos - u * DERRIERE
 	return Vector3(q.x, camp.hauteur(q), q.y)
@@ -257,7 +269,7 @@ func _monter(r) -> void:
 			tour = atan2(c.x, c.y) - PI * 0.25
 		if m.type != "maison" and not coin:   # le côté des pointes vers l'extérieur
 			tour = atan2(float(signi(c.x)) if absi(c.x) == Repaire.RANG else 0.0, float(signi(c.y)) if absi(c.y) == Repaire.RANG else 0.0)
-		_pieces[m.n] = _piece((BASTIONS if r.bastion else (FORT if r.pierre else MODELE + "REPAIRE_")) + modele, self, _au_sol(m.pos), tour)
+		_pieces[m.n] = _piece((RETRANCHE if r.retranche else (BASTIONS if r.bastion else (FORT if r.pierre else MODELE + "REPAIRE_"))) + modele, self, _au_sol(m.pos), tour)
 		_pieces[m.n].rotation_order = EULER_ORDER_YXZ
 	_decor = Node3D.new()
 	add_child(_decor)

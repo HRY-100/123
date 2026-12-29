@@ -560,7 +560,7 @@ func _garder() -> void:
 	garnir()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 22 and Fichier.AGES == 6 and Fichier.age(Fichier.lire()) == 6)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 23 and Fichier.AGES == 6 and Fichier.age(Fichier.lire()) == 6)
 	attendre(func(): return v.rues.faites >= 1, JOUR * 5.0, 1.0)
 	c.avancer(5.0)
 	v.rues.pause = true

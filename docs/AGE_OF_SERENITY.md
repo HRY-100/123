@@ -1556,7 +1556,7 @@ de l'écran et de l'accueil regardées une à une.
 
 **Venu ensuite** : les onze évolutions civiles et les bâtiments de l'Âge VI (partie 39).
 
-## 39. La ville de l'Âge VI (à valider par le propriétaire, avec ses nombres)
+## 39. La ville de l'Âge VI (validée par le propriétaire le 29 décembre 2026, avec tous ses nombres)
 
 Onze des quatorze évolutions et huit bâtiments neufs de `docs/ARBRE_DES_AGES.md` : noms, lieux, demandes, tailles et effets sont ceux du document. Ce qui est marqué [PI] n'y était pas chiffré :
 ce sont mes propositions.
@@ -1622,8 +1622,9 @@ ce sont mes propositions.
 - L'environnement de test bâtit la ville complète de l'Âge VI, un camion et un train déjà en route.
 - Sauvegarde au format 22. Une ville d'avant se rouvre sans charbon brûlé, sans pétrole et sans voie.
 
-**Pas encore là** : l'armée de l'Âge VI (Fortifications et réserve, Armes à répétition, Artillerie rayée, fort moderne, manufacture d'armes), la zone de bureaux, les équipes que l'on dirigera
-(commissariat, caserne de pompiers, décharge) et le passage à l'Âge VII. L'arbre des évolutions le dit dans le jeu.
+**Pas encore là** : la zone de bureaux, les équipes que l'on dirigera (commissariat, caserne de pompiers, décharge) et le passage à l'Âge VII. L'arbre des évolutions le dit dans le jeu.
+
+**Venu ensuite** : l'armée de l'Âge VI (partie 40).
 
 Fichiers : `bench/ages/age6.gd` (nombres), `vapeur.gd` (charbon, machines, école, voies, trains), `royaume.gd` (pétrole), `contrats.gd`, `cite.gd` (camions), `village.gd`, `zones.gd`, `gens.gd`
 (règles) ; `dessin_vapeur.gd` (voies, trains, camions, molettes, balancier), `dessin.gd`, `hud.gd`, `ordres.gd`, `arbre.gd`, `gestion_camp.gd`, `plan_camp.gd`, `fenetres.gd` (écran). Modèles :
@@ -1634,3 +1635,84 @@ exprès dans des copies, tous vus, dont six après avoir durci les contrôles. D
 de chaque bâtiment, du train, du camion et de l'écran regardées une à une.
 
 Pas vérifié : la fluidité sur le PC du propriétaire, et une partie jouée à la main du premier au dernier jour de l'âge. À surveiller : un train vers Korra rapporte environ 1 500 pièces par voyage.
+
+## 40. L'armée de l'Âge VI (à valider par le propriétaire, avec ses nombres)
+
+Les trois dernières évolutions de l'âge, le fort moderne et la manufacture d'armes de `docs/ARBRE_DES_AGES.md` : noms, lieux, demandes, tailles et effets sont ceux du document. Ce qui est marqué
+[PI] n'y était pas chiffré : ce sont mes propositions.
+
+![Le fort moderne](ages/armee6_fort.jpg)
+![La manufacture d'armes](ages/armee6_manufacture.jpg)
+![Deux fusiliers, deux réservistes et un canon d'acier](ages/armee6_soldats.jpg)
+![Un tir de fusils](ages/armee6_tir.jpg)
+![La réserve devant le fort](ages/armee6_reserve.jpg)
+![Des pillards et leurs fusils](ages/armee6_pillards.jpg)
+![Leur fort retranché](ages/armee6_retranche.jpg)
+![Vos canons devant leur fort](ages/armee6_assaut.jpg)
+![La fiche du fort et les boutons de la réserve](ages/armee6_fiche.jpg)
+
+| Évolution | Où | Demande | Prix | Ce qu'elle change |
+|---|---|---|---|---|
+| Fortifications et réserve | fort moderne | rien | 1 000 pièces, 500 fer | un habitant sur vingt prend les armes en cas d'alerte |
+| Armes à répétition | manufacture d'armes | Armes à feu | 1 000 pièces, 500 fer | les fusiliers, les réservistes et les tireurs du fort tirent deux fois plus vite |
+| Artillerie rayée | manufacture d'armes | Artillerie | 1 000 pièces, 500 fer | le canon mobile porte à 60 m au lieu de 40 ; pas la bombarde |
+
+| Bâtiment | Demande | Prix [PI] | Ce qu'il fait |
+|---|---|---|---|
+| Fort moderne | Fortification bastionnée et Sidérurgie | ne se bâtit pas, ou 1 200 fer | la forteresse le devient, au même endroit ; il défend 60 m au lieu de 45 [PI], donc plus loin que les canons des pillards, qui tirent de 50 m ; mêmes 50 places à l'abri |
+| Manufacture d'armes | Sidérurgie | ne se bâtit pas, ou 500 fer | celle de l'Âge V le devient, au même endroit ; elle forme les fusiliers et, en plus de la fonderie d'artillerie, les canons |
+
+| Soldat [PI] | Prix | Points de vie | Coup | Rôle |
+|---|---|---|---|---|
+| Fusilier | celui du mousquetaire | 40 | 12 toutes les 2,2 s, à 26 m ; toutes les 1,1 s avec les Armes à répétition | le mousquetaire, sous l'uniforme et le nom de l'Âge VI |
+| Réserviste | rien : on ne le forme pas | 30 | 8 au même rythme et à la même portée | un habitant appelé le temps d'un raid |
+
+- **La réserve** : à l'annonce d'un raid, un habitant sur vingt (un au moins) laisse son travail, prend un fusil et se range devant le fort, ou à son drapeau. Les habitants installés partent les
+  premiers, du plus proche du fort au plus loin [PI] ; ensuite, ceux que l'on dirige. On les commande comme des soldats.
+- **Ce qu'elle coûte** : une boutique ou une fabrique dont le maître est appelé ferme jusqu'à son retour. Un réserviste tué est un habitant de moins. Un blessé le reste.
+- **Le raid fini**, chacun rend son fusil, rentre chez lui ou reprend l'ouvrage qu'il faisait.
+- **Deux boutons sur la fiche du fort** [PI] : lever ou renvoyer la réserve, et la laisser ou non se lever seule à chaque raid. Hors d'un raid, elle ne se lève pas : le jeu dit pourquoi.
+- Le canon de la ville est d'acier ; celui des pillards reste de bronze. Les soldats ont l'uniforme de drap et le pantalon, les réservistes gardent leurs habits.
+
+| Les pillards à l'Âge VI [PI] | |
+|---|---|
+| Leur fort | il est retranché au moment du passage, au même endroit, même si la cité l'avait détruit. Un raid ne vient pas avant quatre jours |
+| Les gardes | douze, en caban. Leurs fusils frappent comme leurs arquebuses, deux fois plus souvent |
+| Les raids | trente pillards au plus, au lieu de quinze ; un sur deux a un fusil, et un canon vient pour huit. L'alerte dit combien |
+| Leurs fusils | ils tirent à 20 m, toutes les 3 s, deux fois plus fort qu'une massue, et seulement sur qui porte une arme |
+
+Raids simulés. Ce sont des ordres de grandeur, pas une partie jouée :
+
+| Raid | Défense | Résultat |
+|---|---|---|
+| 15 pillards | le fort moderne seul | repoussés en 202 s |
+| 30 pillards | le fort moderne seul | repoussés en 255 s, 23 tués, rien de perdu |
+| 30 pillards | le fort et 8 à 16 réservistes | repoussés en 178 à 187 s, rien de perdu |
+| 15 pillards | la forteresse de l'Âge V, sans Sidérurgie | repoussés en 212 s |
+| 30 pillards | la forteresse de l'Âge V, sans Sidérurgie | elle tombe, 300 nourriture volées ; avec 8 fusiliers, elle tient |
+| 15, puis 30 pillards | ni fort ni soldat | 300, puis 600 nourriture volées |
+| 30 pillards | 8 fusiliers sans fort | repoussés, un mort |
+
+Assaut simulé contre le fort retranché, avec 8 fantassins lourds, 6 chevaliers, 10 fusiliers et 4 canons : pris en 51 s, 27 debout sur 28 ; en 46 s avec l'Artillerie rayée.
+
+- L'arbre a une branche « Armes » de plus à l'Âge VI, Gestion compte 90 évolutions, l'aide et la fenêtre du passage expliquent la réserve et les fusils des pillards.
+- Sauvegarde au format 23. Une ville d'avant se rouvre ; à l'Âge VI, un message y annonce le fort retranché.
+
+**Corrigé en chemin**
+
+- La fiche d'un bâtiment restée ouverte quand une recherche aboutit ne montrait pas ce qu'elle venait d'ouvrir. Elle se refait maintenant, à tous les âges.
+- Un grand raid lancé depuis l'environnement de test, hors de toute crise, finissait sur une erreur et sans message. Il se termine maintenant comme un autre raid.
+- La jambe se voyait par endroits à travers le pantalon des habitants de l'Âge VI, et le tablier des femmes avait des trous.
+
+Fichiers : `bench/ages/age6.gd` (nombres), `reserve.gd` (la réserve), `chateau.gd` (fort moderne), `combat.gd` (fusils des pillards), `repaire.gd` (fort retranché), `village.gd`, `gens.gd`, `zones.gd`,
+`crise.gd`, `camp.gd`, `sauvegarde.gd` (règles) ; `corps.gd`, `dessin.gd`, `dessin_armee.gd`, `dessin_industrie.gd`, `hud.gd`, `ordres.gd`, `commandes.gd`, `fenetres.gd`, `passage.gd`, `arbre.gd`
+(écran). Modèles : `outils/blender/ages/age06_armee.py`. Essai : `outils/tests/test_armee6.gd`, en neuf parties (texte, formes, cadence, fort, appel, fusils, prise, fiches, reouvrir).
+
+Vérifié ici, sans carte graphique : la série entière, 4 924 contrôles réussis en 11 min 33 s ; un seul échouait, l'ancienne phrase de la fiche du château, mise à jour puis rejouée seule sans échec.
+70 défauts mis exprès dans des copies, tous vus, dont deux après avoir durci un contrôle et mieux choisi une faute. Des vues du fort, de la manufacture, des soldats, de la réserve, des pillards, de
+leur fort, d'un assaut et de l'écran regardées une à une.
+
+Pas vérifié : la fluidité sur le PC du propriétaire, et une partie jouée à la main du premier au dernier jour de l'âge. À surveiller : trente pillards et la réserve font une cinquantaine de
+combattants de plus à l'écran.
+
+Pas encore là, à l'Âge VI : la zone de bureaux, les équipes que l'on dirige (commissariat, caserne de pompiers, décharge) et le passage à l'Âge VII.

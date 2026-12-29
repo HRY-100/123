@@ -452,8 +452,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			var et := ", dont %d en armure" % fer if fer > 0 else ""
 			if d.canons > 0:
 				et += (", avec un canon" if d.canons == 1 else ", avec %d canons" % d.canons)
+			if d.get("fusils", 0) > 0:
+				et += " et %s" % _pluriel(d.fusils, "fusil")
 			if d.grand:
-				dire("Grand raid ! %d pillards arrivent %s%s.\nIls viennent abattre %s : défendez-le." % [d.nb, d.cote, et, camp.village.maison()], 9.0)
+				dire("Grand raid ! %d pillards arrivent %s%s.\nIls viennent abattre %s : défendez-l%s." % [d.nb, d.cote, et, camp.village.maison(), "a" if camp.village.maison().begins_with("la ") else "e"], 9.0)
 			else:
 				dire("Raid ! %d pillards arrivent %s%s.\nIls viennent %sprendre vos réserves." % [d.nb, d.cote, et, ("de leur fort " if camp.combat.repaire.pierre else "de leur repaire ") if d.repaire else ""], 7.0)
 		"canon" when d.has("x"):   # ceux des pillards
@@ -462,7 +464,13 @@ func evenement(quoi: String, d: Dictionary) -> void:
 		"chateau_tombe":
 			dire("%s est en ruine : ceux qui s'y abritaient sont dehors.\nClic droit sur ses murs avec des travailleurs pour finir de les rebâtir : rien n'est à repayer." % _maj(camp.village.chateaux.le_nom()), 10.0)
 			_montre = REFAIRE
-		"raid_fini" when not d.get("grand", false):   # « crise_finie » le dira
+		"reserve":   # au début d'un raid, à la suite de son annonce
+			var qui := "1 réserviste prend les armes et se range" if d.qui.size() == 1 else "%d réservistes prennent les armes et se rangent" % d.qui.size()
+			dire("%s%s devant le fort." % [_message_texte.text + "\n" if d.raid else "", qui], 9.0 if d.raid else 5.0)
+			_montre = REFAIRE
+		"reserve_rentre":
+			_montre = REFAIRE
+		"raid_fini" when not d.get("grand", false) or camp.village.crise.genre != "pillards":   # « crise_finie » le dira
 			dire(_fin_du_raid(d), 7.0)
 		"crise":
 			var c: Dictionary = Age4.CRISES[d.genre]
@@ -490,6 +498,10 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			_montre = REFAIRE
 		"repaire_refait":
 			var ici: String = camp.combat.du_cote(camp.combat.repaire.pos)
+			if camp.combat.repaire.retranche:
+				dire("Les pillards ont retranché leur fort, %s, et leurs gardes ont des fusils.\nSeuls la bombarde et le canon entament ces murs." % ici, 9.0)
+				_montre = REFAIRE
+				return
 			dire("Les pillards ont donné des bastions à leur fort, %s.\nSeuls la bombarde et le canon entament ces murs, trois fois moins vite que la pierre." % ici if camp.combat.repaire.bastion else "Les pillards ont rebâti leur repaire en pierre, %s.\nSeule la bombarde perce ces murs." % ici, 9.0)
 			_montre = REFAIRE
 		"mort":
@@ -557,6 +569,7 @@ func evenement(quoi: String, d: Dictionary) -> void:
 				note = "Pas de pétrole sur cette terre : un contrat %s le remplacera." % camp.village.a_la_halle() if nb == 0 else ("1 gisement de pétrole est marqué" if nb == 1 else "%d gisements de pétrole sont marqués" % nb) + " sur la carte."
 			if d.code in ["6A1", "6A2", "6A5"]:
 				_renommer()
+			_montre = REFAIRE   # la fiche ouverte montre ce que cela change
 			dire("Acquis : %s\n%s%s" % [Age2.EVOLUTIONS[d.code][0], Age2.EVOLUTIONS[d.code][4], "\n" + note if note != "" else ""], 6.0)
 		"caravane" when d.c.genre == "explorateur":
 			dire("L'explorateur part à la recherche d'une région et de son port.")
@@ -1065,10 +1078,10 @@ func _chose(o: Dictionary) -> void:
 		"pillard":
 			var qui = camp.combat.pillard(o.n)
 			titre = ("Garde du fort" if camp.combat.repaire.pierre else "Garde du repaire") if qui and qui.garde else (("Canonnier" if qui.canon else "Pillard") + (" en armure" if qui.armure else "") if qui else "Pillard")
-			ic = ("mousquet" if camp.combat.repaire.bastion else "arc") if qui and qui.garde else ("canon" if qui and qui.canon else ("armure" if qui and qui.armure else "massue"))
+			ic = (("fusil" if camp.combat.repaire.retranche else "mousquet") if camp.combat.repaire.bastion else "arc") if qui and qui.garde else ("canon" if qui and qui.canon else ("armure" if qui and qui.armure else "massue"))
 			detail = func() -> String:
 				var x = camp.combat.pillard(o.n)
-				return "%d points de vie sur %d%s\n%s" % [ceili(x.vie), int(x.plein()), "  ·  armure" if x.armure and x.garde else "", camp.combat.activite(x)] if x else ""
+				return "%d points de vie sur %d%s\n%s" % [ceili(x.vie), int(x.plein()), "  ·  fusil" if x.fusil else ("  ·  armure" if x.armure and x.garde else ""), camp.combat.activite(x)] if x else ""
 		_:
 			titre = Village.gisement(o.genre)[0]
 			ic = {"arbre": "bois", "baies": "baies", "pierre": Ordres.signe("pierre"), "poisson": "poisson", "viande": "viande"}[o.genre]
@@ -1090,6 +1103,8 @@ func _chose(o: Dictionary) -> void:
 		_contenu.add_child(_prix_des_villes())
 	if o.genre == "batiment" and camp.village.batiments[o.n].type == "chateau" and camp.village.batiments[o.n].fini:
 		_contenu.add_child(_cloche(camp.village.batiments[o.n]))
+		if camp.village.sait("6C2") and camp.village.chateaux.moderne():
+			_contenu.add_child(_reserve())
 	if o.genre in ["tente", "batiment"] and not camp.village.batiments[o.n].file.is_empty():
 		_contenu.add_child(_attente(camp.village.batiments[o.n]))
 
@@ -1161,13 +1176,34 @@ func _cloche(b: Dictionary) -> Control:
 	var r := Kit.rangee(8)
 	for x in [["Sonner l'alarme", "Tous ceux qui n'ont pas d'arme, à moins de %d m, courent s'y abriter.\nIls ressortent seuls à la fin du raid et reprennent leur travail." % int(Age4.CLOCHE), func():
 			if not camp.village.en_service(b):
-				dire("%s : %s." % ["La forteresse est inactive" if camp.village.chateaux.bastionne() else "Le château est inactif", camp.village.defaut(b)])
+				dire("%s est inacti%s : %s." % [_maj(camp.village.chateaux.le_nom()), "f" if not camp.village.chateaux.bastionne() or camp.village.chateaux.moderne() else "ve", camp.village.defaut(b)])
 				return
 			var n: int = camp.village.chateaux.sonner(b)
 			dire("%s s'abriter %s." % ["1 personne court" if n == 1 else "%d personnes courent" % n, camp.village.chateaux.au()] if n > 0 else (camp.village.chateaux.complet() if camp.village.chateaux.places(b) == 0 else "Personne à mettre à l'abri dans les environs."))],
 		["Faire sortir", "Chacun ressort et reprend son travail", func():
 			if camp.village.chateaux.sortir(b) == 0:
 				dire("Personne n'est à l'abri ici.")]]:
+		var bt := Kit.bouton(x[0], x[2], 190.0 * cadran.e, 36.0 * cadran.e)
+		bt.focus_mode = Control.FOCUS_NONE
+		bt.add_theme_font_size_override("font_size", roundi(15.0 * cadran.e))
+		bt.tooltip_text = x[1]
+		r.add_child(bt)
+	return r
+
+
+## La mobilisation : lever la réserve ou la renvoyer, et la laisser ou non se lever seule à chaque raid.
+func _reserve() -> Control:
+	var reserve = camp.village.reserve
+	var r := Kit.rangee(8)
+	for x in [["Renvoyer la réserve", "Chacun rend son fusil et reprend son travail", func(): reserve.renvoyer()] if not reserve.appeles().is_empty() else
+			["Lever la réserve", "Un habitant sur %d prend un fusil, le temps d'un raid.\nIls se rangent devant le fort, ou à son drapeau s'il en a un." % Age6.RESERVE, func():
+			if reserve.refuse() != "":
+				dire(reserve.refuse() + ".")
+			else:
+				reserve.lever(camp.village.monde.site)],
+		["À chaque raid : %s" % ("oui" if reserve.d_office else "non"), "Oui : la réserve se lève seule dès qu'un raid est annoncé.\nNon : elle attend votre ordre.", func():
+			reserve.d_office = not reserve.d_office
+			_montre = REFAIRE]]:
 		var bt := Kit.bouton(x[0], x[2], 190.0 * cadran.e, 36.0 * cadran.e)
 		bt.focus_mode = Control.FOCUS_NONE
 		bt.add_theme_font_size_override("font_size", roundi(15.0 * cadran.e))
@@ -1235,11 +1271,16 @@ func _grande() -> String:
 	return "\nGrande commande : production × 2, encore " + camp.village.zones.jours(ind.grande) if ind.grande > 0.0 else ""
 
 
+## Un habitant qui n'est pas à son ouvrage.
+static func _ailleurs(p) -> String:
+	return "est mobilisé" + ("e" if p.femme else "") if p.arme != "" else "donne un coup de main"
+
+
 ## Une fabrique : son maître, son équipe, ce qu'elle fait.
 func _etat_fabrique(b: Dictionary, p) -> String:
 	var v = camp.village
-	if p.prete > 0.0:
-		return "\nFermée : son maître donne un coup de main"
+	if p.absente():
+		return "\nFermée : son maître %s" % _ailleurs(p)
 	var n: int = camp.gens.occupes(b.n, "fabriquer")
 	return "\n%d sur %d au travail  ·  %s par jour\nChaque bien prend %s" % [n, v.par_atelier(b), _pluriel(roundi(v.industrie.par_jour(b, n)), "bien"), Ordres.prix_texte(v.matieres(b.type))] + _allure()
 
@@ -1253,7 +1294,7 @@ func _etat_logis(b: Dictionary) -> String:
 	var p = camp.gens.personne(b.habitant)
 	var clients: int = camp.village.commerce.clients.get(b.n, 0)
 	return "%s, %s  ·  %s sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), _pluriel(int(b.membres), "personne"), z.famille_max(b), z.dire_humeur(b)] \
-		+ (("\nFermée : son marchand donne un coup de main" if p.prete > 0.0 else "\n%s%s\n%s" % [_pluriel(clients, "client") if clients > 0 else "Aucun client à moins de %d m" % int(Age3.MARCHE_PRES),
+		+ (("\nFermée : son marchand %s" % _ailleurs(p) if p.absente() else "\n%s%s\n%s" % [_pluriel(clients, "client") if clients > 0 else "Aucun client à moins de %d m" % int(Age3.MARCHE_PRES),
 			", %d servis au plus" % Age4.CLIENTS if clients > Age4.CLIENTS else "", _ventes(camp.village.commerce.recette(b))]) if vend else "") + (_etat_fabrique(b, p) if b.type == "fabrique" else "")
 
 
@@ -1338,13 +1379,17 @@ func _etat_batiment(b: Dictionary) -> String:
 		"chateau":
 			var dedans: int = v.chateaux.abrites(b).size()
 			var viennent: int = v.chateaux.attendus(b).size() - dedans
-			return "%s : une volée toutes les %d s, jusqu'à %d m\nÀ l'abri : %s sur %d%s" % [_pluriel(v.chateaux.tireurs(b), "tireur"), int(Age4.VOLEE_S), int(Age4.REGION), _pluriel(dedans, "personne"), Age4.ABRI, ", %d en chemin" % viennent if viennent > 0 else ""]
+			var reserve := ""
+			if v.sait("6C2") and v.chateaux.moderne():
+				var leves: int = v.reserve.appeles().size()
+				reserve = "\nRéserve : %s" % ("%d sous les armes" % leves if leves > 0 else "%s à chaque alerte" % _pluriel(v.reserve.combien(), "habitant"))
+			return "%s : 1 volée %s, jusqu'à %d m\nÀ l'abri : %s sur %d%s" % [_pluriel(v.chateaux.tireurs(b), "tireur"), "par s" if v.chateaux.volee_s() == 1.0 else "en %d s" % int(v.chateaux.volee_s()), int(v.chateaux.region()), _pluriel(dedans, "personne"), Age4.ABRI, ", %d en chemin" % viennent if viennent > 0 else ""] + reserve
 		"arsenal", "manufacture_armes":
 			var l := []
-			for a in ["mousquetaire"] if b.type == "manufacture_armes" else ["bombarde", "canon"]:
+			for a in ["mousquetaire", "bombarde", "canon"].filter(func(x): return v.se_lance(x, b.type)):
 				var n: int = camp.gens.gens.filter(func(p): return p.arme == a).size()
 				if n > 0:
-					l.append(_pluriel(n, a))
+					l.append(_pluriel(n, str(v.nom(a)).to_lower().trim_suffix(" mobile")))
 			return ("  ·  ".join(l) if not l.is_empty() else v.infos(b).sert) + "\nClic droit sur la carte : là où %s iront" % ("elles" if v.age < 5 else "ils")
 		"chantier_naval":
 			if v.quai(b) == Vector2.INF:

@@ -146,7 +146,7 @@ const RESERVE := 1000
 const SOLDATS := {
 	"mousquetaire": {"nom": "Mousquetaire", "vie": 40, "degats": 12.0, "coup_s": 2.2, "portee": 1.3, "jet": "balle", "lieu": "manufacture_armes", "demande": "5E1", "prix": {"nourriture": 80, "pierre": 20, "or": 60}, "temps": 30.0, "allure": 1.0, "mur": 1.0, "rang": 3, "armure": 2.0, "icone": "mousquet",
 		"sert": "Deux fois les dégâts d'un arbalétrier ; comme lui, il perce les armures"},
-	"canon": {"nom": "Canon mobile", "vie": 120, "degats": 40.0, "coup_s": 5.0, "portee": 2.0, "jet": "boulet", "lieu": "arsenal", "demande": "5E2", "prix": {"bois": 150, "pierre": 150, "or": 200}, "temps": 75.0, "allure": 1.0, "mur": 5.0, "rang": 9, "siege": true, "perce": true, "icone": "canon",
+	"canon": {"nom": "Canon mobile", "vie": 120, "degats": 40.0, "coup_s": 5.0, "portee": 2.0, "jet": "boulet", "lieu": "arsenal", "demande": "5E2", "prix": {"bois": 150, "pierre": 150, "or": 200}, "temps": 75.0, "allure": 1.0, "mur": 5.0, "rang": 9, "siege": true, "perce": true, "raye": "6E2", "icone": "canon",
 		"sert": "La force d'une bombarde, à l'allure d'un marcheur. Il ne vise que les murs"},
 }
 const BASTION := 3.0                   # Fortification bastionnée : un boulet y fait … fois moins de dégâts

@@ -32,6 +32,7 @@ const ESSAIS := {
 	"test_ville5": ["donnees", "fer", "ateliers", "mers", "tresor", "immeubles", "menus", "sauver"],
 	"test_armee4": ["donnees", "former", "armure", "fort", "bombarde", "chateau", "ecran", "sauver"],
 	"test_armee5": ["papiers", "ateliers", "mousquet", "bastions", "siege", "canons", "vue", "reprendre"],
+	"test_armee6": ["texte", "formes", "cadence", "fort", "appel", "fusils", "prise", "fiches", "reouvrir"],
 	"test_industrie": ["papiers", "ouverture", "equipe", "matieres", "commande", "fiches", "retour"],
 	"test_bourse": ["tableau", "signer", "livrer", "repartir", "bourse", "rouvrir"],
 	"test_paysans": ["calcul", "depart", "retenus", "annonces", "reserve", "suite"],

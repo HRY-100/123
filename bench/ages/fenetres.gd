@@ -14,9 +14,10 @@ const GARDE := ["Combattants : clic droit sur le sol", "Aller garder cet endroit
 const RAMENER := ["Clic droit, le bâtiment qui forme les soldats choisi", "Là où ils iront"]
 const CHATEAU := ["Clic droit sur le château fort", "S'y abriter ; clic gauche pour sonner l'alarme ou faire sortir tout le monde"]
 const CANONS := ["Canons des pillards", "Ils bombardent le château de plus loin que ses tirs : clic droit sur un canonnier pour l'attaquer. En ruine, il se finit comme un chantier, sans repayer"]
+const RESERVE := ["La réserve", "Avec les Fortifications et réserve, un habitant sur 20 prend un fusil quand un raid arrive, puis rentre chez lui ; choisir le fort pour la lever, la renvoyer ou l'empêcher de se lever seule"]
 const ARMEE := ["L'armée", [["Formation, puis Ligne, Colonne ou Carré", "Ranger les combattants choisis (B, puis une lettre) ; elle compte à partir de 5, serrés"],
 	["Clic droit sur le repaire des pillards", "L'assaillir : ouvrir une brèche, puis abattre la maison du chef. Les raids cessent alors"],
-	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort. Contre la pierre, il faut une bombarde"], RAMENER, CHATEAU, CANONS]]
+	["Clic droit sur une longueur de son enceinte", "Frapper là ; une machine de siège y frappe 5 fois plus fort. Contre la pierre, il faut une bombarde"], RAMENER, CHATEAU, CANONS, RESERVE]]
 const ZONES := ["Les zones", [["V, ou Zones, puis clic gauche et glisser", "Tracer une zone le long d'une route ; elle se paie au tracé, puis ses bâtiments poussent seuls"],
 	["Travailleurs choisis, clic droit dans une zone", "S'y installer, un par bâtiment vide : chacun vit de son métier et ne se dirige plus (Ctrl : y aller seulement)"],
 	["Clic droit sur un bâtiment vide", "S'y installer : sans personne, il ne sert à rien"], ["Travailleurs sans ouvrage depuis une minute", "Ils s'installent d'eux-mêmes, s'il en reste plus de 8 à diriger"], ["Clic sur un habitant installé", "Voir sa famille, son métier, son humeur"], ["Clic sur le sol d'une zone", "Voir ses maisons, ce qui va encore y pousser et ses habitants"],
@@ -79,7 +80,7 @@ static func dire_age(t: String) -> String:
 		for m in [["Au bâtiment administratif", "À l'hôtel de ville"], ["au bâtiment administratif", "à l'hôtel de ville"], ["e bâtiment administratif", "'hôtel de ville"], ["Grande Halle", "Bourse"], ["le grenier", "la Ferme royale"], ["il faut une bombarde", "il faut une bombarde ou un canon mobile"], ["le château fort", "le château fort ou la forteresse"]]:
 			t = t.replace(m[0], m[1])
 	if Kit.age > 5:
-		for m in [["l'hôtel de ville", "la préfecture"], ["L'hôtel de ville", "La préfecture"], ["de la Bourse", "du Grand magasin"], ["la Bourse", "le Grand magasin"], ["Bourse", "Grand magasin"], ["la Ferme royale", "la Halle aux grains"], ["À l'Âge V, des", "Des"],
+		for m in [["l'hôtel de ville", "la préfecture"], ["L'hôtel de ville", "La préfecture"], ["de la Bourse", "du Grand magasin"], ["la Bourse", "le Grand magasin"], ["Bourse", "Grand magasin"], ["la Ferme royale", "la Halle aux grains"], ["À l'Âge V, des", "Des"], ["le château fort ou la forteresse", "le château fort ou le fort moderne"], ["bombardent le château de plus loin que ses tirs", "bombardent la forteresse de plus loin que ses tirs, mais un fort moderne les atteint"],
 				["la Manufacture royale", "la Manufacture royale ou l'usine sidérurgique"], ["la réserve de bois et de fer que les fabriques vous laissent", "la réserve que les fabriques et les machines vous laissent"], ["du bois, du fer ou du charbon", "du charbon, du fer ou du pétrole"]]:
 			t = t.replace(m[0], m[1])
 	return t
@@ -107,7 +108,7 @@ class Aide extends Fenetre:
 				continue
 			corps.add_child(Kit.titre(22, Textes.dire_age(s[0]), Kit.LIMBE))
 			for l in s[1]:
-				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE] or Kit.age < 5 and l == CANONS:
+				if Kit.age == 1 and l in [PALISSADE, CHARIOT, BATEAU, PILLARD, GARDE] or Kit.age < 5 and l == CANONS or Kit.age < 6 and l == RESERVE:
 					continue
 				var r := Kit.rangee(24)
 				var a := Kit.texte(22, Textes.dire_age(l[0]), Kit.TEXTE, true)

@@ -111,7 +111,7 @@ func _papiers() -> void:
 	check("la réserve gardée : trois choix, le milieu au départ", Age5.RESERVES == [300, 1000, 3000] and Age5.RESERVE == Age5.RESERVES[1])
 	# La fumée sort bien des cheminées.
 	check("les cheminées de chaque forme sont connues", Fumee.CHEMINEES.keys() == [info.modele, info.modele + "_B", "age_06/AGE06_FABRIQUE", "age_06/AGE06_FABRIQUE_B",
-			"age_06/AGE06_MINE", "age_06/AGE06_CENTRALE", "age_06/AGE06_USINE_MECANIQUE", "age_06/AGE06_USINE_SIDERURGIQUE", "age_06/AGE06_PUITS"], str(Fumee.CHEMINEES.keys()))
+			"age_06/AGE06_MINE", "age_06/AGE06_CENTRALE", "age_06/AGE06_USINE_MECANIQUE", "age_06/AGE06_MANUFACTURE_ARMES", "age_06/AGE06_USINE_SIDERURGIQUE", "age_06/AGE06_PUITS"], str(Fumee.CHEMINEES.keys()))
 	for nom in Fumee.CHEMINEES:
 		var m := _maille_de(load(Dessin._chemin(nom)).instantiate())
 		var sommets := PackedVector3Array()
@@ -533,7 +533,7 @@ func _retour() -> void:
 	check("de quoi garder : deux fabriques, leurs ouvriers, une Grande commande, des biens faits", avant.fabriques.size() == 2 and avant.industrie[0] > 0 and ind.faits[-1] > 10 and avant.metiers.filter(func(x): return not x.is_empty() and "Ouvri" in x[1]).size() == 4, str(avant).left(500))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 22, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 23, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_tenir()

@@ -353,7 +353,7 @@ func venir(arme := ""):
 
 ## Quelques soldats de chaque sorte que l'âge sait former à la main.
 func armer(n := SOLDATS) -> void:
-	var sortes := Age2.COMBATTANTS.keys().filter(func(a): return not a in Age4.SIEGE and (Age2.COMBATTANTS[a].demande == "" or v.sait(Age2.COMBATTANTS[a].demande)))
+	var sortes := Age2.COMBATTANTS.keys().filter(func(a): return a != "reserviste" and not a in Age4.SIEGE and (Age2.COMBATTANTS[a].demande == "" or v.sait(Age2.COMBATTANTS[a].demande)))
 	sortes = sortes.slice(-3)           # les derniers venus
 	for i in n - gens.combattants().size() if not sortes.is_empty() else 0:
 		venir(sortes[i % sortes.size()])

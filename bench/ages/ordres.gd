@@ -319,8 +319,8 @@ func _refaire(cle: String) -> void:
 				_recherche(b, code, _en_deux(Age2.EVOLUTIONS[code][0]), int(b.type == "marche"))
 	for code in Age2.COMMANDES if camp.village.age > 1 else {}:
 		# « 5B1 » : rien des âges à venir n'est proposé
-		if Age2.COMMANDES[code].lieu == b.type and code != "famille" and int(str(Age2.COMMANDES[code].demande).left(1)) <= camp.village.age:
-			_recherche(b, code, Age2.COMMANDES[code].court, int(b.type == "marche"))
+		if camp.village.se_lance(code, b.type) and code != "famille" and int(str(Age2.COMMANDES[code].demande).left(1)) <= camp.village.age:
+			_recherche(b, code, camp.village.commande(code).court, int(b.type == "marche"))
 	if camp.village.age > 2:
 		var est_halle: bool = b.get("halle", false)
 		for p in Age3.POUVOIRS:
@@ -657,7 +657,7 @@ func _etat(b: Dictionary, quoi: String) -> String:
 
 ## Ce que frappe un combattant, avec les évolutions acquises : « 5 dégâts toutes les 1,2 s, au contact »
 static func coups(a: Dictionary, village) -> String:
-	return "%s dégâts toutes les %s s, %s" % [_decimal(a.degats * village.degats()), _decimal(a.coup_s), "au contact" if a.portee == 0.0 else "jusqu'à %d m" % roundi(a.portee * village.portee())]
+	return "%s dégâts toutes les %s s, %s" % [_decimal(a.degats * village.degats()), _decimal(village.coup_s(a)), "au contact" if a.portee == 0.0 else "jusqu'à %d m" % roundi(village.portee_de(a))]
 
 
 static func _decimal(x: float) -> String:
@@ -679,7 +679,7 @@ func _aide(b: Dictionary, quoi: String) -> String:
 			for x in camp.village.crise.preparatifs():
 				t += "\n%s %s : %s" % ["✓" if x[2] else "·", Age4.CRISES[x[0]].nom, x[1]]
 	else:
-		var sert: String = Age2.COMMANDES[quoi].sert if Age2.COMMANDES.has(quoi) else Age2.EVOLUTIONS[quoi][4]
+		var sert: String = camp.village.commande(quoi).sert if Age2.COMMANDES.has(quoi) else Age2.EVOLUTIONS[quoi][4]
 		if Village.note(quoi) != "":
 			sert += "\n" + Village.note(quoi)
 		if quoi.begins_with("caravane>"):

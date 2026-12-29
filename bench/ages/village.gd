@@ -22,6 +22,7 @@ const Crise := preload("res://bench/ages/crise.gd")
 const Rues := preload("res://bench/ages/rues.gd")
 const Commerce := preload("res://bench/ages/commerce.gd")
 const Contrats := preload("res://bench/ages/contrats.gd")
+const Reserve := preload("res://bench/ages/reserve.gd")
 const Chateau := preload("res://bench/ages/chateau.gd")
 const Royaume := preload("res://bench/ages/royaume.gd")
 const Industrie := preload("res://bench/ages/industrie.gd")
@@ -47,6 +48,7 @@ var monde: Monde:
 		crise.village = self
 		rues.village = self
 		chateaux.village = self
+		reserve.village = self
 		commerce.village = self
 		contrats.village = self
 		royaume.village = self
@@ -61,6 +63,7 @@ var zones := Zones.new()
 var crise := Crise.new()
 var rues := Rues.new()
 var chateaux := Chateau.new()
+var reserve := Reserve.new()
 var royaume := Royaume.new()
 var industrie := Industrie.new()
 var vapeur := Vapeur.new()
@@ -469,7 +472,7 @@ func nom(x: String) -> String:
 	if x == Age2.PASSAGE:
 		return "Passage à l'" + str(SUIVANT.get(age, "âge suivant"))
 	if Age2.COMMANDES.has(x):
-		return Age2.COMMANDES[x].nom
+		return commande(x).nom
 	return Age2.EVOLUTIONS[x][0] if Age2.EVOLUTIONS.has(x) else forme(x).nom
 
 
@@ -477,8 +480,19 @@ func icone(x: String) -> String:
 	if x == Age2.PASSAGE:
 		return "evolutions"
 	if Age2.COMMANDES.has(x):
-		return Age2.COMMANDES[x].icone
+		return commande(x).icone
 	return Age2.EVOLUTIONS[x][5] if Age2.EVOLUTIONS.has(x) else forme(x).icone
+
+
+## Ce que l'on peut lancer dans un bâtiment, tel que l'âge en cours le nomme : un soldat change d'uniforme.
+func commande(quoi: String) -> Dictionary:
+	var d: Dictionary = Age2.COMMANDES.get(quoi, Age2.COMBATTANTS.get(quoi, {}))
+	return d.merged(Age6.TENUES[quoi], true) if age >= 6 and Age6.TENUES.has(quoi) else d
+
+
+## Cela se lance dans ce type de bâtiment. À l'Âge VI, la manufacture d'armes fait aussi les canons.
+func se_lance(quoi: String, type: String) -> bool:
+	return Age2.COMMANDES[quoi].lieu == type or (quoi == "canon" and type == "manufacture_armes" and clefs(Age6.FORMES[type]).all(sait) and age >= 6)
 
 
 ## Prix d'une recherche, d'une arrivée, d'un bateau, d'un chariot ou d'un échange.
@@ -1120,6 +1134,16 @@ func vie_max(p = null) -> int:
 ## Ce que retire une lance ou une flèche.
 func degats() -> float:
 	return Age2.DEGATS if sait("2E2") else 1.0
+
+
+## Secondes entre deux coups de cette arme : les fusils et les mousquets tirent deux fois plus vite avec les Armes à répétition.
+func coup_s(a: Dictionary) -> float:
+	return float(a.coup_s) / (Age6.CADENCE if a.get("jet", "") == "balle" and sait("6E1") else 1.0)
+
+
+## Portée de cette arme (m) ; un canon rayé tire plus loin.
+func portee_de(a: Dictionary) -> float:
+	return float(a.portee) * portee() * (Age6.RAYURE if sait(a.get("raye", "")) else 1.0)
 
 
 func portee() -> float:
@@ -1809,7 +1833,7 @@ func _passer() -> void:
 	gens.generations()
 	if age == 3:
 		gens.combat.repaire.installer()
-	if age in [4, 5]:
+	if age in [4, 5, 6]:
 		gens.combat.repaire.fortifier()
 	if age >= 4:
 		rues.commencer()
@@ -1827,7 +1851,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(), "vapeur": vapeur.ecrire(),
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(), "vapeur": vapeur.ecrire(), "reserve": reserve.ecrire(),
 		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 
@@ -1845,6 +1869,7 @@ func lire(d: Dictionary) -> void:
 	industrie.lire(d.get("industrie", {}))   # absente avant la version 19
 	contrats.lire(d.get("contrats", {}))   # absents avant la version 20
 	vapeur.lire(d.get("vapeur", {}))   # absente avant la version 22
+	reserve.lire(d.get("reserve", {}))   # absente avant la version 23
 	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	routes.lire_ponts(d.get("ponts", []))
 	for c in d.acquis:

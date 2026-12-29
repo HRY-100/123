@@ -32,7 +32,7 @@ func montrer() -> void:
 	var refaits: Array = Age6.FORMES.keys().filter(func(x): return v.forme(x).modele == Age6.FORMES[x].modele) if v.age > 5 else []   # et pour l'Âge VI
 	if v.age > 5:
 		_age(6, "Âge VI · ", Age6.BRANCHES, Age6.EVOS.keys(), refaits + Age6.BATS.keys())
-		corps.add_child(Kit.texte(20, "La zone de bureaux, l'armée de l'Âge VI et les équipes que l'on dirigera (pompiers, police, déchets) ne sont pas encore dans le jeu.", Kit.DISCRET, true))
+		corps.add_child(Kit.texte(20, "La zone de bureaux et les équipes que l'on dirigera (pompiers, police, déchets) ne sont pas encore dans le jeu.", Kit.DISCRET, true))
 	if v.age > 4:
 		_age(5, "Âge V · ", Age5.BRANCHES, Age5.EVOS.keys(), derniers + Age5.BATS.keys())
 	if v.age > 3:

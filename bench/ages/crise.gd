@@ -118,9 +118,10 @@ func _assieger(dt: float) -> void:
 		reste = Age.JOUR * Age4.ALERTE_J   # aucun chemin pour eux en ce moment : ils réessaient
 
 
-## Le grand raid est fini.
+## Le grand raid est fini ; l'environnement de test en lance aussi hors de toute crise.
 func raid_fini() -> void:
-	_finir(not tombe)
+	if genre == "pillards":
+		_finir(not tombe)
 
 
 func _finir(gagnee: bool) -> void:

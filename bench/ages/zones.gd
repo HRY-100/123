@@ -748,10 +748,10 @@ func relever() -> void:
 	_relais = _marches + village.actifs("bourg") + village.actifs("domaine")
 
 
-## Quelqu'un tient cette boutique ou cette fabrique : ni mort, ni parti donner un coup de main.
+## Quelqu'un tient cette boutique ou cette fabrique : ni mort, ni parti donner un coup de main ou dans la réserve.
 func _tenue(b: Dictionary) -> bool:
 	var p = village.gens.personne(b.habitant) if b.habitant > 0 else null
-	return p != null and p.prete == 0.0
+	return p != null and not p.absente()
 
 
 func boutiques() -> Array:
@@ -954,7 +954,7 @@ func liberer(compter := true) -> bool:
 	var monde: Monde = village.monde
 	var mieux := []                    # [distance, qui, où]
 	for p in village.gens.gens:
-		if p.habitant == 0 or p.prete > 0.0 or p.charge > 0 or maison(p).champ == 0:   # il rentre d'abord sa récolte
+		if p.habitant == 0 or p.absente() or p.charge > 0 or maison(p).champ == 0:   # il rentre d'abord sa récolte
 			continue
 		for b in _attendent(recente()):
 			var d: float = maison(p).pos.distance_to(b.pos)

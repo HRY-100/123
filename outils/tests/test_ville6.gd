@@ -7,8 +7,7 @@ extends "res://outils/tests/test_age6.gd"
 
 const Voie := preload("res://bench/ages/dessin_vapeur.gd")
 const VapeurR := preload("res://bench/ages/vapeur.gd")
-const PLUS_TARD := ["C2", "E1", "E2"]   # l'armée de l'âge : une autre étape
-const BATS_PLUS_TARD := ["Commissariat", "Caserne de pompiers", "Décharge", "Fort moderne", "Manufacture d'armes"]
+const BATS_PLUS_TARD := ["Commissariat", "Caserne de pompiers", "Décharge"]   # les équipes que l'on dirigera : une autre étape
 
 var va                     # vapeur.gd
 
@@ -96,26 +95,26 @@ func _donnees() -> void:
 		elif l.begins_with("| ") and e.size() == 4 and e[0] != "Bâtiment":
 			bats[e[0]] = e
 	check("14 évolutions et 15 bâtiments dans le document", evos.size() == 14 and bats.size() == 15, "%d, %d" % [evos.size(), bats.size()])
-	check("les onze civiles y sont, et pas une de plus", Age6.EVOS.size() == 11 and evos.keys().all(func(x): return Age6.EVOS.has("6" + x) != (x in PLUS_TARD)), str(Age6.EVOS.keys()))
+	check("les quatorze y sont, et pas une de plus", Age6.EVOS.size() == 14 and evos.keys().all(func(x): return Age6.EVOS.has("6" + x)), str(Age6.EVOS.keys()))
 	var nom_ := func(type: String) -> String: return Age6.FORMES.get(type, {}).get("nom", Age6.BATS.get(type, {}).get("nom", ""))
 	var faux := []
 	for code in Age6.EVOS:
 		var e: Array = Age6.EVOS[code]
 		var d: Array = evos.get(code.substr(1), ["", "", "", "", "", "", ""])
-		var demande := ", ".join(e[2].map(func(x): return x.substr(1)))
+		var demande := ", ".join(e[2].map(func(x): return x.substr(1) if x.begins_with("6") else "%s (Âge V)" % Age5.EVOS[x][0]))
 		if d[1] != e[0] or d[2] != nom_.call(e[1]) or d[3] != ("rien" if demande == "" else demande) or d[4] != e[3] or d[5] != e[4]:
 			faux.append([code, d, e])
 	check("chaque évolution : nom, lieu, demande, taille, effet", faux.is_empty(), str(faux))
 	faux = []
-	for type in ["tente", "echoppe"] + Age6.BATS.keys():
+	for type in ["tente", "echoppe", "chateau", "manufacture_armes"] + Age6.BATS.keys():
 		var b: Dictionary = Age6.FORMES.get(type, Age6.BATS.get(type, {}))
 		var d: Array = bats.get(b.nom, ["", "", "", ""])
-		var demande := " + ".join((Village.clefs(b) if Age6.FORMES.has(type) else b.demande).map(func(x): return Age6.BATS[x].nom if Age6.BATS.has(x) else x.substr(1)))
+		var demande := " + ".join((Village.clefs(b).filter(func(x): return x.begins_with("6") or Age6.BATS.has(x)) if Age6.FORMES.has(type) else b.demande).map(func(x): return Age6.BATS[x].nom if Age6.BATS.has(x) else x.substr(1)))
 		var sert: String = "Un haut fourneau qui fait la fonte, puis l'acier avec la Sidérurgie" if type == "echoppe" else d[3]
 		if d[2] != ("rien" if demande == "" else demande) or not b.sert.begins_with(sert) or (d[1] == "neuf") != Age6.BATS.has(type):
 			faux.append([type, d, demande])
 	check("chaque bâtiment : nom, demande, usage, neuf ou non", faux.is_empty(), str(faux))
-	check("seuls manquent l'armée, la police, les pompiers et les déchets, pour plus tard", bats.keys().filter(func(n): return not (Age6.FORMES.values() + Age6.BATS.values()).any(func(b): return b.nom == n)) == BATS_PLUS_TARD, str(bats.keys()))
+	check("seuls manquent la police, les pompiers et les déchets, pour plus tard", bats.keys().filter(func(n): return not (Age6.FORMES.values() + Age6.BATS.values()).any(func(b): return b.nom == n)) == BATS_PLUS_TARD, str(bats.keys()))
 	check("une unité : 500 pièces et 250 fer ; petite, moyenne et grande en comptent 1, 2 et 4", six.contains("**Unité de coût :** 500 pièces + 250 fer.") and Age6.prix_evo("6A1") == {"or": 2000, "pierre": 1000} and Age6.prix_evo("6D1") == {"or": 1000, "pierre": 500})
 	check("un prix et un temps pour chaque bâtiment, sans charbon", Age6.BATS.values().all(func(b): return b.bois == 0 and b.pierre > 0 and b.temps > 0.0 and b.demi >= b.barre))
 	var menu: Array = Age6.MENU.reduce(func(l, p): return l + p[1], [])
@@ -663,14 +662,14 @@ func _menus() -> void:
 	await touche(KEY_T)
 	await images(4)
 	var cartes: Array = c.hud.arbre.find_children("*", "PanelContainer", true, false).filter(func(p): return p.has_meta("nom"))
-	check("l'arbre commence par les onze évolutions de l'Âge VI, toutes acquises", cartes.slice(0, 11).all(func(p): return Age6.EVOS.values().any(func(e): return e[0] == p.get_meta("nom")) and p.get_meta("etat") == "acquis"), str(cartes.slice(0, 11).map(func(p): return [p.get_meta("nom"), p.get_meta("etat")])))
-	check("puis ses douze bâtiments", cartes.slice(11, 23).map(func(p): return p.get_meta("nom")) == Age6.FORMES.values().map(func(f): return f.nom) + Age6.BATS.values().map(func(f): return f.nom), str(cartes.slice(11, 24).map(func(p): return p.get_meta("nom"))))
-	check("il dit ce qui n'y est pas encore", "La zone de bureaux, l'armée de l'Âge VI et les équipes" in textes(c.hud.arbre))
+	check("l'arbre commence par les quatorze évolutions de l'Âge VI, toutes acquises", cartes.slice(0, 14).all(func(p): return Age6.EVOS.values().any(func(e): return e[0] == p.get_meta("nom")) and p.get_meta("etat") == "acquis"), str(cartes.slice(0, 14).map(func(p): return [p.get_meta("nom"), p.get_meta("etat")])))
+	check("puis ses quatorze bâtiments", Age6.FORMES.size() + Age6.BATS.size() == 14 and cartes.slice(14, 28).map(func(p): return p.get_meta("nom")) == Age6.FORMES.values().map(func(f): return f.nom) + Age6.BATS.values().map(func(f): return f.nom), str(cartes.slice(14, 29).map(func(p): return p.get_meta("nom"))))
+	check("il dit ce qui n'y est pas encore", "La zone de bureaux et les équipes que l'on dirigera (pompiers, police, déchets) ne sont pas encore" in textes(c.hud.arbre))
 	await touche(KEY_ESCAPE)
 	c.gestion.ouvrir("evolutions")
 	await images(4)
 	var volet := str(c.gestion.detail())
-	check("Gestion : les évolutions des six âges, sur 87", ["acquises sur 87", "Âge VI, par branche", "Âge V, par branche", "Âge I, par branche"].all(func(m): return m in volet), volet.left(300))
+	check("Gestion : les évolutions des six âges, sur 90", ["acquises sur 90", "Âge VI, par branche", "Âge V, par branche", "Âge I, par branche"].all(func(m): return m in volet), volet.left(300))
 	c.gestion.choisir("bois")
 	await images(3)
 	volet = str(c.gestion.detail())
@@ -716,7 +715,7 @@ func _sauver() -> void:
 	check("de quoi garder : un train en route, un camion, une voie, du charbon brûlé, des gens formés", avant.convois.any(func(x): return x[1] == "train" and x[2] == "part") and avant.convois.any(func(x): return x[1] == "camion") and avant.voies.size() == 1 and va.brules[-1] > 0 and va.formes() > 0 and "Usine sidérurgique" in avant.noms, str(avant).left(500))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == 22 and d.village.has("vapeur"))
+	check("version du jour", int(d.version) == 23 and d.village.has("vapeur"))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_reprendre()

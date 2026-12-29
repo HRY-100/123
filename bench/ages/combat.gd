@@ -1,7 +1,8 @@
 extends RefCounted
 ## Combats du village, dès l'Âge II : les raids, les pillards, les coups et ce que l'on jette ; à l'Âge III, les
 ## formations. Le repaire d'où viennent alors les raids est dans repaire.gd. Les pillards viennent pour les
-## réserves : à l'Âge IV, un sur trois porte une armure ; à l'Âge V, ils amènent des canons, qui visent le château. Chacun
+## réserves : à l'Âge IV, un sur trois porte une armure ; à l'Âge V, ils amènent des canons, qui visent le château ; à l'Âge
+## VI, ils viennent plus nombreux et un sur deux a un fusil. Chacun
 ## emporte ce qu'il peut, puis repart ; ils ne frappent que ceux qui les combattent, et la palissade si elle leur barre la
 ## route. Sans affichage. Nombres validés le 26 décembre 2026.
 
@@ -11,6 +12,7 @@ const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 
 const PREMIER := 4.0          # jours entre l'entrée dans l'Âge II et le premier raid
@@ -65,6 +67,7 @@ class Pillard extends RefCounted:
 	var sortie := Vector2.ZERO
 	var armure := false                 # Âge IV : deux fois plus dur à abattre
 	var canon := false                  # Âge V : il en sert un
+	var fusil := false                  # Âge VI : il tire sur qui le combat
 
 	func plein() -> float:
 		return VIE * (Age4.ARMURE if armure else 1.0)
@@ -153,7 +156,7 @@ func attaquer(grand := 0) -> bool:
 	var z := monde.morceau(devant)
 	var murs := _murs().keys()
 	@warning_ignore("integer_division")
-	var nb := grand if grand > 0 else roundi(clampi(NOMBRE + raids, NOMBRE, mini(NOMBRE_MAX, maxi(NOMBRE, village.a_loger() / PAR_PILLARD))) * force)
+	var nb := grand if grand > 0 else roundi(clampi(NOMBRE + raids, NOMBRE, mini(nombre_max(), maxi(NOMBRE, village.a_loger() / PAR_PILLARD))) * force)
 	if repaire.debout():
 		var q := repaire.devant()
 		if monde.zone(q) == z or (not murs.is_empty() and not monde.percer(monde.maille(q), devant, murs).is_empty()):
@@ -175,6 +178,11 @@ func attaquer(grand := 0) -> bool:
 	return false
 
 
+## Pillards d'un raid, au plus, avant que la difficulté ne les compte.
+func nombre_max() -> int:
+	return NOMBRE_MAX if village.age < 6 else Age6.RAID_MAX
+
+
 func _arriver(q: Vector2, nb: int, grand := false) -> void:
 	var z := monde.zone(q)
 	for k in nb:
@@ -189,10 +197,12 @@ func _arriver(q: Vector2, nb: int, grand := false) -> void:
 		if village.age >= 4 and k % Age4.EN_ARMURE == Age4.EN_ARMURE - 1:
 			x.armer()
 		x.canon = k < canons(nb)
+		x.fusil = village.age >= 6 and not x.canon and k % Age6.FUSIL_POUR == Age6.FUSIL_POUR - 1
 		pillards.append(x)
 	bilan = {"nb": nb, "tues": 0, "partis": 0, "morts": 0, "perdu": {}, "grand": grand}
-	_dire("raid", {"nb": nb, "canons": canons(nb), "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant(), "grand": grand})
+	_dire("raid", {"nb": nb, "canons": canons(nb), "fusils": pillards.filter(func(x): return x.fusil and not x.garde).size(), "cote": cote(q), "pos": q, "repaire": repaire.debout() and q == repaire.devant(), "grand": grand})
 	village.cite.secourir()
+	village.reserve.alerter(q)
 
 
 ## Combien de canons un raid de tant de pillards amène.
@@ -220,6 +230,7 @@ func _finir() -> void:
 		m.erase("pv")
 	village.cite.raccompagner()
 	village.chateaux.fin_d_alerte()
+	village.reserve.renvoyer()
 	_dire("raid_fini", b)
 	if b.get("grand", false):
 		village.crise.raid_fini()
@@ -338,13 +349,15 @@ func _partir(x: Pillard) -> void:
 	x.pas = x.chemin.size()
 
 
-## Il combat celui qui l'a touché, ou le combattant qui l'approche. Faux s'il n'a personne devant lui.
+## Il combat celui qui l'a touché, ou le combattant qui l'approche : d'un peu plus loin s'il a un fusil. Faux s'il n'a
+## personne devant lui.
 func _se_battre(x: Pillard, dt: float) -> bool:
 	var p = gens.personne(x.cible)
-	if p == null or p.bateau > 0 or p.dedans() or p.pos.distance_to(x.pos) > RENDRE + 2.0 or not monde.vue_libre(x.pos, p.pos):
+	var loin := Age6.FUSIL_PORTEE if x.fusil else PRES
+	if p == null or p.bateau > 0 or p.dedans() or p.pos.distance_to(x.pos) > maxf(RENDRE, loin) + 2.0 or not monde.vue_libre(x.pos, p.pos):
 		x.cible = 0
 		p = null
-		var dmin := PRES
+		var dmin := loin
 		for q in gens.gens:
 			if q.arme != "" and q.bateau == 0 and q.pos.distance_to(x.pos) < dmin and monde.vue_libre(x.pos, q.pos):
 				dmin = q.pos.distance_to(x.pos)
@@ -355,6 +368,13 @@ func _se_battre(x: Pillard, dt: float) -> bool:
 		x.temps = 0.0
 	x.refaire = 0.0   # ensuite, il refera son chemin
 	_regarder(x, p.pos, dt)
+	if x.fusil and p.pos.distance_to(x.pos) > CONTACT and p.pos.distance_to(x.pos) <= loin:
+		x.fait = "tire"
+		x.temps += dt
+		if x.temps >= Age6.FUSIL_S:
+			x.temps -= Age6.FUSIL_S
+			tirer({"de": x.pos, "p": p.n, "t": 0.0, "duree": maxf(0.2, x.pos.distance_to(p.pos) / TIR_VITE), "objet": "balle", "degats": DEGATS * Age6.FUSIL, "par": x.n})
+		return true
 	if p.pos.distance_to(x.pos) > CONTACT:
 		x.fait = "marche"
 		x.pos = x.pos.move_toward(p.pos, minf(VITESSE * dt, p.pos.distance_to(x.pos) - CONTACT * 0.8))
@@ -557,7 +577,12 @@ func elan(p) -> float:
 
 ## Portée de cette personne ; 0 : elle frappe au contact.
 func portee(p) -> float:
-	return float(arme(p).portee) * village.portee()
+	return village.portee_de(arme(p))
+
+
+## Secondes entre deux coups de cette personne.
+func coup_s(p) -> float:
+	return village.coup_s(arme(p))
 
 
 ## Le pillard le plus proche de ce point, à moins de r ; rien sinon.
@@ -592,13 +617,14 @@ func combattre(p, dt: float) -> void:
 	p.ordre.pos = x.pos
 	var a := arme(p)
 	var loin := portee(p)
+	var entre := coup_s(p)
 	var d: float = p.pos.distance_to(x.pos)
 	if d <= maxf(loin, CONTACT):
 		p.chemin.clear()
 		gens._regarder(p, x.pos, dt)
 		p.temps += dt
-		if p.temps >= float(a.coup_s):
-			p.temps -= float(a.coup_s)
+		if p.temps >= entre:
+			p.temps -= entre
 			var n: float = float(a.degats) * village.degats() * elan(p) * contre(a, x)
 			if loin > 0.0:
 				tirer({"de": p.pos, "n": x.n, "t": 0.0, "duree": maxf(0.2, d / TIR_VITE), "objet": a.jet, "degats": n, "par": p.n})
@@ -606,7 +632,7 @@ func combattre(p, dt: float) -> void:
 				_dire("coup", {"pos": x.pos})
 				toucher(x, n, p)
 		return
-	p.temps = float(a.coup_s) * 0.6   # arrivé à portée, le premier coup part presque aussitôt
+	p.temps = entre * 0.6   # arrivé à portée, le premier coup part presque aussitôt
 	p.refaire -= dt
 	if p.refaire <= 0.0 or p.pas >= p.chemin.size():
 		p.refaire = 0.5
@@ -650,7 +676,7 @@ func toucher(x: Pillard, n: float, p) -> void:
 		for r in x.butin:
 			village.garder(r, x.butin[r])
 		_dire("pillard_tombe", {"x": x, "p": p})
-	elif p != null and x.etat != "part" and gens.personne(x.cible) == null and p.pos.distance_to(x.pos) < RENDRE:
+	elif p != null and x.etat != "part" and gens.personne(x.cible) == null and p.pos.distance_to(x.pos) < (Age6.FUSIL_PORTEE if x.fusil else RENDRE):
 		x.cible = p.n
 
 
@@ -745,7 +771,7 @@ func activite(x: Pillard) -> String:
 func ecrire() -> Dictionary:
 	var l := []
 	for x in pillards:
-		l.append({"garde": x.garde, "poste": [x.poste.x, x.poste.y], "pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n, "armure": x.armure, "canon": x.canon})
+		l.append({"garde": x.garde, "poste": [x.poste.x, x.poste.y], "pos": [x.pos.x, x.pos.y], "sortie": [x.sortie.x, x.sortie.y], "cap": x.cap, "vie": x.vie, "etat": x.etat, "temps": x.temps, "but": x.but, "butin": x.butin, "n": x.n, "armure": x.armure, "canon": x.canon, "fusil": x.fusil})
 	return {"raids": raids, "dans": dans, "bilan": bilan, "pillards": l, "repaire": repaire.ecrire()}
 
 
@@ -768,6 +794,7 @@ func lire(d: Dictionary) -> void:
 		x.garde = bool(e.get("garde", false))
 		x.armure = bool(e.get("armure", false))   # absent avant la version 14
 		x.canon = bool(e.get("canon", false))   # absent avant la version 18
+		x.fusil = bool(e.get("fusil", false))   # absent avant la version 23
 		var q: Array = e.get("poste", [0.0, 0.0])
 		x.poste = Vector2(q[0], q[1])
 		pillards.append(x)

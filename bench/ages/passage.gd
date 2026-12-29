@@ -206,6 +206,8 @@ static func _vers_l_industrie(village, gens: Array) -> Array:
 		o.append(["domaine", "La Halle aux grains" if n == 1 else "Les Halles aux grains", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % ("Elle a remplacé la Ferme royale" if n == 1 else "Elles ont remplacé les Fermes royales")])
 	if not village.finis("halle").is_empty():
 		o.append(["halle", "Le Grand magasin", "Il a remplacé la Bourse : les foires, les commandes et les contrats s'y tiennent maintenant, aux mêmes prix."])
+	if village.gens.combat.repaire.debout():
+		o.append(["repaire", "Le fort des pillards", "Ils l'ont retranché, %s, et un sur deux a maintenant un fusil. La Sidérurgie fait de la forteresse un fort moderne : il y cherche les Fortifications et réserve, qui arment un habitant sur %d à chaque alerte. Ils reviendront dans %d jours au plus tôt." % [village.gens.combat.du_cote(village.gens.combat.repaire.pos), Age6.RESERVE, int(Age4.REPIT_J)]])
 	if village.royaume.charbon.is_empty():
 		o.append(["charbon", "Le charbon par contrat", "Votre terre n'en a pas : tant que ce contrat court, la mine se bâtit n'importe où, comme un dépôt."])
 	o.append_array(_rues(village))

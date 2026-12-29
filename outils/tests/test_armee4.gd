@@ -109,7 +109,7 @@ func _donnees() -> void:
 	var A = Dessin.Armee
 	var modeles: Array = [A.BOMBARDE, A.BOMBARDE + "_TUBE"] + ["MUR", "PORTE", "TOUR", "DONJON"].map(func(m): return A.FORT + m) + ["arsenal", "chateau"].map(func(b): return Age4.BATS[b].modele) + ["arsenal", "chateau"].map(func(b): return Age4.BATS[b].modele + "_OS")
 	check("chaque modèle existe", modeles.all(func(m): return ResourceLoader.exists(Dessin._chemin(m))), str(modeles.filter(func(m): return not ResourceLoader.exists(Dessin._chemin(m)))))
-	check("chacun a sa tenue ; les mailles vont à tous ceux qui se battent à pied", NEUFS.all(func(s): return Corps.TENUES.has(s)) and Age2.COMBATTANTS.keys().filter(func(s): return not s in Age4.SIEGE and s != "chevalier").all(func(s): return Corps.RENFORTS.has(s)))
+	check("chacun a sa tenue ; les mailles vont à tous ceux qui se battent à pied", NEUFS.all(func(s): return Corps.TENUES.has(s)) and Age2.COMBATTANTS.keys().filter(func(s): return not s in Age4.SIEGE and not s in ["chevalier", "reserviste"]).all(func(s): return Corps.RENFORTS.has(s)))
 	var formes: Array = Corps.HABITS_DE_FER.keys().map(func(x): return Corps.maille_armure(x, false))
 	check("cinq habits de fer différents, et le cheval", formes.all(func(m): return m.get_surface_count() > 0) and formes.map(func(m): return m.get_aabb().size.y).min() > 0.8 and Corps.maille_bete("cheval", true).get_aabb().size.z > 1.8)
 
@@ -435,7 +435,7 @@ func _ecran() -> void:
 	await images(4)
 	await _choisir_bat(chat)
 	check("le château propose ses deux soldats", case_de("arbaletrier") != null and case_de("chevalier") != null and case_de("bombarde") == null, str(ord.cases.map(func(x): return x.code)))
-	check("sa fiche : tireurs, portée, abri", "2 tireurs" in c.hud._etat_batiment(chat) and "45 m" in c.hud._etat_batiment(chat) and "0 personne sur 50" in c.hud._etat_batiment(chat), c.hud._etat_batiment(chat))
+	check("sa fiche : tireurs, portée, abri", "2 tireurs" in c.hud._etat_batiment(chat) and "1 volée en 2 s, jusqu'à 45 m" in c.hud._etat_batiment(chat) and "0 personne sur 50" in c.hud._etat_batiment(chat), c.hud._etat_batiment(chat))
 	var bt := func(mot: String) -> Button:
 		var l: Array = c.hud._milieu.find_children("*", "Button", true, false).filter(func(b): return b.text == mot)
 		return l[0] if not l.is_empty() else null

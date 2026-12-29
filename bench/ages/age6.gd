@@ -1,8 +1,9 @@
 extends RefCounted
 ## Âge VI : le passage, la ville refaite rue par rue dans les matières de la Révolution industrielle, puis les
-## évolutions et les bâtiments civils. Noms, conditions, lieux, demandes, tailles et effets sont ceux de
-## docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd et test_ville6.gd comparent). Les nombres du passage ont été validés le
-## 28 décembre 2026 ; ceux de la ville sont proposés [PI]. L'armée, la zone de bureaux et les équipes viendront ensuite.
+## évolutions et les bâtiments, l'armée comprise. Noms, conditions, lieux, demandes, tailles et effets sont ceux de
+## docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd, test_ville6.gd et test_armee6.gd comparent). Les nombres du passage ont
+## été validés le 28 décembre 2026, ceux de la ville le 29 ; ceux de l'armée sont proposés [PI]. La zone de bureaux et les
+## équipes viendront ensuite.
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -11,7 +12,7 @@ const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
 
 const UNITE := {"or": 500, "pierre": 250}
-const BRANCHES := [["A", "Tronc commun"], ["B", "Rails et télégraphe"], ["C", "Santé"], ["D", "Terres, école et logements"]]
+const BRANCHES := [["A", "Tronc commun"], ["B", "Rails et télégraphe"], ["C", "Santé et réserve"], ["D", "Terres, école et logements"], ["E", "Armes"]]
 
 ## Comme dans age2.gd : code → nom, lieu de recherche, demandes, taille, effet, icône.
 const EVOS := {
@@ -23,9 +24,12 @@ const EVOS := {
 	"6B1": ["Rails et locomotives", "gare", [], "moyenne", "Ouvre le train : 1 train transporte comme 20 chariots", "train"],
 	"6B2": ["Télégraphe", "transmissions", [], "moyenne", "Ouvre la zone de bureaux ; prix de toutes les villes visibles, ventes + 25 %", "telegraphe"],
 	"6C1": ["Antisepsie", "hopital", [], "moyenne", "Malades et blessés guéris 2 fois plus vite", "sante"],
+	"6C2": ["Fortifications et réserve", "chateau", [], "moyenne", "Ouvre la mobilisation : 1 habitant sur 20 prend les armes en cas d'alerte", "reserve"],
 	"6D1": ["Engrais", "usine_mecanique", [], "moyenne", "Récolte + 25 %, même sur les terres pauvres", "epi"],
 	"6D2": ["Enseignement public", "ecole", [], "moyenne", "Production des travailleurs formés + 25 %", "ecole"],
 	"6D3": ["Logement ouvrier", "tente", [], "moyenne", "Ouvre la densité moyenne, avec les quartiers ouvriers : habitants par lot × 2", "immeuble"],
+	"6E1": ["Armes à répétition", "manufacture_armes", ["5E1"], "moyenne", "Cadence de tir × 2", "fusil"],
+	"6E2": ["Artillerie rayée", "manufacture_armes", ["5E2"], "moyenne", "Portée des canons + 50 %", "canon"],
 }
 
 const NOTES := {
@@ -37,8 +41,11 @@ const NOTES := {
 	"6B1": "Un train par gare. Sa voie va jusqu'au bord de la carte. Il ramène aussi des voyageurs, qui s'installent s'il y a de la place.",
 	"6B2": "Vous vendez à la ville qui paie le mieux. La zone de bureaux n'est pas encore dans le jeu.",
 	"6C1": "Vaut pour tous, tant qu'un hôpital est en service.",
+	"6C2": "Quand un raid arrive, les réservistes laissent leur travail, se rangent devant le fort et se dirigent comme des soldats. Le raid fini, ils rentrent.",
 	"6D2": "Une école forme dix personnes par jour, une fois pour toutes.",
 	"6D3": "Vaut pour les maisons de la zone résidentielle, une fois refaites.",
+	"6E1": "Vaut pour les fusiliers, les réservistes et les tireurs du fort moderne.",
+	"6E2": "Vaut pour le canon mobile, pas pour la bombarde.",
 }
 
 ## Les bâtiments neufs. Mêmes champs que dans age1.gd.
@@ -73,6 +80,8 @@ const FORMES := {
 	"grenier": {"nom": "Halle aux grains", "court": "Halle aux\ngrains", "sert": "Garde la nourriture ; monument de la zone agricole", "haut": 10.0, "icone": "domaine", "modele": "age_06/AGE06_HALLE_AUX_GRAINS"},
 	"halle": {"nom": "Grand magasin", "court": "Grand\nmagasin", "haut": 13.0, "modele": "age_06/AGE06_GRAND_MAGASIN"},
 	"echoppe": {"nom": "Usine sidérurgique", "court": "Usine\nsidérurgique", "demande2": ["6A1", "mine"], "sert": "Un haut fourneau qui fait la fonte, puis l'acier avec la Sidérurgie ; monument de la zone industrielle", "bois": 0, "pierre": 700, "temps": 150.0, "haut": 17.0, "icone": "acier", "modele": "age_06/AGE06_USINE_SIDERURGIQUE", "metier": ["Métallurgiste", "Métallurgiste"]},
+	"chateau": {"nom": "Fort moderne", "court": "Fort\nmoderne", "demande2": ["5E3", "6A2"], "sert": "Défend la région : ses tireurs atteignent les canons des pillards ; abrite les habitants et arme la réserve", "bois": 0, "pierre": 1200, "temps": 270.0, "haut": 9.0, "icone": "forteresse", "modele": "age_06/AGE06_FORT"},
+	"manufacture_armes": {"nom": "Manufacture d'armes", "court": "Manufacture\nd'armes", "demande2": ["6A2"], "sert": "Fusils et canons : forme les fusiliers et les canons mobiles", "bois": 0, "pierre": 500, "temps": 120.0, "haut": 12.0, "icone": "fusil", "modele": "age_06/AGE06_MANUFACTURE_ARMES"},
 }
 
 ## Ce qui se refait rue par rue : voir age5.gd. Les fabriques aussi, maintenant.
@@ -154,6 +163,27 @@ const TRAIN_LONG := 27.0               # m, de la locomotive au dernier wagon
 const GARE_S := 30.0                   # à quai, entre deux voyages
 const VOYAGEURS := 10                  # à chaque retour
 
+# --- L'armée [PI] -----------------------------------------------------------------------------
+## Mêmes champs que dans age5.gd. Le réserviste ne se forme pas : la mobilisation l'appelle.
+const SOLDATS := {
+	"reserviste": {"nom": "Réserviste", "vie": 30, "degats": 8.0, "coup_s": 2.2, "portee": 1.3, "jet": "balle", "lieu": "", "demande": "6C2", "prix": {}, "temps": 0.0, "allure": 1.0, "mur": 1.0, "rang": 3, "armure": 2.0, "icone": "reserve",
+		"sert": "Un habitant appelé pour la durée d'un raid"},
+}
+## Un soldat d'avant, sous l'uniforme de l'Âge VI : mêmes nombres, autre nom.
+const TENUES := {
+	"mousquetaire": {"nom": "Fusilier", "court": "Former :\nfusilier", "icone": "fusil", "sert": "Le mousquetaire de l'Âge VI, avec un fusil : il perce les armures"},
+}
+const RESERVE := 20                    # un habitant sur … prend les armes : l'arbre
+const CADENCE := 2.0                   # Armes à répétition
+const RAYURE := 1.5                    # Artillerie rayée : portée
+const REGION := 60.0                   # m que défend le fort moderne : plus loin que les canons des pillards, qui tirent de 50 m
+## Les pillards de l'Âge VI : des raids plus nombreux, un fusil sur deux, et un fort retranché.
+const RAID_MAX := 30                   # au lieu de 15
+const FUSIL_POUR := 2                  # un pillard sur … en porte un
+const FUSIL_PORTEE := 20.0             # m : un peu moins que les vôtres
+const FUSIL := 2.0                     # il frappe … fois plus fort qu'une massue
+const FUSIL_S := 3.0                   # secondes entre deux coups
+
 # --- Prénoms du XIXe siècle ----------------------------------------------------------------
 const RACINES := ["Adél", "Alex", "Alph", "Ambr", "Arist", "Arm", "Aurél", "Barnab", "Cam", "Casim", "Charl", "Clar", "Désir", "Edm", "Élé", "Émil",
 	"Ern", "Eug", "Félic", "Firm", "Franç", "Gast", "Hect", "Irén", "Jul", "Luc", "Maxim", "Oct", "Théod", "Zéph"]
@@ -166,6 +196,7 @@ static func _static_init() -> void:
 	Age2.BATIMENTS.merge(BATS)
 	Age3.POSTES.merge(POSTES)
 	Age3.METIERS.merge(METIERS)
+	Age2.COMBATTANTS.merge(SOLDATS)
 	for c in Age3.VOISINES:
 		var v: Array = Age3.VOISINES[c]
 		Age2.COMMANDES["camion>" + c] = {"nom": "Camion vers " + v[0], "court": "Camion :\n" + v[0], "lieu": "usine_mecanique", "demande": "6A5", "prix": CAMION_PRIX, "temps": CAMION_S, "icone": "camion",

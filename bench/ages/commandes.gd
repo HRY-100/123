@@ -672,7 +672,7 @@ func abriter(b: Dictionary, maj := false) -> void:
 	var qui: Array = ouvriers()
 	var n: int = camp.village.chateaux.places(b) + qui.filter(func(p): return p.ordre.get("type", "") == "abriter" and p.bat() == b.n).size()
 	if qui.size() > n:
-		camp.hud.dire(camp.village.chateaux.complet() if n == 0 else "%s n'a plus que %d place%s." % ["La forteresse" if camp.village.chateaux.bastionne() else "Le château", n, "s" if n > 1 else ""])
+		camp.hud.dire(camp.village.chateaux.complet() if n == 0 else "%s n'a plus que %d place%s." % [camp.hud._maj(camp.village.chateaux.le_nom()), n, "s" if n > 1 else ""])
 	camp.gens.abriter(qui.slice(0, n), b, maj)
 	var armes := choix.filter(func(p): return p.arme != "")
 	if not armes.is_empty():

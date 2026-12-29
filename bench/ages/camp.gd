@@ -450,7 +450,7 @@ func _peupler() -> void:
 ## Partie reprise d'avant l'armée de l'Âge IV, ou d'avant celle de l'Âge V : les pillards ont rebâti entre-temps.
 func _fort_ancien() -> bool:
 	var v := int(_repris.get("version", 0))
-	return not _repris.is_empty() and (village.age >= 4 and v < 14 or village.age >= 5 and v < 18)
+	return not _repris.is_empty() and (village.age >= 4 and v < 14 or village.age >= 5 and v < 18 or village.age >= 6 and v < 23)
 
 
 ## 0 facile, 1 normale, 2 difficile : celle de la partie ouverte à l'écran d'accueil ; normale hors planète.

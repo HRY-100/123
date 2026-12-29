@@ -69,6 +69,7 @@ class Personne extends RefCounted:
 	var salaire := 0.0                  # et de la précédente
 	var compte := 0.0                   # secondes de cette journée
 	var forme := false                  # Âge VI : passée par l'école publique
+	var rappel := {}                    # réserviste : ce qu'il faisait avant l'alerte
 
 	func genre() -> String:             # ce qu'elle récolte
 		return str(ordre.get("genre", ""))
@@ -77,7 +78,10 @@ class Personne extends RefCounted:
 		return int(ordre.get("b", -1))
 
 	func obeit() -> bool:               # elle se dirige
-		return habitant == 0 or prete > 0.0
+		return habitant == 0 or prete > 0.0 or arme != ""
+
+	func absente() -> bool:             # habitant qui donne un coup de main, ou que la réserve a appelé
+		return prete > 0.0 or arme != ""
 
 	func dedans() -> bool:              # chez elle, au château ou dans une manufacture, porte fermée
 		return etat == "travail" and (ordre.get("type", "") in ["chez", "abriter"] or ordre.get("dedans", false))
@@ -1394,7 +1398,7 @@ func activite(p: Personne) -> String:
 		return "Tire la charrette" if p.etat != "repos" else "Tient la charrette"
 	match p.etat:
 		"repos": return "Sans ouvrage" if p.arme == "" else "Monte la garde"
-		"marche": return "En marche" if not p.ordre.get("garde", false) else "Reprend son poste"
+		"marche": return "En marche" if not p.ordre.get("garde", false) else ("Rejoint la réserve" if p.ordre.has("appel") else "Reprend son poste")
 		"combat":
 			if p.ordre.type == "assaillir":
 				return "Abat un mur du repaire" if p.vitesse < 0.1 else "Monte à l'assaut du repaire"
@@ -1407,7 +1411,7 @@ func activite(p: Personne) -> String:
 	if p.ordre.type in Zones.GESTES:
 		return village.zones.activite(p)
 	if p.ordre.type == "abriter":
-		return "À l'abri %s" % ("de la forteresse" if village.chateaux.bastionne() else "du château") if p.etat == "travail" else "Court s'abriter " + village.chateaux.au()
+		return "À l'abri %s" % village.chateaux.du() if p.etat == "travail" else "Court s'abriter " + village.chateaux.au()
 	if p.bat() >= 0 and p.ordre.type != "deposer":
 		var b: Dictionary = village.batiments.get(p.bat(), {})
 		match p.ordre.type:
@@ -1468,7 +1472,7 @@ func ecrire() -> Dictionary:
 	var liste := []
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
-			"habitant": p.habitant, "poste": p.poste, "prete": p.prete, "oisif": p.oisif, "gagne": p.gagne, "salaire": p.salaire, "compte": p.compte, "forme": p.forme,
+			"habitant": p.habitant, "poste": p.poste, "prete": p.prete, "oisif": p.oisif, "gagne": p.gagne, "salaire": p.salaire, "compte": p.compte, "forme": p.forme, "rappel": _ecrire_ordre(p.rappel),
 			"arme": p.arme, "formation": p.formation, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
@@ -1495,6 +1499,7 @@ func lire(d: Dictionary) -> void:
 		for k in ["prete", "oisif", "gagne", "salaire", "compte"]:
 			p.set(k, float(e.get(k, 0.0)))
 		p.forme = bool(e.get("forme", false))   # absent avant la version 22
+		p.rappel = _lire_ordre(e.get("rappel", {}))   # absent avant la version 23
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])

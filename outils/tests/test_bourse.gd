@@ -403,7 +403,7 @@ func _rouvrir() -> void:
 	check("de quoi garder : deux contrats, un convoi qui vient, un autre qui s'en va, du charbon", ct.signes == ["charbon", "pierre"] and avant.convois.any(func(x): return x[2] == "vient" and x[1]) and avant.convois.any(func(x): return x[2] == "repart" and not x[1]), str(avant.convois))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 22, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 23, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_tenir()
