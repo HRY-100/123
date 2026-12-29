@@ -97,7 +97,7 @@ func _papiers() -> void:
 	check("elle demande les évolutions qui font la Manufacture royale", zo.savoirs == ["5A2", "5A3"] and tout.contains("| Manufacture royale | Atelier (IV) | A2 + A3 |"))
 	check("la Grande commande, mot pour mot", tout.contains("| Industrielle | Grande commande | %s |" % Age3.POUVOIRS.commande.sert), Age3.POUVOIRS.commande.sert)
 	check("ce qu'elle change est ce qu'elle dit", Age5.GRANDE == 2.0 and Age5.GRANDE_J == 5.0)
-	check("quatre zones, quatre bâtiments, quatre pouvoirs", Age3.ZONES.keys() == ["agricole", "residentielle", "commerciale", "industrielle"] and Age3.LOGIS.keys() == ["fermette", "logis", "boutique", "fabrique"] and Age3.POUVOIRS.keys() == ["moisson", "appel", "foire", "commande"])
+	check("quatre zones, quatre bâtiments, quatre pouvoirs ; les bureaux ensuite", Age3.ZONES.keys() == ["agricole", "residentielle", "commerciale", "industrielle", "bureaux"] and Age3.LOGIS.keys() == ["fermette", "logis", "boutique", "fabrique", "bureau"] and Age3.POUVOIRS.keys() == ["moisson", "appel", "foire", "commande", "projet"], "%s %s %s" % [Age3.ZONES.keys(), Age3.LOGIS.keys(), Age3.POUVOIRS.keys()])
 	var icones: Dictionary = load("res://bench/ui_fx.gd").ICON_PATHS
 	check("chaque icône existe", [zo, Age3.LOGIS.fabrique, Age3.POUVOIRS.commande].all(func(x): return icones.has(x.icone)))
 	var info: Dictionary = Age3.LOGIS.fabrique
@@ -110,8 +110,8 @@ func _papiers() -> void:
 	check("une fabrique ne se pose pas à la main", not "fabrique" in menu and Age2.BATIMENTS.has("fabrique"))
 	check("la réserve gardée : trois choix, le milieu au départ", Age5.RESERVES == [300, 1000, 3000] and Age5.RESERVE == Age5.RESERVES[1])
 	# La fumée sort bien des cheminées.
-	check("les cheminées de chaque forme sont connues", Fumee.CHEMINEES.keys() == [info.modele, info.modele + "_B", "age_06/AGE06_FABRIQUE", "age_06/AGE06_FABRIQUE_B",
-			"age_06/AGE06_MINE", "age_06/AGE06_CENTRALE", "age_06/AGE06_USINE_MECANIQUE", "age_06/AGE06_MANUFACTURE_ARMES", "age_06/AGE06_USINE_SIDERURGIQUE", "age_06/AGE06_PUITS"], str(Fumee.CHEMINEES.keys()))
+	check("les cheminées de chaque forme sont connues", Fumee.CHEMINEES.keys().filter(func(m): return not "age_07/" in m) == [info.modele, info.modele + "_B", "age_06/AGE06_FABRIQUE", "age_06/AGE06_FABRIQUE_B",
+			"age_06/AGE06_MINE", "age_06/AGE06_CENTRALE", "age_06/AGE06_USINE_MECANIQUE", "age_06/AGE06_MANUFACTURE_ARMES", "age_06/AGE06_USINE_SIDERURGIQUE", "age_06/AGE06_PUITS", "age_06/AGE06_DECHARGE"], str(Fumee.CHEMINEES.keys()))
 	for nom in Fumee.CHEMINEES:
 		var m := _maille_de(load(Dessin._chemin(nom)).instantiate())
 		var sommets := PackedVector3Array()
@@ -533,7 +533,7 @@ func _retour() -> void:
 	check("de quoi garder : deux fabriques, leurs ouvriers, une Grande commande, des biens faits", avant.fabriques.size() == 2 and avant.industrie[0] > 0 and ind.faits[-1] > 10 and avant.metiers.filter(func(x): return not x.is_empty() and "Ouvri" in x[1]).size() == 4, str(avant).left(500))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 23, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION >= 23, str(d.version))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_tenir()

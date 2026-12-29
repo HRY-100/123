@@ -7,8 +7,9 @@ const CHEMINEES := {"age_05/AGE05_FABRIQUE": [Vector3(3.9, 12.1, 0.4)], "age_05/
 	"age_06/AGE06_FABRIQUE": [Vector3(4.05, 13.5, -2.39)], "age_06/AGE06_FABRIQUE_B": [Vector3(3.95, 14.3, -2.44), Vector3(2.0, 11.7, -2.44)],
 	"age_06/AGE06_MINE": [Vector3(-6.05, 13.4, 1.23)], "age_06/AGE06_CENTRALE": [Vector3(-5.3, 17.4, -5.55), Vector3(-1.2, 17.4, -5.55)], "age_06/AGE06_USINE_MECANIQUE": [Vector3(-6.15, 12.6, -2.87)],
 	"age_06/AGE06_MANUFACTURE_ARMES": [Vector3(-5.9, 12.5, -3.75), Vector3(-2.9, 10.9, -3.65)],
-	"age_06/AGE06_USINE_SIDERURGIQUE": [Vector3(4.25, 16.8, -0.05)], "age_06/AGE06_PUITS": [Vector3(4.25, 8.0, 2.55)]}
-const TYPES := ["fabrique", "mine", "centrale", "usine_mecanique", "echoppe", "puits", "manufacture_armes"]
+	"age_06/AGE06_USINE_SIDERURGIQUE": [Vector3(4.25, 16.8, -0.05)], "age_06/AGE06_PUITS": [Vector3(4.25, 8.0, 2.55)],
+	"age_06/AGE06_DECHARGE": [Vector3(5.6, 12.6, -5.2)], "age_07/AGE07_FABRIQUE": [Vector3(-3.7, 13.8, -3.4)], "age_07/AGE07_FABRIQUE_B": [Vector3(3.6, 13.0, -3.5)]}
+const TYPES := ["fabrique", "mine", "centrale", "usine_mecanique", "echoppe", "puits", "manufacture_armes", "decharge"]
 const TEINTES := [Color(0.1, 0.09, 0.09, 0.6), Color(0.12, 0.11, 0.11, 0.85), Color(0.22, 0.21, 0.21, 0.5), Color(0.34, 0.33, 0.33, 0.0)]
 const PAS := 0.5                       # s entre deux coups d'œil
 const LOIN := 260.0                    # m de la vue : au-delà, on ne la verrait pas
@@ -52,6 +53,7 @@ func montrer(dt: float) -> void:
 func _tourne(b: Dictionary) -> bool:
 	match b.type:
 		"centrale": return camp.village.vapeur.courant
+		"decharge": return b.get("recu", 0.0) > 0.0   # son four, dès la première tournée
 		"usine_mecanique": return camp.village.vapeur.chauffe
 		"manufacture_armes": return camp.village.vapeur.chauffe and camp.village.age > 5   # le marteau-pilon
 		"echoppe": return camp.village.vapeur.chauffe and camp.village.vapeur.haut_fourneau(b) and camp.gens.occupes(b.n, "fabriquer") > 0

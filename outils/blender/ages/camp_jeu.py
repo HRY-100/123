@@ -10,7 +10,7 @@
 # canon et le fort bastionné des pillards (age05_armee.py) ; les fabriques de la zone industrielle (age05_industrie.py). Âge VI (--age 6) : la Préfecture, la Halle
 # aux grains, le Grand magasin (age06_monuments.py), et tout ce qui se refait rue par rue (age06_ville.py) ; la mine, le puits, la centrale, les usines,
 # la gare, les transmissions, l'hôpital, l'école et le quartier ouvrier (age06_batir.py) ; le train, la voie, le camion et les pièces qui tournent (age06_machines.py) ;
-# la manufacture d'armes, le fort moderne, le canon d'acier et le fort retranché des pillards (age06_armee.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
+# la manufacture d'armes, le fort moderne, le canon d'acier et le fort retranché des pillards (age06_armee.py) ; les bureaux, le commissariat, la caserne, la décharge et les voitures des équipes (age06_equipes.py). Mêmes pièces et mêmes matières que les autres modèles des âges. Chaque bâtiment sort aussi
 # en charpente (« _OS ») : le même, sans ses peaux ni ses feuilles, montré pendant le chantier.
 #
 #   python outils/blender/ages/camp_jeu.py -- [--age 2 à 6] [--sortie DOSSIER]   (Blender comme module, ou blender -b -P …)
@@ -113,6 +113,9 @@ import age06_ville as vapeur  # noqa: E402
 import age06_batir as essor  # noqa: E402
 import age06_machines as machines  # noqa: E402
 import age06_armee as acier  # noqa: E402
+import age06_equipes as service  # noqa: E402
+import age07_ville as moderne  # noqa: E402
+import age07_monuments as exposition  # noqa: E402
 import age05_batir as royaume  # noqa: E402
 import age05_armee as poudre  # noqa: E402
 import age05_industrie as industrie  # noqa: E402
@@ -486,18 +489,22 @@ if AGE == 5:
                  ("FABRIQUE", industrie.fabrique), ("FABRIQUE_B", industrie.fabrique_b)]
     CHARPENTE = {"pierre_taille", "moellons", "bois_sombre", "bois_taille", "sol", "terre_battue", "herbe"}
 if AGE == 6:
-    SIMPLES = [("PREFECTURE", progres.prefecture)] + machines.MODELES + acier.MODELES
+    SIMPLES = [("PREFECTURE", progres.prefecture)] + machines.MODELES + acier.MODELES + service.MODELES
     BATIMENTS = [("HALLE_AUX_GRAINS", progres.halle_aux_grains), ("GRAND_MAGASIN", progres.grand_magasin), ("FERMETTE", vapeur.fermette), ("FERMETTE_B", vapeur.fermette_b),
                  ("LOGIS", vapeur.logis), ("LOGIS_B", vapeur.logis_b), ("MAISON", vapeur.maison), ("BOUTIQUE", vapeur.boutique), ("BOUTIQUE_B", vapeur.boutique_b),
                  ("FABRIQUE", vapeur.fabrique), ("FABRIQUE_B", vapeur.fabrique_b), ("MINE", essor.mine), ("PUITS", essor.puits), ("CENTRALE", essor.centrale),
                  ("USINE_MECANIQUE", essor.usine_mecanique), ("USINE_SIDERURGIQUE", essor.usine_siderurgique), ("GARE", essor.gare),
                  ("TRANSMISSIONS", essor.transmissions), ("HOPITAL", essor.hopital), ("ECOLE", essor.ecole),
                  ("LOGIS_OUVRIER", essor.logis_ouvrier), ("LOGIS_OUVRIER_B", essor.logis_ouvrier_b),
-                 ("MANUFACTURE_ARMES", acier.manufacture_armes), ("FORT", acier.fort)] + vapeur.ETAGES
+                 ("MANUFACTURE_ARMES", acier.manufacture_armes), ("FORT", acier.fort)] + service.BATIMENTS + vapeur.ETAGES
     CHARPENTE = {"pierre_taille", "bois_taille", "bois_sombre", "fer_forge", "metal_sombre", "sol", "terre_battue", "herbe"}
+if AGE == 7:
+    SIMPLES = exposition.MONUMENTS[:1]
+    BATIMENTS = exposition.MONUMENTS[1:] + moderne.VILLE
+    CHARPENTE = {"beton", "beton_sombre", "metal_sombre", "sol", "terre_battue", "herbe"}
 MODELES = [(nom, fab, False) for (nom, fab) in SIMPLES] + [(nom, fab, False) for (nom, fab) in BATIMENTS] + \
     [(nom + "_OS", fab, True) for (nom, fab) in BATIMENTS if nom not in ("ENCLOS", "PARCELLES", "PRAIRIE")]   # déjà tout en bois et en terre
-COLLES = {nom for (nom, _fab) in BATIMENTS} | {"GRANDE_TENTE", "MAISON_COMMUNAUTAIRE", "CENTRE_ADMINISTRATIF", "BATIMENT_ADMINISTRATIF", "HOTEL_DE_VILLE", "PREFECTURE", "CHAMP", "CHANTIER"}
+COLLES = {nom for (nom, _fab) in BATIMENTS} | {"GRANDE_TENTE", "MAISON_COMMUNAUTAIRE", "CENTRE_ADMINISTRATIF", "BATIMENT_ADMINISTRATIF", "HOTEL_DE_VILLE", "PREFECTURE", "CENTRE_DE_CONTROLE", "CHAMP", "CHANTIER"}
 if AGE == 1:                        # la grande tente se bâtit, comme les autres
     MODELES.append(("GRANDE_TENTE_OS", grande_tente_os, True))
 if "--seulement" in sys.argv:       # pour essayer un modèle : --seulement HUTTE,GRENIER

@@ -172,6 +172,7 @@ _NOUVEAUX = {
     # --- Âges III à V : la pierre et la brique
     "marbre": ((0.80, 0.76, 0.68), 0.5, 0.0, None, "lisse", 3.0),
     "enduit_rouge": ((0.42, 0.085, 0.05), 0.8, 0.0, None, "lisse", 3.0),
+    "laque_verte": ((0.03, 0.27, 0.13), 0.55, 0.0, None, "lisse", 3.0),
     "enduit_ocre": ((0.66, 0.46, 0.24), 0.86, 0.0, None, "enduit", 4.0),
     "enduit_chaux": ((0.70, 0.62, 0.47), 0.88, 0.0, None, "enduit", 4.0),
     "tuile_ocre": ((0.40, 0.135, 0.055), 0.80, 0.0, None, "tuile", 2.0),

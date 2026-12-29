@@ -6,7 +6,8 @@ extends RefCounted
 ## dans cite.gd, les boutiques, les commandes et les foires dans commerce.gd, les contrats dans contrats.gd, les fabriques dans industrie.gd, les zones et leurs habitants dans
 ## zones.gd, la crise du passage à l'Âge IV dans crise.gd, la ville refaite rue par rue dans rues.gd, le château
 ## fort dans chateau.gd, le charbon, les régions lointaines et l'emprunt de l'Âge V dans royaume.gd, les machines à vapeur,
-## l'école et les voies ferrées de l'Âge VI dans vapeur.gd, les textes et les nombres dans age1.gd à age6.gd.
+## l'école et les voies ferrées de l'Âge VI dans vapeur.gd, ses bureaux dans bureaux.gd, les équipes de la ville et ce
+## qui y arrive dans equipes.gd, les textes et les nombres dans age1.gd à age7.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -14,6 +15,7 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
 const Age6 := preload("res://bench/ages/age6.gd")
+const Age7 := preload("res://bench/ages/age7.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const Routes := preload("res://bench/ages/routes.gd")
 const Cite := preload("res://bench/ages/cite.gd")
@@ -27,14 +29,16 @@ const Chateau := preload("res://bench/ages/chateau.gd")
 const Royaume := preload("res://bench/ages/royaume.gd")
 const Industrie := preload("res://bench/ages/industrie.gd")
 const Vapeur := preload("res://bench/ages/vapeur.gd")
+const Bureaux := preload("res://bench/ages/bureaux.gd")
+const Equipes := preload("res://bench/ages/equipes.gd")
 const SANS_ROUTE := ["palissade"]      # un mur : il n'a rien à faire
 const AU_BORD := ["camp_peche", "aqueduc", "chantier_naval"]     # à bâtir au bord de l'eau
 const AU_MUR := 0.6                    # du mur d'un bâtiment à qui se tient contre lui (m)
 const AIMANT := 12.0                   # m : un gisement attire la mine que l'on pose à côté
 const QUAI_R := 18.0                   # du bâtiment à l'eau assez profonde (m)
-const SUIVANT := {1: "Âge II", 2: "Âge III", 3: "Âge IV", 4: "Âge V", 5: "Âge VI"}   # où mène le passage ; rien au-delà
+const SUIVANT := {1: "Âge II", 2: "Âge III", 3: "Âge IV", 4: "Âge V", 5: "Âge VI", 6: "Âge VII"}   # où mène le passage ; rien au-delà
 const EVOS := [Age.EVOS, Age2.EVOS, Age3.EVOS, Age4.EVOS, Age5.EVOS, Age6.EVOS]   # celles de chaque âge
-const VOIES := {1: 1, 2: Age3.SAVOIRS, 3: Age4.SAVOIRS, 4: Age5.SAVOIRS, 5: Age6.SAVOIRS}         # conditions au choix qu'il demande
+const VOIES := {1: 1, 2: Age3.SAVOIRS, 3: Age4.SAVOIRS, 4: Age5.SAVOIRS, 5: Age6.SAVOIRS, 6: Age7.SAVOIRS}         # conditions au choix qu'il demande
 const LIVRES := {"charbon": "charbon", "petrole": "pétrole"}   # comme on l'écrit
 const ENTIERS := ["ferme", "bateaux", "chariots", "chez", "champ", "habitant"]   # d'un bâtiment, relus d'un fichier
 
@@ -54,6 +58,9 @@ var monde: Monde:
 		royaume.village = self
 		industrie.village = self
 		vapeur.village = self
+		bureaux.village = self
+		equipes.village = self
+		equipes.alea.seed = m.alea.seed ^ 6
 var gens                               # gens.gd
 var routes := Routes.new()
 var cite := Cite.new()
@@ -67,6 +74,8 @@ var reserve := Reserve.new()
 var royaume := Royaume.new()
 var industrie := Industrie.new()
 var vapeur := Vapeur.new()
+var bureaux := Bureaux.new()
+var equipes := Equipes.new()
 static var monnaie := false            # l'or se compte en pièces : la Monnaie est connue
 static var fer := false                # la pierre se compte en fer : l'Âge V est là
 static var charbon := false            # le bois se compte en charbon : la Machine à vapeur est connue
@@ -119,7 +128,7 @@ func _neuf(n: int, type: String, pos: Vector2, tour: float) -> Dictionary:
 		"camp_peche": b.merge({"bateaux": 0})
 		"menuiserie": b.merge({"chariots": 0})     # rangés ici
 		"bourg": b.merge({"habitants": 0.0})       # qui vivent de leur domaine
-		"fermette", "logis", "boutique", "fabrique":   # la personne qui l'a bâtie, son champ, sa famille avec elle, le temps et la part de leur dernier repas
+		"fermette", "logis", "boutique", "fabrique", "bureau":   # la personne qui l'a bâtie, son champ, sa famille avec elle, le temps et la part de leur dernier repas
 			b.merge({"habitant": 0, "champ": 0, "membres": 0.0, "jeune": 0.0, "nourri": 1.0, "deuil": 0.0})
 	return b
 
@@ -178,23 +187,26 @@ func _former() -> void:
 	for type in Age6.FORMES if age >= 6 else {}:
 		if clefs(Age6.FORMES[type]).all(func(c): return vapeur.ouverte if c == "mine" else sait(c)):
 			_formes[type] = forme(type).merged(Age6.FORMES[type], true)
-	for x in [[4, Age4], [5, Age5], [6, Age6]]:
+	for type in Age7.FORMES if age >= 7 else {}:
+		_formes[type] = forme(type).merged(Age7.FORMES[type], true)
+	for x in [[4, Age4], [5, Age5], [6, Age6], [7, Age7]]:
 		_refaits[x[0]] = {}
 		for type in x[1].REFAITS:
 			_refaits[x[0]][type] = forme(type).merged(x[1].REFAITS[type], true).merged(x[1].ETAGES.get(type, {}) if sait("4A4") else {}, true)
-	for x in [[5, Age5], [6, Age6]] if sait("5D2") else []:
+	for x in [[5, Age5], [6, Age6], [7, Age7]] if sait("5D2") else []:
 		for type in x[1].IMMEUBLES:
 			var f: Dictionary = _refaits[x[0]][type].merged(x[1].IMMEUBLES[type], true)
 			for qui in ["famille", "loge"]:
 				if f.get(qui, 0) > 0:
 					f[qui] = int(f[qui] * Age5.IMMEUBLE)
 			if type == "maison":
-				f.sert = "Loge %d personnes, dans un immeuble de brique" % f.loge
+				f.sert = "Loge %d personnes, dans un immeuble de %s" % [f.loge, "brique" if x[0] < 7 else "béton"]
 			_refaits[x[0]][type] = f
-	for type in Age6.OUVRIERS if sait("6D3") else {}:
-		var f: Dictionary = _refaits[6][type].merged(Age6.OUVRIERS[type], true)
-		f.famille = int(f.famille * Age6.OUVRIER)
-		_refaits[6][type] = f
+	for x in [[6, Age6], [7, Age7]] if sait("6D3") else []:
+		for type in x[1].OUVRIERS:
+			var f: Dictionary = _refaits[x[0]][type].merged(x[1].OUVRIERS[type], true)
+			f.famille = int(f.famille * Age6.OUVRIER)
+			_refaits[x[0]][type] = f
 	var rempart: bool = _formes.has("palissade")
 	_porte = forme("palissade").merged(Age3.PORTE if rempart else Age2.PORTE, true)
 	monnaie = sait("3A4")
@@ -265,7 +277,7 @@ func le_lieu() -> String:
 
 ## Le bâtiment principal, comme on le dit dans une phrase.
 func maison() -> String:
-	return ["", "la grande tente", "la maison communautaire", "le centre administratif", "le bâtiment administratif", "l'hôtel de ville", "la préfecture"][age]
+	return ["", "la grande tente", "la maison communautaire", "le centre administratif", "le bâtiment administratif", "l'hôtel de ville", "la préfecture", "le centre de contrôle"][age]
 
 
 ## « de la grande tente », « du centre administratif »
@@ -500,7 +512,7 @@ func prix_de(quoi: String) -> Dictionary:
 	if Age2.COMMANDES.has(quoi):
 		return _standard(quoi, Age2.COMMANDES[quoi].prix)
 	if quoi == Age2.PASSAGE:
-		return [Age2.prix(), Age3.prix(), Age4.prix(), Age5.prix(), Age6.prix()][mini(age, 5) - 1]
+		return [Age2.prix(), Age3.prix(), Age4.prix(), Age5.prix(), Age6.prix(), Age7.prix()][mini(age, 6) - 1]
 	if Age3.EVOS.has(quoi):
 		return Age3.prix_evo(quoi)
 	if Age4.EVOS.has(quoi):
@@ -542,7 +554,17 @@ func duree(quoi: String) -> float:
 		return Age.PERSONNE_S
 	if Age2.COMMANDES.has(quoi):
 		return Age2.COMMANDES[quoi].temps
-	return ([Age2.JOURS, Age3.JOURS, Age4.JOURS, Age5.JOURS, Age6.JOURS][mini(age, 5) - 1] if quoi == Age2.PASSAGE else Age.TAILLES[Age2.EVOLUTIONS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0) * (Age3.ECRITURE if sait("3B1") else 1.0) * (Age4.PRESSE if sait("4B3") else 1.0)
+	return ([Age2.JOURS, Age3.JOURS, Age4.JOURS, Age5.JOURS, Age6.JOURS, Age7.JOURS][mini(age, 6) - 1] if quoi == Age2.PASSAGE else Age.TAILLES[Age2.EVOLUTIONS[quoi][3]][1]) * Age.JOUR * (0.75 if sait("A5") else 1.0) * (Age3.ECRITURE if sait("3B1") else 1.0) * (Age4.PRESSE if sait("4B3") else 1.0)
+
+
+## La même, si on la lance maintenant : le Grand projet en attend une.
+func duree_prevue(quoi: String) -> float:
+	return duree(quoi) * (Age6.PROJET if bureaux.projet and Bureaux.recherche(quoi) else 1.0)
+
+
+## La même, pour ce qui est déjà dans une file.
+func duree_de(e: Dictionary) -> float:
+	return duree(e.quoi) * (Age6.PROJET if e.get("vite", false) else 1.0)
 
 
 ## Ce qui manque en réserve pour payer : « Il manque 30 bois et 10 pierre. » ; vide si tout y est.
@@ -831,6 +853,7 @@ func batir(b: Dictionary, nb: int, dt: float) -> void:
 	b.fait = minf(1.0, b.fait + dt * (nb + 2) / 3.0 / float(infos(b).temps))
 	if b.fait >= 1.0:
 		b.fini = true
+		b.erase("abime")
 		if b.type == "ferme":   # une prairie laissée sans ferme la retrouve
 			for q in batiments.values():
 				if q.type == "prairie" and q.ferme == 0 and prairie_de(b).is_empty() and q.pos.distance_to(b.pos) < Age.PRAIRIE_LOIN:
@@ -886,7 +909,7 @@ func retirer(b: Dictionary) -> void:
 		"camp_peche": gens.sans_bateau(b.n)
 		"marche": _elever_la_halle()
 		"gare": vapeur.deposer(b.n)
-		"fermette", "logis", "boutique", "fabrique":
+		"fermette", "logis", "boutique", "fabrique", "bureau":
 			zones.deloger(b)
 			if batiments.has(b.champ) and b.champ > 0:
 				var champ: Dictionary = batiments[b.champ]
@@ -915,7 +938,7 @@ func avance(code: String) -> float:
 	for b in batiments.values():
 		for e in b.file:
 			if e.quoi == code:
-				return clampf(e.t / duree(code), 0.0, 1.0)
+				return clampf(e.t / duree_de(e), 0.0, 1.0)
 	return 0.0
 
 
@@ -1023,6 +1046,9 @@ func lancer(b: Dictionary, quoi: String) -> bool:
 	var prix := prix_de(quoi)
 	_payer(prix)
 	b.file.append({"quoi": quoi, "t": 0.0, "paye": prix.duplicate()})
+	if bureaux.projet and Bureaux.recherche(quoi):   # le Grand projet attendait celle-ci
+		bureaux.projet = false
+		b.file[-1].vite = true
 	if quoi == Age2.PASSAGE and age == 3:
 		crise.commencer()
 	return true
@@ -1032,6 +1058,8 @@ func annuler(b: Dictionary, i: int) -> void:
 	if i < 0 or i >= b.file.size():
 		return
 	_payer(b.file[i].paye, 1)
+	if b.file[i].get("vite", false):   # le Grand projet servira à une autre
+		bureaux.projet = true
 	if b.file[i].quoi == Age2.PASSAGE:   # une crise traversée ne sert qu'une fois
 		crise.tenue = false
 	b.file.remove_at(i)
@@ -1061,7 +1089,7 @@ func eau() -> bool:
 
 ## Personnes à loger dans ces logements : celles qui ne sont pas installées chez elles.
 func a_loger() -> int:
-	return gens.nombre() - gens.chez_eux()
+	return gens.nombre() - gens.chez_eux() - gens.gens.filter(func(p): return p.equipe != "").size()   # une équipe loge dans son bâtiment
 
 
 ## Nourriture que le camp sait garder.
@@ -1283,6 +1311,8 @@ func avancer(dt: float) -> void:
 		industrie.avancer(dt)
 	if age >= 6:
 		vapeur.avancer(dt)
+		bureaux.avancer(dt)
+		equipes.avancer(dt)
 	if sait("2A2"):
 		laine = minf(Age2.LAINE_MAX, laine + tondues() * Age2.LAINE_MIN * dt / 60.0)
 
@@ -1318,6 +1348,8 @@ func par_atelier(b: Dictionary) -> int:
 func rendement(b: Dictionary) -> float:
 	if Age6.EXTRAIT.has(b.type):       # la mine est née avec la vapeur : son nombre en tient compte
 		return 1.0
+	if b.type == "bureau":
+		return bureaux.rendement()
 	return vapeur.force(b) * (Age5.MECANISMES if sait("5A2") else 1.0) * (Age5.MANUFACTURE if grand(b) else 1.0) * (Age5.TISSER if sait("5B3") and objet_de(b.type) == "tissu" else 1.0) * industrie.elan()
 
 
@@ -1334,6 +1366,8 @@ func garde(objet: String) -> int:
 func manque_atelier(b: Dictionary) -> String:
 	if b.type == "fabrique":
 		return industrie.manque()
+	if b.type == "bureau":
+		return bureaux.manque()
 	if Age6.EXTRAIT.has(b.type):
 		return "" if vapeur.creuse(b) else "un gisement"
 	var objet := objet_de(b.type)
@@ -1351,6 +1385,8 @@ func manque_atelier(b: Dictionary) -> String:
 func fabriquer(b: Dictionary) -> bool:
 	if b.type == "fabrique":
 		return industrie.fabriquer(b)
+	if b.type == "bureau":
+		return bureaux.servir(b)
 	if Age6.EXTRAIT.has(b.type):
 		return vapeur.extraire(b)
 	var coule := vapeur.fondre(b)
@@ -1391,7 +1427,7 @@ func attend(b: Dictionary, rang := 0) -> String:
 		"bateau": return "une place dans un camp de pêche" if _places_a_quai() == 0 else ""
 		"chariot": return "une bête apprivoisée" if _a_atteler().is_empty() else ""
 		Age2.PASSAGE:
-			if crise.en_cours() and b.file[rang].t >= duree(Age2.PASSAGE) - 1.0:
+			if crise.en_cours() and b.file[rang].t >= duree_de(b.file[rang]) - 1.0:
 				return "la fin de la crise"
 			return attend_passage()
 	return ""
@@ -1405,7 +1441,7 @@ func _avancer_file(b: Dictionary, dt: float) -> void:
 		if attend(b, i) != "":
 			continue
 		e.t += dt
-		if e.t >= duree(e.quoi):
+		if e.t >= duree_de(e):
 			b.file.remove_at(i)
 			_aboutir(b, e.quoi)
 
@@ -1755,6 +1791,8 @@ func conditions() -> Array:
 		dire.call("Moulin", "Un moulin en service", sait("4B2") and not actifs("grenier").is_empty(), "moulin", true)
 	elif age == 5:
 		_vers_l_industrie(dire)
+	elif age == 6:
+		_vers_l_ere_moderne(dire)
 	return o
 
 
@@ -1783,9 +1821,23 @@ func _vers_l_industrie(dire: Callable) -> void:
 	dire.call("Tissus", "%d tissus par jour, %d jours de suite (%d)" % [Age6.TISSUS, Age6.TISSUS_J, tissus], tissus >= Age6.TISSUS, "tissu", true)
 
 
-## Ceux qui peuvent travailler : tout le monde, sauf les soldats et les renforts d'un voisin.
+## Ce que demande l'Âge VII.
+func _vers_l_ere_moderne(dire: Callable) -> void:
+	var bats := {"echoppe": "usine sidérurgique", "usine_mecanique": "usine mécanique", "gare": "gare", "centrale": "centrale électrique"}
+	var manque_ := bats.keys().filter(func(t): return actifs(t).is_empty() or t == "echoppe" and industrie.monument().is_empty()).map(func(t): return bats[t])
+	var jours: int = vapeur.sans_rupture()
+	dire.call("Savoirs des moteurs", "Moteur thermique, machines-outils et standardisation connus", ["6A5", "6A3", "6A4"].all(sait), "camion")
+	dire.call("Grands ouvrages", "Une usine sidérurgique, une usine mécanique, une gare et une centrale électrique en service" + ("" if manque_.is_empty() else " (il manque : %s)" % ", ".join(manque_)), manque_.is_empty(), "elec")
+	dire.call("Acier et pétrole", "%d %s et %d pétrole au moins en réserve, %d jours de suite (%d)" % [Age7.STOCK.pierre, nom_res("pierre"), Age7.STOCK.petrole, Age7.STOCK_J, jours], jours >= Age7.STOCK_J, "petrole")
+	dire.call("Télégraphe", "Télégraphe connu", sait("6B2"), "telegraphe", true)
+	dire.call("Santé", "Antisepsie connue et un hôpital en service", sait("6C1") and not actifs("hopital").is_empty(), "sante", true)
+	dire.call("Train", "Votre ville reliée à une autre par un train", sait("6B1") and cite.caravanes.any(func(c): return c.genre == "train"), "train", true)
+	dire.call("Armée de réserve", "Un fort moderne en service, fortifications et réserve connues", sait("6C2") and chateaux.moderne() and not actifs("chateau").is_empty(), "forteresse", true)
+
+
+## Ceux qui peuvent travailler : tout le monde, sauf les soldats, les équipes de la ville et les renforts d'un voisin.
 func travailleurs() -> Array:
-	return gens.gens.filter(func(p): return p.arme == "" and not p.renfort)
+	return gens.gens.filter(func(p): return p.arme == "" and p.equipe == "" and not p.renfort)
 
 
 ## « 1 000 »
@@ -1796,7 +1848,7 @@ static func milliers(n: int) -> String:
 
 ## Ce qu'il faut remplir, en une phrase.
 func demande() -> String:
-	return ["Les trois premières, et l'une des deux voies", "Les trois premières, et deux des quatre suivantes", "Les trois premières et deux des quatre dernières ; la crise vient ensuite", "Les trois premières, et deux des quatre suivantes", "Les trois premières, et deux des quatre suivantes"][mini(age, 5) - 1]
+	return ["Les trois premières, et l'une des deux voies", "Les trois premières, et deux des quatre suivantes", "Les trois premières et deux des quatre dernières ; la crise vient ensuite", "Les trois premières, et deux des quatre suivantes", "Les trois premières, et deux des quatre suivantes", "Les trois premières, et deux des quatre suivantes"][mini(age, 6) - 1]
 
 
 func pret_a_passer() -> bool:
@@ -1816,7 +1868,8 @@ func attend_passage() -> String:
 	return ["une voie, les champs ou l'élevage", "%d des quatre savoirs au choix : irrigation, cuivre, marques, échanges" % VOIES[2],
 		"%d des quatre conditions au choix : villages, lois, cultes, caravane" % VOIES[3],
 		"%d des quatre conditions au choix : imprimerie, navigation, poudre, moulin" % VOIES[4],
-		"%d des quatre conditions au choix : trésor, terres lointaines, administration, tissus" % VOIES[5]][mini(age, 5) - 1]
+		"%d des quatre conditions au choix : trésor, terres lointaines, administration, tissus" % VOIES[5],
+		"%d des quatre conditions au choix : télégraphe, santé, train, armée de réserve" % VOIES[6]][mini(age, 6) - 1]
 
 
 ## Des générations ont passé : les bâtiments changent de forme sur place, chaque personne laisse la suite à
@@ -1851,7 +1904,7 @@ func ecrire() -> Dictionary:
 		if d.ralliement.has("pos"):
 			d.ralliement.pos = [b.ralliement.pos.x, b.ralliement.pos.y]
 		l.append(d)
-	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(), "vapeur": vapeur.ecrire(), "reserve": reserve.ecrire(),
+	return {"age": age, "acquis": acquis.keys(), "batiments": l, "laine": laine, "echanges": echanges.duplicate(), "routes": routes.ecrire(), "ponts": routes.ecrire_ponts(), "cite": cite.ecrire(), "commerce": commerce.ecrire(), "zones": zones.ecrire(), "crise": crise.ecrire(), "rues": rues.ecrire(), "royaume": royaume.ecrire(), "industrie": industrie.ecrire(), "contrats": contrats.ecrire(), "vapeur": vapeur.ecrire(), "bureaux": bureaux.ecrire(), "equipes": equipes.ecrire(), "reserve": reserve.ecrire(),
 		"charrette": charrette.merged({"pos": [charrette.pos.x, charrette.pos.y]}, true) if not charrette.is_empty() else {}}
 
 
@@ -1870,6 +1923,8 @@ func lire(d: Dictionary) -> void:
 	contrats.lire(d.get("contrats", {}))   # absents avant la version 20
 	vapeur.lire(d.get("vapeur", {}))   # absente avant la version 22
 	reserve.lire(d.get("reserve", {}))   # absente avant la version 23
+	bureaux.lire(d.get("bureaux", {}))   # absents avant la version 24
+	equipes.lire(d.get("equipes", {}))   # de même
 	routes.lire(d.get("routes", []))   # absentes avant la version 5 : voir ouvrir_routes
 	routes.lire_ponts(d.get("ponts", []))
 	for c in d.acquis:

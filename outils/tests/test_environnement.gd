@@ -100,6 +100,8 @@ func _situations() -> void:
 			var restent: Array = v.types().filter(func(t): return v.actifs(t).is_empty() and v.finis(t).is_empty() and t != "piege" and not (t == "palissade" and v.age < 3))
 			var ignores: Array = v.evos().keys().filter(func(e): return not v.sait(e))
 			match s[0]:
+				"debut" when age >= 7:   # ni évolution ni bâtiment de plus pour l'instant
+					check(nom + " : tout l'âge d'avant y est, et rien de neuf", restent.is_empty() and ignores.is_empty() and es.dernier_age(), "%s %s" % [restent, ignores])
 				"debut":
 					check(nom + " : tout reste à faire", not restent.is_empty() and not ignores.is_empty() and (es.dernier_age() or v.attend_passage() != ""), "%d %d" % [restent.size(), ignores.size()])
 				"ville":
@@ -115,8 +117,9 @@ func _situations() -> void:
 						c.avancer(1.0)
 						check(nom + " : un second convoi sans attendre", signe and livrent.call() == 2, str(livrent.call()))
 						var au_champ: int = v.zones._habites("agricole").size()
-						var fabriques: int = v.zones._habites("industrielle").size() + int(not v.zones.libres("industrielle").is_empty())   # une de plus, s'il reste une parcelle libre
-						check(nom + " : un paysan change de zone à la demande", es.provoquer("paysan") and v.zones._habites("agricole").size() == au_champ - 1 and v.zones._habites("industrielle").size() == fabriques and v.zones.vides("industrielle").is_empty(), str(es.evenements()).right(300))
+						var type: String = v.zones.recente()
+						var fabriques: int = v.zones._habites(type).size() + int(not v.zones.libres(type).is_empty())   # une de plus, s'il reste une parcelle libre
+						check(nom + " : un paysan change de zone à la demande", es.provoquer("paysan") and v.zones._habites("agricole").size() == au_champ - 1 and v.zones._habites(type).size() == fabriques and v.zones.vides(type).is_empty(), str(es.evenements()).right(300))
 					check(nom + " : chaque bâtiment et chaque évolution", restent.is_empty() and ignores.is_empty(), "%s %s" % [restent, ignores])
 				"veille":
 					check(nom + " : l'âge suivant peut se rechercher", restent.is_empty() and v.attend_passage() == "", "%s %s" % [restent, v.attend_passage()])
@@ -429,7 +432,7 @@ func _parcours() -> void:
 	Engine.time_scale = PRESSE
 	pa.parcourir()
 	var t := Time.get_ticks_msec()
-	while pa._en_route and Time.get_ticks_msec() - t < 90000:
+	while pa._en_route and Time.get_ticks_msec() - t < 180000:   # une douzaine de secondes par âge
 		await process_frame
 	Engine.time_scale = 1.0
 	c.pause = true

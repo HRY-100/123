@@ -171,7 +171,8 @@ func suivre() -> void:
 	elif cmd.pose in Commandes.ZONAGE:
 		cle = "zones"
 	elif not cmd.choix.is_empty():
-		cle = "rangs" if cmd.ouvriers().is_empty() and camp.village.sait("3E1") else "gens"
+		if cmd.equipes().size() < cmd.choix.size():   # une équipe de la ville ne bâtit pas et ne se range pas
+			cle = "rangs" if cmd.ouvriers().is_empty() and camp.village.sait("3E1") else "gens"
 	elif cmd.objet.get("genre", "") in ["batiment", "tente"]:
 		var b: Dictionary = camp.village.batiments.get(cmd.objet.n, {})
 		if not b.is_empty():
@@ -205,12 +206,12 @@ func suivre() -> void:
 	for i in cadran.outils.size():
 		var b: Button = cadran.outils[i]
 		b.set_pressed_no_signal(i == outil)
-		b.disabled = (cmd.choix if i == ARRETER else ouvriers).is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
+		b.disabled = (cmd.choix if i == ARRETER else ouvriers + (cmd.equipes() if i == RAPPORTER else [])).is_empty() if i in [BATIR, RAPPORTER, ARRETER] else i == DEMOLIR and (cmd.objet.get("genre", "") != "batiment" or not camp.village.batiments.has(cmd.objet.n))
 		if i == FORMER:
-			b.disabled = cmd.choix.size() == ouvriers.size() or not camp.village.sait("3E1")
+			b.disabled = not cmd.choix.any(func(p): return p.arme != "") or not camp.village.sait("3E1")
 			b.tooltip_text = OUTILS[i][2] + ("" if not b.disabled else "\nIl faut d'abord " + ("choisir des combattants" if camp.village.sait("3E1") else "l'Infanterie organisée, au camp militaire"))
 			continue
-		b.tooltip_text = OUTILS[i][2].replace("à %s", camp.village.a_la_maison()).replace("de %s", camp.village.de_la_maison()) + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else ("des personnes" if cmd.choix.is_empty() else "des habitants : les combattants ne travaillent pas")) if b.disabled else "")
+		b.tooltip_text = OUTILS[i][2].replace("à %s", camp.village.a_la_maison()).replace("de %s", camp.village.de_la_maison()) + ("\nIl faut d'abord choisir %s" % ("un bâtiment" if i == DEMOLIR else ("des personnes" if cmd.choix.is_empty() else ("des habitants : les combattants ne travaillent pas" if cmd.equipes().is_empty() else "des habitants : les équipes de la ville ne bâtissent pas"))) if b.disabled else "")
 	for c in cases:
 		_peindre(c)
 
@@ -673,7 +674,7 @@ func _aide(b: Dictionary, quoi: String) -> String:
 		if not Village.SUIVANT.has(camp.village.age):   # le passage vient d'avoir lieu, l'écran n'est pas encore refait
 			return ""
 		t = "Passer à l'Âge %s · %s\nDes générations passent : %s et chacun laisse sa place\nà quelqu'un de sa famille. Rien n'est perdu, et l'on ne revient pas en arrière.\n%s · %s" % [Kit.ROMAINS[camp.village.age + 1], Kit.NOMS[camp.village.age + 1],
-			["vos bâtiments changent de forme", "vos bâtiments principaux changent de forme", "la ville se refait rue par rue", "la ville se refait rue par rue", "la ville se refait rue par rue, fabriques comprises"][camp.village.age - 1], prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
+			["vos bâtiments changent de forme", "vos bâtiments principaux changent de forme", "la ville se refait rue par rue", "la ville se refait rue par rue", "la ville se refait rue par rue, fabriques comprises", "la ville se refait rue par rue, bureaux compris"][camp.village.age - 1], prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree_prevue(quoi))]
 		if camp.village.age == 3:
 			t += "\nUne crise commence aussitôt, tirée au sort. Prévoyez de quoi tenir :"
 			for x in camp.village.crise.preparatifs():
@@ -699,5 +700,5 @@ func _aide(b: Dictionary, quoi: String) -> String:
 			sert += "\n%d points de vie · %s" % [camp.village.vie_max({"arme": quoi}), coups(Age2.COMBATTANTS[quoi], camp.village)]
 			if float(Age2.COMBATTANTS[quoi].get("mur", 1.0)) > 1.0:
 				sert += "\nAux murs : %d fois plus%s" % [int(Age2.COMBATTANTS[quoi].mur), " ; la pierre ne l'arrête pas" if Age2.COMBATTANTS[quoi].get("perce", false) else ""]
-		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree(quoi))]
+		t = "%s\n%s\n%s · %s" % [camp.village.nom(quoi), sert, prix_texte(camp.village.prix_de(quoi)), duree_texte(camp.village.duree_prevue(quoi))]
 	return t + ("\n" + raison if raison != "" else "")

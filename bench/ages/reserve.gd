@@ -22,7 +22,7 @@ func combien() -> int:
 
 ## Ceux que l'on peut appeler : les habitants installés d'abord, puis ceux que l'on dirige ; du plus proche du fort au plus loin.
 func disponibles(b: Dictionary) -> Array:
-	var l: Array = village.gens.gens.filter(func(p): return p.arme == "" and not p.renfort and not p.chariot and p.bateau == 0 and p.embarque == 0 and p.prete == 0.0 and not p.ordre.get("type", "") in RETENUS)
+	var l: Array = village.gens.gens.filter(func(p): return p.arme == "" and p.equipe == "" and not p.renfort and not p.chariot and p.bateau == 0 and p.embarque == 0 and p.prete == 0.0 and not p.ordre.get("type", "") in RETENUS)
 	l.sort_custom(func(p, q): return p.pos.distance_squared_to(b.pos) < q.pos.distance_squared_to(b.pos) if (p.habitant > 0) == (q.habitant > 0) else p.habitant > 0)
 	return l
 

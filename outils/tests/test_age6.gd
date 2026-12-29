@@ -69,7 +69,7 @@ func _texte() -> void:
 	check("le bâtiment principal change sur place", six.contains("| Préfecture ★ | Hôtel de ville (V) | rien | Bâtiment principal |") and Age6.FORMES.tente.nom == "Préfecture" and Age6.FORMES.tente.sert == "Bâtiment principal")
 	check("les monuments des zones sont ceux du tableau", doc.contains("| VI | Halle aux grains ★ | Préfecture | Grand magasin ★ |") and Age6.FORMES.grenier.nom == "Halle aux grains" and Age6.FORMES.halle.nom == "Grand magasin")
 	check("la date d'entrée et son année", doc.contains("| VI Révolution industrielle | 1800 |") and Age2.DATES[6] == "l'an 1800" and Age2.ANNEES[6] == 1800)
-	check("une date et un nom pour chaque âge du jeu", Age2.DATES.size() == Fichier.AGES + 1 and Age2.ANNEES.size() == Fichier.AGES + 1 and load("res://bench/parties.gd").LIEUX.size() == Fichier.AGES + 1 and Fichier.AGES == 6)
+	check("une date et un nom pour chaque âge du jeu", Age2.DATES.size() == Fichier.AGES + 1 and Age2.ANNEES.size() == Fichier.AGES + 1 and load("res://bench/parties.gd").LIEUX.size() == Fichier.AGES + 1 and Fichier.AGES >= 6)
 	var modeles: Array = Age6.FORMES.values().map(func(f): return f.modele)
 	for x in Age6.REFAITS.values() + Age6.ETAGES.values() + Age6.IMMEUBLES.values():
 		modeles.append_array(["", "_OS"].map(func(fin): return x.modele + fin))
@@ -354,7 +354,7 @@ func _passer() -> void:
 	check("la Halle aux grains moud toujours, le Grand magasin tient les foires et les contrats, l'industrie tourne", v.sait("4B2") and z.refuse("foire") == "" and v.actifs("grenier").size() > 0 and v.actifs("halle").size() == 1 and v.contrats.refuse("bois") == "" and not ind.monument().is_empty() and z.refuse("commande") == "", "%s %s %s" % [z.refuse("foire"), v.contrats.refuse("bois"), z.refuse("commande")])
 	check("chacun a un descendant, au même endroit, dans la même maison, au même travail, avec la même arme", range(g.size()).all(func(i): return g[i].ancetre == qui[i][0] and g[i].nom != qui[i][0] and g[i].pos == qui[i][1] and g[i].habitant == qui[i][3] and g[i].poste == qui[i][4] and g[i].arme == qui[i][5]))
 	check("des prénoms du XIXe siècle, tous différents", g.all(func(p): return Age6.RACINES.any(func(r): return p.nom.begins_with(r))) and range(g.size()).all(func(i): return range(i).all(func(j): return g[i].nom != g[j].nom)), noms(g).left(300))
-	check("pas d'âge suivant pour l'instant", v.conditions().is_empty() and v.empeche(t, Age2.PASSAGE) == "L'âge suivant n'est pas encore dans le jeu" and es.dernier_age(), v.empeche(t, Age2.PASSAGE))
+	check("l'âge suivant a ses sept conditions, aucune n'est remplie", v.conditions().size() == 7 and remplies4().is_empty() and v.empeche(t, Age2.PASSAGE).begins_with("Il manque : ") and not es.dernier_age(), v.empeche(t, Age2.PASSAGE))
 	await laisser_passer()
 	c.hud.nouvel_age.fermer()
 	garnir()
@@ -502,7 +502,7 @@ func _ecran() -> void:
 	c.commandes.choisir([])
 	await touche(KEY_H)
 	await images(3)
-	check("la préfecture : arrivées, sans passage", c.hud._titre.text == "Préfecture" and not c.hud.ordres._toutes.any(func(e): return e.code == Age2.PASSAGE) and case_de("famille") != null, c.hud._titre.text)
+	check("la préfecture : arrivées, et le passage à l'Âge VII", c.hud._titre.text == "Préfecture" and case_de(Age2.PASSAGE).text.begins_with("Passer à\nl'Âge VII") and case_de("famille") != null, c.hud._titre.text)
 	for x in [["halle", "Grand magasin"], ["grenier", "Halle aux grains"]]:
 		c.commandes.objet = {"genre": "batiment", "n": v.actifs(x[0])[0].n}
 		await images(3)
@@ -517,7 +517,7 @@ func _ecran() -> void:
 	var tout: String = textes(c.hud.arbre)
 	var evos: Array = Age6.EVOS.values().map(func(e): return e[0])
 	check("l'arbre : l'Âge VI d'abord, évolutions puis bâtiments, ensuite les autres âges, chacun une fois", cartes.size() == une_fois.size() and evos.all(func(n): return cartes.find(n) in range(evos.size())) and (["Préfecture", "Halle aux grains", "Grand magasin"] + Age6.BATS.values().map(func(b): return b.nom)).all(func(n): return cartes.find(n) in range(evos.size(), evos.size() + 3 + Age6.BATS.size() + 1)) and [Age5, Age4, Age3, Age2].all(func(A): return A.EVOS.values().all(func(e): return une_fois.has(e[0]))) and ["Hôtel de ville", "Ferme royale", "Bourse"].all(func(n): return not une_fois.has(n)) and "Âge VI · Bâtiments" in tout, "%d %d %s" % [cartes.size(), une_fois.size(), cartes.slice(0, 24)])
-	check("il dit ce qui n'est pas encore là", "ne sont pas encore dans le jeu" in tout, tout.left(400))
+	check("il dit la suite : l'Âge VII", "Vers l'Âge VII · Ère moderne" in tout and not "pas encore dans le jeu" in tout, tout.left(400))
 	await touche(KEY_ESCAPE)
 	for f in ["aide", "pause"]:
 		c.hud.get(f).ouvrir()
@@ -533,7 +533,7 @@ func _ecran() -> void:
 		await images(2)
 		var lu := textes(c.gestion)
 		check("Gestion, %s : aux mots de l'âge" % page, ["ôtel de ville", "Ferme royale", "Bourse"].all(func(x): return not x in lu), lu.left(300))
-	check("Gestion s'ouvre page par page, sans « Vers l'âge suivant »", c.gestion.ouverte() and c.gestion.entete().nom == "La ville" and c.gestion.groupes()[-1][1] == ["evolutions"], str(c.gestion.groupes()[-1]))
+	check("Gestion s'ouvre page par page, « Vers l'âge suivant » à la fin", c.gestion.ouverte() and c.gestion.entete().nom == "La ville" and c.gestion.groupes()[-1][1] == ["evolutions", "passage"], str(c.gestion.groupes()[-1]))
 	c.gestion.fermer()
 	c._parti = true
 
@@ -560,7 +560,7 @@ func _garder() -> void:
 	garnir()
 	c.enregistrer()
 	var ecrit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION == 23 and Fichier.AGES == 6 and Fichier.age(Fichier.lire()) == 6)
+	check("au format du jour", int(ecrit.version) == Fichier.VERSION and Fichier.VERSION >= 23 and Fichier.AGES >= 6 and Fichier.age(Fichier.lire()) == 6)
 	attendre(func(): return v.rues.faites >= 1, JOUR * 5.0, 1.0)
 	c.avancer(5.0)
 	v.rues.pause = true

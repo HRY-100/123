@@ -138,7 +138,7 @@ func _page(lignes: Array) -> VBoxContainer:
 ## Ce que le passage a changé, pour la fenêtre qui suit : [icône, titre, phrase].
 static func changements(village, gens: Array) -> Array:
 	if village.age > 2:
-		return [_vers_la_cite, _vers_la_ville, _vers_la_renaissance, _vers_l_industrie][village.age - 3].call(village, gens)
+		return [_vers_la_cite, _vers_la_ville, _vers_la_renaissance, _vers_l_industrie, _vers_l_ere_moderne][village.age - 3].call(village, gens)
 	var o := [["home", "La maison communautaire", "Elle a remplacé la grande tente, au même endroit : le village se dirige d'ici."]]
 	if village.sait("2A1"):
 		var n: int = village.finis("parcelles").size()
@@ -217,12 +217,28 @@ static func _vers_l_industrie(village, gens: Array) -> Array:
 	return o
 
 
+static func _vers_l_ere_moderne(village, gens: Array) -> Array:
+	var o := [["home", "Le centre de contrôle", "Il a remplacé la préfecture, au même endroit : la ville se dirige d'ici."]]
+	var n: int = village.finis("grenier").size()
+	if n > 0:
+		o.append(["domaine", "La Ferme mécanisée" if n == 1 else "Les Fermes mécanisées", "%s : la même réserve, au même endroit. C'est le monument de la zone agricole." % ("Elle a remplacé la Halle aux grains" if n == 1 else "Elles ont remplacé les Halles aux grains")])
+	if not village.finis("halle").is_empty():
+		o.append(["halle", "Le Palais des expositions", "Il a remplacé le Grand magasin : les rayons, les foires, les commandes et les contrats s'y tiennent maintenant, aux mêmes prix."])
+	if village.gens.combat.repaire.debout():
+		o.append(["repaire", "Les pillards", "Ils n'ont pas changé : %s, avec un fusil sur deux. Ils reviendront dans %d jours au plus tôt." % [village.gens.combat.du_cote(village.gens.combat.repaire.pos), int(Age4.REPIT_J)]])
+	o.append_array(_rues(village))
+	o.append(_descendants(gens))
+	o.append(["acquis", "Rien n'est perdu", "Vos réserves, vos bâtiments, vos routes, vos zones, vos équipes, votre armée et vos %d évolutions sont toujours là." % village.combien_acquises()])
+	o.append(["evolutions", "La suite de l'Âge VII", "Ses évolutions et ses autres bâtiments ne sont pas encore dans le jeu. Tout ce que l'Âge VI permet reste possible : bâtir, chercher, diriger, commercer."])
+	return o
+
+
 ## La ville que l'on refait, s'il y a des maisons à refaire.
 static func _rues(village) -> Array:
 	if not village.rues.en_cours():
 		return []
 	var n: int = village.rues.total
-	return [["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d %s par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE, "pierres" if village.age < 5 else "fer"]]]
+	return [["batir", "La ville se refait rue par rue", "%s en %d jours, du monument vers le bord, contre %d %s par maison. Les habitants restent chez eux et gardent leur travail ; vous pouvez arrêter les travaux et les reprendre." % ["Une rue" if n == 1 else "%d rues" % n, int(Age4.RUES_J), Age4.RUE_PIERRE, "pierres" if village.age < 5 else village.nom_res("pierre")]]]
 
 
 static func _descendants(gens: Array) -> Array:

@@ -1,9 +1,9 @@
 extends RefCounted
 ## Âge VI : le passage, la ville refaite rue par rue dans les matières de la Révolution industrielle, puis les
-## évolutions et les bâtiments, l'armée comprise. Noms, conditions, lieux, demandes, tailles et effets sont ceux de
-## docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd, test_ville6.gd et test_armee6.gd comparent). Les nombres du passage ont
-## été validés le 28 décembre 2026, ceux de la ville le 29 ; ceux de l'armée sont proposés [PI]. La zone de bureaux et les
-## équipes viendront ensuite.
+## évolutions et les bâtiments, l'armée, la zone de bureaux et les équipes de la ville. Noms, conditions, lieux, demandes,
+## tailles et effets sont ceux de docs/ARBRE_DES_AGES.md (outils/tests/test_age6.gd, test_ville6.gd, test_armee6.gd, test_bureaux.gd
+## et test_equipes.gd comparent). Les nombres du passage ont été validés le 28 décembre 2026, ceux de la ville et de l'armée
+## le 29 ; ceux des bureaux, des rayons et des équipes sont proposés [PI].
 
 const Age1 := preload("res://bench/ages/age1.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
@@ -39,7 +39,7 @@ const NOTES := {
 	"6A4": "Vaut aussi pour les camions et les fabriques des zones, pas pour la nourriture des soldats.",
 	"6A5": "Le pétrole est marqué sur la carte ; une terre sur trois n'en a pas, un contrat le remplace.",
 	"6B1": "Un train par gare. Sa voie va jusqu'au bord de la carte. Il ramène aussi des voyageurs, qui s'installent s'il y a de la place.",
-	"6B2": "Vous vendez à la ville qui paie le mieux. La zone de bureaux n'est pas encore dans le jeu.",
+	"6B2": "Vous vendez à la ville qui paie le mieux. La zone de bureaux s'ouvre dès que le Centre de transmissions est en service.",
 	"6C1": "Vaut pour tous, tant qu'un hôpital est en service.",
 	"6C2": "Quand un raid arrive, les réservistes laissent leur travail, se rangent devant le fort et se dirigent comme des soldats. Le raid fini, ils rentrent.",
 	"6D2": "Une école forme dix personnes par jour, une fois pour toutes.",
@@ -58,10 +58,13 @@ const BATS := {
 	"transmissions": {"nom": "Centre de transmissions", "court": "Centre de\ntransmissions", "demande": [], "sert": "Télégraphe et téléphone", "bois": 0, "pierre": 400, "temps": 120.0, "demi": 5.0, "barre": 3.8, "haut": 14.0, "depots": [], "loge": 0, "icone": "telegraphe", "modele": "age_06/AGE06_TRANSMISSIONS"},
 	"hopital": {"nom": "Hôpital", "court": "Hôpital", "demande": [], "sert": "Soigne la population et les blessés", "bois": 0, "pierre": 500, "temps": 150.0, "demi": 7.0, "barre": 5.6, "haut": 14.0, "depots": [], "loge": 0, "icone": "sante", "modele": "age_06/AGE06_HOPITAL"},
 	"ecole": {"nom": "École publique", "court": "École\npublique", "demande": [], "sert": "Forme les travailleurs", "bois": 0, "pierre": 400, "temps": 120.0, "demi": 7.0, "barre": 5.6, "haut": 12.0, "depots": [], "loge": 0, "icone": "ecole", "modele": "age_06/AGE06_ECOLE"},
+	"commissariat": {"nom": "Commissariat", "court": "Commissariat", "demande": [], "sert": "Départ de la police : arrête les voleurs, patrouille", "bois": 0, "pierre": 300, "temps": 90.0, "demi": 5.0, "barre": 3.8, "haut": 11.0, "depots": [], "loge": 0, "icone": "police", "modele": "age_06/AGE06_COMMISSARIAT"},
+	"caserne": {"nom": "Caserne de pompiers", "court": "Caserne de\npompiers", "demande": [], "sert": "Départ des pompiers : éteint les incendies", "bois": 0, "pierre": 350, "temps": 100.0, "demi": 5.0, "barre": 3.8, "haut": 15.0, "depots": [], "loge": 0, "icone": "pompiers", "modele": "age_06/AGE06_CASERNE"},
+	"decharge": {"nom": "Décharge", "court": "Décharge", "demande": [], "sert": "Départ des éboueurs : reçoit les ordures de la ville", "bois": 0, "pierre": 150, "temps": 60.0, "demi": 7.0, "barre": 5.6, "haut": 12.0, "depots": [], "loge": 0, "icone": "ordures", "modele": "age_06/AGE06_DECHARGE"},
 }
 
-## Menu « Bâtir » de l'Âge VI : une page de plus, la première.
-const MENU := [["Révolution\nindustrielle", ["mine", "usine_mecanique", "centrale", "puits", "gare", "transmissions", "hopital", "ecole"]]] + Age5.MENU
+## Menu « Bâtir » de l'Âge VI : deux pages de plus, les premières.
+const MENU := [["Révolution\nindustrielle", ["mine", "usine_mecanique", "centrale", "puits", "gare", "transmissions", "hopital", "ecole"]], ["Équipes\nde la ville", ["commissariat", "caserne", "decharge"]]] + Age5.MENU
 
 const UNITES := 8
 const JOURS := 4.0
@@ -142,9 +145,71 @@ const POSTES := {
 	"centrale": [6, "Électricien", "Électricienne"], "usine_mecanique": [10, "Mécanicien", "Mécanicienne"], "gare": [8, "Cheminot", "Cheminote"],
 	"transmissions": [6, "Télégraphiste", "Télégraphiste"], "hopital": [8, "Infirmier", "Infirmière"], "ecole": [6, "Instituteur", "Institutrice"],
 }
-const METIERS := {"mine": ["Mineur", "Mineuse"], "puits": ["Foreur", "Foreuse"]}
+const METIERS := {"mine": ["Mineur", "Mineuse"], "puits": ["Foreur", "Foreuse"], "bureau": ["Employé de bureau", "Employée de bureau"]}
 ## À l'Âge VI, avec la Machine à vapeur : le bois ne se livre plus, le charbon va au compteur d'énergie.
 const CONTRATS := ["nourriture", "charbon", "pierre", "petrole"]
+
+# --- La zone de bureaux [PI] -----------------------------------------------------------------------
+## Voir age5.gd. Un bureau occupe un directeur, qui habite au-dessus, et des employés venus des autres quartiers. Il ne
+## consomme rien : on y tient les comptes et les commandes des autres, à distance, par le télégraphe.
+const ZONES := {
+	"bureaux": {"nom": "Zone de bureaux", "court": "Zone de\nbureaux", "age": 6, "monument": "transmissions", "savoirs": ["6B2"], "bat": "bureau", "icone": "bureau", "couleur": Color(0.1, 0.92, 0.58), "sert": "Des bureaux y poussent ; un directeur s'y installe avec sa famille, et quatre employés y viennent des autres quartiers"},
+}
+const LOGIS := {
+	"bureau": {"nom": "Bureaux", "court": "Bureaux", "demande": [], "sert": "Un directeur et ses employés y vendent leurs services ; il vit au-dessus avec sa famille", "bois": 100, "pierre": 200, "temps": 80.0, "demi": 5.0, "barre": 3.6, "haut": 13.6, "depots": [], "loge": 0, "famille": 10, "equipe": 5, "icone": "bureau", "modele": "age_06/AGE06_BUREAU", "varie": true},
+}
+const POUVOIRS := {
+	"projet": {"nom": "Grand projet", "zone": "bureaux", "icone": "projet", "sert": "La prochaine recherche prend 2 fois moins de temps"},
+}
+const PROJET := 0.5
+const SERVICE := 8.0                   # pièces que rapporte chaque service rendu ; huit par jour et par employé
+const DIRECTEUR := ["Directeur", "Directrice"]
+const BUREAU_POUR := 5                 # maisons et fermes habitées : un bureau de plus, et l'on s'y installe seul
+
+# --- Les rayons du Grand magasin [PI] ----------------------------------------------------------------
+## Les habitants y achètent ce que font vos usines, au prix du marché ; tant qu'ils y trouvent ce qu'ils cherchent, la ville
+## est plus contente et les arrivées augmentent d'un quart : l'arbre.
+const RAYON_POUR := 10                 # habitants qui achètent ensemble un objet par jour
+const RAYON_GARDE := 50                # objets de chaque sorte que les rayons vous laissent
+const RAYONS := 1.25                   # arrivées
+
+# --- Les équipes de la ville [PI] -----------------------------------------------------------------------
+## équipe → son nom, celui de qui en est, son bâtiment de départ, combien elles sont par bâtiment, leur allure par rapport à un
+## marcheur, ce qu'elles règlent, leur voiture et leur icône. Les ouvriers des travaux publics sont ceux que vous dirigez encore.
+const EQUIPES := {
+	"pompiers": {"nom": "Pompiers", "qui": ["Pompier", "Pompière"], "bat": "caserne", "nb": 2, "allure": 2.6, "pour": "incendie", "voiture": "pompe", "icone": "pompiers", "sert": "Ils éteignent les incendies"},
+	"police": {"nom": "Police", "qui": ["Agent de police", "Agente de police"], "bat": "commissariat", "nb": 4, "allure": 1.8, "pour": "vol", "voiture": "", "icone": "police", "sert": "Elle arrête les voleurs et patrouille"},
+	"hopital": {"nom": "Ambulances", "qui": ["Ambulancier", "Ambulancière"], "bat": "hopital", "nb": 2, "allure": 2.6, "pour": "malaise", "voiture": "ambulance", "icone": "ambulance", "sert": "Elles soignent les malades et les ramènent"},
+	"eboueurs": {"nom": "Éboueurs", "qui": ["Éboueur", "Éboueuse"], "bat": "decharge", "nb": 2, "allure": 1.5, "pour": "", "voiture": "tombereau", "icone": "ordures", "sert": "Ils font la tournée des ordures, quartier par quartier"},
+}
+const TRAVAUX := ["Ouvrier des travaux publics", "Ouvrière des travaux publics"]
+const TRAVAUX_S := 3.0                 # s sans ordre, et ils vont d'eux-mêmes au chantier le plus proche
+const TRAVAUX_NB := 5                  # sur un même chantier
+const RELEVE_S := 5.0                  # s avant que quelqu'un prenne la place qui manque
+## Ce qui arrive en ville : un par jour pour … bâtiments habités, … par jour au plus ; en combien de secondes il faut le régler,
+## et combien d'équipes y vont d'elles-mêmes.
+const INCIDENTS := {
+	"incendie": {"nom": "Incendie", "pour": 120, "max": 0.5, "s": 90.0, "nb": 2, "icone": "feu"},
+	"vol": {"nom": "Cambriolage", "pour": 120, "max": 0.5, "s": 45.0, "nb": 1, "icone": "voleur"},
+	"malaise": {"nom": "Malaise", "pour": 80, "max": 0.75, "s": 60.0, "nb": 1, "icone": "malade"},
+}
+const REPIT_J := 2.0                   # jours de l'Âge VI avant le premier
+const FEU := 0.15                      # force du feu quand on le voit ; à 1, le bâtiment est perdu
+const EAU := 0.06                      # ce qu'une pompe lui retire par seconde
+const BRULE_RESTE := 0.5               # part du bâtiment qui reste debout : on finit de le rebâtir
+const ARRETER_S := 2.0                 # s pour arrêter un voleur, une fois devant lui
+const SOIGNER_S := 4.0                 # s auprès du malade avant de le ramener
+const VOL_PART := 0.02                 # part de votre caisse qu'emporte un voleur
+const VOL_PIECES := [20, 200]          # et de combien à combien
+const PATROUILLE := 40.0               # m autour d'un agent : aucun voleur n'y vient
+const QUARTIER := 45.0                 # m autour de l'endroit donné aux éboueurs, ou à la patrouille
+const SALE_J := 4.0                    # jours sans éboueurs, et la rue est sale : la famille est moins contente
+const TOMBEREAU := 200.0               # ordures qu'il porte : une par habitant et par jour
+const RAMASSER_S := 2.0
+const VIDER_S := 4.0
+## Ce qui peut brûler, et ce que l'on cambriole.
+const BRULENT := ["fermette", "logis", "boutique", "fabrique", "bureau", "maison", "imprimerie", "manufacture_tissus", "usine_mecanique"]
+const VOLES := ["logis", "boutique", "fabrique", "bureau", "banque"]
 
 # --- Les camions et les trains [PI] ------------------------------------------------------------
 const CAMION := 4                      # ce qu'il rapporte, par rapport à une caravane
@@ -163,7 +228,7 @@ const TRAIN_LONG := 27.0               # m, de la locomotive au dernier wagon
 const GARE_S := 30.0                   # à quai, entre deux voyages
 const VOYAGEURS := 10                  # à chaque retour
 
-# --- L'armée [PI] -----------------------------------------------------------------------------
+# --- L'armée -----------------------------------------------------------------------------
 ## Mêmes champs que dans age5.gd. Le réserviste ne se forme pas : la mobilisation l'appelle.
 const SOLDATS := {
 	"reserviste": {"nom": "Réserviste", "vie": 30, "degats": 8.0, "coup_s": 2.2, "portee": 1.3, "jet": "balle", "lieu": "", "demande": "6C2", "prix": {}, "temps": 0.0, "allure": 1.0, "mur": 1.0, "rang": 3, "armure": 2.0, "icone": "reserve",
@@ -194,6 +259,10 @@ const FINS := [["ienne", "ien"], ["ie", "ius"], ["ane", "an"], ["ine", "in"], ["
 static func _static_init() -> void:
 	Age2.EVOLUTIONS.merge(EVOS)
 	Age2.BATIMENTS.merge(BATS)
+	Age2.BATIMENTS.merge(LOGIS)
+	Age3.ZONES.merge(ZONES)
+	Age3.LOGIS.merge(LOGIS)
+	Age3.POUVOIRS.merge(POUVOIRS)
 	Age3.POSTES.merge(POSTES)
 	Age3.METIERS.merge(METIERS)
 	Age2.COMBATTANTS.merge(SOLDATS)

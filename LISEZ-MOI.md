@@ -30,8 +30,11 @@ Vingt-cinquième, validée le 28 décembre 2026 : les contrats de la Bourse à l
 Vingt-sixième, validée le 28 décembre 2026 : à l'Âge V, quand moins de fermes suffisent à nourrir la ville, une famille de paysans par jour déménage d'elle-même dans une fabrique.
 Vingt-septième, demandée le 28 décembre 2026 : à l'Âge V, si les récoltes ne suffisent pas, le marché achète de la nourriture à votre réserve. Les images des modèles prennent huit fois moins de mémoire graphique.
 Vingt-huitième, validée le 28 décembre 2026 : le passage à l'Âge VI ; la préfecture, la Halle aux grains et le Grand magasin, la ville et ses fabriques refaites rue par rue au XIXe siècle.
-Version : `age-of-serenity_v0.5`.
-La suite de l'Âge VI (évolutions, bâtiments, équipes, bureaux, armée) et les Âges VII à XII ne sont pas encore là.
+Version : `age-of-serenity_v0.6`.
+Vingt-neuvième, validée le 29 décembre 2026 : la ville de l'Âge VI ; le charbon, l'acier et le pétrole, la mine, les usines, l'électricité, les camions, les trains, l'hôpital et l'école.
+Trentième, validée le 29 décembre 2026 : l'armée de l'Âge VI ; le fort moderne et sa réserve, les fusils à répétition, l'artillerie rayée, les fusils des pillards.
+Trente et unième, à valider : la fin de l'Âge VI ; la zone de bureaux, les rayons du Grand magasin, les pompiers, la police, les ambulances et les éboueurs, et le passage à l'Âge VII.
+Les évolutions et les autres bâtiments de l'Âge VII, et les Âges VIII à XII, ne sont pas encore là.
 Les parties sont séparées de celles de CITÉ. Détail : `docs/AGE_OF_SERENITY.md`.
 
 Tout ce qui suit vient de CITÉ et reste valable.

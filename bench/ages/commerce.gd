@@ -1,12 +1,13 @@
 extends RefCounted
 ## Le commerce de l'Âge IV, autour de la Grande Halle : les marchands de passage et leurs commandes, la foire et les
-## caravanes qu'elle attire, les boutiques et leurs clients ; à l'Âge V, les convois des contrats (contrats.gd). Sans
-## affichage. Les textes et les nombres sont dans age4.gd ; les prix et les voyages, dans cite.gd ; ceux qui tiennent les boutiques, dans zones.gd.
+## caravanes qu'elle attire, les boutiques et leurs clients ; à l'Âge V, les convois des contrats (contrats.gd) ; à l'Âge VI,
+## les rayons du Grand magasin. Sans affichage. Les textes et les nombres sont dans age4.gd ; les prix et les voyages, dans cite.gd ; ceux qui tiennent les boutiques, dans zones.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const PAUSE := 0.5                     # s, comme dans zones.gd
 const COMPTE_S := 5.0                  # entre deux comptes des clients
 const CERCLE := 6                      # places autour de la halle
@@ -19,6 +20,9 @@ var foire := 0.0                       # s de foire qui restent
 var clients := {}                      # boutique → habitants qui y achètent
 var servies := {}                      # maisons qui ont une boutique tout près
 var _prochain := Age4.COMMANDE_REPIT_J * Age.JOUR   # s avant le prochain marchand
+var garnis := false                    # les habitants trouvent dans les rayons ce qu'ils cherchent
+var rayons := [0]                      # objets qui y sont vendus, un nombre par jour ; aujourd'hui en dernier
+var _envie := 0.0                      # objets que les habitants y cherchent encore
 var _t := 0.0
 var _compte := 0.0
 var _du := 0.0                         # part de pièce déjà due à la caisse
@@ -37,6 +41,7 @@ func avancer(dt: float) -> void:
 	_t = 0.0
 	_compter_le_jour(t)
 	_vendre(t)
+	_garnir(t)
 	if village.finis("halle").is_empty():
 		_fermer()
 		return
@@ -103,6 +108,35 @@ func _vendre(t: float) -> void:
 	_du -= int(_du)
 
 
+# --- Les rayons, dès l'Âge VI -------------------------------------------------------------------------------------
+
+## Ce que vos usines ont fait et que les rayons peuvent vendre : [objet, combien], le plus nombreux d'abord.
+func en_rayon() -> Array:
+	var l := Age4.BIENS.keys().map(func(o): return [o, maxi(0, int(village.gens.stock[o]) - Age6.RAYON_GARDE)]).filter(func(x): return x[1] > 0)
+	l.sort_custom(func(a, b): return a[1] > b[1])
+	return l
+
+
+## Objets que les habitants cherchent chaque jour.
+func envies() -> float:
+	return village.gens.installes().size() / float(Age6.RAYON_POUR)
+
+
+func _garnir(t: float) -> void:
+	if village.age < 6 or village.actifs("halle").is_empty():
+		garnis = false
+		return
+	_envie += envies() * t / Age.JOUR
+	while _envie >= 1.0:
+		_envie -= 1.0
+		var l := en_rayon()
+		garnis = not l.is_empty()
+		if garnis:
+			village.gens.stock[l[0][0]] -= 1
+			_du += Age4.valeur(l[0][0]) / Age4.LOT_BIENS * ventes()
+			rayons[-1] += 1
+
+
 # --- Les comptes --------------------------------------------------------------------------------------------
 
 ## Des pièces entrent par le commerce, ou en sortent : la caisse, et les comptes des derniers jours.
@@ -144,6 +178,7 @@ func _compter_le_jour(t: float) -> void:
 			l.append(0)
 			if l.size() > Age5.COMPTES_J:
 				l.pop_front()
+		rayons = [rayons[-1], 0]
 
 
 # --- La foire ----------------------------------------------------------------------------------------------
@@ -294,7 +329,7 @@ func _fermer() -> void:
 # --- Sauvegarde ----------------------------------------------------------------------------------------------------
 
 func ecrire() -> Dictionary:
-	return {"foire": foire, "prochain": _prochain, "du": _du, "comptes": _comptes.duplicate(), "sorties": _sorties.duplicate(), "midi": _midi, "commandes": commandes.duplicate(true),
+	return {"foire": foire, "prochain": _prochain, "du": _du, "comptes": _comptes.duplicate(), "sorties": _sorties.duplicate(), "midi": _midi, "garnis": garnis, "rayons": rayons.duplicate(), "envie": _envie, "commandes": commandes.duplicate(true),
 		"visiteurs": visiteurs.map(func(c): return {"n": c.n, "m": c.m, "vers": c.vers, "plein": c.plein, "veut": c.veut, "livre": c.livre, "etat": c.etat, "pos": [c.pos.x, c.pos.y], "but": [c.but.x, c.but.y], "cap": c.cap})}
 
 
@@ -306,6 +341,9 @@ func lire(d: Dictionary) -> void:
 	_comptes = d.get("comptes", [0]).map(func(x): return int(x))   # absents avant la version 16
 	_sorties = d.get("sorties", _comptes.map(func(_x): return 0)).map(func(x): return int(x))   # absentes avant la version 21
 	_midi = float(d.get("midi", 0.0))
+	garnis = bool(d.get("garnis", false))   # absents avant la version 24
+	rayons = d.get("rayons", [0]).map(func(x): return int(x))
+	_envie = float(d.get("envie", 0.0))
 	var numeros := {}
 	for e in d.get("visiteurs", []):
 		var c := {"n": village.cite.numero(), "m": int(e.m), "vers": str(e.vers), "navire": false, "foire": str(e.vers) != "", "plein": bool(e.plein), "veut": _commande(e.veut), "livre": str(e.get("livre", "")), "etat": str(e.etat), "pos": Vector2(e.pos[0], e.pos[1]),

@@ -3,7 +3,7 @@ extends RefCounted
 ## dit, récoltent, bâtissent, cultivent, élèvent, fabriquent, capturent, rapportent au dépôt le plus
 ## proche et reprennent d'elles-mêmes, à pied, avec un chariot ou en bateau. Sans affichage. Ce que les
 ## évolutions changent est dans village.gd ; les coups et les raids, dans combat.gd ; ce que font seuls ceux qui se
-## sont installés dans une zone, dans zones.gd.
+## sont installés dans une zone, dans zones.gd ; ce que font les équipes de la ville, dans equipes.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Village := preload("res://bench/ages/village.gd")
@@ -15,6 +15,8 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
 const Age6 := preload("res://bench/ages/age6.gd")
+const Age7 := preload("res://bench/ages/age7.gd")
+const Equipes := preload("res://bench/ages/equipes.gd")
 
 const VITESSE := 3.0          # m/s [PI] : 20 par minute quand la ressource est à 30 m (règle de l'arbre)
 const VOL_S := 0.45           # vol de la lance
@@ -29,7 +31,7 @@ const SOUCIS := ["impossible", "epuise", "complet", "plein", "inactif"]
 const METIERS := {"parcelles": "cultiver", "ferme": "elever", "poterie": "fabriquer", "tissage": "fabriquer", "echoppe": "fabriquer", "imprimerie": "fabriquer", "manufacture_tissus": "fabriquer", "mine": "fabriquer", "puits": "fabriquer"}   # ce que l'on fait à ce bâtiment
 const OUVRAGES := {"poterie": ["Va à la poterie", "Façonne une poterie"], "tissage": ["Va tisser", "Tisse"],   # en y allant, puis en y travaillant
 	"echoppe": ["Va à l'atelier", "Travaille le bois et la pierre"], "imprimerie": ["Va à l'imprimerie", "Imprime un livre"],
-	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"], "fabrique": ["Va à la fabrique", "Fait des biens à vendre"],
+	"manufacture": ["Va à la manufacture", "Travaille à la manufacture"], "fabrique": ["Va à la fabrique", "Fait des biens à vendre"], "bureau": ["Va au bureau", "Travaille au bureau"],
 	"usine": ["Va à l'usine", "Travaille à l'usine"], "mine": ["Va à la mine", "Extrait du charbon"], "puits": ["Va au puits", "Tire du pétrole"]}
 
 
@@ -70,6 +72,11 @@ class Personne extends RefCounted:
 	var compte := 0.0                   # secondes de cette journée
 	var forme := false                  # Âge VI : passée par l'école publique
 	var rappel := {}                    # réserviste : ce qu'il faisait avant l'alerte
+	var equipe := ""                    # Âge VI : pompiers, police, hopital, eboueurs ; voir equipes.gd
+	var depart := 0                     # bâtiment d'où elle part
+	var garde := Vector2.INF            # où le joueur l'a placée
+	var ronde := false                  # et elle y fait des rondes
+	var bord := 0.0                     # ordures dans le tombereau, ou malade dans l'ambulance
 
 	func genre() -> String:             # ce qu'elle récolte
 		return str(ordre.get("genre", ""))
@@ -209,8 +216,8 @@ func _nommer(p: Personne) -> void:
 	if village.age == 1:
 		k -= NOMS.size()
 	p.femme = k % 2 == 0
-	var racines: Array = [RACINES, Age2.RACINES, Age3.RACINES, Age4.RACINES, Age5.RACINES, Age6.RACINES][village.age - 1]
-	var toutes: Array = [[["a", "o"]], Age2.FINS, Age3.FINS, Age4.FINS, Age5.FINS, Age6.FINS][village.age - 1]
+	var racines: Array = [RACINES, Age2.RACINES, Age3.RACINES, Age4.RACINES, Age5.RACINES, Age6.RACINES, Age7.RACINES][village.age - 1]
+	var toutes: Array = [[["a", "o"]], Age2.FINS, Age3.FINS, Age4.FINS, Age5.FINS, Age6.FINS, Age7.FINS][village.age - 1]
 	for _essai in racines.size() * toutes.size():
 		@warning_ignore("integer_division")
 		var fins: Array = toutes[(k / 2 / racines.size()) % toutes.size()]
@@ -526,6 +533,10 @@ func arreter(qui: Array) -> void:
 func ordonner(p: Personne, o: Dictionary, ajouter := false) -> void:
 	if p.arme != "" and not o.type in ["aller", "attaquer", "assaillir"]:   # un combattant ne travaille pas : il y va
 		o = {"type": "aller", "pos": o.pos}
+	if p.equipe != "":                 # une équipe fait son métier, ou va où on la place
+		if not o.type in Equipes.GESTES:
+			o = {"type": "aller", "pos": o.pos}
+		village.equipes.retenir(p, o)
 	if ajouter and not p.ordre.is_empty():
 		p.file.append(o)
 		return
@@ -609,6 +620,8 @@ func _commencer(p: Personne, o: Dictionary) -> void:
 			_approcher_batiment(p, b)
 		"installer", "courses", "chez", "tenir", "flaner":
 			village.zones.partir(p)
+		"secourir", "patrouiller", "tournee", "rentrer":
+			village.equipes.partir(p)
 		"capturer":
 			var a := monde.animal(o.a)
 			if a.is_empty() or not Monde.sauvage(a):
@@ -652,7 +665,7 @@ func _approcher_batiment(p: Personne, b: Dictionary) -> void:
 	var type: String = p.ordre.type
 	var autres := _attaches(b, type, p)
 	var q := Vector2.INF
-	var dedans: bool = type == "abriter" or (type == "fabriquer" and (village.grand(b) or b.type == "fabrique" and b.habitant != p.n))   # le maître, lui, travaille devant sa porte
+	var dedans: bool = type == "abriter" or (type == "fabriquer" and (village.grand(b) or b.type == "bureau" or b.type == "fabrique" and b.habitant != p.n))   # le maître d'une fabrique, lui, travaille devant sa porte
 	if type == "fabriquer":
 		p.ordre.dedans = dedans
 	if autres.size() < _places_max(type, b) and dedans:
@@ -705,7 +718,11 @@ func degager(c: Vector2, r: float, b := {}) -> void:   # b : le bâtiment qui re
 			if p.etat == "repos":
 				var q: Vector2 = village.au_mur(b, p.pos, 0, pris) if plein else c + d * (r + 1.5)
 				pris.append(q)
-				aller([p], q if q != Vector2.INF else c + d * (r * 1.4 + 1.5))
+				q = q if q != Vector2.INF else c + d * (r * 1.4 + 1.5)
+				if p.equipe != "":     # elle se pousse, sans changer de poste
+					_commencer(p, {"type": "aller", "pos": q, "seul": true})
+				else:
+					aller([p], q)
 			else:
 				_commencer(p, p.ordre)
 		elif not p.chemin.is_empty() and p.pas < p.chemin.size():
@@ -886,6 +903,11 @@ func avancer(dt: float) -> void:
 						village.zones.suite(p)
 				elif not p.file.is_empty():
 					_suivant(p)
+				elif p.equipe != "":
+					p.oisif += dt
+					if p.oisif >= 1.0:
+						p.oisif = 0.0
+						village.equipes.suite(p)
 				else:
 					combat.guetter(p)
 			"marche":
@@ -942,6 +964,8 @@ func _marcher(p: Personne, dt: float) -> bool:
 		reste *= float(p.ordre.get("allure", combat.allure(p)))
 	elif tire(p):
 		reste *= Age.TIRER
+	elif p.equipe != "":
+		reste *= village.equipes.allure(p)
 	else:
 		reste *= float(p.ordre.get("allure", 1.0))
 	while p.pas < p.chemin.size():
@@ -1022,6 +1046,9 @@ func _travailler(p: Personne, dt: float) -> void:
 	if p.ordre.type in Zones.GESTES:
 		village.zones.vivre(p, dt)
 		return
+	if p.ordre.type in Equipes.GESTES:
+		village.equipes.vivre(p, dt)
+		return
 	if p.ordre.type != "recolter":
 		_travailler_au_batiment(p, dt)
 		return
@@ -1091,7 +1118,7 @@ func _travailler_au_batiment(p: Personne, dt: float) -> void:
 
 ## Le chantier est fini : un autre tout près, sinon le travail qui va avec, comme dans Age of Empires.
 func _apres_le_chantier(p: Personne, b: Dictionary) -> void:
-	if not p.file.is_empty() or not p.obeit():
+	if not p.file.is_empty() or not p.obeit() or p.ordre.get("seul", false):   # un ouvrier des travaux publics reprend son service
 		_suivant(p)
 		return
 	var mieux := {}
@@ -1374,7 +1401,7 @@ func sans_ouvrage() -> Array:
 
 ## Cette personne n'a rien à faire. Un soldat qui monte la garde n'est pas sans ouvrage.
 static func attend(p) -> bool:
-	return p.arme == "" and p.obeit() and (p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty()))
+	return p.arme == "" and p.equipe == "" and p.obeit() and (p.etat == "repos" or (p.etat in ["accoste", "debarque"] and p.ordre.is_empty()))
 
 
 func combattants() -> Array:
@@ -1392,6 +1419,8 @@ func a_la_tache() -> Dictionary:
 
 ## Ce que fait une personne, en clair.
 func activite(p: Personne) -> String:
+	if p.equipe != "" and p.etat != "marche":
+		return village.equipes.activite(p)
 	if p.ordre.get("type", "") == "tirer":
 		return "Va prendre la charrette"
 	if tire(p) and p.etat in ["marche", "vers", "repos"]:
@@ -1452,7 +1481,7 @@ static func _ecrire_ordre(o: Dictionary) -> Dictionary:
 ## Relu du fichier : les nombres entiers y sont devenus des décimaux.
 static func _lire_ordre(d: Dictionary) -> Dictionary:
 	var o := d.duplicate(true)
-	for k in ["g", "a", "b", "r", "m"]:
+	for k in ["g", "a", "b", "r", "m", "i", "vers", "coins"]:
 		if o.has(k):
 			o[k] = int(o[k])
 	for k in ["pos", "depuis", "poste"]:
@@ -1473,6 +1502,7 @@ func ecrire() -> Dictionary:
 	for p in gens:
 		liste.append({"n": p.n, "nom": p.nom, "femme": p.femme, "ancetre": p.ancetre, "pos": [p.pos.x, p.pos.y], "cap": p.cap, "charge": p.charge, "porte": p.porte, "vie": snappedf(p.vie, 0.01),
 			"habitant": p.habitant, "poste": p.poste, "prete": p.prete, "oisif": p.oisif, "gagne": p.gagne, "salaire": p.salaire, "compte": p.compte, "forme": p.forme, "rappel": _ecrire_ordre(p.rappel),
+			"equipe": p.equipe, "depart": p.depart, "garde": [p.garde.x, p.garde.y] if p.garde != Vector2.INF else [], "ronde": p.ronde, "bord": p.bord,
 			"arme": p.arme, "formation": p.formation, "renfort": p.renfort, "chariot": p.chariot, "bateau": p.bateau, "quai": [p.quai.x, p.quai.y],
 			"ordre": _ecrire_ordre(p.ordre) if not p.ordre.is_empty() else {}, "file": p.file.map(_ecrire_ordre)})
 	return {"gens": liste, "stock": stock.duplicate()}
@@ -1500,6 +1530,12 @@ func lire(d: Dictionary) -> void:
 			p.set(k, float(e.get(k, 0.0)))
 		p.forme = bool(e.get("forme", false))   # absent avant la version 22
 		p.rappel = _lire_ordre(e.get("rappel", {}))   # absent avant la version 23
+		p.equipe = str(e.get("equipe", ""))   # absents avant la version 24
+		p.depart = int(e.get("depart", 0))
+		if not (e.get("garde", []) as Array).is_empty():
+			p.garde = Vector2(e.garde[0], e.garde[1])
+		p.ronde = bool(e.get("ronde", false))
+		p.bord = float(e.get("bord", 0.0))
 		p.chariot = bool(e.get("chariot", false))
 		p.bateau = int(e.get("bateau", 0))
 		var quai_: Array = e.get("quai", [0.0, 0.0])

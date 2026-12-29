@@ -602,7 +602,7 @@ func _reouvrir() -> void:
 	# Une ville d'avant l'armée de l'Âge VI : leur fort se retranche, et rien d'autre ne manque.
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION == 23, str(d.version))
+	check("version du jour", int(d.version) == Fichier.VERSION and Fichier.VERSION >= 23, str(d.version))
 	d["version"] = 22
 	d.combat.repaire.erase("retranche")
 	d.village.erase("reserve")

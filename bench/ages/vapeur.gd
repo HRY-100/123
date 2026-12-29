@@ -5,7 +5,9 @@ extends RefCounted
 ## gisements, dans royaume.gd.
 
 const Age := preload("res://bench/ages/age1.gd")
+const Age2 := preload("res://bench/ages/age2.gd")
 const Age6 := preload("res://bench/ages/age6.gd")
+const Age7 := preload("res://bench/ages/age7.gd")
 const Monde := preload("res://bench/ages/monde.gd")
 const PAUSE := 0.5                     # s, comme dans zones.gd
 const REPRISE := 50                    # charbon au-dessus de ce que l'on garde, pour rallumer des machines éteintes
@@ -30,6 +32,7 @@ var rails := {}                        # maille → gare
 var _feu := 0.0                        # part de charbon que la centrale doit encore brûler
 var _classe := 0.0                     # part de personne déjà formée
 var _midi := 0.0
+var tenu := 0.0                        # s depuis la dernière rupture d'acier ou de pétrole
 var _t := 0.0
 
 
@@ -39,6 +42,7 @@ func avancer(dt: float) -> void:
 		return
 	var t := _t
 	_t = 0.0
+	tenu = tenu + t if approvisionnee() else 0.0
 	_midi += t
 	while _midi >= Age.JOUR:
 		_midi -= Age.JOUR
@@ -490,6 +494,18 @@ func _filer(c: Dictionary, but: float, freine: bool, dt: float) -> void:
 
 # --- Sauvegarde ------------------------------------------------------------------------------------------------------------------
 
+## Ni l'acier ni le pétrole ne manquent. Le prix du passage à l'âge suivant n'est pas une rupture : il compte encore.
+func approvisionnee() -> bool:
+	var stock: Dictionary = village.gens.stock
+	var paye: int = Age7.prix().pierre if village.en_recherche(Age2.PASSAGE) else 0
+	return village.sait("6A2") and stock.pierre + paye >= Age7.STOCK.pierre and stock.petrole >= Age7.STOCK.petrole
+
+
+## Jours entiers passés sans rupture.
+func sans_rupture() -> int:
+	return int(tenu / Age.JOUR)
+
+
 func ecrire() -> Dictionary:
 	var l := []
 	for n in voies:
@@ -497,7 +513,7 @@ func ecrire() -> Dictionary:
 		for q in voies[n].pts:
 			pts.append_array([snappedf(q.x, 0.01), snappedf(q.y, 0.01)])
 		l.append({"n": n, "pts": pts, "gare": voies[n].gare, "boucle": voies[n].boucle})
-	return {"ouverte": ouverte, "chauffe": chauffe, "brules": brules.duplicate(), "extraits": extraits.duplicate(true), "feu": _feu, "classe": _classe, "midi": _midi, "voies": l}
+	return {"ouverte": ouverte, "chauffe": chauffe, "brules": brules.duplicate(), "extraits": extraits.duplicate(true), "feu": _feu, "classe": _classe, "midi": _midi, "voies": l, "tenu": tenu}
 
 
 ## Absent d'une partie d'avant la version 22. À appeler après monde.poser_grille.
@@ -510,6 +526,7 @@ func lire(d: Dictionary) -> void:
 	_feu = float(d.get("feu", 0.0))
 	_classe = float(d.get("classe", 0.0))
 	_midi = float(d.get("midi", 0.0))
+	tenu = float(d.get("tenu", 0.0))   # absent avant la version 24
 	for e in d.get("voies", []):
 		var pts := PackedVector2Array()
 		for k in range(0, e.pts.size() - 1, 2):

@@ -64,7 +64,7 @@ func manque() -> String:
 
 
 ## Un bien de plus. La fabrique vous paie ses matières au prix normal, met votre part dans la réserve et vend le reste ;
-## quand la réserve est pleine, votre part est vendue avec, et payée.
+## quand la réserve est pleine, et dès l'Âge VI, votre part est vendue avec, et payée.
 func fabriquer(b: Dictionary) -> bool:
 	if manque() != "":
 		return false
@@ -79,7 +79,7 @@ func fabriquer(b: Dictionary) -> bool:
 	_biens += part
 	var pour_vous := int(_biens)
 	_biens -= pour_vous
-	var range_ := clampi(village.garde(BIEN) - int(stock[BIEN]), 0, pour_vous)
+	var range_ := clampi(village.garde(BIEN) - int(stock[BIEN]), 0, pour_vous) if village.zones.en_nature() else 0   # dès l'Âge VI, tout est vendu
 	stock[BIEN] += range_
 	_pieces += cout + (pour_vous - range_) * prix
 	village.commerce.encaisser(int(_pieces))

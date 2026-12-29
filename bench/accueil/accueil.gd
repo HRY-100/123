@@ -10,7 +10,7 @@ const Musique := preload("res://bench/ui/musique.gd")
 const Kit := preload("res://bench/ui/kit.gd")
 const DECORS := {1: "res://bench/accueil/ages/decor_01.gd", 2: "res://bench/accueil/ages/decor_02.gd",
 	3: "res://bench/accueil/ages/decor_03.gd", 4: "res://bench/accueil/ages/decor_04.gd", 5: "res://bench/accueil/ages/decor_05.gd",
-	6: "res://bench/accueil/ages/decor_06.gd",
+	6: "res://bench/accueil/ages/decor_06.gd", 7: "res://bench/accueil/ages/decor_07.gd",
 	9: "res://bench/accueil/ages/decor_09.gd"}
 const FIGURES := [0, 4, 1, 2, 3, 0, 5]   # peinture de l'Âge I pour chaque bouton : mains, bison, cheval, points, signes, mains, cerf
 
@@ -72,7 +72,7 @@ func _fenetre_changee() -> void:
 
 
 func _lever() -> void:
-	if Kit.age < 7:
+	if Kit.age < 8:
 		menu.peindre(Kit.age == 1)
 	var tw := create_tween()
 	tw.tween_property(_rideau, "color:a", 0.0, 0.2 if menu.fx.reduce else 1.4).set_trans(Tween.TRANS_SINE)

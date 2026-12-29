@@ -12,6 +12,7 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
 const Age6 := preload("res://bench/ages/age6.gd")
+const Age7 := preload("res://bench/ages/age7.gd")
 
 const DOSSIER := "user://essais/"
 const GRAINE := 4242                    # la même carte à chaque fois : deux essais se comparent
@@ -20,9 +21,9 @@ const SITUATIONS := [["debut", "Début de l'âge", "L'âge vient de s'ouvrir."],
 	["veille", "Prêt à passer", "La ville complète, et tout ce que demande l'âge suivant."]]
 const VITESSES := [1.0, 2.0, 4.0, 10.0, 20.0, 40.0]
 # Réglages proposés [PI]
-const PEUPLE := [12, 20, 28, 40, 40, 40]      # personnes que l'on dirige dans une ville complète, par âge
+const PEUPLE := [12, 20, 28, 40, 40, 40, 40]      # personnes que l'on dirige dans une ville complète, par âge
 const SOLDATS := 6
-const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5, "industrielle": 4}   # parcelles de chaque rue
+const LOTS := {"agricole": 8, "residentielle": 8, "commerciale": 5, "industrielle": 4, "bureaux": 4}   # parcelles de chaque rue
 const COTE := 34.0                      # m, du milieu de la rue au bord de la zone
 const REMPART := 12                     # longueurs
 const MINEURS := 8                      # la mine est loin des maisons : on y envoie une équipe
@@ -190,6 +191,8 @@ func remplir() -> String:
 				v.royaume.decouvrir(Age5.LOINTAINES.keys()[0])
 			v.cite.atteler(ports[0], v.royaume.regions[0], true, "galion")
 		v.industrie.tissus = [Age6.TISSUS, Age6.TISSUS, Age6.TISSUS, 0]
+	if v.age == 6:                      # de l'acier et du pétrole, trois jours de suite
+		v.vapeur.tenu = Age7.STOCK_J * Age.JOUR
 	return v.attend_passage()
 
 
@@ -337,7 +340,7 @@ func peuple(n: int) -> void:
 			var p = venir()
 			p.pos = monde.point_libre(v.zones.porte(b))
 			v.zones._emmenager(p, b)
-	while gens.nombre() - gens.chez_eux() < n:
+	while v.a_loger() < n:
 		venir()
 
 
@@ -361,7 +364,7 @@ func armer(n := SOLDATS) -> void:
 
 ## Un ouvrage à une personne sur deux : la ville vit, et il en reste à diriger.
 func occuper() -> void:
-	var libres: Array = gens.gens.filter(func(p): return p.arme == "" and p.habitant == 0 and p.etat == "repos" and p.ordre.is_empty())
+	var libres: Array = gens.gens.filter(func(p): return p.arme == "" and p.equipe == "" and p.habitant == 0 and p.etat == "repos" and p.ordre.is_empty())
 	for b in v.actifs("mine").filter(func(m): return v.vapeur.creuse(m)).slice(0, 1):
 		gens.employer(libres.slice(0, MINEURS), b)
 		libres = libres.slice(MINEURS)
@@ -400,7 +403,7 @@ func suivre() -> void:
 	if chercher_vite:
 		for b in v.batiments.values():
 			for e in b.file:
-				e.t = maxf(e.t, v.duree(e.quoi))
+				e.t = maxf(e.t, v.duree_de(e))
 	if sans_fin:
 		remplir_la_reserve()
 
@@ -431,6 +434,8 @@ func evenements() -> Array:
 		l.append(["region", "Région découverte", "boussole", "Toutes les régions sont connues" if v.royaume.regions.size() >= Age5.LOINTAINES.size() else ""])
 		l.append(["grande", "Grande commande", "commande", "En cours" if v.industrie.grande > 0.0 else ("" if not v.industrie.monument().is_empty() else "Il faut l'usine sidérurgique en service" if v.forme("echoppe").has("demande2") else "Il faut la Manufacture royale en service")])
 		l.append(["paysan", "Un paysan change de zone", "fabrique", "" if _place_en_zone() else v.zones.retient(false)])
+	for genre in Age6.INCIDENTS if v.age >= 6 else {}:
+		l.append(["incident>" + genre, str(Age6.INCIDENTS[genre].nom), Age6.INCIDENTS[genre].icone, "" if not v.equipes.ou(genre).is_empty() else "Aucun bâtiment où cela puisse arriver"])
 	l.append(["famille", "5 personnes de plus", "groupe", ""])
 	l.append(["soldats", "6 soldats de plus", "epee", "" if v.age >= 2 else "Dès l'Âge II"])
 	return l
@@ -480,7 +485,12 @@ func provoquer(quoi: String) -> bool:
 			for _k in 5:
 				venir()
 		"soldats": armer(gens.combattants().size() + SOLDATS)
-		_: v.crise.commencer(quoi.get_slice(">", 1))
+		_:
+			var genre := quoi.get_slice(">", 1)
+			if quoi.begins_with("incident>"):
+				v.equipes.arriver(genre, v.equipes.ou(genre)[v.equipes.alea.randi() % v.equipes.ou(genre).size()])
+			else:
+				v.crise.commencer(genre)
 	return true
 
 

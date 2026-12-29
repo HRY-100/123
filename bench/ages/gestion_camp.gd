@@ -335,7 +335,7 @@ func legende() -> Array:
 		return [c.nom, c.leg if calque == "distance" else []]
 	var l: Array = c.leg.duplicate()
 	if calque == "zones":
-		l = camp.village.zones.types().map(func(t): return [ch._maj(str(Age3.ZONES[t].nom).trim_prefix("Zone ")), Age3.ZONES[t].couleur])
+		l = camp.village.zones.types().map(func(t): return [ch._maj(str(Age3.ZONES[t].nom).trim_prefix("Zone ").trim_prefix("de ")), Age3.ZONES[t].couleur])
 	if calque == "champs" and camp.village.sait("C1"):
 		l.append(["Terre fertile", Color("#8fbf4d")])
 	if camp.village.batiments.values().any(func(b): return b.fini and not camp.village.en_service(b)):
@@ -496,6 +496,10 @@ func _explication() -> String:
 					l.append(camp.hud._ventes(v.commerce.par_jour()) + ".")
 				if type == "industrielle" and d.maisons > 0:
 					l.append(camp.hud._biens().replace("\n", ". ") + ".")
+				if type == "bureaux" and d.maisons > 0:
+					l.append(camp.hud._services().replace("\n", ". ") + ".")
+			if v.age >= 6:
+				l.append_array(_en_ville())
 			if v.zones.familles() + camp.gens.chez_eux() > 0:
 				l.append("Le marché a %s nourriture pour eux." % Village.milliers(int(v.zones.vivres)))
 				if v.age >= 5 and v.zones.nourris() >= 0:
@@ -509,6 +513,20 @@ func _explication() -> String:
 			if v.verrou("parcelles") != "":
 				l.append("Pour l'instant, %s ne sait que cueillir." % v.le_lieu())
 	return " ".join(l)
+
+
+## Les urgences en cours, ce que les équipes ont réglé, et les rues sales.
+func _en_ville() -> Array:
+	var eq = camp.village.equipes
+	var l: Array = eq.incidents.map(func(i): return "%s en ce moment, %s." % [Age6.INCIDENTS[i.genre].nom, "une équipe y va" if not eq.y_vont(i).is_empty() else "et personne n'y va"])
+	var regles: int = eq.bilans.values().reduce(func(n, b): return n + b[0], 0)
+	var manques: int = eq.bilans.values().reduce(func(n, b): return n + b[1], 0)
+	if regles + manques > 0:
+		l.append("Vos équipes ont réglé %s sur %d." % [_n(regles, "urgence"), regles + manques])
+	var sales: int = eq._habites().filter(eq.sale).size()
+	if sales > 0:
+		l.append("Les ordures s'entassent devant %s : il faut plus d'éboueurs." % ("1 porte" if sales == 1 else "%d portes" % sales))
+	return l
 
 
 ## Lieux de l'information choisie, dans l'ordre où les lire : [valeur, lieu].
@@ -635,7 +653,7 @@ func _lieu() -> Array:
 			"note": camp.hud._etat_batiment(b).get_slice("\n", 0), "a": voir_objet.bind(b.n)})}])
 	var qui: Array = camp.gens.gens.filter(func(p): return pl.quartier_en(p.pos) == quartier)
 	if not qui.is_empty():
-		o.append_array([_titre("Personnes"), {"t": "lignes", "genre": "effet", "forme": "p", "l": qui.map(func(p): return {"k": p.n, "nom": p.nom, "ic": "oisif" if camp.gens.attend(p) else ("walk" if p.arme == "" else "bouclier"),
+		o.append_array([_titre("Personnes"), {"t": "lignes", "genre": "effet", "forme": "p", "l": qui.map(func(p): return {"k": p.n, "nom": p.nom, "ic": Age6.EQUIPES[p.equipe].icone if p.equipe != "" else ("oisif" if camp.gens.attend(p) else ("walk" if p.arme == "" else "bouclier")),
 			"note": camp.gens.activite(p), "a": voir_objet.bind(PlanCamp.PERSONNE + p.n)})}])
 	o.append({"t": "faire", "x": "", "l": [["Aller voir ce lieu", "", "target", _aller_voir.bind(milieu)]]})
 	return o
@@ -670,7 +688,7 @@ func _batiment(b: Dictionary) -> Array:
 		var rangs: Array = v.en_cours(b)
 		for i in b.file.size():
 			var q: String = b.file[i].quoi
-			var part: float = b.file[i].t / v.duree(q)
+			var part: float = b.file[i].t / v.duree_de(b.file[i])
 			l.append({"k": i, "nom": "Une personne arrive" if q == "personne" else v.nom(q), "val": ("%d %%" % int(part * 100.0) + (", en attente" if v.attend(b, i) != "" else "")) if i in rangs else "ensuite", "part": part, "coul": Briques.SERIES[0]})
 		o.append_array([_titre("En cours"), {"t": "lignes", "genre": "barre", "h": 42, "l": l}])
 	o.append({"t": "faire", "x": "", "l": [["Aller voir ce bâtiment", "", "target", _aller_voir.bind(b.pos, {"genre": "tente" if b.n == 0 else "batiment", "n": b.n})]]})
@@ -678,8 +696,9 @@ func _batiment(b: Dictionary) -> Array:
 
 
 func _personne(p) -> Array:
+	var v = camp.village
 	var t := trajet(p)
-	var o := [{"t": "tete", "retour": reculer, "nom": p.nom, "sous": ("Femme" if p.femme else "Homme") + ("" if p.ancetre == "" else ", descend " + Passage.de(p.ancetre))}, _phrase("%s. %s." % [camp.gens.activite(p), camp.hud._charge(p)])]
+	var o := [{"t": "tete", "retour": reculer, "nom": p.nom, "sous": (v.equipes.titre(p) if v.equipes.titre(p) != "" else ("Femme" if p.femme else "Homme")) + ("" if p.ancetre == "" else ", descend " + Passage.de(p.ancetre))}, _phrase("%s. %s." % [camp.gens.activite(p), camp.hud._charge(p)])]
 	if not t.is_empty():
 		o.append({"t": "lignes", "genre": "info", "l": [{"k": "d", "nom": "Chemin du dépôt", "ic": "walk", "val": ch.ecrire("d", t[0]), "st": 0 if t[0] <= 30.0 else (1 if t[0] <= 45.0 else 2)}]})
 	if not p.obeit():
@@ -705,7 +724,7 @@ func _aller_voir(p: Vector2, quoi := {}) -> void:
 
 func _evolutions() -> Array:
 	var v = camp.village
-	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I", "Celles des Âges VI à I"][v.age - 1]},
+	var o := [{"t": "tete", "ic": "evolutions", "nom": "Évolutions", "sous": ["Âge I · Préhistoire", "Celles de l'Âge II et de l'Âge I", "Celles des Âges III, II et I", "Celles des Âges IV, III, II et I", "Celles des Âges V à I", "Celles des Âges VI à I", "Celles des Âges VI à I ; celles de l'Âge VII viendront"][v.age - 1]},
 		{"t": "grand", "v": v.combien_acquises(), "f": "n", "st": -1, "ec": ["acquises sur %d" % v.evos().size(), 0, 0.0]}]
 	var cours := []
 	for b in v.batiments.values():

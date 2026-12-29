@@ -129,11 +129,11 @@ def _berline(m, r, x, y, a=0.0, plein="charbon", z=0.17):
 
 
 def _croix(m, c, t, z, l=0.9, s=0.12, fond=True):
-    """La croix rouge, sur son fond blanc."""
+    """La croix verte des hôpitaux, sur son fond blanc (la croix rouge est un signe protégé par la loi)."""
     if fond:
         _sur(m, c, t, z, l * 1.5, l * 1.5, s - 0.02, 0.06, BLANC)
-    _sur(m, c, t, z, l, l * 0.32, s + 0.02, 0.05, "enduit_rouge")
-    _sur(m, c, t, z, l * 0.32, l, s + 0.02, 0.05, "enduit_rouge")
+    _sur(m, c, t, z, l, l * 0.32, s + 0.02, 0.05, "laque_verte")
+    _sur(m, c, t, z, l * 0.32, l, s + 0.02, 0.05, "laque_verte")
 
 
 def _isolateurs(m, x, y, z, l, n=3, axe="X", mat="bois_taille"):
@@ -959,7 +959,7 @@ def transmissions(m, d, r):
 # --- L'hôpital ----------------------------------------------------------------------------------------------------------
 
 def hopital(m, d, r):
-    """Le pavillon d'entrée et sa croix rouge, les salles de malades aux grandes fenêtres, deux ailes sur un jardin où l'on se
+    """Le pavillon d'entrée et sa croix verte, les salles de malades aux grandes fenêtres, deux ailes sur un jardin où l'on se
     promène sous une galerie de verre."""
     p.sol(m, r, 6.95, 6.95, "sol", irreg=0.02)
     _dallage(m, r, 6.7, 6.7, 1.4)

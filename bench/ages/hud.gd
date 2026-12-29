@@ -550,7 +550,11 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("Le coup de main est fini : %s chez %s." % [_pluriel(d.nb, "habitant") + (" rentrent" if d.nb > 1 else " rentre"), "eux" if d.nb > 1 else "soi"])
 			_montre = REFAIRE
 		"pouvoir":
-			dire(("Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J)) if d.quoi == "appel" else ("La foire est ouverte pour %d jours : chaque vente rapporte deux fois plus.\nUne caravane de chaque cité connue est en route." % int(Age4.FOIRE_J)) if d.quoi == "foire" else ("Grande commande : pendant %d jours, tout ce qui se fabrique se fait deux fois plus vite,\net prend deux fois plus de matières." % int(Age5.GRANDE_J)) if d.quoi == "commande" else "Grande moisson : %s, + %d dans la réserve." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), d.garde], 5.0)
+			dire({"appel": "Appel aux familles : deux fois plus d'arrivées pendant %d jours." % int(Age3.APPEL_J),
+				"foire": "La foire est ouverte pour %d jours : chaque vente rapporte deux fois plus.\nUne caravane de chaque cité connue est en route." % int(Age4.FOIRE_J),
+				"commande": "Grande commande : pendant %d jours, tout ce qui se fabrique se fait deux fois plus vite,\net prend deux fois plus de matières." % int(Age5.GRANDE_J),
+				"projet": "Grand projet lancé : la prochaine recherche prendra deux fois moins de temps."}.get(d.quoi,
+				"Grande moisson : %s, %s." % [_pluriel(d.champs, "champ récolté").replace("champ récoltés", "champs récoltés"), "+ %d dans la réserve" % d.garde if camp.village.zones.en_nature() else "+ %s pièces" % Village.milliers(d.get("or", 0))]), 5.0)
 			_montre = REFAIRE
 		"route":
 			if not d.perdus.is_empty():
@@ -657,6 +661,25 @@ func evenement(quoi: String, d: Dictionary) -> void:
 			dire("%s mène un chariot : %d charges à la fois." % [d.p.nom, camp.village.charges()] if d.p.chariot else "%s a rendu son chariot." % d.p.nom)
 		"sans_chariot":
 			dire("Il n'y a plus de chariot ici.")
+		"equipe":
+			dire({"pompiers": "Les pompiers sont à la caserne : ils partent seuls à chaque incendie.", "police": "La police est au commissariat : elle patrouille, et court après les voleurs.",
+				"hopital": "Les ambulances sont à l'hôpital : elles partent seules chercher les malades.", "eboueurs": "Les éboueurs sont à la décharge : ils font la tournée des rues."}[d.k] + "\nChoisissez-les pour leur donner un ordre, d'un clic droit.", 6.0)
+			_montre = REFAIRE
+		"incident":
+			var chez := str(camp.village.infos(d.b).nom).to_lower()
+			dire("%s : %s.\n%s" % [Age6.INCIDENTS[d.i.genre].nom, chez, {"pompiers": "Les pompiers partent.", "police": "La police y court.", "hopital": "L'ambulance part."}[d.k] if d.vient else "Personne ne peut venir : il faut %s en service." % {"pompiers": "une caserne de pompiers", "police": "un commissariat", "hopital": "un hôpital"}[d.k]], 6.0)
+			_montre = REFAIRE
+		"incident_regle":
+			_dire_une_fois({"incendie": "L'incendie est éteint.", "vol": "Le voleur est arrêté : rien n'a été pris.", "malaise": "Le malade est soigné ; l'ambulance le ramène à l'hôpital."}[d.i.genre], 6.0)
+			_montre = REFAIRE
+		"incident_manque":
+			var nom: String = _maj(str(camp.village.infos(d.b).nom).to_lower())
+			if d.i.genre == "vol":
+				_flottants.append({"combien": -d["or"], "res": "or", "t": 0.0, "pos": d.b.pos})
+			dire({"incendie": "%s : le feu a gagné, il n'en reste que la moitié debout.\nVos ouvriers iront rebâtir, sans rien repayer." % nom, "vol": "Le voleur s'est enfui avec %s pièces." % Village.milliers(d["or"]), "malaise": "Personne n'est venu à temps : la famille a perdu l'un des siens."}[d.i.genre], 7.0)
+			_montre = REFAIRE
+		"brule", "soigne":
+			_montre = REFAIRE
 		"sans_bateau":
 			_dire_une_fois("%s : ce banc est trop loin de la rive, il faut un bateau libre dans un camp de pêche proche." % d.p.nom, 12.0)
 
@@ -817,6 +840,10 @@ func _dessiner_carte() -> void:
 		var q: Vector2 = camp.sol_vise(c)
 		coins.append(_vers_carte(q if q != Vector2.INF else camp.vise))
 	_carte.draw_polyline(coins, Color(Kit.IVOIRE, 0.9), 1.5, true)
+	for i in camp.village.equipes.incidents:   # une urgence bat jusqu'à ce qu'elle soit réglée
+		var q := _vers_carte(i.pos)
+		_carte.draw_circle(q, 6.0 + 1.5 * sin(Time.get_ticks_msec() * 0.008), Color.WHITE)
+		_carte.draw_circle(q, 4.2, Color(1.0, 0.45, 0.1) if i.genre == "incendie" else (Color(0.2, 0.55, 0.95) if i.genre == "vol" else Color(0.15, 0.65, 0.3)))
 	var alerte: bool = camp.combat.en_cours()   # le cadre bat tant qu'un raid dure
 	_carte.draw_rect(Rect2(Vector2.ZERO, _carte.size), Color(camp.commandes.ENNEMI, 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006)) if alerte else Color(Kit.LIMBE, 0.3), false, 6.0 if alerte else 2.0)
 
@@ -865,6 +892,8 @@ func _choix_texte(p) -> String:
 
 
 func _charge(p) -> String:
+	if p.equipe != "":
+		return {"eboueurs": "Tombereau %s" % ("vide" if p.bord < 1.0 else "plein à %d %%" % mini(100, ceili(p.bord / Age6.TOMBEREAU * 100.0))), "hopital": "Un malade à bord" if p.bord > 0.0 else "Ambulance libre"}.get(p.equipe, Age6.EQUIPES[p.equipe].sert)
 	if p.arme != "":
 		var rang := ""
 		if p.formation != "":
@@ -924,7 +953,9 @@ func _une(p) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	var vie := _ligne(14.0, "", Kit.DISCRET)
-	_vivants[vie] = func() -> String: return "%s%s · %d points de vie sur %d" % [camp.village.nom(p.arme) + " · " if p.arme != "" else "", "Femme" if p.femme else "Homme", ceili(p.vie), camp.village.vie_max(p)]
+	_vivants[vie] = func() -> String:
+		var titre: String = camp.village.equipes.titre(p)   # « Pompière » dit déjà que c'est une femme
+		return "%s · %d points de vie sur %d" % [titre if titre != "" else (camp.village.nom(p.arme) + " · " if p.arme != "" else "") + ("Femme" if p.femme else "Homme"), ceili(p.vie), camp.village.vie_max(p)]
 	v.add_child(vie)
 	if p.ancetre != "":
 		v.add_child(_ligne(14.0, "Descend " + Passage.de(p.ancetre), Kit.DISCRET))
@@ -1019,6 +1050,10 @@ func _plusieurs(qui: Array) -> void:
 			var arme := _icone(camp.village.icone(p.arme), roundi(cote * 0.36), Kit.LIMBE)
 			arme.position = Vector2(4, 4)
 			b.add_child(arme)
+		if p.equipe != "":
+			var insigne := _icone(Age6.EQUIPES[p.equipe].icone, roundi(cote * 0.36), Kit.LIMBE)
+			insigne.position = Vector2(4, 4)
+			b.add_child(insigne)
 		var vie := ColorRect.new()   # blessé : ce qu'il lui reste
 		vie.color = camp.commandes.VIE
 		vie.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1111,7 +1146,7 @@ func _chose(o: Dictionary) -> void:
 
 ## La part des récoltes que le joueur garde.
 func _part() -> Control:
-	return _choix(["Votre part des récoltes des paysans", "Votre part des récoltes des paysans et des ventes des boutiques", "Votre part des récoltes, des ventes des boutiques et des biens des fabriques"][mini(camp.village.age, 5) - 3],
+	return _choix(["Votre part des récoltes des paysans", "Votre part des récoltes des paysans et des ventes des boutiques", "Votre part des récoltes, des ventes des boutiques et des biens des fabriques", "Votre part, payée en pièces : récoltes, ventes, biens et services"][mini(camp.village.age, 6) - 3],
 		Age3.PARTS, "%d %%", camp.village.zones.part, ["Les habitants installés sont plus contents : davantage de familles arrivent", "Ni l'un ni l'autre", "Les habitants installés sont mécontents : moins de familles arrivent"],
 		func(n: int): camp.village.zones.part = n)
 
@@ -1218,7 +1253,8 @@ func _etat_zone(type: String) -> String:
 	if z.attend(type) != "":
 		return z.attend(type)
 	var nom: String = {"agricole": "ferme", "commerciale": "boutique", "industrielle": "fabrique"}.get(type, "maison")
-	var l := [("1 %s habitée" % nom if d.maisons == 1 else "%d %ss habitées" % [d.maisons, nom]) + (", %d en chantier" % d.chantiers if d.chantiers > 0 else "") + (", %d vide%s" % [d.vides, "s" if d.vides > 1 else ""] if d.vides > 0 else ""),
+	var tenus: String = ("1 %s habitée" % nom if d.maisons == 1 else "%d %ss habitées" % [d.maisons, nom]) if type != "bureaux" else ("1 bureau tenu" if d.maisons == 1 else "%d bureaux tenus" % d.maisons)
+	var l := [tenus + (", %d en chantier" % d.chantiers if d.chantiers > 0 else "") + (", %d vide%s" % [d.vides, "s" if d.vides > 1 else ""] if d.vides > 0 else ""),
 		"Plus de place : agrandissez la zone le long d'une route" if d.libres == 0 else ("1 bâtiment va encore y pousser" if d.libres == 1 else "%d bâtiments vont encore y pousser" % d.libres)]
 	if d.attendent > 0:
 		l.append("%s quelqu'un : une personne sans ouvrage, ou celle que vous y envoyez" % ("1 bâtiment attend" if d.attendent == 1 else "%d bâtiments attendent" % d.attendent))
@@ -1228,6 +1264,8 @@ func _etat_zone(type: String) -> String:
 		l.append(_ventes(camp.village.commerce.par_jour()))
 	if type == "industrielle" and d.maisons > 0:
 		l.append(_biens())
+	if type == "bureaux" and d.maisons > 0:
+		l.append(_services())
 	if d.affames > 0:
 		l.append("%s : il manque un marché, ou des fermes" % ("1 famille a faim" if d.affames == 1 else "%d familles ont faim" % d.affames))
 	elif d.habitants > 0 and camp.village.actifs("marche").is_empty():
@@ -1244,7 +1282,19 @@ func _etat_halle() -> String:
 	var ct = camp.village.contrats
 	if not ct.signes.is_empty():
 		t += "\nContrat%s : %s\n%d %spar jour, %s pièces" % ["s" if ct.signes.size() > 1 else "", ", ".join(ct.signes.map(func(r): return Village.nom_res(r))), ct.combien(), "de chaque " if ct.signes.size() > 1 else "", Village.milliers(ct.par_jour())]
+	if camp.village.age >= 6:
+		var n: int = c.rayons[-1]
+		t += "\nRayons : %s" % (("%s aujourd'hui%s ; plus de familles arrivent" % ["1 objet vendu" if n == 1 else "%d objets vendus" % n, ", %d hier" % c.rayons[0] if c.rayons.size() > 1 else ""]) if c.garnis or not c.en_rayon().is_empty() \
+			else "vides. Ils vendent ce que vous gardez au-delà de %d : poteries, tissus, biens, livres" % Age6.RAYON_GARDE)
 	return t
+
+
+## « Aujourd'hui : 34 services, 54 pièces pour vous ; hier : 68 »
+func _services() -> String:
+	var bu = camp.village.bureaux
+	var n: int = bu.rendus[-1]
+	return "Aujourd'hui : %s, %d pièces pour vous" % [_pluriel(n, "service"), roundi(n * Age6.SERVICE * camp.village.zones.part / 100.0)] + (" ; hier : %s" % _pluriel(bu.rendus[0], "service") if bu.rendus.size() > 1 else "") \
+		+ ("" if camp.village.vapeur.courant else "\nAvec l'électricité, ils en rendraient moitié plus")
 
 
 ## « Acheté à votre réserve : 120 aujourd'hui, 340 hier »
@@ -1257,7 +1307,7 @@ func _achats() -> String:
 func _biens() -> String:
 	var ind = camp.village.industrie
 	var n: int = ind.faits[-1]
-	return "Aujourd'hui : %s, dont %d pour vous" % [_pluriel(n, "bien"), roundi(n * camp.village.zones.part / 100.0)] + (" ; hier : %d" % ind.faits[0] if ind.faits.size() > 1 else "") + _allure()
+	return ("Aujourd'hui : %s, dont %d pour vous" if camp.village.zones.en_nature() else "Aujourd'hui : %s, dont %d vendus pour vous") % [_pluriel(n, "bien"), roundi(n * camp.village.zones.part / 100.0)] + (" ; hier : %d" % ind.faits[0] if ind.faits.size() > 1 else "") + _allure()
 
 
 ## Ce qui presse les fabriques, ou les arrête.
@@ -1285,17 +1335,58 @@ func _etat_fabrique(b: Dictionary, p) -> String:
 	return "\n%d sur %d au travail  ·  %s par jour\nChaque bien prend %s" % [n, v.par_atelier(b), _pluriel(roundi(v.industrie.par_jour(b, n)), "bien"), Ordres.prix_texte(v.matieres(b.type))] + _allure()
 
 
-## Une ferme, une maison, une boutique ou une fabrique : qui y vit, et comment.
+## Un bureau : son directeur, ses employés, ce qu'ils rapportent.
+func _etat_bureau(b: Dictionary, p) -> String:
+	var v = camp.village
+	if p.absente():
+		return "\nFermé : son directeur %s" % _ailleurs(p)
+	if v.bureaux.manque() != "":
+		return "\nAttend %s : sans télégraphe, aucune commande n'arrive" % v.bureaux.manque()
+	var n: int = camp.gens.occupes(b.n, "fabriquer")
+	return "\n%d sur %d au travail\n%s" % [n, v.par_atelier(b), _ventes(v.bureaux.par_jour(n)).replace("Ventes", "Services")]
+
+
+## Ce qui arrive ici, et combien de temps il reste.
+func _etat_urgence(i: Dictionary) -> String:
+	var eq = camp.village.equipes
+	var n: int = eq.y_vont(i).size()
+	return "%s : encore %s pour agir\n%s\n" % [Age6.INCIDENTS[i.genre].nom, Ordres.duree_texte(maxf(1.0, eq.reste(i))),
+		{"incendie": "%s en route ou sur place" % _pluriel(n, "pompier"), "vol": "%s en route ou sur place" % _pluriel(n, "agent"), "malaise": "Une ambulance arrive"}[i.genre] if n > 0 else "Personne n'y va : choisissez %s, clic droit ici" % {"incendie": "des pompiers", "vol": "des agents", "malaise": "une ambulance"}[i.genre]]
+
+
+## Qui part d'ici, et ce qu'ils font ; ce qu'ils ont réglé.
+func _etat_equipe(b: Dictionary) -> String:
+	var eq = camp.village.equipes
+	var k: String = eq.du(b.type)
+	var info: Dictionary = Age6.EQUIPES[k]
+	var l: Array = eq.de(b)
+	var t := "%s : %d sur %d" % [info.nom, l.size(), int(info.nb)]
+	if not l.is_empty():
+		t += "\n" + _resume(l)
+	if info.pour != "":
+		var bi: Array = eq.bilans[info.pour]
+		var mots: Array = {"incendie": ["Incendies éteints", "bâtiments brûlés"], "vol": ["Voleurs arrêtés", "enfuis"], "malaise": ["Malades soignés", "arrivés trop tard"]}[info.pour]
+		if bi[0] + bi[1] > 0:
+			t += "\n%s : %d  ·  %s : %d" % [mots[0], bi[0], mots[1], bi[1]]
+	else:
+		t += "\nOrdures reçues : %s" % Village.milliers(int(b.get("recu", 0.0)))
+	return t
+
+
+## Une ferme, une maison, une boutique, une fabrique ou un bureau : qui y vit, et comment.
 func _etat_logis(b: Dictionary) -> String:
 	var z = camp.village.zones
 	var vend: bool = b.type == "boutique"
 	if b.habitant == 0:
+		if b.type == "bureau" and b.membres < 1.0:
+			return "Bureau vide : il ne sert à rien\nUne personne sans ouvrage y viendra. Travailleur choisi, clic droit ici : il s'y installe"
 		return "%s vide : elle ne sert à rien\nUne personne sans ouvrage y viendra. Travailleur choisi, clic droit ici : il s'y installe" % {"boutique": "Boutique", "fermette": "Ferme", "fabrique": "Fabrique"}.get(b.type, "Maison") if b.membres < 1.0 else "La famille est en deuil : l'un des siens prendra la suite"
 	var p = camp.gens.personne(b.habitant)
 	var clients: int = camp.village.commerce.clients.get(b.n, 0)
 	return "%s, %s  ·  %s sur %d\n%s" % [p.nom, str(z.metier(p)).to_lower(), _pluriel(int(b.membres), "personne"), z.famille_max(b), z.dire_humeur(b)] \
 		+ (("\nFermée : son marchand %s" % _ailleurs(p) if p.absente() else "\n%s%s\n%s" % [_pluriel(clients, "client") if clients > 0 else "Aucun client à moins de %d m" % int(Age3.MARCHE_PRES),
-			", %d servis au plus" % Age4.CLIENTS if clients > Age4.CLIENTS else "", _ventes(camp.village.commerce.recette(b))]) if vend else "") + (_etat_fabrique(b, p) if b.type == "fabrique" else "")
+			", %d servis au plus" % Age4.CLIENTS if clients > Age4.CLIENTS else "", _ventes(camp.village.commerce.recette(b))]) if vend else "") + (_etat_fabrique(b, p) if b.type == "fabrique" else (_etat_bureau(b, p) if b.type == "bureau" else "")) \
+		+ ("\nLes ordures s'entassent depuis %d jours : il faut des éboueurs" % int(camp.village.equipes.jours(b)) if camp.village.equipes.sale(b) else "")
 
 
 ## « Ventes : 23 pièces par jour, dont 6 pour vous »
@@ -1320,12 +1411,12 @@ func _attente(b: Dictionary) -> Control:
 			if not l.visible:
 				return ""
 			var e: Dictionary = b.file[rangs[k]]
-			var duree: float = camp.village.duree(e.quoi)
+			var duree: float = camp.village.duree_de(e)
 			var fait := int(e.t / duree * 100.0)
 			var attend: String = camp.village.attend(b, rangs[k])
 			if attend != "":
 				return "%s\n%d %%  ·  attend : %s" % [_nom_attendu(e.quoi), fait, attend]
-			return "%s\n%d %%  ·  encore %s" % [_nom_attendu(e.quoi), fait, Ordres.duree_texte(maxf(duree - e.t, 0.0))]
+			return "%s%s\n%d %%  ·  encore %s" % [_nom_attendu(e.quoi), ", par le Grand projet" if e.get("vite", false) else "", fait, Ordres.duree_texte(maxf(duree - e.t, 0.0))]
 		v.add_child(l)
 	return v
 
@@ -1345,11 +1436,19 @@ static func _pluriel(n: int, mot: String) -> String:
 
 func _etat_batiment(b: Dictionary) -> String:
 	var v = camp.village
+	var urgence: Dictionary = v.equipes.chez(b)
+	if not urgence.is_empty():
+		return _etat_urgence(urgence) + _ordinaire(b)
+	return _ordinaire(b)
+
+
+func _ordinaire(b: Dictionary) -> String:
+	var v = camp.village
 	if not b.fini:
 		var n: int = v.occupes_au(b)
 		if b.n == 0 and not v.charrette_a(b):
 			return "En chantier : %d %%\nAttend la charrette et ses matériaux" % int(b.fait * 100.0)
-		return "En chantier : %d %%  ·  %s" % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
+		return ("À rebâtir après l'incendie : %d %%  ·  %s" if b.get("abime", false) else "En chantier : %d %%  ·  %s") % [int(b.fait * 100.0), "personne n'y travaille" if n == 0 else _pluriel(n, "personne")]
 	if b.route and not v.en_service(b):   # une mine sans gisement
 		return "Inactif : %s." % v.defaut(b)
 	if not v.en_service(b):
@@ -1357,7 +1456,8 @@ func _etat_batiment(b: Dictionary) -> String:
 	if b.has("pv"):
 		return "Les pillards l'abattent : %d %% tient encore" % ceili(b.pv / camp.combat.mur_plein(b) * 100.0)
 	match b.type:
-		"fermette", "logis", "boutique", "fabrique": return _etat_logis(b)
+		"fermette", "logis", "boutique", "fabrique", "bureau": return _etat_logis(b)
+		"commissariat", "caserne", "decharge": return _etat_equipe(b)
 		"tente": return "Loge 8 personnes. Reçoit toutes les récoltes."
 		"poterie", "tissage", "echoppe", "imprimerie", "manufacture_tissus":
 			var objet: String = v.objet_de(b.type)
@@ -1409,9 +1509,10 @@ func _etat_batiment(b: Dictionary) -> String:
 		"gare":
 			return ("Sa voie traverse la carte\n" if v.vapeur.voies.get(b.n, {}).get("boucle", false) else "Sa voie va jusqu'au bord de la carte\n") + ("Pas encore de train : cherchez les Rails et locomotives" if not v.sait("6B1") else _etat_convois(b, "train"))
 		"transmissions":
-			return "Vos ventes rapportent un quart de plus" if v.sait("6B2") else v.infos(b).sert
+			var ici := "Monument de la zone de bureaux\n" + (_services() if v.bureaux.rendus.any(func(x): return x > 0) else "Les bureaux y prennent leurs commandes")
+			return ici + ("\nVos ventes rapportent un quart de plus" if v.sait("6B2") else "") + ("\nGrand projet prêt : lancez une recherche" if v.bureaux.projet else "")
 		"hopital":
-			return "Malades et blessés guérissent %d fois plus vite" % int(v.vapeur.soins())
+			return "Malades et blessés guérissent %d fois plus vite\n" % int(v.vapeur.soins()) + _etat_equipe(b)
 		"ecole":
 			return "Forme %d personnes par jour\n%s sur %d%s" % [Age6.ECOLIERS, _pluriel(v.vapeur.formes(), "personne formée").replace("personne formées", "personnes formées"), v.travailleurs().size(), " : elles produisent + 25 %" if v.sait("6D2") else "\nCherchez l'Enseignement public : elles produiront plus"]
 		"intendance":

@@ -7,7 +7,6 @@ extends "res://outils/tests/test_age6.gd"
 
 const Voie := preload("res://bench/ages/dessin_vapeur.gd")
 const VapeurR := preload("res://bench/ages/vapeur.gd")
-const BATS_PLUS_TARD := ["Commissariat", "Caserne de pompiers", "Décharge"]   # les équipes que l'on dirigera : une autre étape
 
 var va                     # vapeur.gd
 
@@ -114,7 +113,7 @@ func _donnees() -> void:
 		if d[2] != ("rien" if demande == "" else demande) or not b.sert.begins_with(sert) or (d[1] == "neuf") != Age6.BATS.has(type):
 			faux.append([type, d, demande])
 	check("chaque bâtiment : nom, demande, usage, neuf ou non", faux.is_empty(), str(faux))
-	check("seuls manquent la police, les pompiers et les déchets, pour plus tard", bats.keys().filter(func(n): return not (Age6.FORMES.values() + Age6.BATS.values()).any(func(b): return b.nom == n)) == BATS_PLUS_TARD, str(bats.keys()))
+	check("aucun ne manque", bats.keys().all(func(n): return (Age6.FORMES.values() + Age6.BATS.values()).any(func(b): return b.nom == n)), str(bats.keys()))
 	check("une unité : 500 pièces et 250 fer ; petite, moyenne et grande en comptent 1, 2 et 4", six.contains("**Unité de coût :** 500 pièces + 250 fer.") and Age6.prix_evo("6A1") == {"or": 2000, "pierre": 1000} and Age6.prix_evo("6D1") == {"or": 1000, "pierre": 500})
 	check("un prix et un temps pour chaque bâtiment, sans charbon", Age6.BATS.values().all(func(b): return b.bois == 0 and b.pierre > 0 and b.temps > 0.0 and b.demi >= b.barre))
 	var menu: Array = Age6.MENU.reduce(func(l, p): return l + p[1], [])
@@ -142,7 +141,8 @@ func _donnees() -> void:
 	check("chaque icône existe", (Age6.BATS.values().map(func(b): return b.icone) + Age6.EVOS.values().map(func(e): return e[5]) + ["charbon", "acier", "petrole", "camion", "train"]).all(func(x): return icones.has(x)))
 	check("une note au plus par évolution, et chacune la concerne", Age6.NOTES.keys().all(func(x): return Age6.EVOS.has(x)))
 	check("chaque ville paie une matière ou deux mieux que les autres, et jamais moins que le marché", Age6.PRIX_VILLES.keys() == Age3.VOISINES.keys() and Cite.RESSOURCES.all(func(r): return Age6.PRIX_VILLES.values().filter(func(p): return p[r] == 1.25).size() == 1) and Age4.BIENS.keys().all(func(r): return Age6.PRIX_VILLES.values().filter(func(p): return p[r] == 1.25).size() == 1) and Age6.PRIX_VILLES.values().all(func(p): return p.values().all(func(k): return k >= 1.0)))
-	check("un métier et des places pour chaque bâtiment", Age6.BATS.keys().all(func(x): return Age6.POSTES.has(x) != Age6.METIERS.has(x)))
+	var equipes: Array = Age6.EQUIPES.values().map(func(e): return e.bat)
+	check("un métier et des places pour chaque bâtiment, ou une équipe qui en part", Age6.BATS.keys().all(func(x): return Age6.POSTES.has(x) != Age6.METIERS.has(x) if not x in equipes or x == "hopital" else not Age6.POSTES.has(x) and not Age6.METIERS.has(x)))
 
 
 # --- Le charbon et la mine -------------------------------------------------------------------------------------
@@ -663,8 +663,8 @@ func _menus() -> void:
 	await images(4)
 	var cartes: Array = c.hud.arbre.find_children("*", "PanelContainer", true, false).filter(func(p): return p.has_meta("nom"))
 	check("l'arbre commence par les quatorze évolutions de l'Âge VI, toutes acquises", cartes.slice(0, 14).all(func(p): return Age6.EVOS.values().any(func(e): return e[0] == p.get_meta("nom")) and p.get_meta("etat") == "acquis"), str(cartes.slice(0, 14).map(func(p): return [p.get_meta("nom"), p.get_meta("etat")])))
-	check("puis ses quatorze bâtiments", Age6.FORMES.size() + Age6.BATS.size() == 14 and cartes.slice(14, 28).map(func(p): return p.get_meta("nom")) == Age6.FORMES.values().map(func(f): return f.nom) + Age6.BATS.values().map(func(f): return f.nom), str(cartes.slice(14, 29).map(func(p): return p.get_meta("nom"))))
-	check("il dit ce qui n'y est pas encore", "La zone de bureaux et les équipes que l'on dirigera (pompiers, police, déchets) ne sont pas encore" in textes(c.hud.arbre))
+	check("puis ses dix-sept bâtiments", Age6.FORMES.size() + Age6.BATS.size() == 17 and cartes.slice(14, 31).map(func(p): return p.get_meta("nom")) == Age6.FORMES.values().map(func(f): return f.nom) + Age6.BATS.values().map(func(f): return f.nom), str(cartes.slice(14, 32).map(func(p): return p.get_meta("nom"))))
+	check("plus rien n'y manque : la suite est le passage à l'Âge VII", not "pas encore dans le jeu" in textes(c.hud.arbre) and "Vers l'Âge VII · Ère moderne" in textes(c.hud.arbre))
 	await touche(KEY_ESCAPE)
 	c.gestion.ouvrir("evolutions")
 	await images(4)
@@ -715,7 +715,7 @@ func _sauver() -> void:
 	check("de quoi garder : un train en route, un camion, une voie, du charbon brûlé, des gens formés", avant.convois.any(func(x): return x[1] == "train" and x[2] == "part") and avant.convois.any(func(x): return x[1] == "camion") and avant.voies.size() == 1 and va.brules[-1] > 0 and va.formes() > 0 and "Usine sidérurgique" in avant.noms, str(avant).left(500))
 	c.enregistrer()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Fichier.chemin))
-	check("version du jour", int(d.version) == 23 and d.village.has("vapeur"))
+	check("version du jour", int(d.version) == Fichier.VERSION and d.village.has("vapeur"))
 	await ouvrir({"action": "reprendre"})
 	_noter()
 	_reprendre()

@@ -35,7 +35,7 @@ Shortcuts/density_decrement=Object(Shortcut,"resource_local_to_scene":false,"res
 [application]
 
 config/name="Age Of Serenity"
-config/version="age-of-serenity_v0.5"
+config/version="age-of-serenity_v0.6"
 config/description="Une cité de la Préhistoire à l'ère interstellaire — PC Windows"
 run/main_scene="res://bench/accueil/accueil.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")

@@ -13,6 +13,7 @@ const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
 const Age6 := preload("res://bench/ages/age6.gd")
+const Age7 := preload("res://bench/ages/age7.gd")
 const Village := preload("res://bench/ages/village.gd")
 const Chemins := preload("res://bench/ages/dessin_routes.gd")
 const Armee := preload("res://bench/ages/dessin_armee.gd")
@@ -20,6 +21,7 @@ const Zones := preload("res://bench/ages/dessin_zones.gd")
 const Foire := preload("res://bench/ages/dessin_foire.gd")
 const Industrie := preload("res://bench/ages/dessin_industrie.gd")
 const Vapeur := preload("res://bench/ages/dessin_vapeur.gd")
+const DesEquipes := preload("res://bench/ages/dessin_equipes.gd")
 const Repaire := preload("res://bench/ages/repaire.gd")
 const MODELES := "res://modeles/age_01/AGE01_%s.gltf"
 const TUILE := 48.0                  # arbres regroupés par carrés de… (m)
@@ -119,6 +121,7 @@ var zones: Zones                     # les zones, sur le sol
 var foire: Foire                     # les étals autour de la Grande Halle
 var industrie: Industrie             # la fumée des fabriques et des machines
 var vapeur: Vapeur                   # voies ferrées, train, camions, pièces qui bougent à la mine et au puits
+var equipes: DesEquipes               # pompes, ambulances, tombereaux, incendies, ordures
 var _t := 0.0
 var _figures := {}                   # personne → Figure
 var _anneaux := {}
@@ -182,6 +185,9 @@ func preparer(c) -> void:
 	vapeur = Vapeur.new()
 	add_child(vapeur)
 	vapeur.preparer(self)
+	equipes = DesEquipes.new()
+	add_child(equipes)
+	equipes.preparer(self)
 	await camp._souffler()
 	if camp.village.monte():
 		_camp()
@@ -203,7 +209,7 @@ func preparer(c) -> void:
 	_cible_formes = [_cible.mesh, _cadre(0.05, CHOIX)]
 
 
-## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux des Âges III à VI
+## Modèles des bâtiments, lus d'avance : pas d'à-coup la première fois que l'on bâtit. Ceux des Âges III à VII
 ## attendent d'y être.
 func _lire_modeles() -> void:
 	var l: Array = Age2.BATS_II.values() + Age2.FORMES.values() + [Age2.PORTE]
@@ -211,8 +217,8 @@ func _lire_modeles() -> void:
 		l += Age3.BATS.values() + Age3.FORMES.values() + [Age3.PORTE] + camp.village.zones.types().map(func(z): return Age3.LOGIS[Age3.ZONES[z].bat])
 		armee.lire_modeles()
 	if camp.village.age >= 4:
-		l += Age4.BATS.values() + Age4.FORMES.values() + (Age5.FORMES.values() if camp.village.age >= 5 else []) + (Age6.FORMES.values() if camp.village.age >= 6 else [])
-		for x in [[4, Age4], [5, Age5], [6, Age6]].filter(func(a): return a[0] <= camp.village.age):
+		l += Age4.BATS.values() + Age4.FORMES.values() + (Age5.FORMES.values() if camp.village.age >= 5 else []) + (Age6.FORMES.values() if camp.village.age >= 6 else []) + (Age7.FORMES.values() if camp.village.age >= 7 else [])
+		for x in [[4, Age4], [5, Age5], [6, Age6], [7, Age7]].filter(func(a): return a[0] <= camp.village.age):
 			for t in x[1].REFAITS:
 				l.append(camp.village.refait(t, x[0]))
 				if x[1].ETAGES.has(t):
@@ -221,14 +227,14 @@ func _lire_modeles() -> void:
 			_maille(nom)
 	if camp.village.age >= 5:
 		l += Age5.BATS.values()
-		for x in [[5, Age5], [6, Age6]].filter(func(a): return a[0] <= camp.village.age):
+		for x in [[5, Age5], [6, Age6], [7, Age7]].filter(func(a): return a[0] <= camp.village.age):
 			for t in x[1].IMMEUBLES:
 				l.append(camp.village.refait(t, x[0]).merged(x[1].IMMEUBLES[t], true))
 		for nom in [GALION, GALION_VOILURE, MINERAI, CHARBON] + CONTRATS.values().filter(func(m): return m != Vapeur.CHARGE):
 			_maille(nom)
 	if camp.village.age >= 6:
-		l += Age6.BATS.values() + [camp.village.refait("logis", 6).merged(Age6.OUVRIERS.logis, true)]
-		for nom in Vapeur.modeles():
+		l += Age6.BATS.values() + [camp.village.refait("logis", 6).merged(Age6.OUVRIERS.logis, true)] + ([camp.village.refait("logis", 7).merged(Age7.OUVRIERS.logis, true)] if camp.village.age >= 7 else [])
+		for nom in Vapeur.modeles() + DesEquipes.modeles():
 			_maille(nom)
 			await camp._souffler()
 	for info in l:
@@ -268,8 +274,10 @@ func _nouveaux() -> void:
 		_cerfs.append(k)
 
 
-## Les vêtements de cette personne : ceux de tout le monde, ou ceux d'un paysan ou d'un citadin installés.
+## Les vêtements de cette personne : ceux de tout le monde, l'uniforme de son équipe, ou ceux d'un paysan ou d'un citadin installés.
 func habit(p) -> String:
+	if p.equipe != "":
+		return p.equipe
 	if p.habitant == 0:
 		return ""
 	var z = camp.village.zones   # le chapeau de paille va à qui travaille aux champs
@@ -290,7 +298,7 @@ func changer_d_age() -> void:
 			if g.genre == "pierre" and _objets.has(g.n):
 				_objets[g.n].mesh = _maille(MINERAI)
 	for b in camp.village.batiments.values():
-		if [Age2, Age3, Age4, Age5, Age6].any(func(a): return a.FORMES.has(b.type)) or b.get("halle", false):
+		if [Age2, Age3, Age4, Age5, Age6, Age7].any(func(a): return a.FORMES.has(b.type)) or b.get("halle", false):
 			_batis[b.n].etape = -1
 			_edifier(b)
 	_projet_type = ""
@@ -1126,7 +1134,7 @@ func montrer(dt: float) -> void:
 	for n in camp.village.rues.chantiers():
 		_edifier(camp.village.batiments[n])
 	for b in camp.village.batiments.values():
-		if not b.fini:
+		if not b.fini:                 # en chantier, ou brûlé : il n'en reste que la charpente
 			_edifier(b)
 		elif b.type == "parcelles":
 			_pousser(b)
@@ -1266,10 +1274,17 @@ func _personne(p, dt: float) -> void:
 		geste = "cueillir"
 	if camp.gens.tire(p):
 		outil = "brancards"
+	var assise := false
+	if p.equipe != "":
+		assise = equipes.mener(p, f, dt)
+		var fait: Array = equipes.geste(p)
+		outil = fait[0] if not assise else ""
+		geste = "conduire" if assise and equipes.en_voiture(p) else ("marche" if assise else (fait[1] if fait[1] != "" else geste))
+		equipes.arroser(p, f, geste == "arroser")
 	f.tenir(outil)
 	f.porter(Monde.GENRES[p.porte].charge if p.charge > 0 and not p.chariot and p.bateau == 0 and p.etat in ["retour", "marche", "repos"] else sac)
 	if dt > 0.0:
-		f.poser(geste, t, p.vitesse, dt)
+		f.poser(geste, t, p.vitesse if not assise else maxf(p.vitesse, 1.4), dt)
 
 
 # --- Bateaux et chariots ---------------------------------------------------------------------
@@ -1380,6 +1395,7 @@ func _caravanes(dt: float) -> void:
 	foire.montrer()
 	industrie.montrer(dt)
 	vapeur.montrer(dt)
+	equipes.montrer(dt)
 	for c in camp.village.convois():
 		if c.get("genre", "") in ["camion", "train"]:
 			continue

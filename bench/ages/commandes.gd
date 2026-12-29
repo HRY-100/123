@@ -13,9 +13,11 @@ const Kit := preload("res://bench/ui/kit.gd")
 const Age2 := preload("res://bench/ages/age2.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Zones := preload("res://bench/ages/zones.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
+const Equipes := preload("res://bench/ages/equipes.gd")
 
 const VOIRIE := ["route", "effacer"]     # tracer ou effacer une route : pas besoin de choisir quelqu'un
-const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_industrielle": "industrielle", "zone_effacer": ""}   # ni pour une zone
+const ZONAGE := {"zone_agricole": "agricole", "zone_residentielle": "residentielle", "zone_commerciale": "commerciale", "zone_industrielle": "industrielle", "zone_bureaux": "bureaux", "zone_effacer": ""}   # ni pour une zone
 const VIE := Color(0.45, 0.85, 0.35)       # sur le paysage, les mêmes à tous les âges
 const ENNEMI := Color(0.97, 0.27, 0.2)
 const CASERNES := ["camp_militaire", "chateau", "arsenal", "manufacture_armes"]   # là où se forment des soldats
@@ -45,6 +47,7 @@ var _zone_dit := ""
 var _zone_manque := ""           # ce qu'il manque pour la payer
 var _zone_vu := ""
 var _zone_ici := ""              # zone où les travailleurs choisis s'installeraient d'un clic droit
+var _equipe_ici := Vector2.INF    # endroit où un clic droit enverrait les équipes choisies
 var _peche := [0, -10000, ""]    # banc visé, quand on l'a regardé, ce que l'on y ferait
 var _debut := Vector2.INF        # bouton gauche enfoncé ici
 var _rectangle := false
@@ -80,8 +83,10 @@ func _boite(p: Vector2, haut := 1.8, large := 0.45, marge := 5.0) -> Rect2:
 	return Rect2(minf(bas.x, tete.x) - l, minf(bas.y, tete.y), absf(bas.x - tete.x) + l * 2.0, absf(bas.y - tete.y)).grow(marge)
 
 
-## Une machine de siège se vise tout entière, et pas seulement celui qui la pousse.
+## Une machine de siège se vise tout entière, et pas seulement celui qui la pousse ; de même, la voiture d'une équipe.
 func _boite_de(p) -> Rect2:
+	if p is Gens.Personne and p.equipe != "":
+		return _boite(camp.dessin.equipes.ou(p), 2.6, 1.5) if camp.dessin.equipes.en_voiture(p) else _boite(p.pos)
 	return _boite(p.pos, 2.3, 1.3) if p is Gens.Personne and camp.combat.siege(p) else (_boite(p.pos, 2.9, 1.0) if p is Gens.Personne and p.arme == "chevalier" else _boite(p.pos))
 
 
@@ -225,6 +230,8 @@ func intention() -> String:
 		return raison if raison != "" or not _loin_des_routes(pose, sol) else "Aucune route venue %s ne touche cet endroit : il faudra en tracer une" % camp.village.de_la_maison()
 	if _zone_ici != "":
 		return _dire_installer(_zone_ici)
+	if not choix.is_empty() and equipes().size() == choix.size():
+		return _dire_equipe()
 	if choix.is_empty() or survol.is_empty() or survol.has("personne"):
 		return ""
 	if ouvriers().is_empty() and not survol.genre in ["pillard", "tente", "charrette", "repaire"]:   # un combattant ne travaille pas
@@ -276,6 +283,27 @@ func _dire_installer(type: String) -> String:
 	return "S'installer : %s quelqu'un  ·  Ctrl : y aller seulement" % ("%d bâtiments attendent" % n if n > 1 else "1 bâtiment attend")
 
 
+## Ce que ferait ici un clic droit des équipes choisies.
+func _dire_equipe() -> String:
+	var eq = camp.village.equipes
+	var qui := equipes()
+	var i := _urgence(survol, _equipe_ici)
+	if not i.is_empty():
+		var k: String = Equipes.pour(i.genre)
+		if qui.any(func(p): return p.equipe == k):
+			return {"incendie": "Éteindre l'incendie", "vol": "Arrêter le voleur", "malaise": "Soigner le malade"}[i.genre]
+		return "%s : %s" % [Age6.INCIDENTS[i.genre].nom, {"incendie": "il faut des pompiers", "vol": "il faut la police", "malaise": "il faut une ambulance"}[i.genre]]
+	if survol.is_empty() and _equipe_ici == Vector2.INF or survol.has("personne"):
+		return ""
+	if survol.get("genre", "") == "pillard":
+		return "Les équipes de la ville ne combattent pas"
+	if survol.get("genre", "") == "batiment" and qui.any(func(p): return p.depart == survol.n):
+		return "Rentrer " + eq.a_la_base(qui.filter(func(p): return p.depart == survol.n)[0])
+	if qui.all(func(p): return p.equipe == "police"):
+		return "Patrouiller ici"
+	return "Faire la tournée de ce quartier" if qui.all(func(p): return p.equipe == "eboueurs") else "Attendre ici"
+
+
 ## Attaquer quelqu'un ; un garde derrière son mur ne s'atteint que de loin.
 func _dire_attaque(x) -> String:
 	var armes := choix.filter(func(p): return p.arme != "")
@@ -322,7 +350,12 @@ func choisir(qui: Array, ajouter := false) -> void:
 
 ## Ceux du choix qui travaillent : un combattant ne bâtit pas et ne rapporte rien.
 func ouvriers() -> Array:
-	return choix.filter(func(p): return p.arme == "")
+	return choix.filter(func(p): return p.arme == "" and p.equipe == "")
+
+
+## Ceux du choix qui sont d'une équipe de la ville : elles ne bâtissent pas, ne récoltent pas, ne combattent pas.
+func equipes() -> Array:
+	return choix.filter(func(p): return p.equipe != "")
 
 
 func _basculer(p) -> void:
@@ -335,7 +368,7 @@ func _basculer(p) -> void:
 ## Tous ceux de l'image qui font le même métier que cette personne : habitants, défenseurs, frondeurs, archers.
 func a_l_ecran(comme) -> Array:
 	var vue := get_viewport_rect()
-	return camp.gens.gens.filter(func(p): return p.arme == comme.arme and p.obeit() and vue.has_point(_boite_de(p).get_center()))
+	return camp.gens.gens.filter(func(p): return p.arme == comme.arme and p.equipe == comme.equipe and p.obeit() and vue.has_point(_boite_de(p).get_center()))
 
 
 func _clic(e: Vector2, maj: bool, ctrl: bool) -> void:
@@ -368,7 +401,7 @@ func _zone_sous(e: Vector2) -> Dictionary:
 
 func _rect(maj: bool) -> void:
 	var r := Rect2(_debut, Vector2.ZERO).expand(_souris).abs()
-	var dedans: Array = camp.gens.gens.filter(func(p): return r.intersects(_boite(p.pos, 1.8, 0.3, 0.0)))
+	var dedans: Array = camp.gens.gens.filter(func(p): return r.intersects(_boite(camp.dessin.equipes.ou(p) if p.equipe != "" else p.pos, 1.8, 0.3, 0.0)))
 	if maj:
 		choisir(dedans, true)
 	else:
@@ -638,11 +671,13 @@ func ordre_ici(e: Vector2, maj: bool, ctrl := false) -> void:
 	if s.is_empty() or s.has("personne"):
 		var p: Vector2 = camp.sol_vise(e)
 		if p != Vector2.INF:
-			var type := _zone_pour(p, ctrl)
-			if type != "":
-				installer(type, p, maj)
-			else:
-				aller(p, maj)
+			diriger({}, p, maj, ctrl)
+			_sans_les_equipes(func():
+				var type := _zone_pour(p, ctrl)
+				if type != "":
+					installer(type, p, maj)
+				else:
+					aller(p, maj))
 		return
 	agir(s, maj, ctrl)
 
@@ -680,6 +715,10 @@ func abriter(b: Dictionary, maj := false) -> void:
 
 
 func aller(p: Vector2, maj: bool) -> void:
+	if not equipes().is_empty():
+		diriger({}, p, maj)
+		_sans_les_equipes(aller.bind(p, maj))
+		return
 	var m: float = camp.monde.cote * 0.5 - 4.0
 	p = p.clamp(-Vector2.ONE * m, Vector2.ONE * m)
 	camp.gens.aller(choix, p, maj)
@@ -689,6 +728,10 @@ func aller(p: Vector2, maj: bool) -> void:
 ## Ordre sur une chose : attaquer, récolter, chasser, capturer, bâtir, cultiver, rapporter. Tente n° −1 : au
 ## dépôt le plus proche. chasse : la bête, même si l'on pourrait la capturer.
 func agir(s: Dictionary, maj := false, chasse := false) -> void:
+	if not equipes().is_empty():
+		diriger(s, place_objet(s) if int(s.get("n", 0)) >= 0 else Vector2.INF, maj, chasse)
+		_sans_les_equipes(agir.bind(s, maj, chasse))
+		return
 	if s.genre == "tente" and not camp.village.monte():
 		s = {"genre": "charrette", "n": 0}
 	match s.genre:
@@ -734,6 +777,52 @@ func agir(s: Dictionary, maj := false, chasse := false) -> void:
 			camp.gens.recolter(choix, camp.monde.gisements[s.n], maj)
 	var r: float = Repaire.MAISON_R + 0.6 if s.genre == "repaire" and camp.combat.repaire.pieces[s.n].type == "maison" else Dessin.rayon(s.genre)
 	camp.dessin.reperer(place_objet(s), r, true, camp.village.cotes(camp.village.batiments[s.n]) if s.genre == "batiment" else (Vector2.ONE * r if s.genre == "repaire" else Vector2.ZERO))
+
+
+## Ce qui se passe à cet endroit : dans le bâtiment désigné, ou à deux pas de ce point du sol.
+func _urgence(s: Dictionary, p: Vector2) -> Dictionary:
+	for i in camp.village.equipes.incidents:
+		if s.get("genre", "") == "batiment" and i.b == s.n or s.is_empty() and p != Vector2.INF and p.distance_to(i.pos) < 3.0:
+			return i
+	return {}
+
+
+## Clic droit des équipes : une urgence de leur métier, leur bâtiment, ou un endroit. La police y fait des rondes et les
+## éboueurs leur tournée ; avec Ctrl, ou pour les autres, on y va et l'on y attend. n° −1 : chacune à son bâtiment.
+func diriger(s: Dictionary, p: Vector2, maj := false, ctrl := false) -> void:
+	var qui := equipes()
+	if qui.is_empty():
+		return
+	var eq = camp.village.equipes
+	var i := _urgence(s, p)
+	if not i.is_empty():
+		if eq.secourir(qui, i, maj) == 0:
+			camp.hud.dire(_dire_equipe() + "." if survol == s else "Ce n'est pas leur métier.")
+		camp.dessin.reperer(i.pos, 2.0, true)
+		return
+	if s.get("genre", "") == "pillard":
+		camp.hud.dire("Les équipes de la ville ne combattent pas : elles restent à leur service.")
+		return
+	var chez := qui.filter(func(q): return p == Vector2.INF or s.get("genre", "") == "batiment" and q.depart == s.n)
+	eq.rentrer(chez, maj)
+	var reste := qui.filter(func(q): return not q in chez)
+	if s.get("genre", "") == "batiment" and camp.village.batiments.has(s.n):
+		p = camp.village.devant(camp.village.batiments[s.n], 1.5)
+	if not ctrl:
+		var faits: Array = eq.confier(reste, p, maj)
+		reste = reste.filter(func(q): return not q in faits)
+	camp.gens.aller(reste, p, maj)
+	if p != Vector2.INF:
+		camp.dessin.reperer(p, 2.0, qui.all(func(q): return q.equipe in ["police", "eboueurs"]))
+
+
+## Le même clic, pour les autres personnes choisies.
+func _sans_les_equipes(faire: Callable) -> void:
+	var tous := choix
+	choix = choix.filter(func(p): return p.equipe == "")
+	if not choix.is_empty():
+		faire.call()
+	choix = tous
 
 
 func arreter() -> void:
@@ -995,6 +1084,7 @@ func suivre(dt: float) -> void:
 	camp.dessin.routes.projeter(_troncon, pose == "effacer" or not _troncon_bon)
 	queue_redraw()
 	_zone_ici = ""
+	_equipe_ici = Vector2.INF
 	if not _actif():
 		_montrer_zones(dt)
 		survol = {}
@@ -1017,6 +1107,7 @@ func suivre(dt: float) -> void:
 	if survol.is_empty() and pose == "" and not choix.is_empty() and get_viewport().gui_get_hovered_control() == null and not _rectangle:
 		var q: Vector2 = camp.sol_vise(_souris)
 		_zone_ici = _zone_pour(q, Input.is_key_pressed(KEY_CTRL)) if q != Vector2.INF else ""
+		_equipe_ici = q
 	_montrer_zones(dt)
 
 
@@ -1049,6 +1140,10 @@ func _draw() -> void:
 			if b.type != "palissade" or b.fait > 0.0:   # une ligne en a des dizaines : seulement celles où l'on travaille
 				_barre(b, b.fait, Kit.IVOIRE)
 			continue
+		var urgence: Dictionary = camp.village.equipes.chez(b)
+		if not urgence.is_empty():
+			_alerte(b, urgence)
+			continue
 		var signe := il_manque(b)
 		if signe != "":
 			_signe(b, signe)
@@ -1056,7 +1151,7 @@ func _draw() -> void:
 			continue
 		var rangs: Array = camp.village.en_cours(b)
 		for k in rangs.size():
-			_barre(b, b.file[rangs[k]].t / camp.village.duree(b.file[rangs[k]].quoi), Kit.LIMBE, k)
+			_barre(b, b.file[rangs[k]].t / camp.village.duree_de(b.file[rangs[k]]), Kit.LIMBE, k)
 	for m in camp.combat.repaire.pieces.values():
 		if m.vie < Repaire.plein(m) or objet == {"genre": "repaire", "n": m.n}:
 			_barre_a(m.pos, (5.2 if m.type == "maison" else 3.2) * (1.6 if camp.combat.repaire.pierre else 1.0), m.vie / Repaire.plein(m), ENNEMI)
@@ -1078,7 +1173,14 @@ func _jauge(p, plein: float, col: Color) -> void:
 
 
 func _place_jauge(p) -> Rect2:
-	var tete := Vector3(p.pos.x, camp.hauteur(p.pos) + ((2.9 if camp.combat.siege(p) else (3.3 if p.arme == "chevalier" else 2.05)) if p is Gens.Personne else 2.05), p.pos.y)
+	var ou: Vector2 = p.pos
+	var haut := 2.05
+	if p is Gens.Personne and p.equipe != "":
+		ou = camp.dessin.equipes.ou(p)
+		haut = 3.0 if camp.dessin.equipes.en_voiture(p) else haut
+	elif p is Gens.Personne:
+		haut = 2.9 if camp.combat.siege(p) else (3.3 if p.arme == "chevalier" else haut)
+	var tete := Vector3(ou.x, camp.hauteur(ou) + haut, ou.y)
 	if camp._cam.is_position_behind(tete):
 		return Rect2()
 	var l := clampf(2300.0 / camp.dist, 26.0, 64.0)
@@ -1135,6 +1237,25 @@ func _signe(b: Dictionary, icone: String) -> void:
 	if ic:
 		draw_texture(ic, e - Vector2.ONE * cote * 0.5)
 	draw_line(e + Vector2(-0.68, 0.68) * r, e + Vector2(0.68, -0.68) * r, Kit.MAUVAIS, maxf(r * 0.13, 2.0), true)
+
+
+## Ce qui se passe ici, et le temps qu'il reste pour l'arrêter : l'anneau se vide.
+func _alerte(b: Dictionary, i: Dictionary) -> void:
+	var c: Vector2 = camp.village.centre(b)
+	var m := Vector3(c.x, camp.hauteur(c) + camp.village.infos(b).haut + 1.6, c.y)
+	if camp._cam.is_position_behind(m):
+		return
+	var e: Vector2 = camp._cam.unproject_position(m)
+	var r := clampf(1500.0 / camp.dist, 15.0, 30.0)
+	var bord := maxf(r * 0.18, 3.0)
+	draw_circle(e, r, Color(0.09, 0.07, 0.06, 0.92), true, -1.0, true)
+	draw_circle(e, r, Color(ENNEMI, 0.3), false, bord, true)
+	var part: float = camp.village.equipes.reste(i) / float(Age6.INCIDENTS[i.genre].s)
+	draw_arc(e, r, -PI * 0.5, -PI * 0.5 + TAU * clampf(part, 0.0, 1.0), 32, ENNEMI, bord, true)
+	var cote := roundi(r * 1.25)
+	var ic: Texture2D = camp._fx.icon(Age6.INCIDENTS[i.genre].icone, cote, Kit.IVOIRE)
+	if ic:
+		draw_texture(ic, e - Vector2.ONE * cote * 0.5)
 
 
 ## Ordres à la suite : une ligne d'étape en étape.

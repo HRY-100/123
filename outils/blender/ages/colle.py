@@ -41,10 +41,11 @@ TERRAINS = {
     3: {"CENTRE_ADMINISTRATIF": 9, "MARCHE": 7, "CIVIQUE": 7, "TEMPLE": 7, "VILLAGE": 9, "REMPART": 0, "CAMP_MILITAIRE": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
     4: {"BATIMENT_ADMINISTRATIF": 9, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "DOMAINE": 9, "GRANDE_HALLE": 7, "CHANTIER_NAVAL": 7, "UNIVERSITE": 9, "ARSENAL": 7, "CHATEAU_FORT": 11},
     5: {"HOTEL_DE_VILLE": 9, "BOURSE": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "MANUFACTURE_TISSUS": 7, "INTENDANCE": 7, "ARSENAL_NAVAL": 7, "MANUFACTURE_ARMES": 7, "FONDERIE_ARTILLERIE": 7, "FORTERESSE": 11},
-    6: {"PREFECTURE": 9, "GRAND_MAGASIN": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "GARE": 9, "MINE": 7, "CENTRALE": 7, "USINE_MECANIQUE": 7, "HOPITAL": 7, "ECOLE": 7, "MANUFACTURE_ARMES": 7, "FORT": 11},
+    6: {"PREFECTURE": 9, "GRAND_MAGASIN": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3), "GARE": 9, "MINE": 7, "CENTRALE": 7, "USINE_MECANIQUE": 7, "HOPITAL": 7, "ECOLE": 7, "MANUFACTURE_ARMES": 7, "FORT": 11, "DECHARGE": 7},
+    7: {"CENTRE_DE_CONTROLE": 9, "PALAIS_DES_EXPOSITIONS": 7, "FERMETTE": (5, 3), "FERMETTE_B": (5, 3)},
 }
 
-CLOS = {1: "branches", 2: "torchis", 3: "muret", 4: "moellons", 5: "pierre", 6: "brique"}
+CLOS = {1: "branches", 2: "torchis", 3: "muret", 4: "moellons", 5: "pierre", 6: "brique", 7: "enduit"}
 
 REGLES = {
     1: {
@@ -105,6 +106,7 @@ REGLES = {
     },
     5: {},                       # dessinés d'emblée d'un bord à l'autre
     6: {},
+    7: {},
 }
 
 CLOTURES = {
@@ -128,8 +130,10 @@ CLOTURES[5].update({"FABRIQUE": _tour(5, 1.0), "FABRIQUE_B": _tour(5, 1.0)})
 CLOTURES[6] = {_n.replace("_B", _s + "_B") if _n.endswith("_B") else _n + _s: _tour(5, 0.7) for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B") for _s in ("", "_ETAGE", "_IMMEUBLE")}
 CLOTURES[6].update({"FABRIQUE": _tour(5, 2.2), "FABRIQUE_B": _tour(5, 2.2), "HALLE_AUX_GRAINS": _tour(5, 1.8)[:2] + [(4.9, 4.9, 4.9, -2.1)],
                     "MINE": _tour(7, -2.0), "PUITS": [(-4.9, -4.9, -4.9, 4.9), (-4.9, 4.9, 4.9, 4.9), (4.9, 4.9, 4.9, -1.5)], "CENTRALE": _tour(7, -0.4), "USINE_MECANIQUE": _tour(7, -1.0), "MANUFACTURE_ARMES": _tour(7, -2.9),
-                    "USINE_SIDERURGIQUE": _tour(5, -0.9), "TRANSMISSIONS": _tour(5, 1.3), "ECOLE": _tour(7, -1.4), "LOGIS_OUVRIER": [(-4.9, -0.3, -4.9, 2.1), (4.9, -0.3, 4.9, 2.1)],
+                    "BUREAU": _tour(5, 1.6), "BUREAU_B": _tour(5, 1.4), "CASERNE": _tour(5, 1.8), "USINE_SIDERURGIQUE": _tour(5, -0.9), "TRANSMISSIONS": _tour(5, 1.3), "ECOLE": _tour(7, -1.4), "LOGIS_OUVRIER": [(-4.9, -0.3, -4.9, 2.1), (4.9, -0.3, 4.9, 2.1)],
                     "LOGIS_OUVRIER_B": [(-4.9, -0.3, -4.9, 2.1), (4.9, -0.3, 4.9, 2.1)]})
+CLOTURES[7] = {_n.replace("_B", _s + "_B") if _n.endswith("_B") else _n + _s: _tour(5, 1.0) for _n in ("LOGIS", "LOGIS_B", "MAISON", "BOUTIQUE", "BOUTIQUE_B") for _s in ("", "_ETAGE", "_IMMEUBLE")}
+CLOTURES[7].update({_n: _tour(5, 1.4) for _n in ("LOGIS_OUVRIER", "LOGIS_OUVRIER_B", "FABRIQUE", "FABRIQUE_B", "BUREAU", "BUREAU_B")} | {"FERME_MECANISEE": _tour(5, 3.0)})
 
 
 def terrain(age, nom):
@@ -220,6 +224,8 @@ def clore(m, r, age, segments):
             _mur(m, a, b, 1.1, 0.2, "enduit_ocre", "tuile_ocre", "pierre_taille")
         elif CLOS[age] == "moellons":
             _mur(m, a, b, 1.15, 0.2, "moellons", "tuile_ocre")
+        elif CLOS[age] == "enduit":
+            _mur(m, a, b, 1.05, 0.18, "facade_claire", "beton", "beton_sombre")
         elif CLOS[age] == "brique":
             _mur(m, a, b, 1.35, 0.2, "brique_rouge", "pierre_taille", "pierre_taille")
         else:

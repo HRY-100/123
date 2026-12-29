@@ -197,7 +197,7 @@
 			}
 		},
 		{
-			"name":"enduit_rouge",
+			"name":"laque_verte",
 			"normalTexture":{
 				"index":19
 			},
@@ -793,18 +793,18 @@
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"tex_enduit_rouge_normal",
-			"uri":"../commun/tex_enduit_rouge_normal.jpg"
+			"name":"tex_laque_verte_normal",
+			"uri":"../commun/tex_laque_verte_normal.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"tex_enduit_rouge_orm",
-			"uri":"../commun/tex_enduit_rouge_orm.jpg"
+			"name":"tex_laque_verte_orm",
+			"uri":"../commun/tex_laque_verte_orm.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",
-			"name":"tex_enduit_rouge",
-			"uri":"../commun/tex_enduit_rouge.jpg"
+			"name":"tex_laque_verte",
+			"uri":"../commun/tex_laque_verte.jpg"
 		},
 		{
 			"mimeType":"image/jpeg",

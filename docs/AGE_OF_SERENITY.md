@@ -62,13 +62,13 @@ Le marché est le cœur de la ville : il nourrit les habitants, verse au joueur 
 fonction à chaque âge (commandes, contrats, exposition universelle…). Un contrat remplace un gisement absent de la carte.
 Trois bâtiments s'ajoutent à l'Âge VI : commissariat, caserne de pompiers, décharge.
 Programmé pour l'Âge III : zones agricole et résidentielle, « S'installer », la part du marché, les deux premiers pouvoirs (partie 21).
-Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34), les contrats de la Bourse (partie 35) et les paysans en trop (partie 36). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
+Programmées pour l'Âge IV : la transformation rue par rue (partie 22) et la zone commerciale (partie 27). Pour l'Âge V : la zone industrielle (partie 34), les contrats de la Bourse (partie 35) et les paysans en trop (partie 36). Pour l'Âge VI : la zone de bureaux, les rayons du Grand magasin et votre part en pièces (partie 41), les équipes dirigées (partie 42). **Pas encore là** : tout ce qui vient après. Le zonage de la ville de CITÉ est inchangé.
 
 ## 7. Quatre ressources, du début à la fin (validé par le propriétaire le 24 décembre 2026)
 
 Nourriture, énergie, matériaux, argent : quatre compteurs qui changent de forme avec l'âge (bois → charbon → pétrole → électricité, par exemple).
 Un âge se paie avec ce que l'âge d'avant produisait. Une évolution sautée peut toujours être rattrapée. Aucun passage ne demande d'adversaire.
-Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9, 14 et 15) ; l'or, première forme de l'argent, arrive à l'Âge II, les pièces à l'Âge III, et le fer remplace la pierre à l'Âge V (partie 32). **Pas encore là** : les changements de forme suivants, à partir de l'Âge VI.
+Détail : `docs/ARBRE_DES_AGES.md`, parties 1 à 3. Le camp et le village ont déjà ces quatre compteurs et les dépenses (parties 8, 9, 14 et 15) ; l'or, première forme de l'argent, arrive à l'Âge II, les pièces à l'Âge III, le fer remplace la pierre à l'Âge V (partie 32), l'acier le fer à l'Âge VI, où le charbon et le pétrole donnent l'énergie (partie 39). **Pas encore là** : les changements de forme suivants, à partir de l'Âge VII.
 
 ## 8. Âge I, première étape : le camp (24 décembre 2026, envoyé sur GitHub, à valider)
 
@@ -977,7 +977,7 @@ La troisième zone de `docs/ARBRE_DES_AGES.md`, son monument, son pouvoir et ses
   Modèles : `outils/blender/ages/age04_commerce.py`. Essai : `outils/tests/test_commerce.gd`, en sept parties (textes, boutiques, ventes,
   commandes, foire, menus, garder).
 
-Les contrats de l'Âge V sont dans la partie 35. **Pas encore là** : les autres sortes de boutiques et les fonctions du marché des Âges VI à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
+Les contrats de l'Âge V sont dans la partie 35. Les rayons du Grand magasin, à l'Âge VI, sont dans la partie 41. **Pas encore là** : les autres sortes de boutiques et les fonctions du marché des Âges VII à XII. La fluidité n'a pas été mesurée sur le PC du propriétaire.
 
 ## 28. Des bâtiments collés, et des zones qui se bâtissent et se peuplent seules (demandés puis validés par le propriétaire le 27 décembre 2026, avec tous leurs réglages)
 
@@ -1108,7 +1108,7 @@ Sans ouvrir le jeu : `godot --headless --path . -s res://outils/tests/lancer_ser
 Fichiers : `bench/ages/essai.gd` (règles), `essai_panneau.gd` (panneau), `bench/ui/essais.gd` (fenêtre), `outils/tests/serie.gd` et `lancer_serie.gd` (série).
 Essai : `outils/tests/test_environnement.gd`, en six parties (situations, outils, controles, fenetre, panneau, parcours).
 
-**Pas encore là** : les Âges VI à XII, qui s'ajouteront à la fenêtre en arrivant dans le jeu. La durée de la série et la fluidité n'ont pas été mesurées sur le PC du propriétaire.
+Les Âges VI et VII s'y sont ajoutés depuis. **Pas encore là** : les Âges VIII à XII. La durée de la série et la fluidité n'ont pas été mesurées sur le PC du propriétaire.
 
 ## 31. Le passage à l'Âge V (validé par le propriétaire le 28 décembre 2026)
 
@@ -1622,7 +1622,7 @@ ce sont mes propositions.
 - L'environnement de test bâtit la ville complète de l'Âge VI, un camion et un train déjà en route.
 - Sauvegarde au format 22. Une ville d'avant se rouvre sans charbon brûlé, sans pétrole et sans voie.
 
-**Pas encore là** : la zone de bureaux, les équipes que l'on dirigera (commissariat, caserne de pompiers, décharge) et le passage à l'Âge VII. L'arbre des évolutions le dit dans le jeu.
+**Venus ensuite** : l'armée (partie 40), la zone de bureaux (partie 41), les équipes que l'on dirige (partie 42) et le passage à l'Âge VII (partie 43).
 
 **Venu ensuite** : l'armée de l'Âge VI (partie 40).
 
@@ -1636,7 +1636,7 @@ de chaque bâtiment, du train, du camion et de l'écran regardées une à une.
 
 Pas vérifié : la fluidité sur le PC du propriétaire, et une partie jouée à la main du premier au dernier jour de l'âge. À surveiller : un train vers Korra rapporte environ 1 500 pièces par voyage.
 
-## 40. L'armée de l'Âge VI (à valider par le propriétaire, avec ses nombres)
+## 40. L'armée de l'Âge VI (validée par le propriétaire le 29 décembre 2026, avec tous ses nombres)
 
 Les trois dernières évolutions de l'âge, le fort moderne et la manufacture d'armes de `docs/ARBRE_DES_AGES.md` : noms, lieux, demandes, tailles et effets sont ceux du document. Ce qui est marqué
 [PI] n'y était pas chiffré : ce sont mes propositions.
@@ -1715,4 +1715,140 @@ leur fort, d'un assaut et de l'écran regardées une à une.
 Pas vérifié : la fluidité sur le PC du propriétaire, et une partie jouée à la main du premier au dernier jour de l'âge. À surveiller : trente pillards et la réserve font une cinquantaine de
 combattants de plus à l'écran.
 
-Pas encore là, à l'Âge VI : la zone de bureaux, les équipes que l'on dirige (commissariat, caserne de pompiers, décharge) et le passage à l'Âge VII.
+**Venus ensuite** : la zone de bureaux (partie 41), les équipes que l'on dirige (partie 42) et le passage à l'Âge VII (partie 43).
+
+## 41. La zone de bureaux, les rayons et la part en pièces (29 décembre 2026, à valider)
+
+La cinquième zone et le rôle du marché à l'Âge VI, tels que le propriétaire les a validés dans `docs/ARBRE_DES_AGES.md`. Les nombres marqués [PI] n'y étaient pas : ce sont mes propositions.
+
+![Une rue de bureaux](ages/bureaux6_rue.jpg)
+![Les bureaux et leur quartier](ages/bureaux6_quartier.jpg)
+![Les cinq zones au cadran](ages/bureaux6_zones.jpg)
+![Le Centre de transmissions et le Grand projet](ages/bureaux6_projet.jpg)
+
+| La zone de bureaux | |
+|---|---|
+| Ce qui l'ouvre | l'Âge VI, le Télégraphe et un Centre de transmissions en service : c'est son monument |
+| Ce qui y pousse | des bureaux, seuls et sans rien vous coûter, collés à la route et à leurs voisins ; un pour cinq maisons ou fermes habitées [PI] |
+| Qui y vit | un directeur ou une directrice, avec sa famille, au-dessus |
+| Qui y travaille | le directeur et quatre employés [PI], venus des maisons ; ils touchent un salaire |
+| Ce qu'ils rapportent | un service toutes les 15 secondes par personne, payé 8 pièces [PI] ; moitié plus avec l'Électricité. Votre part (10, 20 ou 30 %) va dans la caisse, le directeur garde le reste |
+| Ce qui les arrête | sans le Centre de transmissions, plus aucune commande n'arrive |
+| Grand projet | le pouvoir du monument : la prochaine recherche, passage d'âge compris, prend deux fois moins de temps, au même prix. Annuler la recherche le rend |
+
+- Un paysan en trop va maintenant vers les bureaux : c'est la zone la plus récente (partie 36).
+- **Les rayons du Grand magasin** : dix habitants y achètent ensemble un objet par jour [PI], poterie, tissu, bien ou livre, au prix du marché. On vous laisse toujours cinquante objets de chaque sorte [PI]. Tant que les rayons
+  sont garnis, chaque famille est plus contente et un quart de personnes en plus arrivent : c'est l'effet écrit dans l'arbre.
+- **Votre part arrive en pièces dès l'Âge VI** : la règle validée est « En nature, puis en argent ». La nourriture et les biens de votre part sont vendus au prix du marché, au lieu d'entrer dans la réserve.
+
+Les quatre premiers jours de la même ville complète, avant et après cette partie. C'est une simulation, pas une partie jouée :
+
+| | Avant | Après |
+|---|---|---|
+| Pièces gagnées | 16 339 | 17 566 |
+| Nourriture mise en réserve | 3 568 | 2 008 |
+
+La réserve se remplit donc moins vite. Elle reste nourrie par vos propres champs et par le marché.
+
+Fichiers : `bench/ages/bureaux.gd` (règles), `age6.gd` (nombres), `commerce.gd` (rayons), `zones.gd` et `industrie.gd` (part en pièces), `village.gd` (Grand projet). Modèles : `outils/blender/ages/age06_equipes.py`.
+Essai : `outils/tests/test_bureaux.gd`, en huit parties (papiers, ouverture, services, projet, rayons, argent, fiches, retour).
+
+## 42. Les équipes de la ville (29 décembre 2026, à valider)
+
+À partir de l'Âge VI, le joueur ne dirige plus que six équipes, automatiques par défaut : la règle du propriétaire. Les militaires sont ceux de la partie 40. Voici les cinq autres.
+
+![Les pompes quittent la caserne](ages/equipes6_depart.jpg)
+![Un incendie](ages/equipes6_feu.jpg)
+![Un agent arrête un cambrioleur](ages/equipes6_police.jpg)
+![Une ambulance](ages/equipes6_ambulance.jpg)
+![Les éboueurs en tournée](ages/equipes6_tournee.jpg)
+![La décharge](ages/equipes6_decharge.jpg)
+![Une rue sale](ages/equipes6_ordures.jpg)
+![Une maison brûlée](ages/equipes6_brule.jpg)
+![Les métiers de la ville](ages/equipes6_gens.jpg)
+
+| Équipe | Bâtiment | Combien [PI] | Seule, elle… | Clic droit |
+|---|---|---|---|---|
+| Pompiers | Caserne de pompiers, 350 fer [PI] | 2 pompes à cheval | part à chaque incendie | sur un feu : l'éteindre ; ailleurs : y attendre |
+| Police | Commissariat, 300 fer [PI] | 4 agents | court après les voleurs ; deux patrouillent, deux restent | sur un voleur : l'arrêter ; sur une rue : y faire des rondes |
+| Ambulances | Hôpital | 2 ambulances | va chercher les malades et les ramène | sur un malade : le soigner ; ailleurs : y attendre |
+| Éboueurs | Décharge, 150 fer [PI] | 2 tombereaux | fait la tournée des portes | sur une rue : la tournée de ce quartier |
+| Ouvriers des travaux publics | la préfecture | ceux que vous dirigez encore | va aux chantiers que vous posez et rebâtit ce qui a brûlé, cinq par chantier | comme avant |
+
+- Les trois bâtiments neufs n'ont pas de condition. Leurs équipes n'occupent aucun logement et ne se paient pas ; si quelqu'un meurt, un remplaçant arrive en cinq secondes.
+- **R**, ou un clic droit sur leur bâtiment, les rappelle. Un ordre du joueur passe toujours avant leur service.
+
+| Ce qui arrive en ville [PI] | À quel rythme | Temps pour agir | Si personne ne vient |
+|---|---|---|---|
+| Incendie | un par jour pour 120 maisons habitées, un tous les deux jours au plus | 90 s | il ne reste que la moitié du bâtiment. Ses habitants et vos ouvriers le rebâtissent, sans rien repayer |
+| Cambriolage | de même | 45 s | le voleur prend 2 % de la caisse, entre 20 et 200 pièces |
+| Malaise | un par jour pour 80 maisons habitées, trois en quatre jours au plus | 60 s | la famille perd un des siens |
+
+- Rien n'arrive pendant les deux premiers jours de l'âge. Aucun voleur ne vient à moins de 40 m d'un agent.
+- **Les ordures** : une par habitant et par jour. Au bout de quatre jours sans tournée, la rue est sale et la famille moins contente. Un tombereau en porte 200, puis va les vider.
+- À l'écran, un anneau rouge au-dessus du bâtiment dit le temps qui reste, la carte du coin fait battre un point, et la fiche dit qui est en route.
+- L'ambulance porte une croix verte : la croix rouge est un emblème protégé par la loi.
+
+Fichiers : `bench/ages/equipes.gd` (règles), `dessin_equipes.gd` (voitures, feu, ordures), `age6.gd` (nombres), `gens.gd`, `commandes.gd`, `hud.gd`. Modèles : `outils/blender/ages/age06_equipes.py`.
+Essai : `outils/tests/test_equipes.gd`, en dix parties (tableau, former, feux, voleurs, malades, ordures, travaux, hasard, ecran_eq, garder_eq).
+
+## 43. Le passage à l'Âge VII (29 décembre 2026, à valider)
+
+Les conditions, la recherche et les trois monuments sont ceux que le propriétaire a validés. Les deux seuils de réserve et la durée sans rupture sont proposés [PI].
+
+![La ville de l'Âge VII](ages/age7_ville.jpg)
+![Le centre de contrôle](ages/age7_centre.jpg)
+![Le Palais des expositions](ages/age7_palais.jpg)
+![Les fermes refaites](ages/age7_fermes.jpg)
+![Une rue refaite](ages/age7_rue.jpg)
+![Les bureaux refaits](ages/age7_bureaux.jpg)
+![L'accueil à l'Âge VII](ages/age7_accueil.jpg)
+
+| Condition | Remplie quand |
+|---|---|
+| Savoirs des moteurs | Moteur thermique, Machines-outils et Standardisation connus |
+| Grands ouvrages | une usine sidérurgique, une usine mécanique, une gare et une centrale électrique en service |
+| Acier et pétrole | trois jours de suite avec 200 acier et 20 pétrole au moins en réserve [PI] |
+| Deux au choix sur quatre | Télégraphe ; Santé ; Train ; Armée de réserve |
+| Télégraphe | Télégraphe connu |
+| Santé | Antisepsie connue et un hôpital en service |
+| Train | votre ville reliée à une autre par un train |
+| Armée de réserve | un fort moderne en service, Fortifications et réserve connues |
+
+La recherche se lance à la préfecture : 4 000 pièces, 2 000 acier, 5 jours, moins ce que gagnent l'Écriture, l'Imprimerie et les Sciences, et moitié moins avec un Grand projet. Ni crise, ni nombre d'habitants à atteindre.
+Payer la recherche ne compte pas comme une rupture d'acier.
+
+| Ce qui change à l'Âge VII | |
+|---|---|
+| La préfecture | devient le centre de contrôle, au même endroit |
+| La Halle aux grains | devient la Ferme mécanisée |
+| Le Grand magasin | devient le Palais des expositions : rayons, foires, commandes et contrats comme avant |
+| La ville | se refait rue par rue, 5 acier par bâtiment, bureaux compris : béton, enduit clair, toits plats |
+| Les habitants | gardent maison, travail et équipe ; leurs descendants portent un prénom et des habits de 1914 |
+
+- Tout le reste demeure : réserves, bâtiments, routes, zones, évolutions, soldats, équipes, contrats.
+- L'accueil prend le décor de l'Ère moderne de la maquette du propriétaire : un abri de sacs de sable et son poste de radio, dont l'aiguille va au choix visé.
+- L'environnement de test propose l'Âge VII, et l'Âge VI y gagne « Prêt à passer », un incendie, un vol et un malaise à la demande.
+- Sauvegarde au format 24. Une ville d'avant se rouvre à l'Âge VI, sans équipe ni bureau ; ses jours sans rupture se comptent depuis ce jour.
+
+**Corrigé en chemin**
+
+- Une maison brûlée restait dessinée entière.
+- « Manufacture d'armes » figurait deux fois dans l'arbre des évolutions, à l'Âge V.
+- La fenêtre du passage disait « fer » au lieu d'« acier ».
+- La fumée des fabriques de l'Âge VII partait 40 cm trop bas, dans la cheminée.
+- La décharge était donnée plus haute que son modèle.
+- L'info-bulle « Bâtir » disait des équipes et des soldats qu'il fallait « choisir des personnes » ; elle dit maintenant pourquoi ils ne bâtissent pas.
+
+Fichiers : `bench/ages/age7.gd` (nombres), `village.gd` (conditions), `vapeur.gd` (jours sans rupture), `passage.gd`, `rues.gd`, `arbre.gd`, `corps.gd`. Modèles : `outils/blender/ages/age07_ville.py` et `age07_monuments.py`.
+Accueil : `bench/accueil/ages/decor_07.gd`. Essai : `outils/tests/test_age7.gd`, en sept parties (lecture, exigences, passage7, rues7, ecran7, garder7, accueil7).
+
+**Vérifié, parties 41 à 43** (29 décembre 2026, sur la machine de travail, sans carte graphique)
+
+- La série complète, sur l'état enregistré : 5 339 contrôles réussis, aucun échec, 12 min 19 s. La première série avait 12 échecs : le défaut de la fumée, celui de l'info-bulle, et d'anciens essais écrits pour une ville qui s'arrêtait à
+  l'Âge VI sans équipe ; ils sont mis à jour.
+- 123 défauts mis exprès dans des copies, tous vus par les essais : 104 du premier coup, les autres après avoir durci les contrôles.
+- Les écrans et les modèles ont été regardés un par un, à l'Âge VI et à l'Âge VII.
+- Pas vérifié : la fluidité sur le PC du propriétaire, et une partie jouée à la main du premier au dernier jour de l'âge.
+
+**Pas encore là** : les évolutions et les autres bâtiments de l'Âge VII. L'arbre des évolutions le dit dans le jeu.

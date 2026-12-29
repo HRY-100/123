@@ -4,21 +4,24 @@ extends RefCounted
 ## s'y installe de lui-même, ou sur l'ordre du joueur. Il devient habitant : il garde son nom, prend un métier, voit
 ## sa famille grandir, va au marché, et ne se dirige plus. Le marché reçoit les récoltes des paysans : une part
 ## pour la réserve, le reste pour nourrir la ville. À l'Âge IV, on achète aussi dans les boutiques ; à l'Âge V, on fait
-## des biens dans les fabriques : ce qu'elles rapportent est dans commerce.gd et industrie.gd. Sans affichage. Les
-## textes et les nombres sont dans age3.gd, age4.gd et age5.gd ; les pas et les gestes, dans gens.gd.
+## des biens dans les fabriques ; à l'Âge VI, on rend des services dans les bureaux, et votre part arrive en pièces : ce que
+## tout cela rapporte est dans commerce.gd, industrie.gd et bureaux.gd. Sans affichage. Les textes et les nombres sont dans
+## age3.gd à age6.gd ; les pas et les gestes, dans gens.gd.
 
 const Monde := preload("res://bench/ages/monde.gd")
 const Age := preload("res://bench/ages/age1.gd")
 const Age3 := preload("res://bench/ages/age3.gd")
 const Age4 := preload("res://bench/ages/age4.gd")
 const Age5 := preload("res://bench/ages/age5.gd")
+const Age6 := preload("res://bench/ages/age6.gd")
 const GESTES := ["installer", "courses", "chez", "tenir", "flaner"]   # ce qu'ils font seuls, en plus des travaux de gens.gd
 const SENS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]   # d'une route vers la parcelle
 const FACE := 2                        # mailles de part et d'autre du milieu de la parcelle
-const FOND := {"agricole": 8, "residentielle": 5, "commerciale": 5, "industrielle": 5}   # mailles, de la route au fond
-const MAISON := {"agricole": 1, "residentielle": 2, "commerciale": 2, "industrielle": 2}   # rang du milieu de la maison
+const FOND := {"agricole": 8, "residentielle": 5, "commerciale": 5, "industrielle": 5, "bureaux": 5}   # mailles, de la route au fond
+const MAISON := {"agricole": 1, "residentielle": 2, "commerciale": 2, "industrielle": 2, "bureaux": 2}   # rang du milieu de la maison
 const CHAMP := 5                       # et de celui du champ
-const CHEZ_SOI := ["boutique", "fabrique"]   # on y travaille et on y habite
+const EQUIPE := ["fabrique", "bureau"]   # quelqu'un le tient et y habite ; les autres viennent y travailler
+const CHEZ_SOI := ["boutique", "fabrique", "bureau"]   # on y travaille et on y habite
 const PENTE := 0.4                     # comme pour un bâtiment (m)
 const PAUSE := 0.5                     # s : ce qui n'a pas besoin d'être regardé à chaque pas
 const CHEZ_S := 8.0
@@ -73,7 +76,7 @@ func attend(type: String) -> String:
 	var z: Dictionary = Age3.ZONES[type]
 	var l := []
 	if not type in types():
-		return "Demande : l'Âge %s" % {3: "III", 4: "IV", 5: "V"}[int(z.get("age", 3))]
+		return "Demande : l'Âge %s" % {3: "III", 4: "IV", 5: "V", 6: "VI"}[int(z.get("age", 3))]
 	if village.actifs(z.monument).is_empty():
 		var f: Dictionary = village.forme(z.monument)
 		l.append("%s en service" % (f.nom if f.has("places") else z.get("forme", f.nom)))
@@ -310,7 +313,7 @@ func _plat(l: Array) -> bool:
 ## Ces travailleurs s'installent dans les bâtiments vides de cette zone, au plus près de q, un par bâtiment. Rend
 ## combien y vont.
 func installer(qui: Array, type: String, q: Vector2, ajouter := false) -> int:
-	var reste := qui.filter(func(p): return p.arme == "" and not p.renfort and p.habitant == 0)
+	var reste := qui.filter(func(p): return p.arme == "" and p.equipe == "" and not p.renfort and p.habitant == 0)
 	var nb := reste.size()
 	if not ajouter:                    # ce qu'ils avaient à faire, ils ne le feront plus
 		for p in reste:
@@ -466,7 +469,7 @@ func suite(p) -> void:
 		if e.is_empty():
 			gens._commencer(p, {"type": "flaner", "pos": Vector2(b.pos) + Vector2.from_angle(village.monde.alea.randf() * TAU) * village.monde.alea.randf_range(6.0, 14.0)})
 		else:
-			gens._commencer(p, gens.ordre_au("fabriquer" if e.type == "fabrique" else gens.METIERS.get(e.type, "tenir"), e))
+			gens._commencer(p, gens.ordre_au("fabriquer" if e.type in EQUIPE else gens.METIERS.get(e.type, "tenir"), e))
 
 
 ## Au travail : le temps se paie, et on s'arrête pour aller au marché. Vrai s'il a posé l'ouvrage.
@@ -478,7 +481,7 @@ func pause(p, dt: float) -> bool:
 		p.poste = 0
 		suite(p)
 		return true
-	if village.sait("3A4") and not b.type in CHEZ_SOI:   # un marchand, un fabricant vivent de leurs ventes
+	if village.sait("3A4") and not b.type in CHEZ_SOI:   # un marchand, un fabricant, un directeur vivent de leurs ventes
 		p.gagne += Age3.SALAIRE * dt / Age.JOUR
 	if b.jeune < Age.JOUR or p.charge > 0 or _marches.is_empty():
 		return false
@@ -490,16 +493,16 @@ static func _proche(l: Array, q: Vector2) -> Dictionary:
 	return l.reduce(func(m, b): return b if b.pos.distance_squared_to(q) < m.pos.distance_squared_to(q) else m)
 
 
-## Une fabrique que personne ne tient : ses ouvriers n'y ont rien à faire.
+## Une fabrique ou un bureau que personne ne tient : ceux qui y travaillent n'ont rien à y faire.
 func _ferme(b: Dictionary) -> bool:
-	return b.get("type", "") == "fabrique" and not _tenue(b)
+	return b.get("type", "") in EQUIPE and not _tenue(b)
 
 
 ## Personnes qu'un bâtiment emploie, en plus de ceux qui y habitent.
 func places(b: Dictionary) -> int:
 	if b.get("chez", 0) > 0:
 		return 0
-	if b.type == "fabrique":   # la place du maître est gardée, même quand il est en ville
+	if b.type in EQUIPE:   # la place du maître est gardée, même quand il est en ville
 		return village.par_atelier(b) - int(village.gens.personne(b.habitant).poste != b.n) if _tenue(b) else 0
 	if village.gens.METIERS.has(b.type):
 		return village.gens._places_max(village.gens.METIERS[b.type], b)
@@ -524,7 +527,7 @@ func _emploi(p, chez: Dictionary) -> Dictionary:
 	for b in village.batiments.values():
 		if int(pris.get(b.n, 0)) >= places(b) or not village.en_service(b):
 			continue
-		var d: float = b.pos.distance_to(chez.pos) + (0.0 if village.gens.METIERS.has(b.type) or b.type == "fabrique" else 1000.0)
+		var d: float = b.pos.distance_to(chez.pos) + (0.0 if village.gens.METIERS.has(b.type) or b.type in EQUIPE else 1000.0)
 		if d < dmin:
 			dmin = d
 			e = b
@@ -544,8 +547,8 @@ func metier(p) -> String:
 	var b := maison(p)
 	var e := _poste(p)
 	var type: String = b.type if not b.is_empty() and b.champ > 0 else str(e.get("type", ""))
-	if type == "fabrique" and e.n == p.habitant:
-		return Age5.MAITRE[int(p.femme)]
+	if type in EQUIPE and e.n == p.habitant:
+		return (Age5.MAITRE if type == "fabrique" else Age6.DIRECTEUR)[int(p.femme)]
 	if not e.is_empty() and village.infos(e).has("metier"):
 		return village.infos(e).metier[int(p.femme)]
 	if Age3.METIERS.has(type):
@@ -563,22 +566,39 @@ func debouche(p) -> Array:
 
 ## Il y est : rend ce qui est allé dans la réserve.
 func livrer(p) -> int:
-	recoltes[-1] += village.moudre(p.charge) * (100 - part) / 100.0
+	recoltes[-1] += village.moudre(p.charge) * (100 - (part if en_nature() else 0)) / 100.0
 	return _partager(p.charge, maison(p), p)
+
+
+## Votre part arrive en nature, dans la réserve ; dès l'Âge VI, le marché l'achète et elle arrive en pièces.
+func en_nature() -> bool:
+	return village.age < 6
 
 
 ## Une récolte : votre part, la table du paysan, et le reste au marché, qu'il lui paie.
 func _partager(n: float, b: Dictionary, p) -> int:
 	n = village.moudre(n)
-	_du += n * part / 100.0
-	var a := int(_du)
-	_du -= a
+	var a := 0
+	if en_nature():
+		_du += n * part / 100.0
+		a = int(_du)
+		_du -= a
+	else:
+		_payer_la_part(n * part / 100.0)
 	var reste := n * (100 - part) / 100.0
 	reste -= _manger(b, reste)
-	vivres = minf(maxf(vivres, Age3.VIVRES * _marches.size()), vivres + reste)   # le surplus part avec les marchands de passage
+	vivres = minf(maxf(vivres, Age3.VIVRES * _marches.size()), vivres + reste + (0.0 if en_nature() else n * part / 100.0))   # le surplus part avec les marchands de passage
 	if p != null:   # le marché ne va pas sans la monnaie
 		p.gagne += reste * Age3.VALEUR / Age3.LOT
 	return village.garder("nourriture", a)
+
+
+## Le marché vous paie cette nourriture au prix d'un jour ordinaire.
+func _payer_la_part(n: float) -> void:
+	_prix += n * Age3.VALEUR / Age3.LOT
+	var pieces := int(_prix)
+	_prix -= pieces
+	village.commerce.encaisser(pieces)
 
 
 ## La famille mange pour le temps passé : sa récolte d'abord, puis ce qu'elle trouve au marché. Rend ce qui est pris à la récolte.
@@ -606,10 +626,7 @@ func _acheter(faut: float) -> float:
 	if n > 0 and achats == [0, 0]:
 		village._dire("reserve_vend", {})
 	achats[1] += n
-	_prix += n * Age3.VALEUR / Age3.LOT
-	var pieces := int(_prix)
-	_prix -= pieces
-	village.commerce.encaisser(pieces)
+	_payer_la_part(n)
 	return maxf(0.0, faut - (veut - n))
 
 
@@ -669,6 +686,12 @@ func humeur(b: Dictionary) -> Array:
 	if village.vapeur.courant:
 		note += 1
 		l.append("la rue est éclairée")
+	if village.commerce.garnis:
+		note += 1
+		l.append("les rayons sont garnis")
+	if village.equipes.sale(b):
+		note -= 1
+		l.append("les ordures s'entassent")
 	return [1 + signi(note), l]
 
 
@@ -748,7 +771,7 @@ func relever() -> void:
 	_relais = _marches + village.actifs("bourg") + village.actifs("domaine")
 
 
-## Quelqu'un tient cette boutique ou cette fabrique : ni mort, ni parti donner un coup de main ou dans la réserve.
+## Quelqu'un tient cette boutique, cette fabrique ou ce bureau : ni mort, ni parti donner un coup de main ou dans la réserve.
 func _tenue(b: Dictionary) -> bool:
 	var p = village.gens.personne(b.habitant) if b.habitant > 0 else null
 	return p != null and not p.absente()
@@ -771,7 +794,7 @@ func avancer(dt: float) -> void:
 			village._dire("zone_ouverte", {"type": type})
 	for k in attente:
 		attente[k] = maxf(0.0, attente[k] - t)
-	var arrivees := Age3.ARRIVEES * t / Age.JOUR * (Age3.APPEL if appel > 0.0 else 1.0)
+	var arrivees := Age3.ARRIVEES * t / Age.JOUR * (Age3.APPEL if appel > 0.0 else 1.0) * (Age6.RAYONS if village.commerce.garnis else 1.0)
 	appel = maxf(0.0, appel - t)
 	_pousse += t
 	if _pousse >= Age3.POUSSE_S:
@@ -830,7 +853,7 @@ func _suivre_chacun(t: float) -> void:
 				if p.prete == 0.0:
 					gens.arreter([p])
 					rentres += 1
-		elif p.arme == "" and not p.renfort:
+		elif p.arme == "" and p.equipe == "" and not p.renfort:
 			p.oisif = p.oisif + t if p.etat == "repos" and p.file.is_empty() else 0.0
 			if p.ordre.get("type", "") != "installer":
 				diriges += 1
@@ -865,7 +888,7 @@ func _besoins() -> Array:
 	var logis: int = tenus.residentielle
 	var fermes: int = tenus.agricole
 	var ordre := ["agricole", "residentielle"] if fermes * (Age5.FERME_POUR if village.sait("5A4") else 2) <= logis else ["residentielle", "agricole"]
-	for x in [["industrielle", Age5.FABRIQUE_POUR], ["commerciale", Age4.BOUTIQUE_POUR]]:
+	for x in [["bureaux", Age6.BUREAU_POUR], ["industrielle", Age5.FABRIQUE_POUR], ["commerciale", Age4.BOUTIQUE_POUR]]:
 		ordre.insert(0 if (int(tenus[x[0]]) + 1) * int(x[1]) <= fermes + logis else ordre.size(), x[0])
 	return ordre.filter(func(type): return ouvertes.has(type) and not vides(type).is_empty())
 
@@ -933,6 +956,8 @@ func retient(compter := true) -> String:
 		return "Pas pendant une crise"
 	if type == "industrielle" and village.industrie.manque() != "":
 		return "Les fabriques manquent de matières"
+	if type == "bureaux" and village.bureaux.manque() != "":
+		return "Les bureaux attendent le Centre de transmissions"
 	if _attendent(type).is_empty():
 		return "Aucun bâtiment vide : %s" % str(Age3.ZONES[type].nom).to_lower()
 	if not compter:
@@ -991,6 +1016,8 @@ func refuse(quoi: String) -> String:
 	var reste: float = {"appel": appel, "foire": village.commerce.foire, "commande": village.industrie.grande}.get(quoi, 0.0)
 	if reste > 0.0:
 		return "En cours : encore %s" % jours(reste)
+	if quoi == "projet" and village.bureaux.projet:
+		return "Prêt : lancez une recherche"
 	if attente[quoi] > 0.0:
 		return "Encore %s d'attente" % jours(attente[quoi])
 	if quoi == "moisson" and _prets().is_empty():
@@ -999,6 +1026,8 @@ func refuse(quoi: String) -> String:
 		return "L%s n'est pas en service" % village.la_halle().substr(1)
 	if quoi == "commande" and village.industrie.monument().is_empty():
 		return "L'Usine sidérurgique n'est pas en service" if village.age >= 6 else "La Manufacture royale n'est pas en service"
+	if quoi == "projet" and village.bureaux.monument().is_empty():
+		return "Le Centre de transmissions n'est pas en service"
 	return ""
 
 
@@ -1016,20 +1045,24 @@ func lancer(quoi: String) -> bool:
 	if refuse(quoi) != "":
 		return false
 	attente[quoi] = Age3.POUVOIR_J * Age.JOUR
-	var d := {"quoi": quoi, "champs": 0, "garde": 0}
+	var d := {"quoi": quoi, "champs": 0, "garde": 0, "or": 0}
 	if quoi == "appel":
 		appel = Age3.APPEL_J * Age.JOUR
 	elif quoi == "foire":
 		village.commerce.ouvrir_foire()
 	elif quoi == "commande":
 		village.industrie.ouvrir()
+	elif quoi == "projet":
+		village.bureaux.ouvrir()
 	else:
+		var avant: int = village.gens.stock["or"]
 		for b in _prets():
 			var n: float = b.grain if b.phase == "mure" else roundf(village.recolte(b))
 			b.merge({"phase": "preparer", "travail": 0.0, "grain": 0.0}, true)
 			d.champs += 1
 			var chez: Dictionary = _bat(int(b.get("chez", 0)))
 			d.garde += village.garder("nourriture", int(village.moudre(n))) if chez.is_empty() or _marches.is_empty() else _partager(n, chez, village.gens.personne(chez.habitant))
+		d["or"] = village.gens.stock["or"] - avant
 	village._dire("pouvoir", d)
 	return true
 

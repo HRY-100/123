@@ -37,6 +37,13 @@ const VAPEUR := ["Le charbon, les camions et les trains", [["Clic sur la préfec
 	["Bâtir, puis Gare", "La voie part de derrière elle jusqu'au bord de la carte : rien ne se bâtit dessus, mais les routes la coupent"],
 	["Clic sur la gare, puis un train", "Il va et vient seul, avec 50 charbon par voyage, et ramène des voyageurs"], ["Clic sur l'usine mécanique, puis un camion", "Il va et vient seul par la route, avec 10 pétrole par voyage"],
 	["Clic droit sur une mine ou un puits", "Y envoyer des travailleurs ; ceux qui habitent en ville y viennent aussi d'eux-mêmes"]]]
+const BUREAUX := ["Les bureaux", [["Zones, puis Zone de bureaux", "Des bureaux y poussent, une fois le centre de transmissions en service ; tenus par un directeur, ils vendent des services, et vous touchez votre part"],
+	["Clic sur le centre de transmissions, puis Grand projet", "La prochaine recherche, passage d'âge compris, prend deux fois moins de temps"]]]
+const EQUIPES := ["Les équipes de la ville", [["Bâtir, puis Équipes de la ville", "Le commissariat, la caserne de pompiers et la décharge ont chacun leur équipe ; l'hôpital a ses ambulances. Elles font leur service seules"],
+	["Équipes choisies, clic droit sur une urgence", "Pompiers sur un feu, police sur un voleur, ambulance sur un malade : elles y vont ; celles dont ce n'est pas le métier ne bougent pas"],
+	["Équipes choisies, clic droit sur une rue", "Pompiers et ambulances attendent là ; la police y fait des rondes, qui éloignent les voleurs ; les éboueurs font la tournée du quartier"],
+	["Équipes choisies, clic droit sur leur bâtiment, ou R", "Rentrer, et reprendre leur service"],
+	["Ouvriers des travaux publics", "Les travailleurs que vous dirigez encore : sans ordre, ils vont d'eux-mêmes aux chantiers et à ce qui a brûlé"]]]
 const DEBUT := ["Le premier jour", [["Personnes choisies, Bâtir, puis la grande tente", "La poser où l'on veut ; la charrette y va seule, et porte de quoi la bâtir"],
 	["Clic droit sur la charrette", "La tirer, ou y rapporter ce que l'on porte"]]]
 const TOUCHES := [
@@ -56,6 +63,8 @@ const TOUCHES := [
 	CONTRATS,
 	LOINTAIN,
 	VAPEUR,
+	BUREAUX,
+	EQUIPES,
 	["Groupes", [["Ctrl + chiffre", "Former le groupe"], ["Chiffre", "Rappeler le groupe (deux fois : aller le voir)"], ["Maj + chiffre", "Ajouter le groupe au choix"]]],
 	["Trouver", [["Touche : (point-virgule sur un clavier anglais : .)", "Personne sans ouvrage suivante (Maj : toutes)"], ["H", "La grande tente"], ["Espace", "Aller voir ce qui est choisi"], ["G", "Gestion : tout le camp sur un plan, information par information ; on peut y revoir un jour passé"]]],
 	["Vue", [["Souris au bord de l'image, flèches ou ZQSD", "Déplacer"], ["Molette", "Approcher, éloigner ; sur une planète, s'éloigner toujours plus y remonte"], ["Molette enfoncée", "Tirer la carte"], ["A et E", "Tourner"], ["Clic sur la petite carte", "Aller là (clic droit : y envoyer)"]]],
@@ -83,6 +92,9 @@ static func dire_age(t: String) -> String:
 		for m in [["l'hôtel de ville", "la préfecture"], ["L'hôtel de ville", "La préfecture"], ["de la Bourse", "du Grand magasin"], ["la Bourse", "le Grand magasin"], ["Bourse", "Grand magasin"], ["la Ferme royale", "la Halle aux grains"], ["À l'Âge V, des", "Des"], ["le château fort ou la forteresse", "le château fort ou le fort moderne"], ["bombardent le château de plus loin que ses tirs", "bombardent la forteresse de plus loin que ses tirs, mais un fort moderne les atteint"],
 				["la Manufacture royale", "la Manufacture royale ou l'usine sidérurgique"], ["la réserve de bois et de fer que les fabriques vous laissent", "la réserve que les fabriques et les machines vous laissent"], ["du bois, du fer ou du charbon", "du charbon, du fer ou du pétrole"]]:
 			t = t.replace(m[0], m[1])
+	if Kit.age > 6:
+		for m in [["La préfecture", "Le centre de contrôle"], ["de la préfecture", "du centre de contrôle"], ["à la préfecture", "au centre de contrôle"], ["la préfecture", "le centre de contrôle"], ["du Grand magasin", "du Palais des expositions"], ["Grand magasin", "Palais des expositions"], ["la Halle aux grains", "la Ferme mécanisée"]]:
+			t = t.replace(m[0], m[1])
 	return t
 
 
@@ -104,7 +116,7 @@ class Aide extends Fenetre:
 		super(1240.0, 760.0)
 		titrer("Commandes", "Comme dans Age of Empires")
 		for s in TOUCHES:
-			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s in [INDUSTRIE, CONTRATS, LOINTAIN] and Kit.age < 5 or s == VAPEUR and Kit.age < 6 or s == DEBUT and Kit.age > 1:
+			if s in [ARMEE, ZONES] and Kit.age < 3 or s == COMMERCE and Kit.age < 4 or s in [INDUSTRIE, CONTRATS, LOINTAIN] and Kit.age < 5 or s in [VAPEUR, BUREAUX, EQUIPES] and Kit.age < 6 or s == DEBUT and Kit.age > 1:
 				continue
 			corps.add_child(Kit.titre(22, Textes.dire_age(s[0]), Kit.LIMBE))
 			for l in s[1]:

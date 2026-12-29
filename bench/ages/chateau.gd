@@ -67,7 +67,7 @@ func avancer(b: Dictionary, dt: float) -> void:
 ## Qui viendrait si l'on sonnait : ceux qui entendent et n'ont pas d'arme, le plus proche d'abord. Qui est chez lui y reste.
 func entendent(b: Dictionary) -> Array:
 	var gens = village.gens
-	var l: Array = gens.gens.filter(func(p): return p.arme == "" and p.bateau == 0 and not p.dedans() and not p.ordre.get("type", "") in ["abriter", "installer"] and p.pos.distance_to(b.pos) <= Age4.CLOCHE)
+	var l: Array = gens.gens.filter(func(p): return p.arme == "" and p.equipe == "" and p.bateau == 0 and not p.dedans() and not p.ordre.get("type", "") in ["abriter", "installer"] and p.pos.distance_to(b.pos) <= Age4.CLOCHE)
 	l.sort_custom(func(p, q): return p.pos.distance_squared_to(b.pos) < q.pos.distance_squared_to(b.pos))
 	return l.slice(0, places(b))
 
