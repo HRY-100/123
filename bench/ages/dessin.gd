@@ -422,6 +422,25 @@ static func etape(b: Dictionary) -> int:
 	return 2 if b.fini else (1 if b.fait >= 0.35 else 0)
 
 
+## Les buissons d'un grand terrain : un seul appel de dessin par bâtiment, sans ombre.
+func _jardiner(b: Dictionary, noeud: Node3D) -> void:
+	var l: Array = camp.village.zones.jardin(b).filter(func(c): return posmod(c.x + c.y, 2) == 0)
+	if l.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _maille("BUISSON_VIDE")
+	mm.instance_count = l.size()
+	var vers := noeud.transform.affine_inverse()
+	for k in l.size():
+		var p: Vector2 = camp.monde.centre(l[k])
+		mm.set_instance_transform(k, Transform3D(vers.basis, vers * Vector3(p.x, camp.hauteur(p), p.y)))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	noeud.add_child(mi)
+
+
 func _edifier(b: Dictionary) -> void:
 	var info: Dictionary = camp.village.infos(b)
 	if b.n == 0 and b.fini and _feu == null:
@@ -458,6 +477,7 @@ func _edifier(b: Dictionary) -> void:
 	else:
 		mi.mesh = _maille(nom)
 	v.noeud.add_child(mi)
+	_jardiner(b, v.noeud)
 	if b.type == "parcelles" and v.etape == 2:
 		var rangs: Array = CHAMP if camp.village.sait("2A1") else PARCELLE
 		v.pousse = _semis("POUSSE", rangs)
