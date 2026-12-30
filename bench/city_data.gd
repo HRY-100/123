@@ -851,8 +851,6 @@ var _slice_us := 0
 var _res_table := PackedFloat32Array()   # table cumulée des logements
 var _shop_table := PackedFloat32Array()  # table cumulée des commerces
 var _prof := {}                          # temps CPU par partie (µs, moyenne glissante)
-var _grass_asset: Resource              # herbe en 3D de Terrain3D (pour la couper si besoin)
-
 var _flower_asset: Resource             # fleurs des prés de Terrain3D
 
 static var _t3d_cache := {}           # textures de sol préparées (gardées d'une ville à l'autre)

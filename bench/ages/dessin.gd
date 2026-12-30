@@ -702,7 +702,7 @@ func semer(bande: Array) -> void:
 			mi.visibility_range_end = 105.0
 			mi.visibility_range_end_margin = 12.0
 			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-			mi.add_to_group("herbe_pente")   # suit le réglage « Herbe » et la qualité automatique
+			mi.add_to_group("herbe_3d")   # suit le réglage « Herbe » et la qualité automatique
 			add_child(mi)
 
 

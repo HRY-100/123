@@ -3,6 +3,7 @@ extends "res://bench/city_data.gd"
 ## (Partie de la scène de jeu ; voir city_data.gd.)
 
 const Fils := preload("res://bench/fils.gd")
+const SimpleGrassScript := preload("res://addons/simplegrasstextured/grass.gd")
 
 
 ## Rendu : anticrénelage, ombres, sonde de reflets pour les façades vitrées.
@@ -852,24 +853,7 @@ func _t3d_build(h: PackedFloat32Array, teintes: Array, plantes: Dictionary) -> v
 		ta.set("detiling_shift", 0.15)
 		ta.set("uv_scale", 0.25)            # une répétition tous les ~4 m
 		assets.call("set_texture_asset", k, ta)
-	var grass_asset: Resource = null
-	if terrain_grass:
-		grass_asset = ClassDB.instantiate("Terrain3DMeshAsset")
-		grass_asset.set("name", "herbe")
-		grass_asset.set("generated_type", 1)   # carte texturée générée par le module
-		grass_asset.set("generated_faces", 2)
-		grass_asset.set("generated_size", Vector2(1.1, 0.9))
-		grass_asset.set("height_offset", 0.4)
-		grass_asset.set("cast_shadows", 0)
-		grass_asset.set("lod0_range", 90.0)
-		var gm := StandardMaterial3D.new()
-		gm.albedo_texture = _ht_grass_texture()
-		gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		gm.alpha_scissor_threshold = 0.5
-		gm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		gm.roughness = 1.0
-		grass_asset.set("material_override", gm)
-		assets.call("set_mesh_asset", 0, grass_asset)
+	_flower_asset = null
 	if terrain_grass and bool(plantes.a_fleurs):
 		var fl: Resource = ClassDB.instantiate("Terrain3DMeshAsset")
 		fl.set("name", "fleurs")
@@ -886,7 +870,7 @@ func _t3d_build(h: PackedFloat32Array, teintes: Array, plantes: Dictionary) -> v
 		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fm.roughness = 0.9
 		fl.set("material_override", fm)
-		assets.call("set_mesh_asset", 1, fl)
+		assets.call("set_mesh_asset", 0, fl)
 		_flower_asset = fl
 	await _souffler()
 	t3d.set("assets", assets)
@@ -896,23 +880,42 @@ func _t3d_build(h: PackedFloat32Array, teintes: Array, plantes: Dictionary) -> v
 	var xf: Array[Transform3D] = plantes.herbe
 	var fx: Array[Transform3D] = plantes.fleurs
 	var pentes: Dictionary = plantes.pentes
-	if grass_asset and not (xf.is_empty() and pentes.is_empty()):
-		var sans: Array[Color] = []
-		var touffe: Mesh = grass_asset.call("get_mesh", 0)
-		var matiere: Material = grass_asset.get("material_override")
+	if terrain_grass:
+		var grass_texture := _ht_grass_texture()
+		var total_grass := xf.size()
+		if not xf.is_empty():
+			await _make_simple_grass(xf, "HerbeTerrain", grass_texture)
 		for cle in pentes:
 			await _souffler()
-			var mi := _make_mmi(touffe, matiere, pentes[cle], sans, 0.0, 90.0, false, "HerbePente")
-			mi.add_to_group("herbe_pente")
-			_terrain_root.add_child(mi)
-			_relief.ajouter_decor([mi.multimesh], pentes[cle], true)
-		await _planter(t3d, 0, xf)
-		_grass_asset = grass_asset
-		print("Terrain3D : %d touffes d'herbe, %d fleurs" % [xf.size(), fx.size()])
+			total_grass += pentes[cle].size()
+			var pente_grass := await _make_simple_grass(pentes[cle], "HerbePente", grass_texture)
+			_relief.ajouter_decor([pente_grass.multimesh], pentes[cle], true)
+		print("SimpleGrassTextured : %d touffes d'herbe, %d fleurs" % [total_grass, fx.size()])
 		if _flower_asset:
-			await _planter(t3d, 1, fx)
+			await _planter(t3d, 0, fx)
 		_set_grass_visible(terrain_grass and (_diag == null or _diag.quality < 2))
 	_t3d_node = t3d
+
+
+func _make_simple_grass(xf: Array[Transform3D], node_name: String, texture: Texture2D) -> MultiMeshInstance3D:
+	var mi: MultiMeshInstance3D = SimpleGrassScript.new()
+	mi.name = node_name
+	mi.set("interactive", false)
+	mi.set("optimization_by_distance", true)
+	mi.set("optimization_dist_max", 90.0)
+	mi.set("texture_albedo", texture)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visible = false
+	mi.add_to_group("herbe_3d")
+	_terrain_root.add_child(mi)
+	var mm: MultiMesh = mi.multimesh
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+		if i > 0 and i % 1500 == 0:
+			await _souffler()
+	mi.visible = true
+	return mi
 
 
 ## Confie les touffes au module : d'un coup, ou par paquets pendant une préparation en fond.
@@ -925,11 +928,9 @@ func _planter(t3d: Node3D, genre: int, xf: Array[Transform3D]) -> void:
 
 ## Herbe en 3D affichée ou non (réglage « Herbe » et qualité graphique).
 func _set_grass_visible(v: bool) -> void:
-	if _grass_asset:
-		_grass_asset.set("enabled", v)
 	if _flower_asset:
 		_flower_asset.set("enabled", v)
-	for mi in get_tree().get_nodes_in_group("herbe_pente"):
+	for mi in get_tree().get_nodes_in_group("herbe_3d"):
 		mi.visible = v
 
 

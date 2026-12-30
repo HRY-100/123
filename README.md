@@ -38,7 +38,7 @@ Les parties d'Age Of Serenity sont séparées de celles de CITÉ et utilisent le
 - Windows recommandé pour jouer ou exporter.
 - Linux utilisable pour le développement, les tests headless et les sondes.
 
-Le projet utilise notamment **Terrain3D** et **SimpleGrassTextured**, déjà présents dans `addons/`.
+Le projet utilise notamment **Terrain3D** pour le sol et les fleurs, et **SimpleGrassTextured** pour les touffes d'herbe animées, déjà présents dans `addons/`.
 
 ## Lancer le jeu
 

@@ -306,7 +306,7 @@ C'est beaucoup pour une GTX 1050 Ti. Le jeu tournait peut-être sur la puce Inte
 Textures réelles (béton, pierre, pavés, bois, brique) sur balcons, socles, bordures, places et bâtiments agricoles. Voir audit D12.
 
 ### Révision 14 — Extensions
-Plant Generator, SunshineClouds2 et SimpleGrassTextured installés et activés (éditeur). Voir audit D13. Dans Age Of Serenity, les deux premiers sont retirés depuis le 28 décembre 2026 : le jeu ne s'en servait pas.
+Plant Generator, SunshineClouds2 et SimpleGrassTextured installés et activés (éditeur). Voir audit D13. Dans Age Of Serenity, les deux premiers sont retirés depuis le 28 décembre 2026 : le jeu ne s'en servait pas. SimpleGrassTextured est maintenant utilisé en jeu pour l'herbe animée du terrain ; Terrain3D reste chargé du sol et des fleurs.
 
 ### Révision 15 — Effets et alertes
 Pictogrammes d'alerte (eau, électricité, police, pompiers, santé), échafaudages détaillés et poussière, incendies animés. Voir audit D14.

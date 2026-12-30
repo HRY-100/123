@@ -84,9 +84,6 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var herbe_ext := get_node_or_null("/root/SimpleGrass")
-	if herbe_ext:   # extension de l'éditeur, inutile en jeu
-		herbe_ext.queue_free()
 	var demande: Dictionary = PlaneteLien.demande
 	PlaneteLien.demande = {}
 	cfg = Preferences.charger()

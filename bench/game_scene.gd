@@ -11,9 +11,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	var boot_us := Time.get_ticks_usec()
-	var herbe_ext := get_node_or_null("/root/SimpleGrass")
-	if herbe_ext:   # extension de l'éditeur, inutile en jeu : ses 7 vues et son calcul par image (optimisation v1.0)
-		herbe_ext.queue_free()
 	_clean_save_orphans()   # .tmp laissés par un arrêt pendant une sauvegarde (I-01-08)
 	_ledger.setup(self)   # grand livre (I-01-06) : avant toute écriture de la caisse
 	_loading = LoadingScript.new()
