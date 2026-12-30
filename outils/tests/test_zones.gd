@@ -26,6 +26,7 @@ func _tout() -> void:
 			await _passe()
 			await _cite()
 			z = v.zones
+			z.grandes = 0.0   # les comptes d'essai supposent des parcelles ordinaires
 		await call("_" + p)
 	print("RÉSULTAT : %d réussis, %d échoués" % [ok, ko])
 	quit(1 if ko > 0 else 0)
@@ -230,8 +231,7 @@ func _pousser() -> void:
 	c.avancer(2.0)
 	var l: Array = z.vides("agricole")
 	check("au bout de 10 secondes, une ferme sort de terre, sans rien coûter ni personne", l.size() == 1 and l[0].type == "fermette" and not l[0].fini and c.gens.stock.values().all(func(n): return n == 0) and g.all(func(p): return p.ordre.is_empty()), str(l.size()))
-	var pres_: Array = lots.map(func(x): return x.pos.distance_to(c.monde.site))
-	check("la plus proche du centre d'abord", pres(l[0].pos.distance_to(c.monde.site), pres_.min(), 0.1), "%.1f %.1f" % [l[0].pos.distance_to(c.monde.site), pres_.min()])
+	check("sur une des parcelles annoncées", lots.any(func(x): return x.pos == l[0].pos), str(l[0].pos))
 	check("avec son champ derrière", l[0].champ > 0 and v.batiments[l[0].champ].type == "parcelles" and v.batiments[l[0].champ].chez == l[0].n and pres(v.batiments[l[0].champ].pos.distance_to(l[0].pos), 8.0))
 	c.avancer(10.0)
 	check("puis une autre toutes les 10 secondes", z.vides("agricole").size() == 2, str(z.vides("agricole").size()))
@@ -273,6 +273,20 @@ func _pousser() -> void:
 	c.monde.epuiser(rocher)
 	z.perimer()
 	check("la pierre prise, la parcelle revient", z.libres("agricole").size() == lots.size())
+	# Un grand terrain prend un jardin.
+	for f in v.batiments.values().filter(func(x): return x.type == "fermette"):
+		v.retirer(f)
+	z.tracer("", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
+	z.ouvertes["residentielle"] = true
+	peindre("residentielle", q, 60.0)
+	z.grandes = 1.0
+	for i in 12:
+		z._pousser("residentielle")
+	var jardins: Array = v.batiments.values().filter(func(x): return x.type == "logis" and int(x.get("jardin", 0)) != 0)
+	check("résidentielle : des grands terrains avec jardin", not jardins.is_empty() and jardins.all(func(x): return z.jardin(x).size() == 39))
+	for f in v.batiments.values().filter(func(x): return x.type == "logis"):
+		v.retirer(f)
+	z.grandes = 0.0
 	# Effacer.
 	z.tracer("", q - Vector2.ONE * 60.0, q + Vector2.ONE * 60.0)
 	c.avancer(25.0)
@@ -1009,4 +1023,5 @@ func _reprendre() -> void:
 	c.combat.dans = 1e9
 	_noter()
 	z = v.zones
+	z.grandes = 0.0
 	_ecouter()

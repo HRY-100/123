@@ -932,7 +932,7 @@ Quartier résidentiel (III), quartier ouvrier (VI) et complexe résidentiel (XII
 
 **Comment une zone vit**
 1. Le joueur trace la zone et la paie en la traçant : le prix du bâtiment pour chaque parcelle de terrain nu ★. Il ne pose plus ces bâtiments un par un.
-2. Comme dans CITÉ, des bâtiments de son type y sortent de terre tout seuls, collés à la route et les uns aux autres, en partant du centre : un toutes les 10 secondes dans chaque zone ★. Il n'y a plus rien à payer. Les arbres de la parcelle sont abattus ; la pierre et les baies se récoltent d'abord ★.
+2. Comme dans CITÉ, des bâtiments de son type y sortent de terre tout seuls, collés à la route et les uns aux autres, sur des parcelles tirées au sort : un toutes les 10 secondes dans chaque zone ★. Il n'y a plus rien à payer. Les arbres de la parcelle sont abattus ; la pierre et les baies se récoltent d'abord ★.
 3. À la différence de CITÉ, un bâtiment vide ne sert à rien : une ferme ne produit pas, une boutique ne vend pas, une maison n'attire aucune famille. Les personnes sans ouvrage s'y installent et y travaillent d'elles-mêmes ; le joueur peut aussi y envoyer qui il veut (demandes du propriétaire, 27 décembre 2026).
 4. À chaque âge, ses rues se transforment une par une.
 5. Ce qui a été posé à la main reste. Une maison ou un champ pris dans le tracé change avec sa rue ★.

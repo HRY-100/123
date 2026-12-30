@@ -20,6 +20,7 @@ const FACE := 2                        # mailles de part et d'autre du milieu de
 const FOND := {"agricole": 8, "residentielle": 5, "commerciale": 5, "industrielle": 5, "bureaux": 5}   # mailles, de la route au fond
 const MAISON := {"agricole": 1, "residentielle": 2, "commerciale": 2, "industrielle": 2, "bureaux": 2}   # rang du milieu de la maison
 const CHAMP := 5                       # et de celui du champ
+const JARDIN := 3                      # mailles de plus, en large et en profondeur, d'une grande parcelle : 16 m sur 16
 const EQUIPE := ["fabrique", "bureau"]   # quelqu'un le tient et y habite ; les autres viennent y travailler
 const CHEZ_SOI := ["boutique", "fabrique", "bureau"]   # on y travaille et on y habite
 const PENTE := 0.4                     # comme pour un bâtiment (m)
@@ -44,6 +45,8 @@ var _lots := {}                        # type → parcelles libres, tant que rie
 var _vides := {}                       # type → bâtiments où personne n'habite ni ne va
 var _pousse := 0.0                     # s depuis le dernier chantier sorti de terre
 var _hauteurs := {}                    # maille → hauteur du sol
+var _hasard := RandomNumberGenerator.new()   # à part de monde.alea : le reste du jeu garde ses tirages
+var grandes := 0.33                    # part des chantiers qui prennent un jardin, quand il y a la place ; 0 : jamais
 var recoltes := [0.0]                  # nourriture que les paysans ont tirée des champs pour les habitants, un nombre par jour ; aujourd'hui en dernier
 var _midi := 0.0                       # s passées de ce jour
 var _partent := 0.0                    # s depuis le dernier paysan parti vers une autre zone
@@ -137,7 +140,7 @@ func oublier(b: Dictionary) -> void:
 	b = _bat(int(b.get("chez", 0))) if b.get("chez", 0) > 0 else b
 	for type in Age3.ZONES if Age3.LOGIS.has(b.get("type", "")) else {}:
 		if Age3.ZONES[type].bat == b.type:
-			var l := _sol(type, b.pos, b.tour).filter(func(c): return mailles.get(c, "") == type)
+			var l := (_sol(type, b.pos, b.tour) + jardin(b)).filter(func(c): return mailles.get(c, "") == type)
 			if not l.is_empty():
 				_peindre("", l)
 
@@ -184,7 +187,48 @@ func _pris() -> Dictionary:
 	for b in village.batiments.values():
 		for c in village.routes.terrain(b):
 			pris[c] = true
+		for c in jardin(b):
+			pris[c] = true
 	return pris
+
+
+## Mailles du jardin d'un grand bâtiment de zone, en plus de son terrain ; vide pour les autres.
+func jardin(b: Dictionary) -> Array:
+	var cote := int(b.get("jardin", 0))
+	if cote == 0:
+		return []
+	for type in Age3.ZONES:
+		if Age3.ZONES[type].bat == b.type:
+			return _autour(type, b.pos, b.tour, cote)
+	return []
+
+
+## Le jardin : sur le côté (cote : 1 ou −1) et derrière la parcelle, la façade restant au bord de la route.
+func _autour(type: String, pos: Vector2, tour: float, cote: int) -> Array:
+	var u := _vers_le_fond(tour)
+	var x := Vector2i(roundi(cos(tour)), roundi(-sin(tour))) * cote
+	var q: Vector2i = village.monde.maille(pos) - u * int(MAISON[type])
+	var out := []
+	for k in int(FOND[type]) + JARDIN:
+		for j in range(-FACE, FACE + JARDIN + 1):
+			if k >= int(FOND[type]) or j > FACE:
+				out.append(q + u * k + x * j)
+	return out
+
+
+## Le côté où ce chantier peut prendre un jardin, tiré au sort ; 0 : parcelle ordinaire. Une ferme a déjà son champ.
+func _tirer_jardin(type: String, lot: Dictionary) -> int:
+	if type == "agricole" or _hasard.randf() >= grandes:
+		return 0
+	var monde: Monde = village.monde
+	var pris := _pris()
+	pris.merge(village.vapeur.rails)
+	var premier := 1 if _hasard.randf() < 0.5 else -1
+	for cote: int in [premier, -premier]:
+		var l := _autour(type, lot.pos, lot.tour, cote)
+		if l.all(func(c): return mailles.get(c, "") == type and not pris.has(c) and not village.routes.mailles.has(c) and monde.libre(c) and monde.terre_ferme(monde.centre(c))) and _plat(_sol(type, lot.pos, lot.tour) + l):
+			return cote
+	return 0
 
 
 ## Les parcelles libres que l'on aurait si l'on traçait cette zone sur ces mailles.
@@ -281,17 +325,21 @@ func _gisements(type: String, lot: Dictionary) -> Array:
 		return absf(d.dot(u.orthogonal())) < cotes.x and absf(d.dot(u)) < cotes.y)
 
 
-## Au plus près du centre, un bâtiment de cette zone sort de terre, avec son champ si c'est une ferme.
+## Sur une parcelle libre tirée au sort, un bâtiment de cette zone sort de terre, avec son champ si c'est une ferme.
 func _pousser(type: String) -> void:
 	if libres(type).is_empty():
 		return
 	var monde: Monde = village.monde
-	var lot := _proche(libres(type), monde.site)
+	var lot: Dictionary = libres(type)[_hasard.randi() % libres(type).size()]
+	var cote := _tirer_jardin(type, lot)
 	var sol := _sol(type, lot.pos, lot.tour)
 	for g in _gisements(type, lot).filter(func(x): return sol.has(monde.maille(x.pos))):
 		monde.epuiser(g)
 		village._dire("defriche", {"g": g})
 	var b: Dictionary = village.pousser(Age3.ZONES[type].bat, lot.pos, lot.tour)
+	if cote != 0:
+		b.jardin = cote
+		perimer()
 	if type == "agricole":
 		b.champ = village.semer(b, monde.centre(monde.maille(lot.pos) + _vers_le_fond(lot.tour) * (CHAMP - int(MAISON[type])))).n
 

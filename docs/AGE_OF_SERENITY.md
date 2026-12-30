@@ -1012,7 +1012,7 @@ Les images plus anciennes de ce document, sauf celles des fermes, du quartier et
 | | Dans CITÉ | Dans Age Of Serenity |
 |---|---|---|
 | Tracer | on peint une zone le long d'une route | pareil ; la zone se paie en la traçant, au prix du bâtiment pour chaque parcelle de terrain nu [PI] |
-| Bâtir | des bâtiments du type de la zone apparaissent seuls | pareil ; un toutes les 10 secondes dans chaque zone, en partant du centre [PI] |
+| Bâtir | des bâtiments du type de la zone apparaissent seuls | pareil ; un toutes les 10 secondes dans chaque zone, sur une parcelle tirée au sort (demandé le 30 décembre 2026, « comme dans TheoTown », à valider) |
 | Habiter | les gens arrivent d'eux-mêmes | les personnes sans ouvrage s'y installent d'elles-mêmes. Vous pouvez aussi en choisir, puis clic droit sur un bâtiment vide ou dans la zone |
 
 - Une personne barrée, au-dessus d'un bâtiment, dit qu'il attend quelqu'un.
