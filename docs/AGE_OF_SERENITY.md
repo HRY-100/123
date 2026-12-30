@@ -1096,6 +1096,8 @@ La ville a son propre fichier : les vraies parties ne sont ni lues ni modifiées
 échecs s'affichent, « Copier les résultats » les met dans le presse-papiers. Ce bouton n'existe que quand le jeu est lancé depuis le projet : les essais ne sont pas dans le jeu exporté.
 Sans ouvrir le jeu : `godot --headless --path . -s res://outils/tests/lancer_serie.gd`, avec après `--` les essais voulus (`test_zones`, `"test_age4 raid"`).
 
+**Dans une vraie ville** : `Échap > Outils de test > Mode test en jeu réel` mesure les performances à la vitesse choisie et les chargements de nouvelle partie/sauvegarde. Arrêter la mesure écrit un rapport dans `user://tests_reels/`. Le panneau peut aussi déclencher un incendie, un malaise, un accident ou un cambriolage ; ce sont des événements normaux avec leurs conséquences, pas une copie de la ville.
+
 | Mesuré ici, 4 processeurs, sans carte graphique | Avant | Maintenant |
 |---|---|---|
 | Les onze parties de l'essai de l'Âge IV | 76 s | 40 s |

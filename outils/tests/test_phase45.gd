@@ -372,6 +372,26 @@ func _run() -> void:
 		"(grâce %d jours)" % g.net_grace_left())
 	DirAccess.open("user://").remove("ville_9.json")
 
+	# Le mode de test en jeu réel déclenche un événement du circuit normal.
+	var burning_before := {}
+	for id in g._bld.keys():
+		if int(g._bld[id].get("fire", 0)) > 0:
+			burning_before[id] = true
+	var fire_result: String = dp.test_scenario("fire")
+	var test_fire_id := -1
+	for id in g._bld.keys():
+		if int(g._bld[id].get("fire", 0)) > 0 and not burning_before.has(id):
+			test_fire_id = int(id)
+			break
+	check("mode de test réel : l'incendie allume un vrai bâtiment", test_fire_id >= 0 and fire_result.begins_with("Incendie déclenché"))
+	if test_fire_id >= 0:
+		var test_fire: Dictionary = g._bld[test_fire_id]
+		test_fire.fire = 0
+		test_fire.col = test_fire.base
+		g._mark_dirty_cell(int(test_fire.x), int(test_fire.z))
+	var incident_count := dp.incidents.size()
+	check("mode de test réel : scénario inconnu refusé sans incident", dp.test_scenario("unknown").begins_with("Scénario inconnu") and dp.incidents.size() == incident_count)
+
 	# 6. Coûts.
 	var t0 := Time.get_ticks_usec()
 	g._fx_networks()

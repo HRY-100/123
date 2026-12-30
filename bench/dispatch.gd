@@ -336,6 +336,49 @@ func _new_theft() -> void:
 		_new(T_THEFT, best, int(game._bld[best].road), [K_POLICE])
 
 
+## Déclenche un événement de la simulation pour le mode de test en jeu réel.
+## Ces événements sont volontaires et suivent les mêmes règles et sauvegardes que les événements normaux.
+func test_scenario(name: String) -> String:
+	match name:
+		"fire":
+			for id in game._bld.keys():
+				var b: Dictionary = game._bld[id]
+				if int(b.kind) >= game.S_POWER or int(b.road) < 0 or int(b.get("fire", 0)) > 0 \
+						or float(b.get("build", 0.0)) > 0.0:
+					continue
+				game._ignite(int(id))
+				game._log_event("Incendie déclenché par le mode de test (%d, %d)" % [int(b.x), int(b.z)], "incendie")
+				return "Incendie déclenché en (%d, %d)." % [int(b.x), int(b.z)]
+			return "Impossible : aucun bâtiment achevé, relié à une route et non incendié."
+		"medical":
+			var c = game._citizens
+			if c == null:
+				return "Impossible : les habitants ne sont pas initialisés."
+			for i in c.count:
+				var id := int(c._home[i])
+				var b: Dictionary = game._bld.get(id, {})
+				if b.is_empty() or int(b.kind) != game.Z_RES or int(b.road) < 0:
+					continue
+				var incident_id := malaise_of(int(c._pid[i]), id)
+				if incident_id >= 0:
+					return "Malaise déclenché pour l'habitant %d (incident %d)." % [int(c._pid[i]), incident_id]
+			return "Impossible : aucun habitant individuel dans un logement relié à une route."
+		"accident":
+			var before := incidents.size()
+			_new_accident()
+			if incidents.size() > before:
+				return "Accident déclenché sur une route fréquentée."
+			return "Impossible : aucune voiture sur une route admissible pour l'accident."
+		"theft":
+			var before := incidents.size()
+			_new_theft()
+			if incidents.size() > before:
+				return "Cambriolage déclenché dans un quartier admissible."
+			return "Impossible : aucun quartier avec une criminalité suffisante pour le cambriolage."
+		_:
+			return "Scénario inconnu : %s." % name
+
+
 # --- Stations et véhicules ----------------------------------------------------------------
 
 func _base_kind(kind: int) -> int:

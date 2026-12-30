@@ -30,6 +30,7 @@ Les parties d'Age Of Serenity sont séparées de celles de CITÉ et utilisent le
 - Choix du monde sur une planète avant le début de la partie.
 - Sauvegardes JSON avec migrations de versions.
 - Musiques, animations, modèles 3D par âge et environnement de test automatisé.
+- Mode de test en partie réelle : mesures de performances et de chargement, plus scénarios d'incident volontaires.
 
 ## Prérequis
 
@@ -99,6 +100,7 @@ godot --headless --path . -s res://outils/tests/test_equipes.gd
 Sous Windows, double-cliquez `MENU_TESTS.bat` pour accéder au menu de tests complet.
 
 Dans le jeu, l'**Environnement de test** est disponible depuis l'accueil avec **F9** puis le bouton **Tout vérifier**.
+Dans une ville normale, **Échap > Outils de test > Mode test en jeu réel** mesure la partie en cours et enregistre un rapport dans `user://tests_reels/`. Les scénarios déclenchés ont les conséquences normales du jeu et peuvent être sauvegardés.
 
 ## Structure du dépôt
 

@@ -194,6 +194,8 @@ godot.exe --headless --path . -s res://outils/tests/lancer_serie.gd             
 godot.exe --headless --path . -s res://outils/tests/lancer_serie.gd -- test_zones "test_age4 raid"   # seulement ceux-là
 ```
 
+Dans une ville normale, ouvrez **Échap > Outils de test > Mode test en jeu réel**. Démarrez la mesure pendant que vous jouez, puis arrêtez-la pour enregistrer un rapport (performances, chargements de partie et scénarios déclenchés) dans `user://tests_reels/`. Les scénarios incendie, malaise, accident et cambriolage sont de vrais événements : leurs conséquences ne sont pas annulées et peuvent être incluses dans une sauvegarde.
+
 ## Menu des tests de CITÉ
 
 Double-cliquez **`MENU_TESTS.bat`** dans le dossier du projet. Il cherche Godot (version console) dans `C:\Godot`, Téléchargements et Bureau ; sinon : `MENU_TESTS.bat "C:\Godot\Godot_v4.7.2-stable_win64_console.exe"`.
@@ -213,7 +215,7 @@ godot.exe --path . -s res://outils/tests/test_input.gd     # contrôles : doit f
 godot.exe --path . -s res://outils/tests/test_run.gd       # partie complète : doit finir par « TEST FIN »
 godot.exe --path . -s res://outils/tests/test_ui.gd        # 23 captures dans %APPDATA%\Godot\app_userdata\CITE\gtest
 godot.exe --path . -s res://outils/tests/test_menages.gd   # ménages : doit finir par « 20 réussis, 0 échecs »
-godot.exe --path . -s res://outils/tests/test_phase45.gd   # phases 4-5 : doit finir par « 29 réussis, 0 échecs »
+godot.exe --path . -s res://outils/tests/test_phase45.gd   # phases 4-5 : doit finir par « 31 réussis, 0 échecs »
 godot.exe --path . -s res://outils/tests/test_phase3b.gd   # phase 3b : doit finir par « 26 réussis, 0 échecs »
 godot.exe --path . -s res://outils/tests/test_phase3.gd    # phase 3a : doit finir par « 19 réussis, 0 échecs »
 godot.exe --path . -s res://outils/tests/test_phase2.gd    # phase 2 : doit finir par « 18 réussis, 0 échecs »

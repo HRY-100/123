@@ -4,6 +4,7 @@ extends CanvasLayer
 ## d'endurance de 30 minutes sur une grande ville, avec un verdict sur l'intérêt du C++.
 
 const CSV_PATH := "user://endurance.csv"
+const REAL_TEST_DIR := "user://tests_reels/"
 const ENDURANCE_MIN := 30
 const TARGET_MS := 16.7
 
@@ -43,6 +44,14 @@ var _min_gpu: Array[float] = []
 var _records: Array = []
 var _glow_prev := true
 var _begin: Node                     # premier nœud traité à chaque image (début du calcul)
+# Mesure passive en vraie partie
+var _real_test := false
+var _real_elapsed := 0.0
+var _real_started_usec := 0
+var _real_sample_acc := 0.0
+var _real_samples: Array[Dictionary] = []
+var _real_loads: Array[Dictionary] = []
+var _real_scenarios: Array[Dictionary] = []
 
 
 ## Nœud traité avant tous les autres : note l'heure de début des scripts de l'image.
@@ -94,6 +103,11 @@ func setup(g) -> void:
 	box.add_child(close)
 
 
+func _exit_tree() -> void:
+	if _real_test and game:
+		finish_real_test()
+
+
 func set_overlay(on: bool) -> void:
 	on = on and not game._vitrine   # jamais derrière l'écran d'accueil
 	_overlay.visible = on
@@ -122,7 +136,7 @@ func _p99(a: Array) -> float:
 	return s[mini(s.size() - 1, int(s.size() * 0.99))]
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if game == null or not game._booted:
 		return
 	var now := Time.get_ticks_usec()
@@ -144,6 +158,135 @@ func _process(_delta: float) -> void:
 		_auto_quality(ms)
 	if _endurance:
 		_step_endurance(ms, cpu, gpu)
+	if _real_test:
+		_capture_real_test(delta)
+
+
+func _capture_real_test(delta: float) -> void:
+	_real_elapsed = (Time.get_ticks_usec() - _real_started_usec) / 1000000.0
+	_real_sample_acc += delta
+	if _real_sample_acc < 1.0:
+		return
+	_real_sample_acc = fmod(_real_sample_acc, 1.0)
+	_real_samples.append({
+		"t": _real_elapsed,
+		"frame": _avg(_frames),
+		"p99": _p99(_frames),
+		"cpu": _avg(_cpu),
+		"gpu": _avg(_gpu),
+		"memory": OS.get_static_memory_usage() / 1048576.0,
+		"video": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		"population": int(game._pop),
+		"buildings": game._bld.size(),
+		"speed": float(game._sim_speed),
+		"quality": quality,
+	})
+	if _real_samples.size() > 3600:
+		_real_samples.pop_front()
+
+
+func real_test_running() -> bool:
+	return _real_test
+
+
+func start_real_test() -> void:
+	if _real_test:
+		return
+	if _phase >= 0 or _endurance:
+		game._show_toast("Arrêtez la mesure des coûts ou le test d'endurance avant le test en jeu réel.")
+		return
+	_real_test = true
+	_real_elapsed = 0.0
+	_real_started_usec = Time.get_ticks_usec()
+	_real_sample_acc = 0.0
+	_real_samples.clear()
+	_real_loads.clear()
+	_real_scenarios.clear()
+	_oublier()
+
+
+func record_real_load(label: String, started_usec: int, outcome := "OK") -> void:
+	if not _real_test:
+		return
+	_real_loads.append({
+		"label": label,
+		"ms": (Time.get_ticks_usec() - started_usec) / 1000.0,
+		"outcome": outcome,
+	})
+
+
+func record_real_scenario(label: String, outcome: String) -> void:
+	if not _real_test:
+		return
+	_real_scenarios.append({"label": label, "outcome": outcome})
+
+
+func real_test_status() -> String:
+	if not _real_test:
+		return "Mesure inactive. Les chargements et performances seront relevés pendant la capture."
+	var last: Dictionary = _real_samples.back() if not _real_samples.is_empty() else {}
+	var t := int(_real_elapsed)
+	var perf := "Collecte des premières mesures…"
+	if not last.is_empty():
+		perf = "%.1f ms/image (p99 %.1f) · CPU %.1f ms · GPU %.1f ms · mémoire %.0f Mo · %d bâtiments · vitesse ×%.1f · qualité auto %d" % [
+			float(last.frame), float(last.p99), float(last.cpu), float(last.gpu), float(last.memory),
+			int(last.buildings), float(last.speed), int(last.quality)]
+	return "Capture en cours : %d min %02d s · %d chargements · %d scénarios\n%s" % [
+		t / 60, t % 60, _real_loads.size(), _real_scenarios.size(), perf]
+
+
+func finish_real_test() -> String:
+	if not _real_test:
+		return "Aucune mesure en cours."
+	_real_elapsed = (Time.get_ticks_usec() - _real_started_usec) / 1000000.0
+	_real_test = false
+	var lines := [
+		"Test en jeu réel — %s" % Time.get_datetime_string_from_system(),
+		hardware_text(),
+		"Durée : %.1f s ; vitesse de simulation laissée au joueur ; échantillons : %d." % [_real_elapsed, _real_samples.size()],
+		"Ville : %s ; habitants : %d ; bâtiments : %d." % [game._city_name, int(game._pop), game._bld.size()],
+	]
+	if not _real_samples.is_empty():
+		var frames: Array[float] = []
+		var p99s: Array[float] = []
+		var cpus: Array[float] = []
+		var gpus: Array[float] = []
+		for s in _real_samples:
+			frames.append(float(s.frame))
+			p99s.append(float(s.p99))
+			cpus.append(float(s.cpu))
+			gpus.append(float(s.gpu))
+		var first: Dictionary = _real_samples[0]
+		var last: Dictionary = _real_samples[-1]
+		lines.append("Image : moyenne %.1f ms ; p99 des fenêtres d'une seconde %.1f ms ; CPU moyen %.1f ms ; GPU moyen %.1f ms." % [
+			_avg(frames), _p99(p99s), _avg(cpus), _avg(gpus)])
+		lines.append("Mémoire : %.0f → %.0f Mo ; vidéo : %.0f → %.0f Mo." % [
+			float(first.memory), float(last.memory), float(first.video), float(last.video)])
+		lines.append("Population : %d → %d ; bâtiments : %d → %d." % [
+			int(first.population), int(last.population), int(first.buildings), int(last.buildings)])
+		lines.append("Qualité automatique : %d → %d." % [int(first.quality), int(last.quality)])
+	lines.append("Chargements observés :")
+	if _real_loads.is_empty():
+		lines.append("- Aucun chargement de partie observé pendant la capture.")
+	for e in _real_loads:
+		lines.append("- %s : %.1f ms (%s)" % [str(e.label), float(e.ms), str(e.outcome)])
+	lines.append("Scénarios déclenchés :")
+	if _real_scenarios.is_empty():
+		lines.append("- Aucun.")
+	for e in _real_scenarios:
+		lines.append("- %s : %s" % [str(e.label), str(e.outcome)])
+	var dir_error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(REAL_TEST_DIR))
+	if dir_error != OK:
+		push_error("Impossible de créer le dossier du rapport de test réel (erreur %d)." % dir_error)
+		return "Mesure arrêtée, mais impossible de créer le dossier du rapport (erreur %d)." % dir_error
+	var path := REAL_TEST_DIR + "rapport_%d.txt" % int(Time.get_unix_time_from_system())
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("Impossible d'écrire le rapport de test réel : %s (erreur %d)." % [path, FileAccess.get_open_error()])
+		return "Mesure arrêtée, mais le rapport n'a pas pu être écrit (erreur %d)." % FileAccess.get_open_error()
+	file.store_string("\n".join(lines))
+	file.close()
+	return "Rapport enregistré : %s" % ProjectSettings.globalize_path(path)
 
 
 ## Fenêtre réduite (I-01-11) : mesures et qualité automatique suspendues (à 20 images par
@@ -317,6 +460,9 @@ func _feature(name: String, off: Callable, on: Callable) -> Array:
 
 
 func start_measure() -> void:
+	if _real_test:
+		game._show_toast("Arrêtez le test en jeu réel avant de mesurer le coût du rendu.")
+		return
 	_phases = [
 		_feature("Référence (tout activé)", func(): pass, func(): pass),
 		_feature("Herbe 3D", func(): game._set_grass_visible(false), func(): game._set_grass_visible(game.terrain_grass)),
@@ -443,6 +589,9 @@ func _show_measure() -> void:
 # --- Test d'endurance -------------------------------------------------------------------
 
 func start_endurance() -> void:
+	if _real_test:
+		game._show_toast("Arrêtez le test en jeu réel avant le test d'endurance.")
+		return
 	if game._pop < 2000:
 		_auto_city()
 	game._ledger.post("ajustement", 1e7 - game._money)   # test d'endurance : caisse pleine

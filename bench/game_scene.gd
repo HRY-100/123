@@ -542,6 +542,7 @@ func _set_map_size(n: int) -> bool:
 
 ## Nouvelle partie sur une carte donnée (menu principal) ; « size » : côté de la carte en cases.
 func _new_game(map_type: int, city_name: String = "Ma ville", money: float = 50000.0, size: int = 64) -> void:
+	var real_load_started := Time.get_ticks_usec()
 	_set_map_size(size)
 	_map_type = map_type
 	_map_seed = randi() % 100000
@@ -574,6 +575,8 @@ func _new_game(map_type: int, city_name: String = "Ma ville", money: float = 500
 	await _loading.finish()
 	await attendre_vue()
 	_auto_start()
+	if _diag and not _fond:
+		_diag.record_real_load("Nouvelle partie / génération de la carte", real_load_started)
 
 
 ## Adresse de carré lue dans une sauvegarde : complète et dans les bornes, sinon {}.
@@ -1818,6 +1821,7 @@ func _save_problem(data: Dictionary) -> String:
 ## réparées (P7-D4), rien n'est chargé sans « force » : _load_question dit pourquoi, et
 ## l'écran des emplacements demande l'accord du joueur.
 func _load(slot: int = 1, force: bool = false) -> bool:
+	var real_load_started := Time.get_ticks_usec()
 	_load_question = ""
 	var path := _slot_file(slot)
 	if path == "":
@@ -2146,6 +2150,8 @@ func _load(slot: int = 1, force: bool = false) -> bool:
 		suite += " — %d réparation(s), voir le journal" % (rep.lines as Array).size()
 	_show_toast("Ville chargée (%d bâtiments)%s" % [_bld.size(), suite])
 	_auto_start()
+	if _diag and not _fond:
+		_diag.record_real_load("Chargement de %s (%d bâtiments)" % [_city_name, _bld.size()], real_load_started)
 	return true
 
 

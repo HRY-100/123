@@ -12,6 +12,7 @@ const Confirmation := preload("res://bench/ui/confirmation.gd")
 const MenuAccueil := preload("res://bench/ui/menu_accueil.gd")
 const Parties := preload("res://bench/parties.gd")
 const Fiche := preload("res://bench/ui/fiche.gd")
+const TestReel := preload("res://bench/ui/test_reel.gd")
 
 var game
 var _root: Control
@@ -38,6 +39,7 @@ var _advice: PanelContainer
 var _tutorial
 var _advice_box: VBoxContainer
 var _flan_mode_btn: Button
+var _test_reel
 
 
 func setup(g) -> void:
@@ -72,6 +74,8 @@ func setup(g) -> void:
 	_tutorial = TutorialScript.new()
 	_root.add_child(_tutorial)
 	_tutorial.setup(game, self)
+	_test_reel = TestReel.new()
+	_root.add_child(_test_reel)
 
 
 # --- Confirmation des actions importantes --------------------------------------------------
@@ -333,6 +337,9 @@ func _build_pause() -> void:
 		game._ghost_button(b, Kit.DOUX)
 		tests.add_child(b)
 	box.add_child(tests)
+	var real_test := _btn("Mode test en jeu réel", _open_real_test, 620.0)
+	real_test.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	box.add_child(real_test)
 	var quit := _btn("Quitter vers le menu principal", func(): confirm("Revenir au menu principal ?", _quit_text(), "Quitter la partie", _to_main_menu), 620.0)
 	quit.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	game._ghost_button(quit, Kit.MAUVAIS)
@@ -392,6 +399,12 @@ func _measure() -> void:
 func _endurance() -> void:
 	close_pause()
 	game._diag.start_endurance()
+
+
+func _open_real_test() -> void:
+	close_pause()
+	_test_reel.configurer(game, game._diag)
+	_test_reel.ouvrir()
 
 
 func _restart_tutorial() -> void:
