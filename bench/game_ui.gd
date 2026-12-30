@@ -310,6 +310,20 @@ func _build_pause() -> void:
 	resume.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	game._accent_button(resume)
 	box.add_child(resume)
+	box.add_child(game._text(18, "Outils de test", game.UI_MUTED))
+	var real_test := _btn("Mode test en jeu réel", _open_real_test, 620.0)
+	real_test.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	real_test.custom_minimum_size.y = 66
+	box.add_child(real_test)
+	var tests := HBoxContainer.new()
+	tests.add_theme_constant_override("separation", 12)
+	for pair in [["Mesurer les performances", _measure], ["Test d'endurance (30 min)", _endurance]]:
+		var b := _btn(pair[0], pair[1], 300.0)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 20)
+		game._ghost_button(b, Kit.DOUX)
+		tests.add_child(b)
+	box.add_child(tests)
 	# Étape 5 : ville d'une planète → retour à la planète (enregistre la ville d'abord).
 	_btn_planete = _btn("Retour à la planète", func(): close_pause(true); game.retour_planete(), 620.0)
 	_btn_planete.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -327,19 +341,6 @@ func _build_pause() -> void:
 		var b := _btn(pair[0], pair[1], 620.0)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		box.add_child(b)
-	box.add_child(game._text(18, "Outils de test", game.UI_MUTED))
-	var tests := HBoxContainer.new()
-	tests.add_theme_constant_override("separation", 12)
-	for pair in [["Mesurer les performances", _measure], ["Test d'endurance (30 min)", _endurance]]:
-		var b := _btn(pair[0], pair[1], 300.0)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 20)
-		game._ghost_button(b, Kit.DOUX)
-		tests.add_child(b)
-	box.add_child(tests)
-	var real_test := _btn("Mode test en jeu réel", _open_real_test, 620.0)
-	real_test.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	box.add_child(real_test)
 	var quit := _btn("Quitter vers le menu principal", func(): confirm("Revenir au menu principal ?", _quit_text(), "Quitter la partie", _to_main_menu), 620.0)
 	quit.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	game._ghost_button(quit, Kit.MAUVAIS)
