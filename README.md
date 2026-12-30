@@ -51,7 +51,7 @@ Depuis la ligne de commande :
 
 ```bash
 godot --headless --path . --editor
-godot --path . 
+godot --path .
 ```
 
 Sous Windows, utilisez l'exécutable Godot disponible ou exportez directement avec :
